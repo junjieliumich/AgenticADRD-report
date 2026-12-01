@@ -147,3 +147,19 @@ are distributed as gzip-compressed JSON.
 Field annotations are carried forward only when a paper's experiment name uniquely
 matches its earlier assessment. Unmatched experiments receive an empty field
 classification. `classification-and-years.json` records each identity match.
+
+## Journal score distributions
+
+Journal figures show horizontal box-and-whisker plots for each measure, separately
+for primary and all scored experiments. Each observation is one included experiment.
+Total and results scores count criteria earning one point. Domain and item percentages
+are calculated within each experiment, excluding N/A criteria; experiments with no
+applicable criteria for that measure are omitted from that panel. The descriptive
+mean tables retain the pooled denominators defined above.
+
+Quartiles use linear interpolation at `(n - 1) p` (type 7). Boxes span Q1–Q3;
+the interior line is the median. Whiskers end at the most extreme observed values
+within 1.5 IQR of the box; circles mark observations beyond them. Identical outlier
+values overlap. Binary items and small samples may have collapsed boxes.
+`comparisons/journal-distributions.csv` contains quartiles, whiskers, sample sizes
+and outliers; `journal-distribution-values.csv` contains every plotted observation.
