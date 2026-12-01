@@ -14,14 +14,15 @@ Diagnostic, Pilot without outcome, and Observational. The first three are scored
 
 ## Tables
 
+- `source-documents.csv`: frozen documents, original and supplied-file hashes, locator units and source coverage.
 - `runs.csv`: one row per independent session, source/prompt hashes, model settings and token use.
 - `papers.csv`: one row per paper, scored-experiment count and structural flags.
 - `experiments.csv`: one row per identified study, role, design labels and scored flag.
 - `criteria.csv`: one row per scored experiment and criterion (20 criteria).
-- `components.csv`: one row per criterion component, with its rationale and evidence JSON.
+- `components.csv.gz`: one row per criterion component, with its rationale and evidence JSON.
 - `design-labels.csv`: one row per study and label, supporting many-to-many joins.
 - `criterion-summary.csv`: criterion counts and proportions, separately by study role.
-- `assessments.json`: full records, including page-specific supporting evidence.
+- `assessments.json.gz`: full records, including page-specific supporting evidence.
 - `validation.json`: remaining evidence checks and documented metadata corrections.
 - `review-issues.csv`: paper IDs and item-specific locations for evidence review.
 
@@ -48,11 +49,9 @@ Current HTML and JSON are rendered from the same normalized records.
 ## Experiment inventory review
 
 `inventory_flag` identifies repeated inventory entries whose individual identities
-are absent: 146 historical entries in P082, 36 prior experiments in P041, and
-35 matched-pair entries in EXP255. `include_in_summary` selects individually
-identified scored experiments. All original model scores remain in the exports,
-and the named experiments in P041 are included. The summary JSON gives the
-current row counts. Filtering on `include_in_summary` reproduces the dashboard.
+are absent. `include_in_summary` selects individually identified scored experiments.
+All original model scores remain in the exports. The summary JSON gives the current
+row counts. Filtering on `include_in_summary` reproduces the dashboard.
 
 ## Eight-measure comparisons
 
@@ -90,7 +89,7 @@ PYTHONPATH=src python3 -m agenticadrd.reporting.random_pilot
 
 The builder verifies all 501 run states and source/prompt hashes before assembling
 the report. Retained and continuation runs are resolved using
-`configs/review/full-corpus-remaining.json`. The `random-pilot` URL is retained
+`configs/review/full-corpus-supplements.json`. The `random-pilot` URL is retained
 so existing dashboard and download links continue to work.
 
 Rebuild comparisons from the assembled data with:
@@ -129,3 +128,22 @@ PYTHONPATH=src python3 -m agenticadrd.reporting.table_images
 The table image renderer uses Georgia where installed, with DejaVu Serif as a
 fallback. PNGs use twice the SVG pixel dimensions. Direct table download buttons
 are available for each experiment scope.
+
+Original model JSON is indexed by `data/runs/core/full-corpus/manifest.json`.
+Retained pilot records are referenced at their existing paths. Run settings and
+hashes are exported in `runs.csv`; exact submissions, execution logs and raw HTML
+remain in the local run workspaces.
+
+## Article and supplementary evidence
+
+The current assessment uses the article and supplied supplementary documents.
+Evidence retains `source_id` and the original document page or paragraph. The
+paper report identifies the document beside each reference. `runs.csv` records
+both the frozen bundle hash and source-inventory hash. Raw assessments are indexed
+in `data/runs/core/full-corpus-supplements/manifest.json`; the prior main-article
+assessments remain in their original archives. Complete normalized assessments
+are distributed as gzip-compressed JSON.
+
+Field annotations are carried forward only when a paper's experiment name uniquely
+matches its earlier assessment. Unmatched experiments receive an empty field
+classification. `classification-and-years.json` records each identity match.
