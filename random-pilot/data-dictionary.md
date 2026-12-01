@@ -69,17 +69,19 @@ PNAS, Science and Nature separately. The eight-panel journal charts use the same
 Annual trends use publication years for all ten journals. No observations are filled
 in for empty years. SVG figures and the companion CSV files use identical values.
 
-List, conjoint and survey labels reproduce the model output. Field is a separate
-analyst classification using archived experiment descriptions and page-linked
-article evidence. It covers real-world interventions, including online field
-interventions and randomized operational procedures; artificial laboratory tasks,
-hypothetical vignettes and elicitation-only tasks are excluded. A natural setting
-alone does not establish this label. Classification records and publication-year
-sources are in `classification-and-years.json`, generated from
-`data/annotations/random-pilot-analysis.json`. Labels overlap. For APSR and AJPS, an empty field
-classification indicates insufficient design information. Other journals are outside
-this supplementary classification scope. `field_classification_status` distinguishes
-these cases; both remain in the analysis dataset and are omitted from the Field subgroup.
+List, conjoint and survey labels reproduce the model output. Field is a paper-level
+analysis group: a political science paper qualifies when it has primary experiments
+in the prior main-article assessment and every one was classified as field. Current
+experiments inherit this group by paper ID. The Primary scope selects current primary
+experiments; All scored includes all current scored roles within qualifying papers.
+The remaining political science papers form Other PS. Group membership describes
+this analysis rule; mixed-design papers remain in Other PS.
+
+`field-paper-classification.csv` exports the paper-level decision and the counts of
+prior primary and field experiments. `classification-and-years.json` records the
+inherited group for each current experiment. `field_experiment` in the analysis CSV
+indicates membership in this paper-derived group. `field-economics-comparison.csv`
+compares PS field, Economics and Other PS under each experiment scope.
 
 Archive completed runs and rebuild all paper reports, data, and figures with:
 
@@ -144,9 +146,6 @@ in `data/runs/core/full-corpus-supplements/manifest.json`; the prior main-articl
 assessments remain in their original archives. Complete normalized assessments
 are distributed as gzip-compressed JSON.
 
-Field annotations are carried forward only when a paper's experiment name uniquely
-matches its earlier assessment. Unmatched experiments receive an empty field
-classification. `classification-and-years.json` records each identity match.
 
 ## Journal score distributions
 
