@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P121 participant-flow review</title>
+<style>
+:root{--ink:#17212b;--muted:#536273;--paper:#fff;--wash:#f4f7fa;--line:#ccd5df;--accent:#174f78;--complete:#176b4d;--complete-bg:#e7f5ee;--missing:#9a3f2f;--missing-bg:#fff0ec;--notice:#fff4cc}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--wash);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.5}
+a{color:var(--accent)} .shell{max-width:1680px;margin:auto;background:var(--paper);min-height:100vh;box-shadow:0 0 40px #18314918}
+header{padding:2.4rem clamp(1rem,4vw,4rem) 1.5rem;background:linear-gradient(120deg,#eff7fb,#fff)}
+.eyebrow{font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-size:.78rem} h1{font-family:Georgia,serif;line-height:1.15;font-size:clamp(2rem,4vw,3.5rem);max-width:1050px;margin:.45rem 0 1rem} h2{font-family:Georgia,serif;font-size:clamp(1.5rem,2.6vw,2.2rem);line-height:1.2} h3{margin-top:2rem}
+.notice{margin:1.5rem 0 0;padding:1rem 1.2rem;background:var(--notice);border:2px solid #d99d20;border-radius:10px;font-weight:800;font-size:1.05rem}
+nav{position:sticky;top:0;z-index:10;display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;padding:.75rem clamp(1rem,4vw,4rem);background:#122b3bee;color:white;backdrop-filter:blur(10px)} nav a,nav button{color:white;background:transparent;border:1px solid #ffffff77;border-radius:6px;padding:.45rem .7rem;text-decoration:none;font:inherit;cursor:pointer} nav button{margin-left:auto}
+main{padding:1rem clamp(1rem,4vw,4rem) 4rem} .scope,.method-note,.summary{border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem;background:#fbfcfe} .source-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:.8rem} .source-card{border-left:4px solid var(--accent);padding:.65rem 1rem;background:var(--wash)}
+.diagram-frame{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff;padding:.8rem} .flow-svg{display:block;min-width:1400px;width:100%;height:auto} .node rect{stroke-width:2.5} .node.complete rect{fill:var(--complete-bg);stroke:var(--complete)} .node.incomplete rect{fill:var(--missing-bg);stroke:var(--missing)} .node-text{font-size:15px;fill:var(--ink)} .node-title{font-weight:800;font-size:16px} .edge{fill:none;stroke:#657789;stroke-width:2;marker-end:url(#arrow)} .legend rect{fill:#f7f9fb;stroke:var(--line)} .legend text{font-size:15px;fill:var(--ink)} .legend-complete{fill:var(--complete)} .legend-incomplete{fill:var(--missing)}
+details{margin-top:1rem;border:1px solid var(--line);border-radius:8px;background:#fbfcfe} summary{cursor:pointer;padding:.8rem 1rem;font-weight:750} pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:1rem;border-top:1px solid var(--line);font-size:.78rem}
+.score{font-size:1.35rem;font-weight:850;color:var(--missing)} .summary ul{columns:2;column-gap:2rem} .summary li{break-inside:avoid;margin:.25rem 0}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px} table{width:100%;border-collapse:collapse;min-width:1050px;font-size:.9rem} th,td{border-bottom:1px solid var(--line);vertical-align:top;text-align:left;padding:.8rem} thead th{background:#eaf1f6;position:sticky;top:50px;z-index:2} tbody th{width:14%;background:#fafbfd} tbody td:nth-child(2){width:31%} blockquote{margin:.2rem 0 .5rem;padding:.55rem .75rem;border-left:3px solid #7f95a8;background:#f7f9fb;white-space:pre-line} .evidence-item+.evidence-item{margin-top:1rem} .locator{font-size:.84rem;color:var(--muted)} .source-tag{display:inline-block;font-weight:800;color:white;background:var(--accent);padding:.1rem .4rem;border-radius:4px;margin-right:.25rem} .purpose{font-size:.82rem;color:var(--muted);font-style:italic;margin-top:.25rem} .field-name{font-weight:700} .status{font-weight:850;color:var(--missing)} .missing-note{font-size:.82rem;color:var(--muted);margin:.5rem 0 0} .badge{display:inline-block;margin-top:.45rem;padding:.15rem .45rem;border-radius:999px;font-size:.75rem} .badge.ok{background:var(--complete-bg);color:var(--complete)} .badge.no{background:var(--missing-bg);color:var(--missing)} .backlink{text-decoration:none} footer{padding:1.5rem clamp(1rem,4vw,4rem);border-top:1px solid var(--line);color:var(--muted)}
+@media(max-width:700px){nav button{margin-left:0} .summary ul{columns:1} main{padding-top:.5rem}}
+@media print{@page{size:landscape;margin:10mm} body{background:white;font-size:9pt} .shell{box-shadow:none} nav{display:none} header,main,footer{padding:8mm} .notice{break-inside:avoid} .diagram-frame{overflow:visible} .flow-svg{min-width:0} details{display:block} details>summary{display:none} details>pre{display:block;font-size:6pt} thead th{position:static} table{min-width:0;font-size:7.5pt} tr{break-inside:avoid} .summary ul{columns:3}}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div><div class="shell">
+<header id="top"><div class="eyebrow">Independent experimental-reporting review · P121</div><h1>How Internal Constraints Shape Interest Group Activities: Evidence from Access-Seeking PACs</h1>
+<p>This report audits participant-flow reporting for the randomized experiment identifiable in the supplied publication package.</p>
+<div class="notice" role="alert">AI-generated review — awaits human verification before use or citation.</div></header>
+<nav aria-label="Report navigation"><a href="#scope">Scope</a><a href="#experiment">Experiment</a><a href="#diagram">Diagram</a><a href="#evidence">Evidence</a><a href="#completion">Completion</a><button id="download-json" type="button">Download report.json</button></nav>
+<main>
+<section id="scope"><h2>Source scope</h2><div class="scope"><p>Restricted to the published main article (article.pdf) and supplied supplement (supplements/S001.pdf) listed in sources.json. No preregistration, registry, replication files, code, web sources, prior reviews, prior conversations, or external references were consulted. The observational difference-in-differences study was reviewed for experiment identification but is not represented as a randomized participant-flow experiment.</p><div class="source-list"><div class="source-card"><strong>article</strong> — article.pdf<br><small>Full-text search across PDF pp. 1–17; detailed participant-flow review of PDF pp. 1–2 and 9–13 (printed pp. 792–793 and 800–804); original displays inspected on PDF pp. 11–12 (printed pp. 802–803).</small></div><div class="source-card"><strong>S001</strong> — supplements/S001.pdf<br><small>Full-text search across PDF pp. 1–85; detailed participant-flow review of PDF pp. 41–65 and 66–81 (printed pp. 41–65 and 66–81), especially §§A.3.1–A.3.8 and Tables A.17–A.43; original displays inspected on PDF pp. 59–63.</small></div></div></div></section>
+<section id="experiment"><h2>Study 2: Original Survey of Recent PAC Donors — Experiment in Survey</h2><div class="method-note"><p><strong>Unit:</strong> respondents until the analysis tables, where “Observations” are respondent-letter observations. Each arm is an ordered pair giving the number of Republican candidates in the first and second nine-candidate solicitation letters.</p><p><strong>Experiment identification:</strong> the paper’s Study 1 is an observational difference-in-differences analysis, not a randomized experiment, so no randomized participant-flow diagram is drawn for it.</p><p><strong>Primary-outcome interpretation for this audit:</strong> willingness-to-donate responses after the assigned solicitation letters, reported in the main article as four transformations/measures. The publications do not give arm-specific participant counts for any of those analyses.</p></div></section>
+<section id="diagram"><h2>Participant-flow diagram</h2><p>Green blocks are complete; coral blocks are incomplete. Select a block to open its evidence row.</p><div class="diagram-frame"><svg class="flow-svg" viewBox="0 0 1500 1080" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant flow for the Study 2 survey experiment</title><desc id="flow-desc">Eligibility and 1,760 randomized respondents lead to six randomized letter-sequence arms. Arm-specific allocation, follow-up and analysis counts are not reported.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><a href="#evidence-eligibility" aria-label="Open evidence for Eligibility"><g id="diagram-eligibility" class="node complete"><rect x="640" y="20" width="220" height="112" rx="10"/><text x="750.0" y="45" text-anchor="middle" class="node-text"><tspan x="750.0" dy="0" class="node-title">Eligibility</tspan><tspan x="750.0" dy="1.25em">Two donor sampling frames</tspan><tspan x="750.0" dy="1.25em">Criteria reported</tspan></text></g></a><path class="edge" d="M750 132 L750 177"/><a href="#evidence-randomized" aria-label="Open evidence for Randomized"><g id="diagram-randomized" class="node complete"><rect x="640" y="180" width="220" height="112" rx="10"/><text x="750.0" y="205" text-anchor="middle" class="node-text"><tspan x="750.0" dy="0" class="node-title">Randomized</tspan><tspan x="750.0" dy="1.25em">1,760 respondents</tspan></text></g></a><path class="edge" d="M750 292 L750 340 L130 340 L130 385"/><a href="#evidence-allocation_arm_1" aria-label="Open evidence for Allocation — (2, 5)"><g id="diagram-allocation_arm_1" class="node incomplete"><rect x="20" y="390" width="220" height="112" rx="10"/><text x="130.0" y="415" text-anchor="middle" class="node-text"><tspan x="130.0" dy="0" class="node-title">Allocation — (2, 5)</tspan><tspan x="130.0" dy="1.25em">Allocated: Not reported</tspan><tspan x="130.0" dy="1.25em">Received: Not reported</tspan></text></g></a><path class="edge" d="M130 502 L130 565"/><a href="#evidence-follow_up_arm_1" aria-label="Open evidence for Follow-up — (2, 5)"><g id="diagram-follow_up_arm_1" class="node incomplete"><rect x="20" y="570" width="220" height="112" rx="10"/><text x="130.0" y="595" text-anchor="middle" class="node-text"><tspan x="130.0" dy="0" class="node-title">Follow-up — (2, 5)</tspan><tspan x="130.0" dy="1.25em">Lost: Not reported</tspan><tspan x="130.0" dy="1.25em">Reasons: Not reported</tspan></text></g></a><path class="edge" d="M130 682 L130 745"/><a href="#evidence-analysis_arm_1" aria-label="Open evidence for Analysis — (2, 5)"><g id="diagram-analysis_arm_1" class="node incomplete"><rect x="20" y="750" width="220" height="112" rx="10"/><text x="130.0" y="775" text-anchor="middle" class="node-text"><tspan x="130.0" dy="0" class="node-title">Analysis — (2, 5)</tspan><tspan x="130.0" dy="1.25em">Analyzed: Not reported</tspan><tspan x="130.0" dy="1.25em">Excluded: Not reported</tspan></text></g></a><path class="edge" d="M750 292 L750 340 L378 340 L378 385"/><a href="#evidence-allocation_arm_2" aria-label="Open evidence for Allocation — (2, 8)"><g id="diagram-allocation_arm_2" class="node incomplete"><rect x="268" y="390" width="220" height="112" rx="10"/><text x="378.0" y="415" text-anchor="middle" class="node-text"><tspan x="378.0" dy="0" class="node-title">Allocation — (2, 8)</tspan><tspan x="378.0" dy="1.25em">Allocated: Not reported</tspan><tspan x="378.0" dy="1.25em">Received: Not reported</tspan></text></g></a><path class="edge" d="M378 502 L378 565"/><a href="#evidence-follow_up_arm_2" aria-label="Open evidence for Follow-up — (2, 8)"><g id="diagram-follow_up_arm_2" class="node incomplete"><rect x="268" y="570" width="220" height="112" rx="10"/><text x="378.0" y="595" text-anchor="middle" class="node-text"><tspan x="378.0" dy="0" class="node-title">Follow-up — (2, 8)</tspan><tspan x="378.0" dy="1.25em">Lost: Not reported</tspan><tspan x="378.0" dy="1.25em">Reasons: Not reported</tspan></text></g></a><path class="edge" d="M378 682 L378 745"/><a href="#evidence-analysis_arm_2" aria-label="Open evidence for Analysis — (2, 8)"><g id="diagram-analysis_arm_2" class="node incomplete"><rect x="268" y="750" width="220" height="112" rx="10"/><text x="378.0" y="775" text-anchor="middle" class="node-text"><tspan x="378.0" dy="0" class="node-title">Analysis — (2, 8)</tspan><tspan x="378.0" dy="1.25em">Analyzed: Not reported</tspan><tspan x="378.0" dy="1.25em">Excluded: Not reported</tspan></text></g></a><path class="edge" d="M750 292 L750 340 L626 340 L626 385"/><a href="#evidence-allocation_arm_3" aria-label="Open evidence for Allocation — (5, 2)"><g id="diagram-allocation_arm_3" class="node incomplete"><rect x="516" y="390" width="220" height="112" rx="10"/><text x="626.0" y="415" text-anchor="middle" class="node-text"><tspan x="626.0" dy="0" class="node-title">Allocation — (5, 2)</tspan><tspan x="626.0" dy="1.25em">Allocated: Not reported</tspan><tspan x="626.0" dy="1.25em">Received: Not reported</tspan></text></g></a><path class="edge" d="M626 502 L626 565"/><a href="#evidence-follow_up_arm_3" aria-label="Open evidence for Follow-up — (5, 2)"><g id="diagram-follow_up_arm_3" class="node incomplete"><rect x="516" y="570" width="220" height="112" rx="10"/><text x="626.0" y="595" text-anchor="middle" class="node-text"><tspan x="626.0" dy="0" class="node-title">Follow-up — (5, 2)</tspan><tspan x="626.0" dy="1.25em">Lost: Not reported</tspan><tspan x="626.0" dy="1.25em">Reasons: Not reported</tspan></text></g></a><path class="edge" d="M626 682 L626 745"/><a href="#evidence-analysis_arm_3" aria-label="Open evidence for Analysis — (5, 2)"><g id="diagram-analysis_arm_3" class="node incomplete"><rect x="516" y="750" width="220" height="112" rx="10"/><text x="626.0" y="775" text-anchor="middle" class="node-text"><tspan x="626.0" dy="0" class="node-title">Analysis — (5, 2)</tspan><tspan x="626.0" dy="1.25em">Analyzed: Not reported</tspan><tspan x="626.0" dy="1.25em">Excluded: Not reported</tspan></text></g></a><path class="edge" d="M750 292 L750 340 L874 340 L874 385"/><a href="#evidence-allocation_arm_4" aria-label="Open evidence for Allocation — (5, 8)"><g id="diagram-allocation_arm_4" class="node incomplete"><rect x="764" y="390" width="220" height="112" rx="10"/><text x="874.0" y="415" text-anchor="middle" class="node-text"><tspan x="874.0" dy="0" class="node-title">Allocation — (5, 8)</tspan><tspan x="874.0" dy="1.25em">Allocated: Not reported</tspan><tspan x="874.0" dy="1.25em">Received: Not reported</tspan></text></g></a><path class="edge" d="M874 502 L874 565"/><a href="#evidence-follow_up_arm_4" aria-label="Open evidence for Follow-up — (5, 8)"><g id="diagram-follow_up_arm_4" class="node incomplete"><rect x="764" y="570" width="220" height="112" rx="10"/><text x="874.0" y="595" text-anchor="middle" class="node-text"><tspan x="874.0" dy="0" class="node-title">Follow-up — (5, 8)</tspan><tspan x="874.0" dy="1.25em">Lost: Not reported</tspan><tspan x="874.0" dy="1.25em">Reasons: Not reported</tspan></text></g></a><path class="edge" d="M874 682 L874 745"/><a href="#evidence-analysis_arm_4" aria-label="Open evidence for Analysis — (5, 8)"><g id="diagram-analysis_arm_4" class="node incomplete"><rect x="764" y="750" width="220" height="112" rx="10"/><text x="874.0" y="775" text-anchor="middle" class="node-text"><tspan x="874.0" dy="0" class="node-title">Analysis — (5, 8)</tspan><tspan x="874.0" dy="1.25em">Analyzed: Not reported</tspan><tspan x="874.0" dy="1.25em">Excluded: Not reported</tspan></text></g></a><path class="edge" d="M750 292 L750 340 L1122 340 L1122 385"/><a href="#evidence-allocation_arm_5" aria-label="Open evidence for Allocation — (8, 2)"><g id="diagram-allocation_arm_5" class="node incomplete"><rect x="1012" y="390" width="220" height="112" rx="10"/><text x="1122.0" y="415" text-anchor="middle" class="node-text"><tspan x="1122.0" dy="0" class="node-title">Allocation — (8, 2)</tspan><tspan x="1122.0" dy="1.25em">Allocated: Not reported</tspan><tspan x="1122.0" dy="1.25em">Received: Not reported</tspan></text></g></a><path class="edge" d="M1122 502 L1122 565"/><a href="#evidence-follow_up_arm_5" aria-label="Open evidence for Follow-up — (8, 2)"><g id="diagram-follow_up_arm_5" class="node incomplete"><rect x="1012" y="570" width="220" height="112" rx="10"/><text x="1122.0" y="595" text-anchor="middle" class="node-text"><tspan x="1122.0" dy="0" class="node-title">Follow-up — (8, 2)</tspan><tspan x="1122.0" dy="1.25em">Lost: Not reported</tspan><tspan x="1122.0" dy="1.25em">Reasons: Not reported</tspan></text></g></a><path class="edge" d="M1122 682 L1122 745"/><a href="#evidence-analysis_arm_5" aria-label="Open evidence for Analysis — (8, 2)"><g id="diagram-analysis_arm_5" class="node incomplete"><rect x="1012" y="750" width="220" height="112" rx="10"/><text x="1122.0" y="775" text-anchor="middle" class="node-text"><tspan x="1122.0" dy="0" class="node-title">Analysis — (8, 2)</tspan><tspan x="1122.0" dy="1.25em">Analyzed: Not reported</tspan><tspan x="1122.0" dy="1.25em">Excluded: Not reported</tspan></text></g></a><path class="edge" d="M750 292 L750 340 L1370 340 L1370 385"/><a href="#evidence-allocation_arm_6" aria-label="Open evidence for Allocation — (8, 5)"><g id="diagram-allocation_arm_6" class="node incomplete"><rect x="1260" y="390" width="220" height="112" rx="10"/><text x="1370.0" y="415" text-anchor="middle" class="node-text"><tspan x="1370.0" dy="0" class="node-title">Allocation — (8, 5)</tspan><tspan x="1370.0" dy="1.25em">Allocated: Not reported</tspan><tspan x="1370.0" dy="1.25em">Received: Not reported</tspan></text></g></a><path class="edge" d="M1370 502 L1370 565"/><a href="#evidence-follow_up_arm_6" aria-label="Open evidence for Follow-up — (8, 5)"><g id="diagram-follow_up_arm_6" class="node incomplete"><rect x="1260" y="570" width="220" height="112" rx="10"/><text x="1370.0" y="595" text-anchor="middle" class="node-text"><tspan x="1370.0" dy="0" class="node-title">Follow-up — (8, 5)</tspan><tspan x="1370.0" dy="1.25em">Lost: Not reported</tspan><tspan x="1370.0" dy="1.25em">Reasons: Not reported</tspan></text></g></a><path class="edge" d="M1370 682 L1370 745"/><a href="#evidence-analysis_arm_6" aria-label="Open evidence for Analysis — (8, 5)"><g id="diagram-analysis_arm_6" class="node incomplete"><rect x="1260" y="750" width="220" height="112" rx="10"/><text x="1370.0" y="775" text-anchor="middle" class="node-text"><tspan x="1370.0" dy="0" class="node-title">Analysis — (8, 5)</tspan><tspan x="1370.0" dy="1.25em">Analyzed: Not reported</tspan><tspan x="1370.0" dy="1.25em">Excluded: Not reported</tspan></text></g></a><g class="legend"><rect x="500" y="930" width="500" height="95" rx="8"/><circle cx="535" cy="960" r="9" class="legend-complete"/><text x="555" y="966">Complete required block</text><circle cx="770" cy="960" r="9" class="legend-incomplete"/><text x="790" y="966">Incomplete required block</text><text x="750" y="1003" text-anchor="middle">Select any diagram block to jump to its evidence row.</text></g></svg></div><details><summary>Mermaid source (reproducibility)</summary><pre>flowchart TB
+  eligibility[&quot;Eligibility&lt;br/&gt;Two donor sampling frames; criteria reported&quot;]
+  randomized[&quot;Randomized&lt;br/&gt;1,760 respondents&quot;]
+  eligibility --&gt; randomized
+  allocation_arm_1[&quot;Allocation — (2, 5)&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received/saw letters: Not reported&quot;]
+  follow_up_arm_1[&quot;Follow-up — (2, 5)&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  analysis_arm_1[&quot;Analysis — (2, 5)&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  randomized --&gt; allocation_arm_1
+  allocation_arm_1 --&gt; follow_up_arm_1
+  follow_up_arm_1 --&gt; analysis_arm_1
+  allocation_arm_2[&quot;Allocation — (2, 8)&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received/saw letters: Not reported&quot;]
+  follow_up_arm_2[&quot;Follow-up — (2, 8)&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  analysis_arm_2[&quot;Analysis — (2, 8)&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  randomized --&gt; allocation_arm_2
+  allocation_arm_2 --&gt; follow_up_arm_2
+  follow_up_arm_2 --&gt; analysis_arm_2
+  allocation_arm_3[&quot;Allocation — (5, 2)&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received/saw letters: Not reported&quot;]
+  follow_up_arm_3[&quot;Follow-up — (5, 2)&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  analysis_arm_3[&quot;Analysis — (5, 2)&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  randomized --&gt; allocation_arm_3
+  allocation_arm_3 --&gt; follow_up_arm_3
+  follow_up_arm_3 --&gt; analysis_arm_3
+  allocation_arm_4[&quot;Allocation — (5, 8)&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received/saw letters: Not reported&quot;]
+  follow_up_arm_4[&quot;Follow-up — (5, 8)&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  analysis_arm_4[&quot;Analysis — (5, 8)&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  randomized --&gt; allocation_arm_4
+  allocation_arm_4 --&gt; follow_up_arm_4
+  follow_up_arm_4 --&gt; analysis_arm_4
+  allocation_arm_5[&quot;Allocation — (8, 2)&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received/saw letters: Not reported&quot;]
+  follow_up_arm_5[&quot;Follow-up — (8, 2)&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  analysis_arm_5[&quot;Analysis — (8, 2)&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  randomized --&gt; allocation_arm_5
+  allocation_arm_5 --&gt; follow_up_arm_5
+  follow_up_arm_5 --&gt; analysis_arm_5
+  allocation_arm_6[&quot;Allocation — (8, 5)&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received/saw letters: Not reported&quot;]
+  follow_up_arm_6[&quot;Follow-up — (8, 5)&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  analysis_arm_6[&quot;Analysis — (8, 5)&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  randomized --&gt; allocation_arm_6
+  allocation_arm_6 --&gt; follow_up_arm_6
+  follow_up_arm_6 --&gt; analysis_arm_6
+  click eligibility &quot;#evidence-eligibility&quot; &quot;Open evidence row&quot;
+  click randomized &quot;#evidence-randomized&quot; &quot;Open evidence row&quot;
+  click allocation_arm_1 &quot;#evidence-allocation_arm_1&quot; &quot;Open evidence row&quot;
+  click follow_up_arm_1 &quot;#evidence-follow_up_arm_1&quot; &quot;Open evidence row&quot;
+  click analysis_arm_1 &quot;#evidence-analysis_arm_1&quot; &quot;Open evidence row&quot;
+  click allocation_arm_2 &quot;#evidence-allocation_arm_2&quot; &quot;Open evidence row&quot;
+  click follow_up_arm_2 &quot;#evidence-follow_up_arm_2&quot; &quot;Open evidence row&quot;
+  click analysis_arm_2 &quot;#evidence-analysis_arm_2&quot; &quot;Open evidence row&quot;
+  click allocation_arm_3 &quot;#evidence-allocation_arm_3&quot; &quot;Open evidence row&quot;
+  click follow_up_arm_3 &quot;#evidence-follow_up_arm_3&quot; &quot;Open evidence row&quot;
+  click analysis_arm_3 &quot;#evidence-analysis_arm_3&quot; &quot;Open evidence row&quot;
+  click allocation_arm_4 &quot;#evidence-allocation_arm_4&quot; &quot;Open evidence row&quot;
+  click follow_up_arm_4 &quot;#evidence-follow_up_arm_4&quot; &quot;Open evidence row&quot;
+  click analysis_arm_4 &quot;#evidence-analysis_arm_4&quot; &quot;Open evidence row&quot;
+  click allocation_arm_5 &quot;#evidence-allocation_arm_5&quot; &quot;Open evidence row&quot;
+  click follow_up_arm_5 &quot;#evidence-follow_up_arm_5&quot; &quot;Open evidence row&quot;
+  click analysis_arm_5 &quot;#evidence-analysis_arm_5&quot; &quot;Open evidence row&quot;
+  click allocation_arm_6 &quot;#evidence-allocation_arm_6&quot; &quot;Open evidence row&quot;
+  click follow_up_arm_6 &quot;#evidence-follow_up_arm_6&quot; &quot;Open evidence row&quot;
+  click analysis_arm_6 &quot;#evidence-analysis_arm_6&quot; &quot;Open evidence row&quot;</pre></details></section>
+<section id="completion"><h2>Completion summary</h2><div class="summary"><p class="score">2 of 20 required blocks complete (10%)</p><p>The eligibility and randomized blocks are complete. All 18 arm-specific blocks are incomplete because the sources do not report arm-specific counts. Aggregate counts and regression observations cannot complete an arm-specific block.</p><details><summary>Fields preventing full completion (30)</summary><ul><li>(2, 5): number allocated</li><li>(2, 5): number who received/saw the allocated letter sequence</li><li>(2, 5): number lost to follow-up for the primary outcome</li><li>(2, 5): number analyzed for the primary outcome</li><li>(2, 5): number excluded from analysis</li><li>(2, 8): number allocated</li><li>(2, 8): number who received/saw the allocated letter sequence</li><li>(2, 8): number lost to follow-up for the primary outcome</li><li>(2, 8): number analyzed for the primary outcome</li><li>(2, 8): number excluded from analysis</li><li>(5, 2): number allocated</li><li>(5, 2): number who received/saw the allocated letter sequence</li><li>(5, 2): number lost to follow-up for the primary outcome</li><li>(5, 2): number analyzed for the primary outcome</li><li>(5, 2): number excluded from analysis</li><li>(5, 8): number allocated</li><li>(5, 8): number who received/saw the allocated letter sequence</li><li>(5, 8): number lost to follow-up for the primary outcome</li><li>(5, 8): number analyzed for the primary outcome</li><li>(5, 8): number excluded from analysis</li><li>(8, 2): number allocated</li><li>(8, 2): number who received/saw the allocated letter sequence</li><li>(8, 2): number lost to follow-up for the primary outcome</li><li>(8, 2): number analyzed for the primary outcome</li><li>(8, 2): number excluded from analysis</li><li>(8, 5): number allocated</li><li>(8, 5): number who received/saw the allocated letter sequence</li><li>(8, 5): number lost to follow-up for the primary outcome</li><li>(8, 5): number analyzed for the primary outcome</li><li>(8, 5): number excluded from analysis</li></ul></details></div></section>
+<section id="evidence"><h2>Block-level evidence</h2><p>Each row corresponds to one displayed diagram block. Quotations and table entries are exact; mathematical subscripts are rendered in plain-text form where necessary. Context-only entries are labeled and do not substitute for missing arm-specific counts.</p><div class="table-wrap"><table><thead><tr><th>Displayed block</th><th>Fields and reporting status</th><th>Exact evidence and locator</th></tr></thead><tbody><tr id='evidence-eligibility'><th scope='row'><a class='backlink' href='#diagram-eligibility'>Eligibility</a><div class='badge ok'>Complete</div></th><td><div><span class='field-name'>eligibility criteria:</span> Two donor sampling frames: (1) Compustat-frame individual donors with at least one itemized donation since 2010 to a PAC sponsored by a publicly traded Compustat company and donations exclusively to candidates from one major party; (2) other-frame individual donors who donated exclusively to candidates from one major party.</div></td><td><div class='evidence-item'><blockquote>“First, I recruited 413 respondents out of 3,500 individual donors (response rate 11.8%) in what I call the Compustat sampling frame. These are individual donors randomly selected on two conditions: (1) since the 2010 federal election cycle, each of them has given at least one itemized donation to a PAC sponsored by one of the publicly traded companies in the Compustat North America database (Compustat North America 2017), and (2) each has donated exclusively to candidates from one of the two major parties.”</blockquote><div class='locator'><span class='source-tag'>article</span> PDF p. 9; printed p. 800; Study 2, ‘Sampling Method and Respondent Characteristics,’ first sampling-frame paragraph (including footnote call 17).</div><div class='purpose'>Supports Compustat-frame eligibility criteria and respondent count.</div></div><div class='evidence-item'><blockquote>“Additionally, for a different study, I also recruited 1,347 respondents out of 16,391 individual donors (response rate 8.22%) in what I call the other sampling frame. These are randomly selected individual donors who also give exclusively to candidates from one of the two major parties, though not all of them have experiences with corporate or other access-oriented PACs.”</blockquote><div class='locator'><span class='source-tag'>article</span> PDF p. 9; printed p. 800; Study 2, ‘Sampling Method and Respondent Characteristics,’ second sampling-frame paragraph.</div><div class='purpose'>Supports other-frame eligibility criteria and respondent count.</div></div></td></tr><tr id='evidence-randomized'><th scope='row'><a class='backlink' href='#diagram-randomized'>Randomized</a><div class='badge ok'>Complete</div></th><td><div><span class='field-name'>total randomized:</span> 1760</div></td><td><div class='evidence-item'><blockquote>“For every respondent who consented to the survey, regardless of which sampling frame she belonged to, I randomly assigned a pair of donation solicitation letters.”</blockquote><div class='locator'><span class='source-tag'>article</span> PDF p. 11; printed p. 802; Study 2, ‘Experiment in Survey—Experimental Design.’</div><div class='purpose'>Connects every consented respondent to random assignment.</div></div><div class='evidence-item'><blockquote>“The number of observations are smaller than 1,760 because I do not include respondents who skipped the questions for this experiment (attrition will be addressed shortly).”</blockquote><div class='locator'><span class='source-tag'>S001</span> PDF p. 59; printed p. 59; §A.3.4, immediately before Table A.17.</div><div class='purpose'>Explicitly identifies the 1,760-respondent experiment pool; the main article states every consented respondent was randomized.</div></div><div class='evidence-item'><blockquote>“To clarify, my survey was constructed in Qualtrics such that treatment conditions were randomly assigned to respondents at the beginning of the survey (i.e., as hidden embedded values), but respondents do not observe their assignment (i.e., two PAC solicitation letters) until they reached the experimental section of the survey. While treatment conditions were assigned to these “dropouts”, I could verify in Qualtrics that they never saw the screening page before the experiment, so attrition of these dropouts could not have been affected by their assigned letters.”</blockquote><div class='locator'><span class='source-tag'>S001</span> PDF p. 61; printed p. 61; §A.3.5, first paragraph.</div><div class='purpose'>Confirms that early dropouts nevertheless received randomized hidden assignments; seeing the letters is assessed separately at allocation.</div></div><div class='evidence-item'><blockquote>“Hence, there are in total six possible treatments: (2, 5), (2, 8), (5, 2), (5, 8), (8, 2), and (8, 5).”</blockquote><div class='locator'><span class='source-tag'>article</span> PDF p. 11; printed p. 802; Study 2, ‘Experiment in Survey—Experimental Design.’</div><div class='purpose'>Enumerates the six randomized arms.</div></div></td></tr><tr id='evidence-allocation_arm_1'><th scope='row'><a class='backlink' href='#diagram-allocation_arm_1'>Allocation — (2, 5)</a><div class='badge no'>Incomplete</div></th><td><div><span class='field-name'>number allocated:</span> <span class='status'>Not reported</span></div><div><span class='field-name'>number received allocated intervention:</span> <span class='status'>Not reported</span></div><p class='missing-note'>For arm (2, 5), neither the number allocated nor the number who received/saw the assigned two-letter sequence is reported. Reviewed article PDF pp. 9–12 (printed 800–803), especially Experimental Design and Tables 5–8; S001 PDF pp. 52–54 and 59–65 (printed 52–54 and 59–65), especially §§A.3.2.3, A.3.4–A.3.5 and Tables A.17–A.23.</p></td><td><div class='evidence-item'><blockquote>“Recall that every respondent was randomly assigned to one of the six treatments, defined in terms of the number of Republican candidates in each of the two letters that a respondent received in sequence: (2, 5), (2, 8), (5, 2), (5, 8), (8, 2), (8, 5).”</blockquote><div class='locator'><span class='source-tag'>S001</span> PDF p. 61; printed p. 61; §A.3.5, second paragraph.</div><div class='purpose'>Confirms arm identities, but gives no arm-specific allocation or receipt counts.</div></div></td></tr><tr id='evidence-follow_up_arm_1'><th scope='row'><a class='backlink' href='#diagram-follow_up_arm_1'>Follow Up — (2, 5)</a><div class='badge no'>Incomplete</div></th><td><div><span class='field-name'>number lost to follow up for primary outcome:</span> <span class='status'>Not reported</span></div><div><span class='field-name'>reasons for losses:</span> <span class='status'>Not reported</span></div><p class='missing-note'>For arm (2, 5), the number lost before the primary outcome (willingness-to-donate response after the assigned letters) is not reported, and no arm-specific reasons are reported. Reviewed article PDF pp. 11–12 (printed 802–803) and S001 PDF pp. 59–65 (printed 59–65), including Tables A.17–A.23.</p><p class='missing-note'>No arm-specific loss count or arm-specific reasons are reported; reasons would be required if a positive arm-specific loss count were established.</p></td><td><div class='evidence-item'><blockquote>“Since not every respondent answered the questions in the experiment, I verify in this section that attrition does not depend on treatment assignment.”</blockquote><div class='locator'><span class='source-tag'>S001</span> PDF p. 60; printed p. 60; §A.3.5 opening sentence.</div><div class='purpose'>Confirms that attrition occurred, but supplies no arm-specific loss count or reason.</div></div><div class='evidence-item'><blockquote>“Observations 1,623”</blockquote><div class='locator'><span class='source-tag'>S001</span> PDF p. 63; printed p. 63; Table A.21, row ‘Observations,’ column ‘Indicator for Attrition for Letter 2.’</div><div class='purpose'>Aggregate attrition-model observation count only; not an arm-specific count.</div></div></td></tr><tr id='evidence-analysis_arm_1'><th scope='row'><a class='backlink' href='#diagram-analysis_arm_1'>Analysis — (2, 5)</a><div class='badge no'>Incomplete</div></th><td><div><span class='field-name'>number analyzed for primary outcome:</span> <span class='status'>Not reported</span></div><div><span class='field-name'>number excluded from analysis:</span> <span class='status'>Not reported</span></div><div><span class='field-name'>reasons for analysis exclusions:</span> <span class='status'>Not reported</span></div><p class='missing-note'>For arm (2, 5), neither the number of participants analyzed for the primary outcome nor the number excluded is reported. Consequently the conditional reason-for-exclusion field cannot be evaluated arm by arm. Reviewed article PDF p. 12 (printed 803), Tables 5–8, and S001 PDF pp. 59–60 and 66–73 (printed 59–60 and 66–73), Tables A.17–A.19 and A.24–A.35.</p><p class='missing-note'>No arm-specific exclusion count or arm-specific reasons are reported; reasons would be required if a positive arm-specific exclusion count were established.</p></td><td><div class='evidence-item'><blockquote>“Sample known PAC donors other donors
+Observations 1,136 1,834”</blockquote><div class='locator'><span class='source-tag'>article</span> PDF p. 12; printed p. 803; Table 5, rows ‘Sample’ and ‘Observations,’ columns (1) and (2). The same entries appear in Tables 6–8.</div><div class='purpose'>Aggregate respondent-letter analysis observations by donor subgroup, not by randomized arm.</div></div><div class='evidence-item'><blockquote>“Amounti1 1,487 277.642 838.559 0 5,000
+Amounti2 1,483 279.055 837.385 0 5,000”</blockquote><div class='locator'><span class='source-tag'>S001</span> PDF p. 59; printed p. 59; Table A.17, rows Amounti1 and Amounti2; columns N, Mean, St. Dev., Min, Max.</div><div class='purpose'>Aggregate outcome availability only; no arm-specific analyzed or excluded counts.</div></div></td></tr><tr id='evidence-allocation_arm_2'><th scope='row'><a class='backlink' href='#diagram-allocation_arm_2'>Allocation — (2, 8)</a><div class='badge no'>Incomplete</div></th><td><div><span class='field-name'>number allocated:</span> <span class='status'>Not reported</span></div><div><span class='field-name'>number received allocated intervention:</span> <span class='status'>Not reported</span></div><p class='missing-note'>For arm (2, 8), neither the number allocated nor the number who received/saw the assigned two-letter sequence is reported. Reviewed article PDF pp. 9–12 (printed 800–803), especially Experimental Design and Tables 5–8; S001 PDF pp. 52–54 and 59–65 (printed 52–54 and 59–65), especially §§A.3.2.3, A.3.4–A.3.5 and Tables A.17–A.23.</p></td><td><div class='evidence-item'><blockquote>“Recall that every respondent was randomly assigned to one of the six treatments, defined in terms of the number of Republican candidates in each of the two letters that a respondent received in sequence: (2, 5), (2, 8), (5, 2), (5, 8), (8, 2), (8, 5).”</blockquote><div class='locator'><span class='source-tag'>S001</span> PDF p. 61; printed p. 61; §A.3.5, second paragraph.</div><div class='purpose'>Confirms arm identities, but gives no arm-specific allocation or receipt counts.</div></div></td></tr><tr id='evidence-follow_up_arm_2'><th scope='row'><a class='backlink' href='#diagram-follow_up_arm_2'>Follow Up — (2, 8)</a><div class='badge no'>Incomplete</div></th><td><div><span class='field-name'>number lost to follow up for primary outcome:</span> <span class='status'>Not reported</span></div><div><span class='field-name'>reasons for losses:</span> <span class='status'>Not reported</span></div><p class='missing-note'>For arm (2, 8), the number lost before the primary outcome (willingness-to-donate response after the assigned letters) is not reported, and no arm-specific reasons are reported. Reviewed article PDF pp. 11–12 (printed 802–803) and S001 PDF pp. 59–65 (printed 59–65), including Tables A.17–A.23.</p><p class='missing-note'>No arm-specific loss count or arm-specific reasons are reported; reasons would be required if a positive arm-specific loss count were established.</p></td><td><div class='evidence-item'><blockquote>“Since not every respondent answered the questions in the experiment, I verify in this section that attrition does not depend on treatment assignment.”</blockquote><div class='locator'><span class='source-tag'>S001</span> PDF p. 60; printed p. 60; §A.3.5 opening sentence.</div><div class='purpose'>Confirms that attrition occurred, but supplies no arm-specific loss count or reason.</div></div><div class='evidence-item'><blockquote>“Observations 1,623”</blockquote><div class='locator'><span class='source-tag'>S001</span> PDF p. 63; printed p. 63; Table A.21, row ‘Observations,’ column ‘Indicator for Attrition for Letter 2.’</div><div class='purpose'>Aggregate attrition-model observation count only; not an arm-specific count.</div></div></td></tr><tr id='evidence-analysis_arm_2'><th scope='row'><a class='backlink' href='#diagram-analysis_arm_2'>Analysis — (2, 8)</a><div class='badge no'>Incomplete</div></th><td><div><span class='field-name'>number analyzed for primary outcome:</span> <span class='status'>Not reported</span></div><div><span class='field-name'>number excluded from analysis:</span> <span class='status'>Not reported</span></div><div><span class='field-name'>reasons for analysis exclusions:</span> <span class='status'>Not reported</span></div><p class='missing-note'>For arm (2, 8), neither the number of participants analyzed for the primary outcome nor the number excluded is reported. Consequently the conditional reason-for-exclusion field cannot be evaluated arm by arm. Reviewed article PDF p. 12 (printed 803), Tables 5–8, and S001 PDF pp. 59–60 and 66–73 (printed 59–60 and 66–73), Tables A.17–A.19 and A.24–A.35.</p><p class='missing-note'>No arm-specific exclusion count or arm-specific reasons are reported; reasons would be required if a positive arm-specific exclusion count were established.</p></td><td><div class='evidence-item'><blockquote>“Sample known PAC donors other donors
+Observations 1,136 1,834”</blockquote><div class='locator'><span class='source-tag'>article</span> PDF p. 12; printed p. 803; Table 5, rows ‘Sample’ and ‘Observations,’ columns (1) and (2). The same entries appear in Tables 6–8.</div><div class='purpose'>Aggregate respondent-letter analysis observations by donor subgroup, not by randomized arm.</div></div><div class='evidence-item'><blockquote>“Amounti1 1,487 277.642 838.559 0 5,000
+Amounti2 1,483 279.055 837.385 0 5,000”</blockquote><div class='locator'><span class='source-tag'>S001</span> PDF p. 59; printed p. 59; Table A.17, rows Amounti1 and Amounti2; columns N, Mean, St. Dev., Min, Max.</div><div class='purpose'>Aggregate outcome availability only; no arm-specific analyzed or excluded counts.</div></div></td></tr><tr id='evidence-allocation_arm_3'><th scope='row'><a class='backlink' href='#diagram-allocation_arm_3'>Allocation — (5, 2)</a><div class='badge no'>Incomplete</div></th><td><div><span class='field-name'>number allocated:</span> <span class='status'>Not reported</span></div><div><span class='field-name'>number received allocated intervention:</span> <span class='status'>Not reported</span></div><p class='missing-note'>For arm (5, 2), neither the number allocated nor the number who received/saw the assigned two-letter sequence is reported. Reviewed article PDF pp. 9–12 (printed 800–803), especially Experimental Design and Tables 5–8; S001 PDF pp. 52–54 and 59–65 (printed 52–54 and 59–65), especially §§A.3.2.3, A.3.4–A.3.5 and Tables A.17–A.23.</p></td><td><div class='evidence-item'><blockquote>“Recall that every respondent was randomly assigned to one of the six treatments, defined in terms of the number of Republican candidates in each of the two letters that a respondent received in sequence: (2, 5), (2, 8), (5, 2), (5, 8), (8, 2), (8, 5).”</blockquote><div class='locator'><span class='source-tag'>S001</span> PDF p. 61; printed p. 61; §A.3.5, second paragraph.</div><div class='purpose'>Confirms arm identities, but gives no arm-specific allocation or receipt counts.</div></div></td></tr><tr id='evidence-follow_up_arm_3'><th scope='row'><a class='backlink' href='#diagram-follow_up_arm_3'>Follow Up — (5, 2)</a><div class='badge no'>Incomplete</div></th><td><div><span class='field-name'>number lost to follow up for primary outcome:</span> <span class='status'>Not reported</span></div><div><span class='field-name'>reasons for losses:</span> <span class='status'>Not reported</span></div><p class='missing-note'>For arm (5, 2), the number lost before the primary outcome (willingness-to-donate response after the assigned letters) is not reported, and no arm-specific reasons are reported. Reviewed article PDF pp. 11–12 (printed 802–803) and S001 PDF pp. 59–65 (printed 59–65), including Tables A.17–A.23.</p><p class='missing-note'>No arm-specific loss count or arm-specific reasons are reported; reasons would be required if a positive arm-specific loss count were established.</p></td><td><div class='evidence-item'><blockquote>“Since not every respondent answered the questions in the experiment, I verify in this section that attrition does not depend on treatment assignment.”</blockquote><div class='locator'><span class='source-tag'>S001</span> PDF p. 60; printed p. 60; §A.3.5 opening sentence.</div><div class='purpose'>Confirms that attrition occurred, but supplies no arm-specific loss count or reason.</div></div><div class='evidence-item'><blockquote>“Observations 1,623”</blockquote><div class='locator'><span class='source-tag'>S001</span> PDF p. 63; printed p. 63; Table A.21, row ‘Observations,’ column ‘Indicator for Attrition for Letter 2.’</div><div class='purpose'>Aggregate attrition-model observation count only; not an arm-specific count.</div></div></td></tr><tr id='evidence-analysis_arm_3'><th scope='row'><a class='backlink' href='#diagram-analysis_arm_3'>Analysis — (5, 2)</a><div class='badge no'>Incomplete</div></th><td><div><span class='field-name'>number analyzed for primary outcome:</span> <span class='status'>Not reported</span></div><div><span class='field-name'>number excluded from analysis:</span> <span class='status'>Not reported</span></div><div><span class='field-name'>reasons for analysis exclusions:</span> <span class='status'>Not reported</span></div><p class='missing-note'>For arm (5, 2), neither the number of participants analyzed for the primary outcome nor the number excluded is reported. Consequently the conditional reason-for-exclusion field cannot be evaluated arm by arm. Reviewed article PDF p. 12 (printed 803), Tables 5–8, and S001 PDF pp. 59–60 and 66–73 (printed 59–60 and 66–73), Tables A.17–A.19 and A.24–A.35.</p><p class='missing-note'>No arm-specific exclusion count or arm-specific reasons are reported; reasons would be required if a positive arm-specific exclusion count were established.</p></td><td><div class='evidence-item'><blockquote>“Sample known PAC donors other donors
+Observations 1,136 1,834”</blockquote><div class='locator'><span class='source-tag'>article</span> PDF p. 12; printed p. 803; Table 5, rows ‘Sample’ and ‘Observations,’ columns (1) and (2). The same entries appear in Tables 6–8.</div><div class='purpose'>Aggregate respondent-letter analysis observations by donor subgroup, not by randomized arm.</div></div><div class='evidence-item'><blockquote>“Amounti1 1,487 277.642 838.559 0 5,000
+Amounti2 1,483 279.055 837.385 0 5,000”</blockquote><div class='locator'><span class='source-tag'>S001</span> PDF p. 59; printed p. 59; Table A.17, rows Amounti1 and Amounti2; columns N, Mean, St. Dev., Min, Max.</div><div class='purpose'>Aggregate outcome availability only; no arm-specific analyzed or excluded counts.</div></div></td></tr><tr id='evidence-allocation_arm_4'><th scope='row'><a class='backlink' href='#diagram-allocation_arm_4'>Allocation — (5, 8)</a><div class='badge no'>Incomplete</div></th><td><div><span class='field-name'>number allocated:</span> <span class='status'>Not reported</span></div><div><span class='field-name'>number received allocated intervention:</span> <span class='status'>Not reported</span></div><p class='missing-note'>For arm (5, 8), neither the number allocated nor the number who received/saw the assigned two-letter sequence is reported. Reviewed article PDF pp. 9–12 (printed 800–803), especially Experimental Design and Tables 5–8; S001 PDF pp. 52–54 and 59–65 (printed 52–54 and 59–65), especially §§A.3.2.3, A.3.4–A.3.5 and Tables A.17–A.23.</p></td><td><div class='evidence-item'><blockquote>“Recall that every respondent was randomly assigned to one of the six treatments, defined in terms of the number of Republican candidates in each of the two letters that a respondent received in sequence: (2, 5), (2, 8), (5, 2), (5, 8), (8, 2), (8, 5).”</blockquote><div class='locator'><span class='source-tag'>S001</span> PDF p. 61; printed p. 61; §A.3.5, second paragraph.</div><div class='purpose'>Confirms arm identities, but gives no arm-specific allocation or receipt counts.</div></div></td></tr><tr id='evidence-follow_up_arm_4'><th scope='row'><a class='backlink' href='#diagram-follow_up_arm_4'>Follow Up — (5, 8)</a><div class='badge no'>Incomplete</div></th><td><div><span class='field-name'>number lost to follow up for primary outcome:</span> <span class='status'>Not reported</span></div><div><span class='field-name'>reasons for losses:</span> <span class='status'>Not reported</span></div><p class='missing-note'>For arm (5, 8), the number lost before the primary outcome (willingness-to-donate response after the assigned letters) is not reported, and no arm-specific reasons are reported. Reviewed article PDF pp. 11–12 (printed 802–803) and S001 PDF pp. 59–65 (printed 59–65), including Tables A.17–A.23.</p><p class='missing-note'>No arm-specific loss count or arm-specific reasons are reported; reasons would be required if a positive arm-specific loss count were established.</p></td><td><div class='evidence-item'><blockquote>“Since not every respondent answered the questions in the experiment, I verify in this section that attrition does not depend on treatment assignment.”</blockquote><div class='locator'><span class='source-tag'>S001</span> PDF p. 60; printed p. 60; §A.3.5 opening sentence.</div><div class='purpose'>Confirms that attrition occurred, but supplies no arm-specific loss count or reason.</div></div><div class='evidence-item'><blockquote>“Observations 1,623”</blockquote><div class='locator'><span class='source-tag'>S001</span> PDF p. 63; printed p. 63; Table A.21, row ‘Observations,’ column ‘Indicator for Attrition for Letter 2.’</div><div class='purpose'>Aggregate attrition-model observation count only; not an arm-specific count.</div></div></td></tr><tr id='evidence-analysis_arm_4'><th scope='row'><a class='backlink' href='#diagram-analysis_arm_4'>Analysis — (5, 8)</a><div class='badge no'>Incomplete</div></th><td><div><span class='field-name'>number analyzed for primary outcome:</span> <span class='status'>Not reported</span></div><div><span class='field-name'>number excluded from analysis:</span> <span class='status'>Not reported</span></div><div><span class='field-name'>reasons for analysis exclusions:</span> <span class='status'>Not reported</span></div><p class='missing-note'>For arm (5, 8), neither the number of participants analyzed for the primary outcome nor the number excluded is reported. Consequently the conditional reason-for-exclusion field cannot be evaluated arm by arm. Reviewed article PDF p. 12 (printed 803), Tables 5–8, and S001 PDF pp. 59–60 and 66–73 (printed 59–60 and 66–73), Tables A.17–A.19 and A.24–A.35.</p><p class='missing-note'>No arm-specific exclusion count or arm-specific reasons are reported; reasons would be required if a positive arm-specific exclusion count were established.</p></td><td><div class='evidence-item'><blockquote>“Sample known PAC donors other donors
+Observations 1,136 1,834”</blockquote><div class='locator'><span class='source-tag'>article</span> PDF p. 12; printed p. 803; Table 5, rows ‘Sample’ and ‘Observations,’ columns (1) and (2). The same entries appear in Tables 6–8.</div><div class='purpose'>Aggregate respondent-letter analysis observations by donor subgroup, not by randomized arm.</div></div><div class='evidence-item'><blockquote>“Amounti1 1,487 277.642 838.559 0 5,000
+Amounti2 1,483 279.055 837.385 0 5,000”</blockquote><div class='locator'><span class='source-tag'>S001</span> PDF p. 59; printed p. 59; Table A.17, rows Amounti1 and Amounti2; columns N, Mean, St. Dev., Min, Max.</div><div class='purpose'>Aggregate outcome availability only; no arm-specific analyzed or excluded counts.</div></div></td></tr><tr id='evidence-allocation_arm_5'><th scope='row'><a class='backlink' href='#diagram-allocation_arm_5'>Allocation — (8, 2)</a><div class='badge no'>Incomplete</div></th><td><div><span class='field-name'>number allocated:</span> <span class='status'>Not reported</span></div><div><span class='field-name'>number received allocated intervention:</span> <span class='status'>Not reported</span></div><p class='missing-note'>For arm (8, 2), neither the number allocated nor the number who received/saw the assigned two-letter sequence is reported. Reviewed article PDF pp. 9–12 (printed 800–803), especially Experimental Design and Tables 5–8; S001 PDF pp. 52–54 and 59–65 (printed 52–54 and 59–65), especially §§A.3.2.3, A.3.4–A.3.5 and Tables A.17–A.23.</p></td><td><div class='evidence-item'><blockquote>“Recall that every respondent was randomly assigned to one of the six treatments, defined in terms of the number of Republican candidates in each of the two letters that a respondent received in sequence: (2, 5), (2, 8), (5, 2), (5, 8), (8, 2), (8, 5).”</blockquote><div class='locator'><span class='source-tag'>S001</span> PDF p. 61; printed p. 61; §A.3.5, second paragraph.</div><div class='purpose'>Confirms arm identities, but gives no arm-specific allocation or receipt counts.</div></div></td></tr><tr id='evidence-follow_up_arm_5'><th scope='row'><a class='backlink' href='#diagram-follow_up_arm_5'>Follow Up — (8, 2)</a><div class='badge no'>Incomplete</div></th><td><div><span class='field-name'>number lost to follow up for primary outcome:</span> <span class='status'>Not reported</span></div><div><span class='field-name'>reasons for losses:</span> <span class='status'>Not reported</span></div><p class='missing-note'>For arm (8, 2), the number lost before the primary outcome (willingness-to-donate response after the assigned letters) is not reported, and no arm-specific reasons are reported. Reviewed article PDF pp. 11–12 (printed 802–803) and S001 PDF pp. 59–65 (printed 59–65), including Tables A.17–A.23.</p><p class='missing-note'>No arm-specific loss count or arm-specific reasons are reported; reasons would be required if a positive arm-specific loss count were established.</p></td><td><div class='evidence-item'><blockquote>“Since not every respondent answered the questions in the experiment, I verify in this section that attrition does not depend on treatment assignment.”</blockquote><div class='locator'><span class='source-tag'>S001</span> PDF p. 60; printed p. 60; §A.3.5 opening sentence.</div><div class='purpose'>Confirms that attrition occurred, but supplies no arm-specific loss count or reason.</div></div><div class='evidence-item'><blockquote>“Observations 1,623”</blockquote><div class='locator'><span class='source-tag'>S001</span> PDF p. 63; printed p. 63; Table A.21, row ‘Observations,’ column ‘Indicator for Attrition for Letter 2.’</div><div class='purpose'>Aggregate attrition-model observation count only; not an arm-specific count.</div></div></td></tr><tr id='evidence-analysis_arm_5'><th scope='row'><a class='backlink' href='#diagram-analysis_arm_5'>Analysis — (8, 2)</a><div class='badge no'>Incomplete</div></th><td><div><span class='field-name'>number analyzed for primary outcome:</span> <span class='status'>Not reported</span></div><div><span class='field-name'>number excluded from analysis:</span> <span class='status'>Not reported</span></div><div><span class='field-name'>reasons for analysis exclusions:</span> <span class='status'>Not reported</span></div><p class='missing-note'>For arm (8, 2), neither the number of participants analyzed for the primary outcome nor the number excluded is reported. Consequently the conditional reason-for-exclusion field cannot be evaluated arm by arm. Reviewed article PDF p. 12 (printed 803), Tables 5–8, and S001 PDF pp. 59–60 and 66–73 (printed 59–60 and 66–73), Tables A.17–A.19 and A.24–A.35.</p><p class='missing-note'>No arm-specific exclusion count or arm-specific reasons are reported; reasons would be required if a positive arm-specific exclusion count were established.</p></td><td><div class='evidence-item'><blockquote>“Sample known PAC donors other donors
+Observations 1,136 1,834”</blockquote><div class='locator'><span class='source-tag'>article</span> PDF p. 12; printed p. 803; Table 5, rows ‘Sample’ and ‘Observations,’ columns (1) and (2). The same entries appear in Tables 6–8.</div><div class='purpose'>Aggregate respondent-letter analysis observations by donor subgroup, not by randomized arm.</div></div><div class='evidence-item'><blockquote>“Amounti1 1,487 277.642 838.559 0 5,000
+Amounti2 1,483 279.055 837.385 0 5,000”</blockquote><div class='locator'><span class='source-tag'>S001</span> PDF p. 59; printed p. 59; Table A.17, rows Amounti1 and Amounti2; columns N, Mean, St. Dev., Min, Max.</div><div class='purpose'>Aggregate outcome availability only; no arm-specific analyzed or excluded counts.</div></div></td></tr><tr id='evidence-allocation_arm_6'><th scope='row'><a class='backlink' href='#diagram-allocation_arm_6'>Allocation — (8, 5)</a><div class='badge no'>Incomplete</div></th><td><div><span class='field-name'>number allocated:</span> <span class='status'>Not reported</span></div><div><span class='field-name'>number received allocated intervention:</span> <span class='status'>Not reported</span></div><p class='missing-note'>For arm (8, 5), neither the number allocated nor the number who received/saw the assigned two-letter sequence is reported. Reviewed article PDF pp. 9–12 (printed 800–803), especially Experimental Design and Tables 5–8; S001 PDF pp. 52–54 and 59–65 (printed 52–54 and 59–65), especially §§A.3.2.3, A.3.4–A.3.5 and Tables A.17–A.23.</p></td><td><div class='evidence-item'><blockquote>“Recall that every respondent was randomly assigned to one of the six treatments, defined in terms of the number of Republican candidates in each of the two letters that a respondent received in sequence: (2, 5), (2, 8), (5, 2), (5, 8), (8, 2), (8, 5).”</blockquote><div class='locator'><span class='source-tag'>S001</span> PDF p. 61; printed p. 61; §A.3.5, second paragraph.</div><div class='purpose'>Confirms arm identities, but gives no arm-specific allocation or receipt counts.</div></div></td></tr><tr id='evidence-follow_up_arm_6'><th scope='row'><a class='backlink' href='#diagram-follow_up_arm_6'>Follow Up — (8, 5)</a><div class='badge no'>Incomplete</div></th><td><div><span class='field-name'>number lost to follow up for primary outcome:</span> <span class='status'>Not reported</span></div><div><span class='field-name'>reasons for losses:</span> <span class='status'>Not reported</span></div><p class='missing-note'>For arm (8, 5), the number lost before the primary outcome (willingness-to-donate response after the assigned letters) is not reported, and no arm-specific reasons are reported. Reviewed article PDF pp. 11–12 (printed 802–803) and S001 PDF pp. 59–65 (printed 59–65), including Tables A.17–A.23.</p><p class='missing-note'>No arm-specific loss count or arm-specific reasons are reported; reasons would be required if a positive arm-specific loss count were established.</p></td><td><div class='evidence-item'><blockquote>“Since not every respondent answered the questions in the experiment, I verify in this section that attrition does not depend on treatment assignment.”</blockquote><div class='locator'><span class='source-tag'>S001</span> PDF p. 60; printed p. 60; §A.3.5 opening sentence.</div><div class='purpose'>Confirms that attrition occurred, but supplies no arm-specific loss count or reason.</div></div><div class='evidence-item'><blockquote>“Observations 1,623”</blockquote><div class='locator'><span class='source-tag'>S001</span> PDF p. 63; printed p. 63; Table A.21, row ‘Observations,’ column ‘Indicator for Attrition for Letter 2.’</div><div class='purpose'>Aggregate attrition-model observation count only; not an arm-specific count.</div></div></td></tr><tr id='evidence-analysis_arm_6'><th scope='row'><a class='backlink' href='#diagram-analysis_arm_6'>Analysis — (8, 5)</a><div class='badge no'>Incomplete</div></th><td><div><span class='field-name'>number analyzed for primary outcome:</span> <span class='status'>Not reported</span></div><div><span class='field-name'>number excluded from analysis:</span> <span class='status'>Not reported</span></div><div><span class='field-name'>reasons for analysis exclusions:</span> <span class='status'>Not reported</span></div><p class='missing-note'>For arm (8, 5), neither the number of participants analyzed for the primary outcome nor the number excluded is reported. Consequently the conditional reason-for-exclusion field cannot be evaluated arm by arm. Reviewed article PDF p. 12 (printed 803), Tables 5–8, and S001 PDF pp. 59–60 and 66–73 (printed 59–60 and 66–73), Tables A.17–A.19 and A.24–A.35.</p><p class='missing-note'>No arm-specific exclusion count or arm-specific reasons are reported; reasons would be required if a positive arm-specific exclusion count were established.</p></td><td><div class='evidence-item'><blockquote>“Sample known PAC donors other donors
+Observations 1,136 1,834”</blockquote><div class='locator'><span class='source-tag'>article</span> PDF p. 12; printed p. 803; Table 5, rows ‘Sample’ and ‘Observations,’ columns (1) and (2). The same entries appear in Tables 6–8.</div><div class='purpose'>Aggregate respondent-letter analysis observations by donor subgroup, not by randomized arm.</div></div><div class='evidence-item'><blockquote>“Amounti1 1,487 277.642 838.559 0 5,000
+Amounti2 1,483 279.055 837.385 0 5,000”</blockquote><div class='locator'><span class='source-tag'>S001</span> PDF p. 59; printed p. 59; Table A.17, rows Amounti1 and Amounti2; columns N, Mean, St. Dev., Min, Max.</div><div class='purpose'>Aggregate outcome availability only; no arm-specific analyzed or excluded counts.</div></div></td></tr></tbody></table></div></section>
+</main><footer>Generated from one underlying record shared by the diagram, evidence table, completion calculation, and embedded/downloadable JSON. Human verification remains required.</footer>
+<script id="report-data" type="application/json">{
+  "paper_id": "P121",
+  "source_scope": "Restricted to the published main article (article.pdf) and supplied supplement (supplements/S001.pdf) listed in sources.json. No preregistration, registry, replication files, code, web sources, prior reviews, prior conversations, or external references were consulted. The observational difference-in-differences study was reviewed for experiment identification but is not represented as a randomized participant-flow experiment.",
+  "reviewed_sources": [
+    {
+      "source_id": "article",
+      "document": "article.pdf",
+      "reviewed_ranges": "Full-text search across PDF pp. 1–17; detailed participant-flow review of PDF pp. 1–2 and 9–13 (printed pp. 792–793 and 800–804); original displays inspected on PDF pp. 11–12 (printed pp. 802–803)."
+    },
+    {
+      "source_id": "S001",
+      "document": "supplements/S001.pdf",
+      "reviewed_ranges": "Full-text search across PDF pp. 1–85; detailed participant-flow review of PDF pp. 41–65 and 66–81 (printed pp. 41–65 and 66–81), especially §§A.3.1–A.3.8 and Tables A.17–A.43; original displays inspected on PDF pp. 59–63."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "study_2_survey_experiment",
+      "name": "Study 2: Original Survey of Recent PAC Donors — Experiment in Survey",
+      "mermaid": "flowchart TB\n  eligibility[\"Eligibility<br/>Two donor sampling frames; criteria reported\"]\n  randomized[\"Randomized<br/>1,760 respondents\"]\n  eligibility --> randomized\n  allocation_arm_1[\"Allocation — (2, 5)<br/>Allocated: Not reported<br/>Received/saw letters: Not reported\"]\n  follow_up_arm_1[\"Follow-up — (2, 5)<br/>Lost for primary outcome: Not reported<br/>Reasons: Not reported\"]\n  analysis_arm_1[\"Analysis — (2, 5)<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  randomized --> allocation_arm_1\n  allocation_arm_1 --> follow_up_arm_1\n  follow_up_arm_1 --> analysis_arm_1\n  allocation_arm_2[\"Allocation — (2, 8)<br/>Allocated: Not reported<br/>Received/saw letters: Not reported\"]\n  follow_up_arm_2[\"Follow-up — (2, 8)<br/>Lost for primary outcome: Not reported<br/>Reasons: Not reported\"]\n  analysis_arm_2[\"Analysis — (2, 8)<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  randomized --> allocation_arm_2\n  allocation_arm_2 --> follow_up_arm_2\n  follow_up_arm_2 --> analysis_arm_2\n  allocation_arm_3[\"Allocation — (5, 2)<br/>Allocated: Not reported<br/>Received/saw letters: Not reported\"]\n  follow_up_arm_3[\"Follow-up — (5, 2)<br/>Lost for primary outcome: Not reported<br/>Reasons: Not reported\"]\n  analysis_arm_3[\"Analysis — (5, 2)<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  randomized --> allocation_arm_3\n  allocation_arm_3 --> follow_up_arm_3\n  follow_up_arm_3 --> analysis_arm_3\n  allocation_arm_4[\"Allocation — (5, 8)<br/>Allocated: Not reported<br/>Received/saw letters: Not reported\"]\n  follow_up_arm_4[\"Follow-up — (5, 8)<br/>Lost for primary outcome: Not reported<br/>Reasons: Not reported\"]\n  analysis_arm_4[\"Analysis — (5, 8)<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  randomized --> allocation_arm_4\n  allocation_arm_4 --> follow_up_arm_4\n  follow_up_arm_4 --> analysis_arm_4\n  allocation_arm_5[\"Allocation — (8, 2)<br/>Allocated: Not reported<br/>Received/saw letters: Not reported\"]\n  follow_up_arm_5[\"Follow-up — (8, 2)<br/>Lost for primary outcome: Not reported<br/>Reasons: Not reported\"]\n  analysis_arm_5[\"Analysis — (8, 2)<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  randomized --> allocation_arm_5\n  allocation_arm_5 --> follow_up_arm_5\n  follow_up_arm_5 --> analysis_arm_5\n  allocation_arm_6[\"Allocation — (8, 5)<br/>Allocated: Not reported<br/>Received/saw letters: Not reported\"]\n  follow_up_arm_6[\"Follow-up — (8, 5)<br/>Lost for primary outcome: Not reported<br/>Reasons: Not reported\"]\n  analysis_arm_6[\"Analysis — (8, 5)<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  randomized --> allocation_arm_6\n  allocation_arm_6 --> follow_up_arm_6\n  follow_up_arm_6 --> analysis_arm_6\n  click eligibility \"#evidence-eligibility\" \"Open evidence row\"\n  click randomized \"#evidence-randomized\" \"Open evidence row\"\n  click allocation_arm_1 \"#evidence-allocation_arm_1\" \"Open evidence row\"\n  click follow_up_arm_1 \"#evidence-follow_up_arm_1\" \"Open evidence row\"\n  click analysis_arm_1 \"#evidence-analysis_arm_1\" \"Open evidence row\"\n  click allocation_arm_2 \"#evidence-allocation_arm_2\" \"Open evidence row\"\n  click follow_up_arm_2 \"#evidence-follow_up_arm_2\" \"Open evidence row\"\n  click analysis_arm_2 \"#evidence-analysis_arm_2\" \"Open evidence row\"\n  click allocation_arm_3 \"#evidence-allocation_arm_3\" \"Open evidence row\"\n  click follow_up_arm_3 \"#evidence-follow_up_arm_3\" \"Open evidence row\"\n  click analysis_arm_3 \"#evidence-analysis_arm_3\" \"Open evidence row\"\n  click allocation_arm_4 \"#evidence-allocation_arm_4\" \"Open evidence row\"\n  click follow_up_arm_4 \"#evidence-follow_up_arm_4\" \"Open evidence row\"\n  click analysis_arm_4 \"#evidence-analysis_arm_4\" \"Open evidence row\"\n  click allocation_arm_5 \"#evidence-allocation_arm_5\" \"Open evidence row\"\n  click follow_up_arm_5 \"#evidence-follow_up_arm_5\" \"Open evidence row\"\n  click analysis_arm_5 \"#evidence-analysis_arm_5\" \"Open evidence row\"\n  click allocation_arm_6 \"#evidence-allocation_arm_6\" \"Open evidence row\"\n  click follow_up_arm_6 \"#evidence-follow_up_arm_6\" \"Open evidence row\"\n  click analysis_arm_6 \"#evidence-analysis_arm_6\" \"Open evidence row\"",
+      "arms": [
+        "(2, 5)",
+        "(2, 8)",
+        "(5, 2)",
+        "(5, 8)",
+        "(8, 2)",
+        "(8, 5)"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Two donor sampling frames: (1) Compustat-frame individual donors with at least one itemized donation since 2010 to a PAC sponsored by a publicly traded Compustat company and donations exclusively to candidates from one major party; (2) other-frame individual donors who donated exclusively to candidates from one major party.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "First, I recruited 413 respondents out of 3,500 individual donors (response rate 11.8%) in what I call the Compustat sampling frame. These are individual donors randomly selected on two conditions: (1) since the 2010 federal election cycle, each of them has given at least one itemized donation to a PAC sponsored by one of the publicly traded companies in the Compustat North America database (Compustat North America 2017), and (2) each has donated exclusively to candidates from one of the two major parties.",
+              "locator": "PDF p. 9; printed p. 800; Study 2, ‘Sampling Method and Respondent Characteristics,’ first sampling-frame paragraph (including footnote call 17).",
+              "purpose": "Supports Compustat-frame eligibility criteria and respondent count."
+            },
+            {
+              "source_id": "article",
+              "quote": "Additionally, for a different study, I also recruited 1,347 respondents out of 16,391 individual donors (response rate 8.22%) in what I call the other sampling frame. These are randomly selected individual donors who also give exclusively to candidates from one of the two major parties, though not all of them have experiences with corporate or other access-oriented PACs.",
+              "locator": "PDF p. 9; printed p. 800; Study 2, ‘Sampling Method and Respondent Characteristics,’ second sampling-frame paragraph.",
+              "purpose": "Supports other-frame eligibility criteria and respondent count."
+            }
+          ]
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 1760,
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "For every respondent who consented to the survey, regardless of which sampling frame she belonged to, I randomly assigned a pair of donation solicitation letters.",
+              "locator": "PDF p. 11; printed p. 802; Study 2, ‘Experiment in Survey—Experimental Design.’",
+              "purpose": "Connects every consented respondent to random assignment."
+            },
+            {
+              "source_id": "S001",
+              "quote": "The number of observations are smaller than 1,760 because I do not include respondents who skipped the questions for this experiment (attrition will be addressed shortly).",
+              "locator": "PDF p. 59; printed p. 59; §A.3.4, immediately before Table A.17.",
+              "purpose": "Explicitly identifies the 1,760-respondent experiment pool; the main article states every consented respondent was randomized."
+            },
+            {
+              "source_id": "S001",
+              "quote": "To clarify, my survey was constructed in Qualtrics such that treatment conditions were randomly assigned to respondents at the beginning of the survey (i.e., as hidden embedded values), but respondents do not observe their assignment (i.e., two PAC solicitation letters) until they reached the experimental section of the survey. While treatment conditions were assigned to these “dropouts”, I could verify in Qualtrics that they never saw the screening page before the experiment, so attrition of these dropouts could not have been affected by their assigned letters.",
+              "locator": "PDF p. 61; printed p. 61; §A.3.5, first paragraph.",
+              "purpose": "Confirms that early dropouts nevertheless received randomized hidden assignments; seeing the letters is assessed separately at allocation."
+            },
+            {
+              "source_id": "article",
+              "quote": "Hence, there are in total six possible treatments: (2, 5), (2, 8), (5, 2), (5, 8), (8, 2), and (8, 5).",
+              "locator": "PDF p. 11; printed p. 802; Study 2, ‘Experiment in Survey—Experimental Design.’",
+              "purpose": "Enumerates the six randomized arms."
+            }
+          ]
+        },
+        {
+          "block_id": "allocation_arm_1",
+          "type": "allocation",
+          "arm": "(2, 5)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (2, 5), neither the number allocated nor the number who received/saw the assigned two-letter sequence is reported. Reviewed article PDF pp. 9–12 (printed 800–803), especially Experimental Design and Tables 5–8; S001 PDF pp. 52–54 and 59–65 (printed 52–54 and 59–65), especially §§A.3.2.3, A.3.4–A.3.5 and Tables A.17–A.23."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (2, 5), neither the number allocated nor the number who received/saw the assigned two-letter sequence is reported. Reviewed article PDF pp. 9–12 (printed 800–803), especially Experimental Design and Tables 5–8; S001 PDF pp. 52–54 and 59–65 (printed 52–54 and 59–65), especially §§A.3.2.3, A.3.4–A.3.5 and Tables A.17–A.23."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Recall that every respondent was randomly assigned to one of the six treatments, defined in terms of the number of Republican candidates in each of the two letters that a respondent received in sequence: (2, 5), (2, 8), (5, 2), (5, 8), (8, 2), (8, 5).",
+              "locator": "PDF p. 61; printed p. 61; §A.3.5, second paragraph.",
+              "purpose": "Confirms arm identities, but gives no arm-specific allocation or receipt counts."
+            }
+          ]
+        },
+        {
+          "block_id": "follow_up_arm_1",
+          "type": "follow_up",
+          "arm": "(2, 5)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (2, 5), the number lost before the primary outcome (willingness-to-donate response after the assigned letters) is not reported, and no arm-specific reasons are reported. Reviewed article PDF pp. 11–12 (printed 802–803) and S001 PDF pp. 59–65 (printed 59–65), including Tables A.17–A.23."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific loss count or arm-specific reasons are reported; reasons would be required if a positive arm-specific loss count were established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Since not every respondent answered the questions in the experiment, I verify in this section that attrition does not depend on treatment assignment.",
+              "locator": "PDF p. 60; printed p. 60; §A.3.5 opening sentence.",
+              "purpose": "Confirms that attrition occurred, but supplies no arm-specific loss count or reason."
+            },
+            {
+              "source_id": "S001",
+              "quote": "Observations 1,623",
+              "locator": "PDF p. 63; printed p. 63; Table A.21, row ‘Observations,’ column ‘Indicator for Attrition for Letter 2.’",
+              "purpose": "Aggregate attrition-model observation count only; not an arm-specific count."
+            }
+          ]
+        },
+        {
+          "block_id": "analysis_arm_1",
+          "type": "analysis",
+          "arm": "(2, 5)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (2, 5), neither the number of participants analyzed for the primary outcome nor the number excluded is reported. Consequently the conditional reason-for-exclusion field cannot be evaluated arm by arm. Reviewed article PDF p. 12 (printed 803), Tables 5–8, and S001 PDF pp. 59–60 and 66–73 (printed 59–60 and 66–73), Tables A.17–A.19 and A.24–A.35."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (2, 5), neither the number of participants analyzed for the primary outcome nor the number excluded is reported. Consequently the conditional reason-for-exclusion field cannot be evaluated arm by arm. Reviewed article PDF p. 12 (printed 803), Tables 5–8, and S001 PDF pp. 59–60 and 66–73 (printed 59–60 and 66–73), Tables A.17–A.19 and A.24–A.35."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific exclusion count or arm-specific reasons are reported; reasons would be required if a positive arm-specific exclusion count were established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Sample known PAC donors other donors\nObservations 1,136 1,834",
+              "locator": "PDF p. 12; printed p. 803; Table 5, rows ‘Sample’ and ‘Observations,’ columns (1) and (2). The same entries appear in Tables 6–8.",
+              "purpose": "Aggregate respondent-letter analysis observations by donor subgroup, not by randomized arm."
+            },
+            {
+              "source_id": "S001",
+              "quote": "Amounti1 1,487 277.642 838.559 0 5,000\nAmounti2 1,483 279.055 837.385 0 5,000",
+              "locator": "PDF p. 59; printed p. 59; Table A.17, rows Amounti1 and Amounti2; columns N, Mean, St. Dev., Min, Max.",
+              "purpose": "Aggregate outcome availability only; no arm-specific analyzed or excluded counts."
+            }
+          ]
+        },
+        {
+          "block_id": "allocation_arm_2",
+          "type": "allocation",
+          "arm": "(2, 8)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (2, 8), neither the number allocated nor the number who received/saw the assigned two-letter sequence is reported. Reviewed article PDF pp. 9–12 (printed 800–803), especially Experimental Design and Tables 5–8; S001 PDF pp. 52–54 and 59–65 (printed 52–54 and 59–65), especially §§A.3.2.3, A.3.4–A.3.5 and Tables A.17–A.23."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (2, 8), neither the number allocated nor the number who received/saw the assigned two-letter sequence is reported. Reviewed article PDF pp. 9–12 (printed 800–803), especially Experimental Design and Tables 5–8; S001 PDF pp. 52–54 and 59–65 (printed 52–54 and 59–65), especially §§A.3.2.3, A.3.4–A.3.5 and Tables A.17–A.23."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Recall that every respondent was randomly assigned to one of the six treatments, defined in terms of the number of Republican candidates in each of the two letters that a respondent received in sequence: (2, 5), (2, 8), (5, 2), (5, 8), (8, 2), (8, 5).",
+              "locator": "PDF p. 61; printed p. 61; §A.3.5, second paragraph.",
+              "purpose": "Confirms arm identities, but gives no arm-specific allocation or receipt counts."
+            }
+          ]
+        },
+        {
+          "block_id": "follow_up_arm_2",
+          "type": "follow_up",
+          "arm": "(2, 8)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (2, 8), the number lost before the primary outcome (willingness-to-donate response after the assigned letters) is not reported, and no arm-specific reasons are reported. Reviewed article PDF pp. 11–12 (printed 802–803) and S001 PDF pp. 59–65 (printed 59–65), including Tables A.17–A.23."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific loss count or arm-specific reasons are reported; reasons would be required if a positive arm-specific loss count were established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Since not every respondent answered the questions in the experiment, I verify in this section that attrition does not depend on treatment assignment.",
+              "locator": "PDF p. 60; printed p. 60; §A.3.5 opening sentence.",
+              "purpose": "Confirms that attrition occurred, but supplies no arm-specific loss count or reason."
+            },
+            {
+              "source_id": "S001",
+              "quote": "Observations 1,623",
+              "locator": "PDF p. 63; printed p. 63; Table A.21, row ‘Observations,’ column ‘Indicator for Attrition for Letter 2.’",
+              "purpose": "Aggregate attrition-model observation count only; not an arm-specific count."
+            }
+          ]
+        },
+        {
+          "block_id": "analysis_arm_2",
+          "type": "analysis",
+          "arm": "(2, 8)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (2, 8), neither the number of participants analyzed for the primary outcome nor the number excluded is reported. Consequently the conditional reason-for-exclusion field cannot be evaluated arm by arm. Reviewed article PDF p. 12 (printed 803), Tables 5–8, and S001 PDF pp. 59–60 and 66–73 (printed 59–60 and 66–73), Tables A.17–A.19 and A.24–A.35."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (2, 8), neither the number of participants analyzed for the primary outcome nor the number excluded is reported. Consequently the conditional reason-for-exclusion field cannot be evaluated arm by arm. Reviewed article PDF p. 12 (printed 803), Tables 5–8, and S001 PDF pp. 59–60 and 66–73 (printed 59–60 and 66–73), Tables A.17–A.19 and A.24–A.35."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific exclusion count or arm-specific reasons are reported; reasons would be required if a positive arm-specific exclusion count were established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Sample known PAC donors other donors\nObservations 1,136 1,834",
+              "locator": "PDF p. 12; printed p. 803; Table 5, rows ‘Sample’ and ‘Observations,’ columns (1) and (2). The same entries appear in Tables 6–8.",
+              "purpose": "Aggregate respondent-letter analysis observations by donor subgroup, not by randomized arm."
+            },
+            {
+              "source_id": "S001",
+              "quote": "Amounti1 1,487 277.642 838.559 0 5,000\nAmounti2 1,483 279.055 837.385 0 5,000",
+              "locator": "PDF p. 59; printed p. 59; Table A.17, rows Amounti1 and Amounti2; columns N, Mean, St. Dev., Min, Max.",
+              "purpose": "Aggregate outcome availability only; no arm-specific analyzed or excluded counts."
+            }
+          ]
+        },
+        {
+          "block_id": "allocation_arm_3",
+          "type": "allocation",
+          "arm": "(5, 2)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (5, 2), neither the number allocated nor the number who received/saw the assigned two-letter sequence is reported. Reviewed article PDF pp. 9–12 (printed 800–803), especially Experimental Design and Tables 5–8; S001 PDF pp. 52–54 and 59–65 (printed 52–54 and 59–65), especially §§A.3.2.3, A.3.4–A.3.5 and Tables A.17–A.23."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (5, 2), neither the number allocated nor the number who received/saw the assigned two-letter sequence is reported. Reviewed article PDF pp. 9–12 (printed 800–803), especially Experimental Design and Tables 5–8; S001 PDF pp. 52–54 and 59–65 (printed 52–54 and 59–65), especially §§A.3.2.3, A.3.4–A.3.5 and Tables A.17–A.23."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Recall that every respondent was randomly assigned to one of the six treatments, defined in terms of the number of Republican candidates in each of the two letters that a respondent received in sequence: (2, 5), (2, 8), (5, 2), (5, 8), (8, 2), (8, 5).",
+              "locator": "PDF p. 61; printed p. 61; §A.3.5, second paragraph.",
+              "purpose": "Confirms arm identities, but gives no arm-specific allocation or receipt counts."
+            }
+          ]
+        },
+        {
+          "block_id": "follow_up_arm_3",
+          "type": "follow_up",
+          "arm": "(5, 2)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (5, 2), the number lost before the primary outcome (willingness-to-donate response after the assigned letters) is not reported, and no arm-specific reasons are reported. Reviewed article PDF pp. 11–12 (printed 802–803) and S001 PDF pp. 59–65 (printed 59–65), including Tables A.17–A.23."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific loss count or arm-specific reasons are reported; reasons would be required if a positive arm-specific loss count were established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Since not every respondent answered the questions in the experiment, I verify in this section that attrition does not depend on treatment assignment.",
+              "locator": "PDF p. 60; printed p. 60; §A.3.5 opening sentence.",
+              "purpose": "Confirms that attrition occurred, but supplies no arm-specific loss count or reason."
+            },
+            {
+              "source_id": "S001",
+              "quote": "Observations 1,623",
+              "locator": "PDF p. 63; printed p. 63; Table A.21, row ‘Observations,’ column ‘Indicator for Attrition for Letter 2.’",
+              "purpose": "Aggregate attrition-model observation count only; not an arm-specific count."
+            }
+          ]
+        },
+        {
+          "block_id": "analysis_arm_3",
+          "type": "analysis",
+          "arm": "(5, 2)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (5, 2), neither the number of participants analyzed for the primary outcome nor the number excluded is reported. Consequently the conditional reason-for-exclusion field cannot be evaluated arm by arm. Reviewed article PDF p. 12 (printed 803), Tables 5–8, and S001 PDF pp. 59–60 and 66–73 (printed 59–60 and 66–73), Tables A.17–A.19 and A.24–A.35."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (5, 2), neither the number of participants analyzed for the primary outcome nor the number excluded is reported. Consequently the conditional reason-for-exclusion field cannot be evaluated arm by arm. Reviewed article PDF p. 12 (printed 803), Tables 5–8, and S001 PDF pp. 59–60 and 66–73 (printed 59–60 and 66–73), Tables A.17–A.19 and A.24–A.35."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific exclusion count or arm-specific reasons are reported; reasons would be required if a positive arm-specific exclusion count were established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Sample known PAC donors other donors\nObservations 1,136 1,834",
+              "locator": "PDF p. 12; printed p. 803; Table 5, rows ‘Sample’ and ‘Observations,’ columns (1) and (2). The same entries appear in Tables 6–8.",
+              "purpose": "Aggregate respondent-letter analysis observations by donor subgroup, not by randomized arm."
+            },
+            {
+              "source_id": "S001",
+              "quote": "Amounti1 1,487 277.642 838.559 0 5,000\nAmounti2 1,483 279.055 837.385 0 5,000",
+              "locator": "PDF p. 59; printed p. 59; Table A.17, rows Amounti1 and Amounti2; columns N, Mean, St. Dev., Min, Max.",
+              "purpose": "Aggregate outcome availability only; no arm-specific analyzed or excluded counts."
+            }
+          ]
+        },
+        {
+          "block_id": "allocation_arm_4",
+          "type": "allocation",
+          "arm": "(5, 8)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (5, 8), neither the number allocated nor the number who received/saw the assigned two-letter sequence is reported. Reviewed article PDF pp. 9–12 (printed 800–803), especially Experimental Design and Tables 5–8; S001 PDF pp. 52–54 and 59–65 (printed 52–54 and 59–65), especially §§A.3.2.3, A.3.4–A.3.5 and Tables A.17–A.23."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (5, 8), neither the number allocated nor the number who received/saw the assigned two-letter sequence is reported. Reviewed article PDF pp. 9–12 (printed 800–803), especially Experimental Design and Tables 5–8; S001 PDF pp. 52–54 and 59–65 (printed 52–54 and 59–65), especially §§A.3.2.3, A.3.4–A.3.5 and Tables A.17–A.23."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Recall that every respondent was randomly assigned to one of the six treatments, defined in terms of the number of Republican candidates in each of the two letters that a respondent received in sequence: (2, 5), (2, 8), (5, 2), (5, 8), (8, 2), (8, 5).",
+              "locator": "PDF p. 61; printed p. 61; §A.3.5, second paragraph.",
+              "purpose": "Confirms arm identities, but gives no arm-specific allocation or receipt counts."
+            }
+          ]
+        },
+        {
+          "block_id": "follow_up_arm_4",
+          "type": "follow_up",
+          "arm": "(5, 8)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (5, 8), the number lost before the primary outcome (willingness-to-donate response after the assigned letters) is not reported, and no arm-specific reasons are reported. Reviewed article PDF pp. 11–12 (printed 802–803) and S001 PDF pp. 59–65 (printed 59–65), including Tables A.17–A.23."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific loss count or arm-specific reasons are reported; reasons would be required if a positive arm-specific loss count were established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Since not every respondent answered the questions in the experiment, I verify in this section that attrition does not depend on treatment assignment.",
+              "locator": "PDF p. 60; printed p. 60; §A.3.5 opening sentence.",
+              "purpose": "Confirms that attrition occurred, but supplies no arm-specific loss count or reason."
+            },
+            {
+              "source_id": "S001",
+              "quote": "Observations 1,623",
+              "locator": "PDF p. 63; printed p. 63; Table A.21, row ‘Observations,’ column ‘Indicator for Attrition for Letter 2.’",
+              "purpose": "Aggregate attrition-model observation count only; not an arm-specific count."
+            }
+          ]
+        },
+        {
+          "block_id": "analysis_arm_4",
+          "type": "analysis",
+          "arm": "(5, 8)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (5, 8), neither the number of participants analyzed for the primary outcome nor the number excluded is reported. Consequently the conditional reason-for-exclusion field cannot be evaluated arm by arm. Reviewed article PDF p. 12 (printed 803), Tables 5–8, and S001 PDF pp. 59–60 and 66–73 (printed 59–60 and 66–73), Tables A.17–A.19 and A.24–A.35."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (5, 8), neither the number of participants analyzed for the primary outcome nor the number excluded is reported. Consequently the conditional reason-for-exclusion field cannot be evaluated arm by arm. Reviewed article PDF p. 12 (printed 803), Tables 5–8, and S001 PDF pp. 59–60 and 66–73 (printed 59–60 and 66–73), Tables A.17–A.19 and A.24–A.35."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific exclusion count or arm-specific reasons are reported; reasons would be required if a positive arm-specific exclusion count were established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Sample known PAC donors other donors\nObservations 1,136 1,834",
+              "locator": "PDF p. 12; printed p. 803; Table 5, rows ‘Sample’ and ‘Observations,’ columns (1) and (2). The same entries appear in Tables 6–8.",
+              "purpose": "Aggregate respondent-letter analysis observations by donor subgroup, not by randomized arm."
+            },
+            {
+              "source_id": "S001",
+              "quote": "Amounti1 1,487 277.642 838.559 0 5,000\nAmounti2 1,483 279.055 837.385 0 5,000",
+              "locator": "PDF p. 59; printed p. 59; Table A.17, rows Amounti1 and Amounti2; columns N, Mean, St. Dev., Min, Max.",
+              "purpose": "Aggregate outcome availability only; no arm-specific analyzed or excluded counts."
+            }
+          ]
+        },
+        {
+          "block_id": "allocation_arm_5",
+          "type": "allocation",
+          "arm": "(8, 2)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (8, 2), neither the number allocated nor the number who received/saw the assigned two-letter sequence is reported. Reviewed article PDF pp. 9–12 (printed 800–803), especially Experimental Design and Tables 5–8; S001 PDF pp. 52–54 and 59–65 (printed 52–54 and 59–65), especially §§A.3.2.3, A.3.4–A.3.5 and Tables A.17–A.23."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (8, 2), neither the number allocated nor the number who received/saw the assigned two-letter sequence is reported. Reviewed article PDF pp. 9–12 (printed 800–803), especially Experimental Design and Tables 5–8; S001 PDF pp. 52–54 and 59–65 (printed 52–54 and 59–65), especially §§A.3.2.3, A.3.4–A.3.5 and Tables A.17–A.23."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Recall that every respondent was randomly assigned to one of the six treatments, defined in terms of the number of Republican candidates in each of the two letters that a respondent received in sequence: (2, 5), (2, 8), (5, 2), (5, 8), (8, 2), (8, 5).",
+              "locator": "PDF p. 61; printed p. 61; §A.3.5, second paragraph.",
+              "purpose": "Confirms arm identities, but gives no arm-specific allocation or receipt counts."
+            }
+          ]
+        },
+        {
+          "block_id": "follow_up_arm_5",
+          "type": "follow_up",
+          "arm": "(8, 2)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (8, 2), the number lost before the primary outcome (willingness-to-donate response after the assigned letters) is not reported, and no arm-specific reasons are reported. Reviewed article PDF pp. 11–12 (printed 802–803) and S001 PDF pp. 59–65 (printed 59–65), including Tables A.17–A.23."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific loss count or arm-specific reasons are reported; reasons would be required if a positive arm-specific loss count were established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Since not every respondent answered the questions in the experiment, I verify in this section that attrition does not depend on treatment assignment.",
+              "locator": "PDF p. 60; printed p. 60; §A.3.5 opening sentence.",
+              "purpose": "Confirms that attrition occurred, but supplies no arm-specific loss count or reason."
+            },
+            {
+              "source_id": "S001",
+              "quote": "Observations 1,623",
+              "locator": "PDF p. 63; printed p. 63; Table A.21, row ‘Observations,’ column ‘Indicator for Attrition for Letter 2.’",
+              "purpose": "Aggregate attrition-model observation count only; not an arm-specific count."
+            }
+          ]
+        },
+        {
+          "block_id": "analysis_arm_5",
+          "type": "analysis",
+          "arm": "(8, 2)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (8, 2), neither the number of participants analyzed for the primary outcome nor the number excluded is reported. Consequently the conditional reason-for-exclusion field cannot be evaluated arm by arm. Reviewed article PDF p. 12 (printed 803), Tables 5–8, and S001 PDF pp. 59–60 and 66–73 (printed 59–60 and 66–73), Tables A.17–A.19 and A.24–A.35."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (8, 2), neither the number of participants analyzed for the primary outcome nor the number excluded is reported. Consequently the conditional reason-for-exclusion field cannot be evaluated arm by arm. Reviewed article PDF p. 12 (printed 803), Tables 5–8, and S001 PDF pp. 59–60 and 66–73 (printed 59–60 and 66–73), Tables A.17–A.19 and A.24–A.35."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific exclusion count or arm-specific reasons are reported; reasons would be required if a positive arm-specific exclusion count were established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Sample known PAC donors other donors\nObservations 1,136 1,834",
+              "locator": "PDF p. 12; printed p. 803; Table 5, rows ‘Sample’ and ‘Observations,’ columns (1) and (2). The same entries appear in Tables 6–8.",
+              "purpose": "Aggregate respondent-letter analysis observations by donor subgroup, not by randomized arm."
+            },
+            {
+              "source_id": "S001",
+              "quote": "Amounti1 1,487 277.642 838.559 0 5,000\nAmounti2 1,483 279.055 837.385 0 5,000",
+              "locator": "PDF p. 59; printed p. 59; Table A.17, rows Amounti1 and Amounti2; columns N, Mean, St. Dev., Min, Max.",
+              "purpose": "Aggregate outcome availability only; no arm-specific analyzed or excluded counts."
+            }
+          ]
+        },
+        {
+          "block_id": "allocation_arm_6",
+          "type": "allocation",
+          "arm": "(8, 5)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (8, 5), neither the number allocated nor the number who received/saw the assigned two-letter sequence is reported. Reviewed article PDF pp. 9–12 (printed 800–803), especially Experimental Design and Tables 5–8; S001 PDF pp. 52–54 and 59–65 (printed 52–54 and 59–65), especially §§A.3.2.3, A.3.4–A.3.5 and Tables A.17–A.23."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (8, 5), neither the number allocated nor the number who received/saw the assigned two-letter sequence is reported. Reviewed article PDF pp. 9–12 (printed 800–803), especially Experimental Design and Tables 5–8; S001 PDF pp. 52–54 and 59–65 (printed 52–54 and 59–65), especially §§A.3.2.3, A.3.4–A.3.5 and Tables A.17–A.23."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Recall that every respondent was randomly assigned to one of the six treatments, defined in terms of the number of Republican candidates in each of the two letters that a respondent received in sequence: (2, 5), (2, 8), (5, 2), (5, 8), (8, 2), (8, 5).",
+              "locator": "PDF p. 61; printed p. 61; §A.3.5, second paragraph.",
+              "purpose": "Confirms arm identities, but gives no arm-specific allocation or receipt counts."
+            }
+          ]
+        },
+        {
+          "block_id": "follow_up_arm_6",
+          "type": "follow_up",
+          "arm": "(8, 5)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (8, 5), the number lost before the primary outcome (willingness-to-donate response after the assigned letters) is not reported, and no arm-specific reasons are reported. Reviewed article PDF pp. 11–12 (printed 802–803) and S001 PDF pp. 59–65 (printed 59–65), including Tables A.17–A.23."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific loss count or arm-specific reasons are reported; reasons would be required if a positive arm-specific loss count were established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Since not every respondent answered the questions in the experiment, I verify in this section that attrition does not depend on treatment assignment.",
+              "locator": "PDF p. 60; printed p. 60; §A.3.5 opening sentence.",
+              "purpose": "Confirms that attrition occurred, but supplies no arm-specific loss count or reason."
+            },
+            {
+              "source_id": "S001",
+              "quote": "Observations 1,623",
+              "locator": "PDF p. 63; printed p. 63; Table A.21, row ‘Observations,’ column ‘Indicator for Attrition for Letter 2.’",
+              "purpose": "Aggregate attrition-model observation count only; not an arm-specific count."
+            }
+          ]
+        },
+        {
+          "block_id": "analysis_arm_6",
+          "type": "analysis",
+          "arm": "(8, 5)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (8, 5), neither the number of participants analyzed for the primary outcome nor the number excluded is reported. Consequently the conditional reason-for-exclusion field cannot be evaluated arm by arm. Reviewed article PDF p. 12 (printed 803), Tables 5–8, and S001 PDF pp. 59–60 and 66–73 (printed 59–60 and 66–73), Tables A.17–A.19 and A.24–A.35."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "For arm (8, 5), neither the number of participants analyzed for the primary outcome nor the number excluded is reported. Consequently the conditional reason-for-exclusion field cannot be evaluated arm by arm. Reviewed article PDF p. 12 (printed 803), Tables 5–8, and S001 PDF pp. 59–60 and 66–73 (printed 59–60 and 66–73), Tables A.17–A.19 and A.24–A.35."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific exclusion count or arm-specific reasons are reported; reasons would be required if a positive arm-specific exclusion count were established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Sample known PAC donors other donors\nObservations 1,136 1,834",
+              "locator": "PDF p. 12; printed p. 803; Table 5, rows ‘Sample’ and ‘Observations,’ columns (1) and (2). The same entries appear in Tables 6–8.",
+              "purpose": "Aggregate respondent-letter analysis observations by donor subgroup, not by randomized arm."
+            },
+            {
+              "source_id": "S001",
+              "quote": "Amounti1 1,487 277.642 838.559 0 5,000\nAmounti2 1,483 279.055 837.385 0 5,000",
+              "locator": "PDF p. 59; printed p. 59; Table A.17, rows Amounti1 and Amounti2; columns N, Mean, St. Dev., Min, Max.",
+              "purpose": "Aggregate outcome availability only; no arm-specific analyzed or excluded counts."
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 2,
+        "denominator": 20,
+        "percentage": 10.0,
+        "missing_fields": [
+          "(2, 5): number allocated",
+          "(2, 5): number who received/saw the allocated letter sequence",
+          "(2, 5): number lost to follow-up for the primary outcome",
+          "(2, 5): number analyzed for the primary outcome",
+          "(2, 5): number excluded from analysis",
+          "(2, 8): number allocated",
+          "(2, 8): number who received/saw the allocated letter sequence",
+          "(2, 8): number lost to follow-up for the primary outcome",
+          "(2, 8): number analyzed for the primary outcome",
+          "(2, 8): number excluded from analysis",
+          "(5, 2): number allocated",
+          "(5, 2): number who received/saw the allocated letter sequence",
+          "(5, 2): number lost to follow-up for the primary outcome",
+          "(5, 2): number analyzed for the primary outcome",
+          "(5, 2): number excluded from analysis",
+          "(5, 8): number allocated",
+          "(5, 8): number who received/saw the allocated letter sequence",
+          "(5, 8): number lost to follow-up for the primary outcome",
+          "(5, 8): number analyzed for the primary outcome",
+          "(5, 8): number excluded from analysis",
+          "(8, 2): number allocated",
+          "(8, 2): number who received/saw the allocated letter sequence",
+          "(8, 2): number lost to follow-up for the primary outcome",
+          "(8, 2): number analyzed for the primary outcome",
+          "(8, 2): number excluded from analysis",
+          "(8, 5): number allocated",
+          "(8, 5): number who received/saw the allocated letter sequence",
+          "(8, 5): number lost to follow-up for the primary outcome",
+          "(8, 5): number analyzed for the primary outcome",
+          "(8, 5): number excluded from analysis"
+        ]
+      }
+    }
+  ]
+}</script>
+<script>(function(){const b=document.getElementById('download-json');b.addEventListener('click',function(){const t=document.getElementById('report-data').textContent;const u=URL.createObjectURL(new Blob([t],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='P121.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);});})();</script>
+</div></body></html>

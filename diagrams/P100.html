@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>P100 Participant-Flow Review</title>
+  <style>
+:root { --ink:#17252d; --muted:#536773; --blue:#1b4d66; --pale:#eaf3f7; --line:#c6d5dc; --warn:#8a5700; --warn-bg:#fff4d6; --ok:#14653a; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:#f4f7f8; font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+a { color:#0b5f86; }
+.shell { max-width:1280px; margin:auto; background:#fff; min-height:100vh; box-shadow:0 0 30px #17313e18; }
+header { padding:2.4rem clamp(1rem,4vw,3.5rem) 1.5rem; background:linear-gradient(120deg,#123e54,#1d6077); color:#fff; }
+.kicker { text-transform:uppercase; letter-spacing:.12em; font-size:.78rem; opacity:.85; }
+h1 { max-width:1000px; margin:.45rem 0 .6rem; line-height:1.15; font-size:clamp(1.8rem,4vw,3rem); }
+.subtitle { margin:0; font-size:1.05rem; opacity:.92; }
+.notice { margin:1.3rem 0 0; padding:.8rem 1rem; border:2px solid #ffda66; background:#3a2e08aa; font-weight:800; border-radius:8px; }
+nav { position:sticky; top:0; z-index:5; display:flex; gap:.5rem; flex-wrap:wrap; padding:.75rem clamp(1rem,4vw,3.5rem); background:#fff; border-bottom:1px solid var(--line); }
+nav a { padding:.4rem .65rem; text-decoration:none; border-radius:5px; font-weight:650; }
+nav a:hover, nav a:focus { background:var(--pale); }
+main { padding:1.2rem clamp(1rem,4vw,3.5rem) 3rem; }
+section { scroll-margin-top:5rem; }
+.scope { border-left:5px solid var(--blue); padding:.2rem 1rem; margin:1rem 0 2rem; background:#f4f9fb; }
+h2 { margin-top:2.2rem; line-height:1.2; color:#173f53; }
+h3 { margin-top:1.8rem; }
+.summary-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:1rem; margin:1.2rem 0; }
+.card { border:1px solid var(--line); border-radius:10px; padding:1rem; background:#fff; }
+.metric { font-size:1.55rem; font-weight:800; color:var(--ok); }
+.diagram-wrap { overflow:auto; border:1px solid var(--line); border-radius:12px; background:#f8fbfc; padding:.6rem; }
+.flow-svg { display:block; width:100%; min-width:760px; height:auto; }
+.connectors path { fill:none; stroke:#27495a; stroke-width:3; marker-end:url(#arrow); }
+.connectors .optional-line { stroke:#a56a00; stroke-dasharray:7 6; }
+.nodes a:hover rect, .nodes a:focus rect { stroke:#cf5d16; stroke-width:4; }
+.node-title { font-weight:800; font-size:16px; fill:#173f53; }
+.node-text { font-size:14px; fill:#263b46; }
+.repro { margin-top:.8rem; }
+.repro summary { cursor:pointer; font-weight:700; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:1rem; border-radius:8px; background:#122c39; color:#eef8fc; font-size:.84rem; }
+.table-scroll { overflow-x:auto; border:1px solid var(--line); border-radius:10px; }
+table { border-collapse:collapse; width:100%; min-width:900px; }
+th, td { border-bottom:1px solid var(--line); vertical-align:top; text-align:left; padding:.85rem; }
+thead th { background:#173f53; color:#fff; position:sticky; top:3.7rem; z-index:2; }
+tbody th { width:18%; background:#f4f8fa; }
+tbody td:nth-child(2) { width:27%; }
+tr:target { outline:4px solid #e8a522; outline-offset:-4px; }
+.arm { font-weight:500; color:var(--muted); }
+.status { display:inline-block; margin-top:.35rem; padding:.16rem .48rem; border-radius:999px; font-size:.78rem; font-weight:800; }
+.status.complete { color:#07552d; background:#dff5e8; }
+.status.missing { color:#842a18; background:#ffe5df; }
+.status.optional, .optional-badge { color:#704700; background:#ffedbd; }
+.optional-badge { display:inline-block; border-radius:4px; padding:.08rem .35rem; margin-top:.2rem; font-size:.75rem; }
+.field { margin-bottom:.45rem; }
+.field-name { font-weight:750; text-transform:capitalize; }
+.missing-detail { color:#6f2718; font-size:.9rem; margin:.15rem 0 .45rem; }
+.calc { margin-top:.8rem; padding:.65rem; background:#edf5f8; border-radius:6px; font-size:.9rem; }
+blockquote { margin:0 0 .75rem; padding:.65rem .8rem; border-left:3px solid #72a4b9; background:#f7fafb; }
+cite { display:block; margin-top:.35rem; color:var(--muted); font-size:.85rem; font-style:normal; }
+.back { display:inline-block; margin-top:.55rem; font-size:.78rem; font-weight:500; }
+.method-note { padding:1rem; border:1px solid #ead394; border-radius:8px; background:#fffaf0; }
+.download { display:inline-block; padding:.7rem 1rem; color:#fff; background:#176485; border-radius:7px; text-decoration:none; font-weight:750; }
+footer { padding:1.5rem clamp(1rem,4vw,3.5rem); color:var(--muted); background:#edf3f5; }
+@media (max-width:700px) { header { padding-top:1.5rem; } nav { position:static; } main { padding-top:.5rem; } .diagram-wrap { margin-inline:-.4rem; } th,td { padding:.65rem; } }
+@media print { body,.shell { background:#fff; box-shadow:none; } nav,.download,.back { display:none!important; } header { background:#fff; color:#000; padding:0 0 1rem; } .notice { color:#000; background:#fff4d6; } main { padding:0; } .diagram-wrap { border:0; overflow:visible; } .flow-svg { min-width:0; } .table-scroll { overflow:visible; border:0; } table { min-width:0; font-size:9pt; } thead th { position:static; } tr { break-inside:avoid; } section { break-before:page; } #overview { break-before:auto; } details { display:block; } details pre { display:block; color:#000; background:#f2f2f2; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="shell">
+  <header>
+    <div class="kicker">Independent experimental-reporting review · Paper P100</div>
+    <h1>Can Employment Reduce Lawlessness and Rebellion? A Field Experiment with High-Risk Men in a Fragile State</h1>
+    <p class="subtitle">Participant-flow reconstruction from the supplied publication package</p>
+    <div class="notice" role="alert">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION</div>
+  </header>
+  <nav aria-label="Report navigation">
+    <a href="#overview">Overview</a>
+    <a href="#experiment-exp1">Experiment 1</a>
+    <a href="#diagram-exp1">Diagram</a>
+    <a href="#evidence-exp1">Evidence</a>
+    <a href="#data">JSON data</a>
+  </nav>
+  <main>
+    <section id="overview">
+      <h2>Scope and result</h2>
+      <div class="scope"><strong>Source scope.</strong> Restricted to the published main article (article.pdf) and supplied online appendix (supplements/S001.pdf) listed in sources.json. No preregistrations, registries, replication files, code, external references, web sources, prior reviews, or other project files were consulted.</div>
+      <p>One randomized experiment was identified. The main article’s Figure 1 reports site-specific flow; this review sums Bong and Sinoe within the article’s two randomized arm names. Derived totals are explicitly labeled as calculations and retain the source entries used.</p>
+      <div class="summary-grid">
+        <div class="card"><div class="metric">1 experiment</div><div>Two randomized arms</div></div>
+        <div class="card"><div class="metric">8 of 8 (100%)</div><div>Required blocks complete</div></div>
+        <div class="card"><div class="metric">1,123 → 1,025</div><div>Randomized → endline analysis set</div></div>
+      </div>
+      <h3>Reviewed documents</h3>
+      <ul>
+        <li><strong>article:</strong> article.pdf, PDF/printed pages 1–17. Original Figure 1 on page 5 was visually inspected.</li>
+        <li><strong>S001:</strong> supplements/S001.pdf, PDF pages 1–42 (printed pages i–xlii).</li>
+      </ul>
+    </section>
+
+    <section id="experiment-exp1">
+      <h2>Experiment 1: Randomized offer of the agricultural training, counseling, and capital-input program</h2>
+      <div class="summary-grid">
+        <div class="card"><strong>Arms</strong><br>program group; control group</div>
+        <div class="card"><strong>Completion</strong><br><span class="metric">8 of 8 required blocks complete (100%)</span></div>
+        <div class="card"><strong>Fields preventing full completion</strong><br>None. The optional exclusions branch is not scored; its overall total and some category counts are not reported.</div>
+      </div>
+      <p class="method-note"><strong>Analysis-set interpretation.</strong> The article does not designate a single outcome as ‘primary’; its main endline treatment-effect tables use n=1,025. This review therefore applies the participant flow to the documented endline analysis set consistently across the paper’s reported main outcomes. “Received” in the program arm is operationalized as attending at least one day, exactly as the publication reports compliance. For the control arm, 482 received the allocated control condition (no attendance); one participant attended at least one day.</p>
+
+      <h3 id="diagram-exp1">Participant-flow diagram</h3>
+      <p>Activate any block to jump to its evidence row. Counts are men unless otherwise labeled.</p>
+      <div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1200 750" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg">
+      <title id="flow-title">Participant flow for Experiment 1</title>
+      <desc id="flow-desc">Eligibility leads to 1,123 men randomized, then program and control allocation, follow-up, and analysis branches. Every block links to its evidence-table row.</desc>
+      <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#27495a"/></marker></defs>
+      <g class="connectors"><path d="M510 112 V165"/><path class="optional-line" d="M720 65 H760"/><path d="M510 227 V260 H230 V295"/><path d="M510 227 V260 H800 V285"/><path d="M230 377 V455"/><path d="M800 387 V455"/><path d="M230 537 V615"/><path d="M800 537 V615"/></g>
+      <g class="nodes"><a href="#evidence-exp1-eligibility" aria-label="Open evidence for Eligibility"><rect x="300" y="20" width="420" height="92" rx="10" fill="#ffffff" stroke="#1b4d66" stroke-width="2"/><text text-anchor="middle"><tspan x="510.0" y="45" class="node-title">Eligibility</tspan><tspan x="510.0" y="65" class="node-text">Interested adults (≥18); Liberian</tspan><tspan x="510.0" y="85" class="node-text">physically capable of agriculture; high-risk</tspan><tspan x="510.0" y="105" class="node-text">main experiment: nonranking men</tspan></text></a><a href="#evidence-exp1-exclusions" aria-label="Open evidence for Exclusions before randomization (optional)"><rect x="760" y="22" width="385" height="112" rx="10" fill="#fff8e7" stroke="#a56a00" stroke-width="2"/><text text-anchor="middle"><tspan x="952.5" y="47" class="node-title">Exclusions before randomization (optional)</tspan><tspan x="952.5" y="67" class="node-text">Overall total: Not reported</tspan><tspan x="952.5" y="87" class="node-text">176 declined; 183 women handled separately</tspan><tspan x="952.5" y="107" class="node-text">27 generals offered; 59 men dropped</tspan></text></a><a href="#evidence-exp1-randomized" aria-label="Open evidence for Randomized"><rect x="400" y="165" width="220" height="62" rx="10" fill="#ffffff" stroke="#1b4d66" stroke-width="2"/><text text-anchor="middle"><tspan x="510.0" y="190" class="node-title">Randomized</tspan><tspan x="510.0" y="210" class="node-text">1,123 men</tspan></text></a><a href="#evidence-exp1-allocation-program" aria-label="Open evidence for Program group — Allocation"><rect x="55" y="295" width="350" height="82" rx="10" fill="#ffffff" stroke="#1b4d66" stroke-width="2"/><text text-anchor="middle"><tspan x="230.0" y="320" class="node-title">Program group — Allocation</tspan><tspan x="230.0" y="340" class="node-text">Allocated: 640 men</tspan><tspan x="230.0" y="360" class="node-text">Attended ≥1 day: 464</tspan></text></a><a href="#evidence-exp1-allocation-control" aria-label="Open evidence for Control group — Allocation"><rect x="615" y="285" width="370" height="102" rx="10" fill="#ffffff" stroke="#1b4d66" stroke-width="2"/><text text-anchor="middle"><tspan x="800.0" y="310" class="node-title">Control group — Allocation</tspan><tspan x="800.0" y="330" class="node-text">Allocated: 483 men</tspan><tspan x="800.0" y="350" class="node-text">Control condition received: 482</tspan><tspan x="800.0" y="370" class="node-text">(1 attended ≥1 day)</tspan></text></a><a href="#evidence-exp1-followup-program" aria-label="Open evidence for Program group — Follow-up"><rect x="55" y="455" width="350" height="82" rx="10" fill="#ffffff" stroke="#1b4d66" stroke-width="2"/><text text-anchor="middle"><tspan x="230.0" y="480" class="node-title">Program group — Follow-up</tspan><tspan x="230.0" y="500" class="node-text">Lost: 54 men</tspan><tspan x="230.0" y="520" class="node-text">5 died; 49 not found</tspan></text></a><a href="#evidence-exp1-followup-control" aria-label="Open evidence for Control group — Follow-up"><rect x="615" y="455" width="370" height="82" rx="10" fill="#ffffff" stroke="#1b4d66" stroke-width="2"/><text text-anchor="middle"><tspan x="800.0" y="480" class="node-title">Control group — Follow-up</tspan><tspan x="800.0" y="500" class="node-text">Lost: 44 men</tspan><tspan x="800.0" y="520" class="node-text">3 died; 41 not found</tspan></text></a><a href="#evidence-exp1-analysis-program" aria-label="Open evidence for Program group — Analysis"><rect x="55" y="615" width="350" height="102" rx="10" fill="#ffffff" stroke="#1b4d66" stroke-width="2"/><text text-anchor="middle"><tspan x="230.0" y="640" class="node-title">Program group — Analysis</tspan><tspan x="230.0" y="660" class="node-text">Analyzed: 586 men</tspan><tspan x="230.0" y="680" class="node-text">Excluded: 54</tspan><tspan x="230.0" y="700" class="node-text">5 died; 49 not found</tspan></text></a><a href="#evidence-exp1-analysis-control" aria-label="Open evidence for Control group — Analysis"><rect x="615" y="615" width="370" height="102" rx="10" fill="#ffffff" stroke="#1b4d66" stroke-width="2"/><text text-anchor="middle"><tspan x="800.0" y="640" class="node-title">Control group — Analysis</tspan><tspan x="800.0" y="660" class="node-text">Analyzed: 439 men</tspan><tspan x="800.0" y="680" class="node-text">Excluded: 44</tspan><tspan x="800.0" y="700" class="node-text">3 died; 41 not found</tspan></text></a></g>
+    </svg></div>
+      <details class="repro"><summary>Mermaid source (reproducibility)</summary><pre>flowchart TD
+  E[&quot;Eligibility&lt;br/&gt;Interested adults ≥18; Liberian&lt;br/&gt;physically capable; high-risk&lt;br/&gt;main experiment: nonranking men&quot;]
+  X[&quot;Exclusions before randomization (optional)&lt;br/&gt;Overall total: Not reported&lt;br/&gt;176 declined; other exclusions reported&quot;]
+  R[&quot;Randomized&lt;br/&gt;1,123 men&quot;]
+  AP[&quot;Program group — Allocation&lt;br/&gt;Allocated: 640 men&lt;br/&gt;Attended ≥1 day: 464&quot;]
+  AC[&quot;Control group — Allocation&lt;br/&gt;Allocated: 483 men&lt;br/&gt;Control condition received: 482&lt;br/&gt;1 attended ≥1 day&quot;]
+  FP[&quot;Program group — Follow-up&lt;br/&gt;Lost: 54 men&lt;br/&gt;5 died; 49 not found&quot;]
+  FC[&quot;Control group — Follow-up&lt;br/&gt;Lost: 44 men&lt;br/&gt;3 died; 41 not found&quot;]
+  NP[&quot;Program group — Analysis&lt;br/&gt;Analyzed: 586 men&lt;br/&gt;Excluded: 54&lt;br/&gt;5 died; 49 not found&quot;]
+  NC[&quot;Control group — Analysis&lt;br/&gt;Analyzed: 439 men&lt;br/&gt;Excluded: 44&lt;br/&gt;3 died; 41 not found&quot;]
+  E --&gt; R
+  E -.-&gt; X
+  R --&gt; AP --&gt; FP --&gt; NP
+  R --&gt; AC --&gt; FC --&gt; NC
+  click E href &quot;#evidence-exp1-eligibility&quot;
+  click X href &quot;#evidence-exp1-exclusions&quot;
+  click R href &quot;#evidence-exp1-randomized&quot;
+  click AP href &quot;#evidence-exp1-allocation-program&quot;
+  click AC href &quot;#evidence-exp1-allocation-control&quot;
+  click FP href &quot;#evidence-exp1-followup-program&quot;
+  click FC href &quot;#evidence-exp1-followup-control&quot;
+  click NP href &quot;#evidence-exp1-analysis-program&quot;
+  click NC href &quot;#evidence-exp1-analysis-control&quot;
+</pre></details>
+
+      <h3 id="evidence-exp1">Block-level evidence</h3>
+      <p>Exact source wording appears in quotation marks. Aggregations across sites are shown separately as calculations.</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Displayed block</th><th>Fields and assessment</th><th>Direct evidence</th></tr></thead>
+          <tbody><tr id="evidence-exp1-eligibility"><th scope="row">Eligibility<div><span class="status complete">Complete</span></div><a class="back" href="#diagram-exp1">Back to diagram ↑</a></th><td><div class="field"><span class="field-name">eligibility criteria:</span> Interested adults (≥18), Liberian, physically capable of agriculture, and judged high-risk; the main experimental sample was restricted to nonranking men. Recruitment prioritized those least served by previous postwar programs.</div></td><td><blockquote>“From May to October 2009 AoAV advertised the program in community meetings, and screened and registered interested and eligible people.”<cite>article — PDF p. 4; printed p. 4; Recruitment</cite></blockquote><blockquote>“They excluded people deemed physically incapable of agriculture, and non-Liberians.”<cite>article — PDF p. 4; printed p. 4; Recruitment</cite></blockquote><blockquote>“Persons &lt;18, disabled, non Liberian, or ‘low risk’”<cite>article — PDF p. 5; printed p. 5; Figure 1, excluded-from-study-sample box</cite></blockquote><blockquote>“they apply to the subset of nonranking, high-risk men who have some minimum interest in a training intervention.”<cite>article — PDF p. 4; printed p. 4; paragraph before Randomization</cite></blockquote><blockquote>“Our experimental analysis excludes 27 high-ranking ‘generals’ who were automatically offered the program, as the UN considered it too risky to exclude them. We also exclude women who participated in the program, who were few in number and have very different characteristics and risks.”<cite>article — PDF p. 4; printed p. 4; Recruitment/sample paragraph</cite></blockquote></td></tr><tr id="evidence-exp1-exclusions"><th scope="row">Exclusions Before Randomization<br><span class="optional-badge">Optional; not scored</span><div><span class="status optional">Partly reported</span></div><a class="back" href="#diagram-exp1">Back to diagram ↑</a></th><td><div class="field"><span class="field-name">number excluded:</span> <span class="status missing">Not reported</span><div class="missing-detail">No overall pre-randomization exclusion total is reported; categories overlap stages and one category has no count. Reviewed: article PDF pp. 1–17, especially Recruitment/Randomization and Figure 1 on pp. 4–5; S001 PDF pp. 1–42, especially Tables A.1, B.1, and B.4.</div></div><div class="field"><span class="field-name">not meeting inclusion criteria:</span> <span class="status missing">Not reported</span><div class="missing-detail">The sources identify age &lt;18, disability/physical incapacity, non-Liberian status, and low risk, but do not report a count for these reasons. Reviewed: article PDF pp. 1–17, especially Recruitment and Figure 1 on pp. 4–5; S001 PDF pp. 1–42, especially baseline/attrition material on pp. 9–15.</div></div><div class="field"><span class="field-name">declining to participate:</span> 176</div><div class="field"><span class="field-name">other reasons:</span> 183 women handled separately; 27 generals automatically offered the program; 59 men in seven Sinoe blocks dropped from the study because those blocks were fully assigned to treatment.</div></td><td><blockquote>“176 men and women decline interest in program to surveyors”<cite>article — PDF p. 5; printed p. 5; Figure 1</cite></blockquote><blockquote>“Women: 151 in Bong and 32 in Sinoe blocked, randomized, and analyzed separately”<cite>article — PDF p. 5; printed p. 5; Figure 1</cite></blockquote><blockquote>“All 27 generals offered program (16 in Bong and 11 in Sinoe)”<cite>article — PDF p. 5; printed p. 5; Figure 1</cite></blockquote><blockquote>“In Sinoe, 59 men from seven blocks were dropped from the study because their block was fully assigned to treatment.”<cite>article — PDF p. 4; printed p. 4; footnote 14</cite></blockquote></td></tr><tr id="evidence-exp1-randomized"><th scope="row">Randomized<div><span class="status complete">Complete</span></div><a class="back" href="#diagram-exp1">Back to diagram ↑</a></th><td><div class="field"><span class="field-name">total randomized:</span> 1123</div></td><td><blockquote>“Of 1,123 men, 57% were assigned to treatment.”<cite>article — PDF p. 4; printed p. 4; Randomization</cite></blockquote><blockquote>“Study sample: 1123 men, 1025 (91.3%) with endline data”<cite>article — PDF p. 5; printed p. 5; Figure 1, bottom box</cite></blockquote></td></tr><tr id="evidence-exp1-allocation-program"><th scope="row">Allocation<br><span class="arm">program group</span><div><span class="status complete">Complete</span></div><a class="back" href="#diagram-exp1">Back to diagram ↑</a></th><td><div class="field"><span class="field-name">allocated:</span> 640</div><div class="field"><span class="field-name">received allocated intervention:</span> 464</div><div class="calc"><strong>Calculation:</strong> Allocated: 440 + 200 = 640. Received (operationalized by the article as attendance ≥1 day): 318 + 146 = 464.</div></td><td><blockquote>“440 men randomized to program group / 318 (72%) attend ≥ 1 day”<cite>article — PDF p. 5; printed p. 5; Figure 1, Bong program-group box</cite></blockquote><blockquote>“200 men randomized to program group / 146 (73%) attend ≥ 1 day”<cite>article — PDF p. 5; printed p. 5; Figure 1, Sinoe program-group box</cite></blockquote></td></tr><tr id="evidence-exp1-allocation-control"><th scope="row">Allocation<br><span class="arm">control group</span><div><span class="status complete">Complete</span></div><a class="back" href="#diagram-exp1">Back to diagram ↑</a></th><td><div class="field"><span class="field-name">allocated:</span> 483</div><div class="field"><span class="field-name">received allocated intervention:</span> 482</div><div class="calc"><strong>Calculation:</strong> Allocated: 379 + 104 = 483. Received allocated control condition (did not attend ≥1 day): 483 − (1 + 0) = 482; one control participant crossed over.</div></td><td><blockquote>“379 men randomized to control group / 1 attends ≥ 1 day”<cite>article — PDF p. 5; printed p. 5; Figure 1, Bong control-group box</cite></blockquote><blockquote>“104 men randomized to control / 0 attend ≥ 1 day”<cite>article — PDF p. 5; printed p. 5; Figure 1, Sinoe control box</cite></blockquote></td></tr><tr id="evidence-exp1-followup-program"><th scope="row">Follow Up<br><span class="arm">program group</span><div><span class="status complete">Complete</span></div><a class="back" href="#diagram-exp1">Back to diagram ↑</a></th><td><div class="field"><span class="field-name">lost to follow up primary outcome:</span> 54</div><div class="field"><span class="field-name">reasons:</span> 5 died; 49 not found</div><div class="calc"><strong>Calculation:</strong> Lost: (5 + 33) + (0 + 16) = 54; reasons aggregate to 5 deaths and 49 not found.</div></td><td><blockquote>“Endline survey finds 91.3% / • 5 died / • 33 not found”<cite>article — PDF p. 5; printed p. 5; Figure 1, Bong program follow-up box</cite></blockquote><blockquote>“Endline survey finds 92% / • 0 died / • 16 not found”<cite>article — PDF p. 5; printed p. 5; Figure 1, Sinoe program follow-up box</cite></blockquote></td></tr><tr id="evidence-exp1-followup-control"><th scope="row">Follow Up<br><span class="arm">control group</span><div><span class="status complete">Complete</span></div><a class="back" href="#diagram-exp1">Back to diagram ↑</a></th><td><div class="field"><span class="field-name">lost to follow up primary outcome:</span> 44</div><div class="field"><span class="field-name">reasons:</span> 3 died; 41 not found</div><div class="calc"><strong>Calculation:</strong> Lost: (2 + 31) + (1 + 10) = 44; reasons aggregate to 3 deaths and 41 not found.</div></td><td><blockquote>“Endline survey finds 91.3% / • 2 died / • 31 not found”<cite>article — PDF p. 5; printed p. 5; Figure 1, Bong control follow-up box</cite></blockquote><blockquote>“Endline survey finds 89.4% / • 1 died / • 10 not found”<cite>article — PDF p. 5; printed p. 5; Figure 1, Sinoe control follow-up box</cite></blockquote></td></tr><tr id="evidence-exp1-analysis-program"><th scope="row">Analysis<br><span class="arm">program group</span><div><span class="status complete">Complete</span></div><a class="back" href="#diagram-exp1">Back to diagram ↑</a></th><td><div class="field"><span class="field-name">analyzed primary outcome:</span> 586</div><div class="field"><span class="field-name">excluded from analysis:</span> 54</div><div class="field"><span class="field-name">reasons:</span> 5 died; 49 not found (no endline data)</div><div class="calc"><strong>Calculation:</strong> Program analysis count: 640 allocated − 54 without endline data = 586, matching Table A.1’s treatment observations. Main endline outcome Table 3 reports n=1025. Exclusions are the same documented endline losses; ITT retains non-attenders who have endline data.</div></td><td><blockquote>“Study sample: 1123 men, 1025 (91.3%) with endline data”<cite>article — PDF p. 5; printed p. 5; Figure 1, bottom box</cite></blockquote><blockquote>“Observations 586 433 407”<cite>S001 — PDF p. 1; printed p. i; Table A.1, row ‘Observations’, columns ‘Men assigned to treatment’, ‘Men assigned to treatment who attended’, and ‘Men assigned to treatment who graduated’</cite></blockquote><blockquote>“Treatment Effect Estimates (n = 1025)”<cite>article — PDF p. 9; printed p. 9; Table 3 header</cite></blockquote><blockquote>“Endline survey finds 91.3% / • 5 died / • 33 not found”<cite>article — PDF p. 5; printed p. 5; Figure 1, Bong program follow-up box</cite></blockquote><blockquote>“Endline survey finds 92% / • 0 died / • 16 not found”<cite>article — PDF p. 5; printed p. 5; Figure 1, Sinoe program follow-up box</cite></blockquote></td></tr><tr id="evidence-exp1-analysis-control"><th scope="row">Analysis<br><span class="arm">control group</span><div><span class="status complete">Complete</span></div><a class="back" href="#diagram-exp1">Back to diagram ↑</a></th><td><div class="field"><span class="field-name">analyzed primary outcome:</span> 439</div><div class="field"><span class="field-name">excluded from analysis:</span> 44</div><div class="field"><span class="field-name">reasons:</span> 3 died; 41 not found (no endline data)</div><div class="calc"><strong>Calculation:</strong> Control analysis count: 483 allocated − 44 without endline data = 439; equivalently, 1,025 total analyzed − 586 program = 439. Exclusions are the same documented endline losses.</div></td><td><blockquote>“Study sample: 1123 men, 1025 (91.3%) with endline data”<cite>article — PDF p. 5; printed p. 5; Figure 1, bottom box</cite></blockquote><blockquote>“Treatment Effect Estimates (n = 1025)”<cite>article — PDF p. 9; printed p. 9; Table 3 header</cite></blockquote><blockquote>“Endline survey finds 91.3% / • 2 died / • 31 not found”<cite>article — PDF p. 5; printed p. 5; Figure 1, Bong control follow-up box</cite></blockquote><blockquote>“Endline survey finds 89.4% / • 1 died / • 10 not found”<cite>article — PDF p. 5; printed p. 5; Figure 1, Sinoe control follow-up box</cite></blockquote></td></tr></tbody>
+        </table>
+      </div>
+
+      <h3>Completion calculation</h3>
+      <p><strong>8 of 8 required blocks complete (100%).</strong> Denominator: eligibility (1) + randomized (1) + allocation, follow-up, and analysis for each of two arms (6) = 8. The optional exclusions-before-randomization block does not affect the score. No required field prevented full completion.</p>
+    </section>
+
+    <section id="data">
+      <h2>Download structured data</h2>
+      <p>The JSON file and this report’s embedded JSON are generated from the same records.</p>
+      <a class="download" id="json-download" href="P100.json" download="report.json">Download report.json</a>
+      <details><summary>View embedded JSON</summary><pre id="json-preview"></pre></details>
+    </section>
+  </main>
+  <footer>Paper P100 · Generated from supplied local sources only · Human verification required</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "P100",
+  "paper_title": "Can Employment Reduce Lawlessness and Rebellion? A Field Experiment with High-Risk Men in a Fragile State",
+  "source_scope": "Restricted to the published main article (article.pdf) and supplied online appendix (supplements/S001.pdf) listed in sources.json. No preregistrations, registries, replication files, code, external references, web sources, prior reviews, or other project files were consulted.",
+  "reviewed_sources": [
+    {
+      "source_id": "article",
+      "document": "article.pdf",
+      "reviewed_range": "PDF pages 1–17 (printed pages 1–17); full-text survey, with original Figure 1 inspected on PDF/printed page 5 and relevant prose/tables on pages 4–9."
+    },
+    {
+      "source_id": "S001",
+      "document": "supplements/S001.pdf",
+      "reviewed_range": "PDF pages 1–42 (printed pages i–xlii); full-text survey, with Table A.1 on PDF page 1/printed page i, empirical-strategy and attrition sections on PDF pages 9–15/printed pages ix–xv, and endline analysis tables beginning PDF page 26/printed page xxvi reviewed for flow evidence."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "Randomized offer of the agricultural training, counseling, and capital-input program",
+      "mermaid": "flowchart TD\n  E[\"Eligibility<br/>Interested adults ≥18; Liberian<br/>physically capable; high-risk<br/>main experiment: nonranking men\"]\n  X[\"Exclusions before randomization (optional)<br/>Overall total: Not reported<br/>176 declined; other exclusions reported\"]\n  R[\"Randomized<br/>1,123 men\"]\n  AP[\"Program group — Allocation<br/>Allocated: 640 men<br/>Attended ≥1 day: 464\"]\n  AC[\"Control group — Allocation<br/>Allocated: 483 men<br/>Control condition received: 482<br/>1 attended ≥1 day\"]\n  FP[\"Program group — Follow-up<br/>Lost: 54 men<br/>5 died; 49 not found\"]\n  FC[\"Control group — Follow-up<br/>Lost: 44 men<br/>3 died; 41 not found\"]\n  NP[\"Program group — Analysis<br/>Analyzed: 586 men<br/>Excluded: 54<br/>5 died; 49 not found\"]\n  NC[\"Control group — Analysis<br/>Analyzed: 439 men<br/>Excluded: 44<br/>3 died; 41 not found\"]\n  E --> R\n  E -.-> X\n  R --> AP --> FP --> NP\n  R --> AC --> FC --> NC\n  click E href \"#evidence-exp1-eligibility\"\n  click X href \"#evidence-exp1-exclusions\"\n  click R href \"#evidence-exp1-randomized\"\n  click AP href \"#evidence-exp1-allocation-program\"\n  click AC href \"#evidence-exp1-allocation-control\"\n  click FP href \"#evidence-exp1-followup-program\"\n  click FC href \"#evidence-exp1-followup-control\"\n  click NP href \"#evidence-exp1-analysis-program\"\n  click NC href \"#evidence-exp1-analysis-control\"\n",
+      "arms": [
+        "program group",
+        "control group"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Interested adults (≥18), Liberian, physically capable of agriculture, and judged high-risk; the main experimental sample was restricted to nonranking men. Recruitment prioritized those least served by previous postwar programs.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "From May to October 2009 AoAV advertised the program in community meetings, and screened and registered interested and eligible people.",
+              "locator": "PDF p. 4; printed p. 4; Recruitment"
+            },
+            {
+              "source_id": "article",
+              "quote": "They excluded people deemed physically incapable of agriculture, and non-Liberians.",
+              "locator": "PDF p. 4; printed p. 4; Recruitment"
+            },
+            {
+              "source_id": "article",
+              "quote": "Persons <18, disabled, non Liberian, or ‘low risk’",
+              "locator": "PDF p. 5; printed p. 5; Figure 1, excluded-from-study-sample box"
+            },
+            {
+              "source_id": "article",
+              "quote": "they apply to the subset of nonranking, high-risk men who have some minimum interest in a training intervention.",
+              "locator": "PDF p. 4; printed p. 4; paragraph before Randomization"
+            },
+            {
+              "source_id": "article",
+              "quote": "Our experimental analysis excludes 27 high-ranking ‘generals’ who were automatically offered the program, as the UN considered it too risky to exclude them. We also exclude women who participated in the program, who were few in number and have very different characteristics and risks.",
+              "locator": "PDF p. 4; printed p. 4; Recruitment/sample paragraph"
+            }
+          ],
+          "display_text": [
+            "Eligibility",
+            "Interested adults (≥18); Liberian",
+            "physically capable of agriculture; high-risk",
+            "main experiment: nonranking men"
+          ]
+        },
+        {
+          "block_id": "exclusions",
+          "type": "exclusions_before_randomization",
+          "arm": null,
+          "complete": false,
+          "optional": true,
+          "fields": [
+            {
+              "name": "number_excluded",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No overall pre-randomization exclusion total is reported; categories overlap stages and one category has no count. Reviewed: article PDF pp. 1–17, especially Recruitment/Randomization and Figure 1 on pp. 4–5; S001 PDF pp. 1–42, especially Tables A.1, B.1, and B.4."
+            },
+            {
+              "name": "not_meeting_inclusion_criteria",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The sources identify age <18, disability/physical incapacity, non-Liberian status, and low risk, but do not report a count for these reasons. Reviewed: article PDF pp. 1–17, especially Recruitment and Figure 1 on pp. 4–5; S001 PDF pp. 1–42, especially baseline/attrition material on pp. 9–15."
+            },
+            {
+              "name": "declining_to_participate",
+              "value": 176,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "other_reasons",
+              "value": "183 women handled separately; 27 generals automatically offered the program; 59 men in seven Sinoe blocks dropped from the study because those blocks were fully assigned to treatment.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "176 men and women decline interest in program to surveyors",
+              "locator": "PDF p. 5; printed p. 5; Figure 1"
+            },
+            {
+              "source_id": "article",
+              "quote": "Women: 151 in Bong and 32 in Sinoe blocked, randomized, and analyzed separately",
+              "locator": "PDF p. 5; printed p. 5; Figure 1"
+            },
+            {
+              "source_id": "article",
+              "quote": "All 27 generals offered program (16 in Bong and 11 in Sinoe)",
+              "locator": "PDF p. 5; printed p. 5; Figure 1"
+            },
+            {
+              "source_id": "article",
+              "quote": "In Sinoe, 59 men from seven blocks were dropped from the study because their block was fully assigned to treatment.",
+              "locator": "PDF p. 4; printed p. 4; footnote 14"
+            }
+          ],
+          "display_text": [
+            "Exclusions before randomization (optional)",
+            "Overall total: Not reported",
+            "176 declined; 183 women handled separately",
+            "27 generals offered; 59 men dropped"
+          ]
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 1123,
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Of 1,123 men, 57% were assigned to treatment.",
+              "locator": "PDF p. 4; printed p. 4; Randomization"
+            },
+            {
+              "source_id": "article",
+              "quote": "Study sample: 1123 men, 1025 (91.3%) with endline data",
+              "locator": "PDF p. 5; printed p. 5; Figure 1, bottom box"
+            }
+          ],
+          "display_text": [
+            "Randomized",
+            "1,123 men"
+          ]
+        },
+        {
+          "block_id": "allocation-program",
+          "type": "allocation",
+          "arm": "program group",
+          "complete": true,
+          "fields": [
+            {
+              "name": "allocated",
+              "value": 640,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "received_allocated_intervention",
+              "value": 464,
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "440 men randomized to program group / 318 (72%) attend ≥ 1 day",
+              "locator": "PDF p. 5; printed p. 5; Figure 1, Bong program-group box"
+            },
+            {
+              "source_id": "article",
+              "quote": "200 men randomized to program group / 146 (73%) attend ≥ 1 day",
+              "locator": "PDF p. 5; printed p. 5; Figure 1, Sinoe program-group box"
+            }
+          ],
+          "calculation_note": "Allocated: 440 + 200 = 640. Received (operationalized by the article as attendance ≥1 day): 318 + 146 = 464.",
+          "display_text": [
+            "Program group — Allocation",
+            "Allocated: 640 men",
+            "Attended ≥1 day: 464"
+          ]
+        },
+        {
+          "block_id": "allocation-control",
+          "type": "allocation",
+          "arm": "control group",
+          "complete": true,
+          "fields": [
+            {
+              "name": "allocated",
+              "value": 483,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "received_allocated_intervention",
+              "value": 482,
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "379 men randomized to control group / 1 attends ≥ 1 day",
+              "locator": "PDF p. 5; printed p. 5; Figure 1, Bong control-group box"
+            },
+            {
+              "source_id": "article",
+              "quote": "104 men randomized to control / 0 attend ≥ 1 day",
+              "locator": "PDF p. 5; printed p. 5; Figure 1, Sinoe control box"
+            }
+          ],
+          "calculation_note": "Allocated: 379 + 104 = 483. Received allocated control condition (did not attend ≥1 day): 483 − (1 + 0) = 482; one control participant crossed over.",
+          "display_text": [
+            "Control group — Allocation",
+            "Allocated: 483 men",
+            "Control condition received: 482",
+            "(1 attended ≥1 day)"
+          ]
+        },
+        {
+          "block_id": "followup-program",
+          "type": "follow_up",
+          "arm": "program group",
+          "complete": true,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_primary_outcome",
+              "value": 54,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons",
+              "value": "5 died; 49 not found",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Endline survey finds 91.3% / • 5 died / • 33 not found",
+              "locator": "PDF p. 5; printed p. 5; Figure 1, Bong program follow-up box"
+            },
+            {
+              "source_id": "article",
+              "quote": "Endline survey finds 92% / • 0 died / • 16 not found",
+              "locator": "PDF p. 5; printed p. 5; Figure 1, Sinoe program follow-up box"
+            }
+          ],
+          "calculation_note": "Lost: (5 + 33) + (0 + 16) = 54; reasons aggregate to 5 deaths and 49 not found.",
+          "display_text": [
+            "Program group — Follow-up",
+            "Lost: 54 men",
+            "5 died; 49 not found"
+          ]
+        },
+        {
+          "block_id": "followup-control",
+          "type": "follow_up",
+          "arm": "control group",
+          "complete": true,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_primary_outcome",
+              "value": 44,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons",
+              "value": "3 died; 41 not found",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Endline survey finds 91.3% / • 2 died / • 31 not found",
+              "locator": "PDF p. 5; printed p. 5; Figure 1, Bong control follow-up box"
+            },
+            {
+              "source_id": "article",
+              "quote": "Endline survey finds 89.4% / • 1 died / • 10 not found",
+              "locator": "PDF p. 5; printed p. 5; Figure 1, Sinoe control follow-up box"
+            }
+          ],
+          "calculation_note": "Lost: (2 + 31) + (1 + 10) = 44; reasons aggregate to 3 deaths and 41 not found.",
+          "display_text": [
+            "Control group — Follow-up",
+            "Lost: 44 men",
+            "3 died; 41 not found"
+          ]
+        },
+        {
+          "block_id": "analysis-program",
+          "type": "analysis",
+          "arm": "program group",
+          "complete": true,
+          "fields": [
+            {
+              "name": "analyzed_primary_outcome",
+              "value": 586,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "excluded_from_analysis",
+              "value": 54,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons",
+              "value": "5 died; 49 not found (no endline data)",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Study sample: 1123 men, 1025 (91.3%) with endline data",
+              "locator": "PDF p. 5; printed p. 5; Figure 1, bottom box"
+            },
+            {
+              "source_id": "S001",
+              "quote": "Observations 586 433 407",
+              "locator": "PDF p. 1; printed p. i; Table A.1, row ‘Observations’, columns ‘Men assigned to treatment’, ‘Men assigned to treatment who attended’, and ‘Men assigned to treatment who graduated’"
+            },
+            {
+              "source_id": "article",
+              "quote": "Treatment Effect Estimates (n = 1025)",
+              "locator": "PDF p. 9; printed p. 9; Table 3 header"
+            },
+            {
+              "source_id": "article",
+              "quote": "Endline survey finds 91.3% / • 5 died / • 33 not found",
+              "locator": "PDF p. 5; printed p. 5; Figure 1, Bong program follow-up box"
+            },
+            {
+              "source_id": "article",
+              "quote": "Endline survey finds 92% / • 0 died / • 16 not found",
+              "locator": "PDF p. 5; printed p. 5; Figure 1, Sinoe program follow-up box"
+            }
+          ],
+          "calculation_note": "Program analysis count: 640 allocated − 54 without endline data = 586, matching Table A.1’s treatment observations. Main endline outcome Table 3 reports n=1025. Exclusions are the same documented endline losses; ITT retains non-attenders who have endline data.",
+          "display_text": [
+            "Program group — Analysis",
+            "Analyzed: 586 men",
+            "Excluded: 54",
+            "5 died; 49 not found"
+          ]
+        },
+        {
+          "block_id": "analysis-control",
+          "type": "analysis",
+          "arm": "control group",
+          "complete": true,
+          "fields": [
+            {
+              "name": "analyzed_primary_outcome",
+              "value": 439,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "excluded_from_analysis",
+              "value": 44,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons",
+              "value": "3 died; 41 not found (no endline data)",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Study sample: 1123 men, 1025 (91.3%) with endline data",
+              "locator": "PDF p. 5; printed p. 5; Figure 1, bottom box"
+            },
+            {
+              "source_id": "article",
+              "quote": "Treatment Effect Estimates (n = 1025)",
+              "locator": "PDF p. 9; printed p. 9; Table 3 header"
+            },
+            {
+              "source_id": "article",
+              "quote": "Endline survey finds 91.3% / • 2 died / • 31 not found",
+              "locator": "PDF p. 5; printed p. 5; Figure 1, Bong control follow-up box"
+            },
+            {
+              "source_id": "article",
+              "quote": "Endline survey finds 89.4% / • 1 died / • 10 not found",
+              "locator": "PDF p. 5; printed p. 5; Figure 1, Sinoe control follow-up box"
+            }
+          ],
+          "calculation_note": "Control analysis count: 483 allocated − 44 without endline data = 439; equivalently, 1,025 total analyzed − 586 program = 439. Exclusions are the same documented endline losses.",
+          "display_text": [
+            "Control group — Analysis",
+            "Analyzed: 439 men",
+            "Excluded: 44",
+            "3 died; 41 not found"
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 8,
+        "denominator": 8,
+        "percentage": 100.0,
+        "missing_fields": []
+      },
+      "analysis_set_note": "The article does not designate a single outcome as ‘primary’; its main endline treatment-effect tables use n=1,025. This review therefore applies the participant flow to the documented endline analysis set consistently across the paper’s reported main outcomes."
+    }
+  ]
+}</script>
+<script>
+(function() {
+  var source = document.getElementById('report-data').textContent;
+  var link = document.getElementById('json-download');
+  var blob = new Blob([source + '\n'], {type:'application/json'});
+  link.href = URL.createObjectURL(blob);
+  document.getElementById('json-preview').textContent = source;
+}());
+</script>
+</body>
+</html>

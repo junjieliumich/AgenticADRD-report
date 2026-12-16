@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AJPS146 participant-flow review</title>
+<style>
+:root {--ink:#17202b;--muted:#5e6978;--line:#cbd3dc;--paper:#fff;--wash:#f5f7fa;--accent:#1769aa;--notice:#8b2c23}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:#e9edf2;color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:#095d99} a:focus{outline:3px solid #f0a800;outline-offset:3px} .page{max-width:1180px;margin:0 auto;background:var(--paper);min-height:100vh;box-shadow:0 0 30px #8b98a633}
+header{padding:2.3rem clamp(1.1rem,4vw,3.5rem) 1.7rem;background:linear-gradient(135deg,#123d61,#1769aa);color:white} header h1{font:700 clamp(1.8rem,4vw,3rem)/1.15 Georgia,serif;margin:.25rem 0 .65rem} .eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:.78rem;font-weight:800} .meta{opacity:.9}
+.notice{margin:1.1rem clamp(1.1rem,4vw,3.5rem);padding:1rem 1.15rem;border:3px solid #b13c2f;background:#fff1ef;color:#6e2019;font-weight:800;font-size:1.08rem}
+nav{position:sticky;top:0;z-index:3;background:#fff;border-block:1px solid var(--line);padding:.7rem clamp(1.1rem,4vw,3.5rem);display:flex;gap:1rem;flex-wrap:wrap} nav a{font-weight:700;text-decoration:none}
+main{padding:1rem clamp(1.1rem,4vw,3.5rem) 3rem} section{scroll-margin-top:4rem} h2{font:700 1.65rem/1.25 Georgia,serif;margin:2rem 0 .7rem} h3{margin:1.4rem 0 .55rem} .scope{background:var(--wash);border-left:5px solid #6b7b8c;padding:1rem 1.15rem}
+.source-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.8rem} .source-card{border:1px solid var(--line);border-radius:8px;padding:.9rem;background:#fff}
+.design-note{border-left:5px solid #a55d00;background:#fff7df;padding:.9rem 1rem;margin:1rem 0} .diagram-shell{border:1px solid var(--line);border-radius:10px;padding:clamp(.4rem,2vw,1.2rem);background:#fbfcfe;overflow:auto} .flow-svg{display:block;width:100%;min-width:560px;max-width:780px;margin:auto} .flow-svg a:hover rect{filter:brightness(.96);stroke-width:4} .node-title{font:700 17px system-ui,sans-serif;fill:#17202b} .node-text{font:14px system-ui,sans-serif;fill:#354253} .link-mark{font:700 18px system-ui,sans-serif;fill:#095d99}
+.legend{display:flex;gap:1rem;flex-wrap:wrap;color:var(--muted);font-size:.9rem;margin:.65rem 0} .dot{display:inline-block;width:.8rem;height:.8rem;border-radius:50%;margin-right:.3rem} .ok-dot{background:#16845b} .warn-dot{background:#d48900} .miss-dot{background:#7a8594}
+details{margin:1rem 0;border:1px solid var(--line);border-radius:7px;padding:.65rem .85rem} summary{cursor:pointer;font-weight:750} pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.82rem;background:#101822;color:#e9f1fa;padding:1rem;border-radius:6px}
+.summary{border:2px solid #a55d00;background:#fff8e6;border-radius:8px;padding:1rem 1.15rem} .summary strong.big{font-size:1.2rem} .missing-list{columns:2;column-gap:2rem} .missing-list li{break-inside:avoid;margin-bottom:.35rem}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px} table{width:100%;border-collapse:collapse;min-width:900px} th,td{vertical-align:top;text-align:left;border-bottom:1px solid var(--line);padding:.9rem} thead th{background:#263849;color:#fff} tbody th{width:15%;background:#f3f5f7} tbody td:nth-child(2){width:39%} tr:target{outline:4px solid #f0a800;outline-offset:-4px} .back-link{font-weight:800;text-decoration:none} .completeness{font-size:.82rem;color:var(--muted);margin-top:.4rem}
+.field{padding:.45rem 0;border-bottom:1px dotted #ccd3db} .field:last-child{border:0} code{font-size:.82rem;color:#1f384d} .optional{color:var(--muted);font-size:.8rem} .tag{display:inline-block;border-radius:999px;padding:.08rem .5rem;font-size:.75rem;font-weight:800;margin:.25rem .35rem .1rem 0} .reported{background:#d8f3e5;color:#08653f} .unclear{background:#ffedb8;color:#794500} .missing{background:#e5e8ec;color:#4f5966} .field-gap,.gap-note,.locator{color:var(--muted);font-size:.88rem} blockquote{margin:.2rem 0 .35rem;padding:.65rem .8rem;border-left:4px solid #1769aa;background:#f5f9fc;font-family:Georgia,serif} .no-evidence{color:#8b2c23} .download{display:inline-block;background:#1769aa;color:white;text-decoration:none;font-weight:800;padding:.7rem 1rem;border-radius:6px}
+footer{border-top:1px solid var(--line);padding:1.4rem clamp(1.1rem,4vw,3.5rem);color:var(--muted)}
+@media(max-width:700px){.missing-list{columns:1} nav{position:static} header{padding-top:1.5rem}}
+@media print{body{background:#fff;font-size:10pt} .page{max-width:none;box-shadow:none} nav,.download,details{display:none} header{background:#fff;color:#000;padding:0 0 1rem;border-bottom:2px solid #000} main,.notice,footer{padding-left:0;padding-right:0;margin-left:0;margin-right:0} section{break-before:page} #method{break-before:auto} .diagram-shell{break-inside:avoid} .table-wrap{overflow:visible;border:0} table{min-width:0;font-size:8pt} th,td{padding:.45rem} a{color:#000;text-decoration:none}}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="page">
+<header><div class="eyebrow">Independent experimental-reporting review · AJPS146</div><h1>A Choice-Based Measure of Issue Importance in the Electorate</h1><div class="meta">Participant-flow assessment · generated 15 December 2026</div></header>
+<div class="notice" role="alert">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION</div>
+<nav aria-label="Report navigation"><a href="#method">Scope & method</a><a href="#exp1">Experiment 1</a><a href="#evidence-exp1">Evidence table</a><a href="#data">Download data</a></nav>
+<main>
+<section id="method"><h2>Source scope and method</h2><p class="scope">Restricted to the published main article (article.pdf) and the supplied supplemental information (supplements/S001.pdf) listed in sources.json. No preregistrations, registries, replication files, code, external references, web sources, prior reviews, or prior conversations were consulted.</p><p>The review applies the requested evidentiary standard to the single experiment reported in the supplied sources. “Not reported” means that no direct supporting evidence was found. “Unclear” is used where the supplied wording does not support a definite flow value or stage classification. Optional eligibility counts and optional pre-randomization exclusions do not affect scoring.</p><div class="source-grid"><div class="source-card"><strong>article</strong><br>article.pdf<br>PDF pages 1–17; printed 519–535<p>Entire article; participant-flow extraction focused on Survey Instrument, Figures 1–3, Cost Considerations and Fieldwork, Model, Results, notes, and footnotes.</p></div><div class="source-card"><strong>S001</strong><br>supplements/S001.pdf<br>PDF pages 1–21; printed title/contents page plus 1–20<p>Entire supplement, including Prompts and Policy Alternatives, Data sparsity, all tables/figures, notes, and references.</p></div></div></section>
+<section id="exp1"><h2>Experiment 1: National YouGov survey conjoint experiment</h2><div class="design-note"><strong>Arm-enumeration finding.</strong> The randomized elements are within-respondent issue selection, issue-order polarity, and independently drawn Candidate A/B profile positions. Candidate A and Candidate B are simultaneously displayed alternatives rather than participant allocation arms. The supplied sources do not enumerate participant-flow arms.</div><h3 id="diagram-exp1">Participant-flow diagram</h3><p>Select any block to jump to its evidence row. Counts are participants unless the block states otherwise.</p><div class="diagram-shell"><svg class="flow-svg" viewBox="0 0 760 650" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant-flow diagram for the national YouGov survey conjoint experiment</title><desc id="flow-desc">Eligibility leads to an unclear randomized total, after which participant-arm allocation, follow-up, and analysis cannot be constructed because the candidate profiles are jointly shown alternatives rather than participant arms.</desc><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z" fill="#506174"/></marker></defs><path d="M 380.0 102 L 380.0 129" stroke="#506174" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/><path d="M 380.0 226 L 380.0 255" stroke="#506174" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/><path d="M 380.0 362 L 380.0 391" stroke="#506174" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/><path d="M 380.0 488 L 380.0 517" stroke="#506174" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/><a href="#ev-exp1-eligibility" aria-label="Open evidence for Eligibility"><rect x="28" y="24" width="704" height="78" rx="12" fill="#e8f7ef" stroke="#16845b" stroke-width="2"/><text x="50" y="53" class="node-title">Eligibility</text><text x="50" y="77" class="node-text">YouGov sample-matched from 31,196 BES wave 13 respondents</text><text x="710" y="52" class="link-mark">↘</text></a><a href="#ev-exp1-randomized" aria-label="Open evidence for Randomized"><rect x="28" y="138" width="704" height="88" rx="12" fill="#fff4d6" stroke="#a55d00" stroke-width="2"/><text x="50" y="167" class="node-title">Randomized</text><text x="50" y="191" class="node-text">6,070 survey respondents</text><text x="50" y="211" class="node-text">Exact randomized total: Unclear</text><text x="710" y="166" class="link-mark">↘</text></a><a href="#ev-exp1-allocation" aria-label="Open evidence for Allocation by participant arm"><rect x="28" y="264" width="704" height="98" rx="12" fill="#f2f4f7" stroke="#657184" stroke-width="2"/><text x="50" y="293" class="node-title">Allocation by participant arm</text><text x="50" y="317" class="node-text">Unclear — A and B were jointly shown candidate alternatives</text><text x="50" y="337" class="node-text">No participant-level arm counts reported</text><text x="710" y="292" class="link-mark">↘</text></a><a href="#ev-exp1-follow-up" aria-label="Open evidence for Follow-up by arm"><rect x="28" y="400" width="704" height="88" rx="12" fill="#f2f4f7" stroke="#657184" stroke-width="2"/><text x="50" y="429" class="node-title">Follow-up by arm</text><text x="50" y="453" class="node-text">Not reported; participant arms cannot be enumerated</text><text x="710" y="428" class="link-mark">↘</text></a><a href="#ev-exp1-analysis" aria-label="Open evidence for Analysis by arm"><rect x="28" y="526" width="704" height="98" rx="12" fill="#f2f4f7" stroke="#657184" stroke-width="2"/><text x="50" y="555" class="node-title">Analysis by arm</text><text x="50" y="579" class="node-text">Not reported; overall conjoint-response counts do not provide</text><text x="50" y="599" class="node-text">per-arm participant analysis counts</text><text x="710" y="554" class="link-mark">↘</text></a></svg></div><div class="legend"><span><i class="dot ok-dot"></i>complete required block</span><span><i class="dot warn-dot"></i>unclear</span><span><i class="dot miss-dot"></i>not reported / cannot construct</span></div><details><summary>Mermaid source (reproducibility)</summary><pre>flowchart TD
+    E[&quot;Eligibility&lt;br/&gt;YouGov sample-matched from 31,196 BES wave 13 respondents&quot;]
+    R[&quot;Randomized&lt;br/&gt;6,070 survey respondents; exact randomized total unclear&quot;]
+    AL[&quot;Allocation by participant arm&lt;br/&gt;Unclear: A and B were jointly shown candidate alternatives&quot;]
+    FU[&quot;Follow-up by arm&lt;br/&gt;Not reported / cannot enumerate arms&quot;]
+    AN[&quot;Analysis by arm&lt;br/&gt;Not reported / cannot enumerate arms&quot;]
+    E --&gt; R --&gt; AL --&gt; FU --&gt; AN
+    click E &quot;#ev-exp1-eligibility&quot; &quot;Evidence: eligibility&quot;
+    click R &quot;#ev-exp1-randomized&quot; &quot;Evidence: randomization&quot;
+    click AL &quot;#ev-exp1-allocation&quot; &quot;Evidence: allocation&quot;
+    click FU &quot;#ev-exp1-follow-up&quot; &quot;Evidence: follow-up&quot;
+    click AN &quot;#ev-exp1-analysis&quot; &quot;Evidence: analysis&quot;
+</pre></details>
+<h3>Completion summary</h3><div class="summary"><strong class="big">Percentage cannot be calculated (numerator, denominator, and percentage are null).</strong><p>Not calculable under the specified rule because the number of randomized participant arms is unclear. Candidate A and B cannot be treated as participant arms: every respondent saw both in each conjoint comparison.</p><p><strong>Fields preventing full completion:</strong></p><ul class="missing-list"><li>Randomized participant-arm enumeration</li><li>Exact total number randomized (6,070 is reported as the survey respondent count, not explicitly the randomized total)</li><li>Number allocated per arm</li><li>Number receiving the allocated intervention per arm</li><li>Number lost to follow-up for the primary outcome per arm</li><li>Reasons for any follow-up losses</li><li>Number analyzed for the primary outcome per arm</li><li>Number excluded from analysis per arm</li><li>Reasons for any analysis exclusions</li></ul></div>
+<h3 id="evidence-exp1">Evidence table</h3><p>Each quotation is exact text or a verbatim display entry from a supplied source. The “review finding” text records evidence gaps or interpretation; it is not a quotation.</p><div class="table-wrap"><table><thead><tr><th>Displayed block</th><th>Fields</th><th>Direct evidence and locator</th></tr></thead><tbody><tr id="ev-exp1-eligibility"><th scope="row"><a class="back-link" href="#diagram-exp1">Eligibility ↥</a><div class="completeness">Required block: complete</div></th><td><div class="field"><div><code>eligibility_criteria</code></div><span class="tag reported">Reported</span> Membership in the set of respondents who took part in wave 13 of the British Election Study; the study sample was selected from that set using YouGov&#x27;s sample-matching algorithm.</div><div class="field"><div><code>number_assessed_for_eligibility</code> <span class="optional">(optional/context)</span></div><span class="tag unclear">Unclear</span> 31,196 respondents in the source sampling frame<div class="field-gap">Missing: The article does not call this an assessed-for-eligibility count.</div></div></td><td><blockquote>“via YouGov’s sample-matching algorithm from the set of 31,196 respondents who took part in the thirteenth wave of the British Election Study(BES), conducted online after the June 2017 election.”</blockquote><p class="locator"><strong>article</strong> — article.pdf, PDF p. 8, printed p. 526, Cost Considerations and Fieldwork (sentence continues from PDF p. 7).</p><p class="gap-note"><strong>Review finding:</strong> No additional eligibility criteria were found in article.pdf (PDF pp. 1–17) or S001.pdf (PDF pp. 1–21).</p></td></tr><tr id="ev-exp1-randomized"><th scope="row"><a class="back-link" href="#diagram-exp1">Randomized ↥</a><div class="completeness">Required block: incomplete</div></th><td><div class="field"><div><code>total_number_randomized</code></div><span class="tag unclear">Unclear</span> 6,070 survey respondents underwent respondent-level random draws, but the exact total randomized is not explicitly stated.<div class="field-gap">Missing: A direct statement that all 6,070 respondents were randomized (or an exact randomized total) is missing.</div></div></td><td><blockquote>“The survey was fielded by YouGov UK January 22–31, 2018. The 6,070 respondents to our survey were selected”</blockquote><p class="locator"><strong>article</strong> — article.pdf, PDF p. 7, printed p. 525, Cost Considerations and Fieldwork (sentence continues on PDF p. 8).</p><blockquote>“The seven issues about which each respondent was asked were drawn randomly without replacement from a bank of 34 issue questions (described in more detail below).”</blockquote><p class="locator"><strong>article</strong> — article.pdf, PDF p. 4, printed p. 522, Survey Instrument—Issue Questions.</p><blockquote>“These were randomized once for each respondent, so that each respondent saw three conjoint questions with the same three issues in the same order.”</blockquote><p class="locator"><strong>article</strong> — article.pdf, PDF p. 6, printed p. 524, Conjoint Questions; “These” refers to the three issues drawn from the seven previously answered issues.</p><blockquote>“For each conjoint question, the positions of each candidate on each issue were drawn randomly (with equal probability) from the five response options offered for that issue in the issue questions. Candidate positions were also drawn independently”</blockquote><p class="locator"><strong>article</strong> — article.pdf, PDF p. 6, printed p. 524, Conjoint Questions.</p><p class="gap-note"><strong>Review finding:</strong> The article reports the survey sample size and says randomization occurred for each respondent, but never labels 6,070 as the number randomized. S001.pdf does not provide a separate randomized total.</p></td></tr><tr id="ev-exp1-allocation"><th scope="row"><a class="back-link" href="#diagram-exp1">Allocation ↥</a><div class="completeness">Required block: incomplete</div></th><td><div class="field"><div><code>randomized_arm_enumeration</code></div><span class="tag unclear">Unclear</span> —<div class="field-gap">Missing: The sources identify Candidate A and Candidate B as alternatives jointly presented in each conjoint question, not as participant groups. No participant-level randomized arms are enumerated.</div></div><div class="field"><div><code>number_allocated_per_arm</code></div><span class="tag missing">Not reported</span> —<div class="field-gap">Missing: No per-arm participant allocation counts are reported.</div></div><div class="field"><div><code>number_received_allocated_intervention_per_arm</code></div><span class="tag missing">Not reported</span> —<div class="field-gap">Missing: No per-arm receipt counts are reported.</div></div></td><td><blockquote>“Each conjoint question gave respondents a choice between two hypothetical political candidates (labeled “A” and “B”) characterized entirely in terms of their positions on three issues.”</blockquote><p class="locator"><strong>article</strong> — article.pdf, PDF p. 6, printed p. 524, Conjoint Questions; see also Figure 3 on PDF p. 7 / printed p. 525.</p><blockquote>“Respondents were asked to review the candidates’ positions and then to say whether they would vote for A or B, or whether they were “not sure.””</blockquote><p class="locator"><strong>article</strong> — article.pdf, PDF p. 6, printed p. 524, Conjoint Questions.</p><p class="gap-note"><strong>Review finding:</strong> Neither article.pdf (PDF pp. 1–17) nor S001.pdf (PDF pp. 1–21) reports participant allocation to A versus B or to any other randomized arms.</p></td></tr><tr id="ev-exp1-follow-up"><th scope="row"><a class="back-link" href="#diagram-exp1">Follow Up ↥</a><div class="completeness">Required block: incomplete</div></th><td><div class="field"><div><code>number_lost_to_follow_up_for_primary_outcome_per_arm</code></div><span class="tag missing">Not reported</span> —<div class="field-gap">Missing: No participant arms are enumerated and no loss-to-follow-up count for the primary outcome is reported; zero cannot be assumed.</div></div><div class="field"><div><code>reasons_for_losses</code></div><span class="tag missing">Not reported</span> —<div class="field-gap">Missing: Whether losses occurred is not reported, so reasons cannot be determined.</div></div></td><td><p class="no-evidence"><strong>No supporting passage.</strong></p><p class="gap-note"><strong>Review finding:</strong> No supporting passage was found in article.pdf (PDF pp. 1–17, including Survey Instrument, Cost Considerations and Fieldwork, Model, and Results) or S001.pdf (PDF pp. 1–21). The article&#x27;s statement that the design sought not to create significant survey nonresponse is not a loss count.</p></td></tr><tr id="ev-exp1-analysis"><th scope="row"><a class="back-link" href="#diagram-exp1">Analysis ↥</a><div class="completeness">Required block: incomplete</div></th><td><div class="field"><div><code>number_analyzed_for_primary_outcome_per_arm</code></div><span class="tag missing">Not reported</span> —<div class="field-gap">Missing: No participant arms are enumerated and no per-arm analyzed count is reported.</div></div><div class="field"><div><code>number_excluded_from_analysis_per_arm</code></div><span class="tag missing">Not reported</span> —<div class="field-gap">Missing: No per-arm analysis-exclusion count is reported; zero cannot be assumed.</div></div><div class="field"><div><code>reasons_for_analysis_exclusions</code></div><span class="tag missing">Not reported</span> —<div class="field-gap">Missing: Whether analysis exclusions occurred is not reported, so reasons cannot be determined.</div></div><div class="field"><div><code>reported_overall_conjoint_response_counts_by_number_of_differing_issue_positions</code> <span class="optional">(optional/context)</span></div><span class="tag reported">Reported</span> 0 differences: 130; 1 difference: 1,811; 2 differences: 7,055; 3 differences: 9,214 (18,210 responses in total by arithmetic sum).</div></td><td><blockquote>“In our data, we have 130, 1,811, 7,055, and 9,214 conjoint responses involving comparisons where zero, one, two, and three issue positions differ between the two candidates, respectively.”</blockquote><p class="locator"><strong>article</strong> — article.pdf, PDF p. 8, printed p. 526, Model; sentence continues onto PDF p. 9 / printed p. 527.</p><blockquote>“For the conjoint questions, the average number of respondents answering a conjoint involving any particular issue question is 6070 × (3/34) ≈ 536, with each of those respondents answering 3 such questions for a total of ≈ 1607 responses involving each issue.”</blockquote><p class="locator"><strong>S001</strong> — supplements/S001.pdf, PDF p. 9, printed p. 8, Data sparsity.</p><p class="gap-note"><strong>Review finding:</strong> The available counts describe response records overall or by issue/difference category, not participants analyzed within randomized arms. No per-arm exclusion count or reasons were found in article.pdf (PDF pp. 1–17) or S001.pdf (PDF pp. 1–21).</p></td></tr></tbody></table></div></section>
+<section id="data"><h2>Structured data</h2><p>The JSON below is the same record used to generate the diagram, evidence table, and completion summary.</p><a class="download" id="download-json" download="report.json" href="#">Download report.json</a><details><summary>View embedded JSON</summary><pre id="json-preview"></pre></details></section>
+</main>
+<footer>Paper ID AJPS146 · Independent review restricted to supplied published materials · AI-generated; human verification required.</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "AJPS146",
+  "paper_title": "A Choice-Based Measure of Issue Importance in the Electorate",
+  "source_scope": "Restricted to the published main article (article.pdf) and the supplied supplemental information (supplements/S001.pdf) listed in sources.json. No preregistrations, registries, replication files, code, external references, web sources, prior reviews, or prior conversations were consulted.",
+  "reviewed_sources": [
+    {
+      "source_id": "article",
+      "document": "article.pdf",
+      "reviewed_pdf_pages": "1–17",
+      "reviewed_printed_pages": "519–535",
+      "reviewed_sections_displays": "Entire article; participant-flow extraction focused on Survey Instrument, Figures 1–3, Cost Considerations and Fieldwork, Model, Results, notes, and footnotes."
+    },
+    {
+      "source_id": "S001",
+      "document": "supplements/S001.pdf",
+      "reviewed_pdf_pages": "1–21",
+      "reviewed_printed_pages": "title/contents page plus 1–20",
+      "reviewed_sections_displays": "Entire supplement, including Prompts and Policy Alternatives, Data sparsity, all tables/figures, notes, and references."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "National YouGov survey conjoint experiment",
+      "mermaid": "flowchart TD\n    E[\"Eligibility<br/>YouGov sample-matched from 31,196 BES wave 13 respondents\"]\n    R[\"Randomized<br/>6,070 survey respondents; exact randomized total unclear\"]\n    AL[\"Allocation by participant arm<br/>Unclear: A and B were jointly shown candidate alternatives\"]\n    FU[\"Follow-up by arm<br/>Not reported / cannot enumerate arms\"]\n    AN[\"Analysis by arm<br/>Not reported / cannot enumerate arms\"]\n    E --> R --> AL --> FU --> AN\n    click E \"#ev-exp1-eligibility\" \"Evidence: eligibility\"\n    click R \"#ev-exp1-randomized\" \"Evidence: randomization\"\n    click AL \"#ev-exp1-allocation\" \"Evidence: allocation\"\n    click FU \"#ev-exp1-follow-up\" \"Evidence: follow-up\"\n    click AN \"#ev-exp1-analysis\" \"Evidence: analysis\"\n",
+      "arms": null,
+      "arm_enumeration_explanation": "The randomized elements are within-respondent issue selection, issue-order polarity, and independently drawn Candidate A/B profile positions. Candidate A and Candidate B are simultaneously displayed alternatives rather than participant allocation arms. The supplied sources do not enumerate participant-flow arms.",
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "status": "Reported",
+              "value": "Membership in the set of respondents who took part in wave 13 of the British Election Study; the study sample was selected from that set using YouGov's sample-matching algorithm.",
+              "missing_information": null,
+              "required": true
+            },
+            {
+              "name": "number_assessed_for_eligibility",
+              "status": "Unclear",
+              "value": "31,196 respondents in the source sampling frame",
+              "missing_information": "The article does not call this an assessed-for-eligibility count.",
+              "required": false
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "via YouGov’s sample-matching algorithm from the set of 31,196 respondents who took part in the thirteenth wave of the British Election Study(BES), conducted online after the June 2017 election.",
+              "locator": "article.pdf, PDF p. 8, printed p. 526, Cost Considerations and Fieldwork (sentence continues from PDF p. 7)."
+            }
+          ],
+          "evidence_gap": "No additional eligibility criteria were found in article.pdf (PDF pp. 1–17) or S001.pdf (PDF pp. 1–21)."
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_number_randomized",
+              "status": "Unclear",
+              "value": "6,070 survey respondents underwent respondent-level random draws, but the exact total randomized is not explicitly stated.",
+              "missing_information": "A direct statement that all 6,070 respondents were randomized (or an exact randomized total) is missing.",
+              "required": true
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "The survey was fielded by YouGov UK January 22–31, 2018. The 6,070 respondents to our survey were selected",
+              "locator": "article.pdf, PDF p. 7, printed p. 525, Cost Considerations and Fieldwork (sentence continues on PDF p. 8)."
+            },
+            {
+              "source_id": "article",
+              "quote": "The seven issues about which each respondent was asked were drawn randomly without replacement from a bank of 34 issue questions (described in more detail below).",
+              "locator": "article.pdf, PDF p. 4, printed p. 522, Survey Instrument—Issue Questions."
+            },
+            {
+              "source_id": "article",
+              "quote": "These were randomized once for each respondent, so that each respondent saw three conjoint questions with the same three issues in the same order.",
+              "locator": "article.pdf, PDF p. 6, printed p. 524, Conjoint Questions; “These” refers to the three issues drawn from the seven previously answered issues."
+            },
+            {
+              "source_id": "article",
+              "quote": "For each conjoint question, the positions of each candidate on each issue were drawn randomly (with equal probability) from the five response options offered for that issue in the issue questions. Candidate positions were also drawn independently",
+              "locator": "article.pdf, PDF p. 6, printed p. 524, Conjoint Questions."
+            }
+          ],
+          "evidence_gap": "The article reports the survey sample size and says randomization occurred for each respondent, but never labels 6,070 as the number randomized. S001.pdf does not provide a separate randomized total."
+        },
+        {
+          "block_id": "exp1-allocation",
+          "type": "allocation",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "randomized_arm_enumeration",
+              "status": "Unclear",
+              "value": null,
+              "missing_information": "The sources identify Candidate A and Candidate B as alternatives jointly presented in each conjoint question, not as participant groups. No participant-level randomized arms are enumerated.",
+              "required": true
+            },
+            {
+              "name": "number_allocated_per_arm",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No per-arm participant allocation counts are reported.",
+              "required": true
+            },
+            {
+              "name": "number_received_allocated_intervention_per_arm",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No per-arm receipt counts are reported.",
+              "required": true
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Each conjoint question gave respondents a choice between two hypothetical political candidates (labeled “A” and “B”) characterized entirely in terms of their positions on three issues.",
+              "locator": "article.pdf, PDF p. 6, printed p. 524, Conjoint Questions; see also Figure 3 on PDF p. 7 / printed p. 525."
+            },
+            {
+              "source_id": "article",
+              "quote": "Respondents were asked to review the candidates’ positions and then to say whether they would vote for A or B, or whether they were “not sure.”",
+              "locator": "article.pdf, PDF p. 6, printed p. 524, Conjoint Questions."
+            }
+          ],
+          "evidence_gap": "Neither article.pdf (PDF pp. 1–17) nor S001.pdf (PDF pp. 1–21) reports participant allocation to A versus B or to any other randomized arms."
+        },
+        {
+          "block_id": "exp1-follow-up",
+          "type": "follow_up",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome_per_arm",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No participant arms are enumerated and no loss-to-follow-up count for the primary outcome is reported; zero cannot be assumed.",
+              "required": true
+            },
+            {
+              "name": "reasons_for_losses",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "Whether losses occurred is not reported, so reasons cannot be determined.",
+              "required": true
+            }
+          ],
+          "evidence": [],
+          "evidence_gap": "No supporting passage was found in article.pdf (PDF pp. 1–17, including Survey Instrument, Cost Considerations and Fieldwork, Model, and Results) or S001.pdf (PDF pp. 1–21). The article's statement that the design sought not to create significant survey nonresponse is not a loss count."
+        },
+        {
+          "block_id": "exp1-analysis",
+          "type": "analysis",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome_per_arm",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No participant arms are enumerated and no per-arm analyzed count is reported.",
+              "required": true
+            },
+            {
+              "name": "number_excluded_from_analysis_per_arm",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No per-arm analysis-exclusion count is reported; zero cannot be assumed.",
+              "required": true
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "Whether analysis exclusions occurred is not reported, so reasons cannot be determined.",
+              "required": true
+            },
+            {
+              "name": "reported_overall_conjoint_response_counts_by_number_of_differing_issue_positions",
+              "status": "Reported",
+              "value": "0 differences: 130; 1 difference: 1,811; 2 differences: 7,055; 3 differences: 9,214 (18,210 responses in total by arithmetic sum).",
+              "missing_information": null,
+              "required": false
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "In our data, we have 130, 1,811, 7,055, and 9,214 conjoint responses involving comparisons where zero, one, two, and three issue positions differ between the two candidates, respectively.",
+              "locator": "article.pdf, PDF p. 8, printed p. 526, Model; sentence continues onto PDF p. 9 / printed p. 527."
+            },
+            {
+              "source_id": "S001",
+              "quote": "For the conjoint questions, the average number of respondents answering a conjoint involving any particular issue question is 6070 × (3/34) ≈ 536, with each of those respondents answering 3 such questions for a total of ≈ 1607 responses involving each issue.",
+              "locator": "supplements/S001.pdf, PDF p. 9, printed p. 8, Data sparsity."
+            }
+          ],
+          "evidence_gap": "The available counts describe response records overall or by issue/difference category, not participants analyzed within randomized arms. No per-arm exclusion count or reasons were found in article.pdf (PDF pp. 1–17) or S001.pdf (PDF pp. 1–21)."
+        }
+      ],
+      "completion": {
+        "numerator": null,
+        "denominator": null,
+        "percentage": null,
+        "missing_fields": [
+          "Randomized participant-arm enumeration",
+          "Exact total number randomized (6,070 is reported as the survey respondent count, not explicitly the randomized total)",
+          "Number allocated per arm",
+          "Number receiving the allocated intervention per arm",
+          "Number lost to follow-up for the primary outcome per arm",
+          "Reasons for any follow-up losses",
+          "Number analyzed for the primary outcome per arm",
+          "Number excluded from analysis per arm",
+          "Reasons for any analysis exclusions"
+        ],
+        "explanation": "Not calculable under the specified rule because the number of randomized participant arms is unclear. Candidate A and B cannot be treated as participant arms: every respondent saw both in each conjoint comparison."
+      }
+    }
+  ],
+  "review_notice": "AI-generated independent review; awaits human verification."
+}</script>
+<script>
+(function(){
+  const raw=document.getElementById('report-data').textContent;
+  document.getElementById('json-preview').textContent=raw;
+  const url=URL.createObjectURL(new Blob([raw+'\n'],{type:'application/json'}));
+  const link=document.getElementById('download-json'); link.href=url;
+  window.addEventListener('unload',()=>URL.revokeObjectURL(url));
+})();
+</script>
+</body></html>

@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP328 participant-flow review</title>
+<style>
+:root { --ink:#17212b; --muted:#596673; --paper:#fff; --line:#cbd3da; --navy:#183a5a; --accent:#0f6b65; --warn:#8c5700; --bad:#982f2f; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:#eef2f4; font:16px/1.48 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+a { color:#075ea8; }
+.page { max-width:1200px; margin:auto; background:var(--paper); min-height:100vh; box-shadow:0 0 30px #0001; }
+header { padding:2.4rem clamp(1rem,4vw,3.5rem) 1.7rem; background:linear-gradient(135deg,#173b59,#0c6763); color:white; }
+.eyebrow { text-transform:uppercase; letter-spacing:.12em; font-size:.8rem; opacity:.85; }
+h1 { margin:.35rem 0 .6rem; font-family:Georgia,serif; font-size:clamp(2rem,5vw,3.6rem); line-height:1.08; }
+.subtitle { max-width:75ch; margin:0; font-size:1.05rem; }
+.notice { margin:1.2rem 0 0; padding:.85rem 1rem; border:2px solid #ffe39a; background:#fff8df; color:#4d3600; font-weight:800; border-radius:8px; }
+nav { position:sticky; top:0; z-index:10; display:flex; gap:1rem; align-items:center; flex-wrap:wrap; padding:.7rem clamp(1rem,4vw,3.5rem); border-bottom:1px solid var(--line); background:#fffffff2; backdrop-filter:blur(8px); }
+nav a { font-weight:700; text-decoration:none; }
+.download { margin-left:auto; border:0; border-radius:6px; padding:.55rem .8rem; background:var(--navy); color:white; font-weight:700; cursor:pointer; }
+main { padding:1.3rem clamp(1rem,4vw,3.5rem) 4rem; }
+section { scroll-margin-top:5rem; margin:1.7rem 0 3rem; }
+h2 { margin-bottom:.5rem; font-family:Georgia,serif; color:var(--navy); font-size:clamp(1.55rem,3vw,2.2rem); }
+h3 { color:var(--navy); margin-top:2rem; }
+.scope,.summary { border-left:5px solid var(--accent); background:#f3f8f7; padding:1rem 1.2rem; border-radius:4px; }
+.summary strong { display:block; font-size:1.4rem; color:#7b210f; }
+.diagram-wrap { overflow:auto; border:1px solid var(--line); border-radius:10px; background:#fbfcfd; padding:.75rem; }
+.flow-svg { display:block; min-width:720px; width:100%; height:auto; }
+.node { cursor:pointer; } .node:hover rect,.node:focus rect { filter:brightness(.96); stroke-width:3; }
+.legend { display:flex; flex-wrap:wrap; gap:1rem; margin:.7rem 0; color:var(--muted); font-size:.9rem; }
+.swatch { display:inline-block; width:.9rem; height:.9rem; border-radius:3px; margin-right:.3rem; vertical-align:-.1rem; }
+details { margin-top:1rem; border:1px solid var(--line); border-radius:8px; padding:.7rem 1rem; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; font-size:.82rem; }
+.table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:8px; }
+table { width:100%; border-collapse:collapse; min-width:900px; }
+th { background:#eaf0f4; color:#203a50; text-align:left; }
+th,td { padding:.85rem; vertical-align:top; border-bottom:1px solid var(--line); }
+td:first-child { width:18%; } td:nth-child(2) { width:31%; }
+ul { margin:.35rem 0; padding-left:1.25rem; }
+.block-name { font-weight:800; font-size:1.05rem; }
+.pill { display:inline-block; margin-top:.5rem; padding:.15rem .5rem; border-radius:999px; font-size:.78rem; font-weight:800; }
+.pill.ok { color:#175d38; background:#dff2e8; } .pill.no { color:#7d2020; background:#f9dddd; }
+.status { display:inline-block; font-weight:800; } .status.unclear { color:var(--warn); } .status.missing { color:var(--bad); }
+.why,.review-note { margin-top:.25rem; color:var(--muted); font-size:.9rem; }
+.evidence-item + .evidence-item { margin-top:.9rem; padding-top:.9rem; border-top:1px dashed var(--line); }
+.quote { font-family:Georgia,serif; white-space:pre-line; }
+.locator { margin-top:.35rem; color:var(--muted); font-size:.88rem; }
+.back { float:right; font-size:.78rem; }
+footer { padding:1.4rem clamp(1rem,4vw,3.5rem); color:var(--muted); border-top:1px solid var(--line); }
+@media (max-width:650px) { nav { position:static; } .download { margin-left:0; } h1 { font-size:2rem; } main { padding-top:.5rem; } }
+@media print { body { background:white; font-size:10pt; } .page { max-width:none; box-shadow:none; } nav,.download,.back { display:none!important; } header { background:white; color:black; padding:0 0 1rem; } main { padding:0; } section { break-before:page; margin:0; } section:first-child { break-before:auto; } .diagram-wrap,.table-wrap { overflow:visible; border:0; } .flow-svg { min-width:0; max-height:7.5in; } table { min-width:0; font-size:8pt; } tr { break-inside:avoid; } details { break-inside:avoid; } details > * { display:block!important; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div><div class="page">
+<header>
+  <div class="eyebrow">Independent experimental-reporting review · EXP328</div>
+  <h1>Outsourcing Education: Experimental Evidence from Liberia</h1>
+  <p class="subtitle">Participant-flow reconstruction from the published article and supplied online appendix, applying a direct-support standard to every required field.</p>
+  <div class="notice">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION</div>
+</header>
+<nav aria-label="Report navigation"><a href="#scope">Scope</a><a href="#exp1">Experiment</a><a href="#evidence">Evidence</a><button class="download" id="download-json" type="button">Download report.json</button></nav>
+<main>
+<section id="scope">
+  <h2>Source scope</h2>
+  <div class="scope">Independent participant-flow review restricted to the published main article (article.pdf) and supplied online appendix (supplements/S001.pdf). No preregistration, registry, replication data, code, web source, or external reference was consulted. All 38 article PDF pages and all 26 supplement PDF pages were text-screened; original participant-flow-relevant displays were visually inspected.</div>
+  <h3>Reviewed sources</h3><ul><li><b>article</b>: article.pdf — PDF pp. 1–38 (full document text-screened); participant-flow evidence concentrated on PDF pp. 6–7 and 14–18 (printed pp. 368–369 and 374–380); original Tables 2–3 visually inspected.</li><li><b>S001</b>: supplements/S001.pdf — PDF/printed pp. 1–26 (full document text-screened); participant-flow evidence concentrated on pp. 7–10 and 20–21; original Tables A.2–A.4 visually inspected.</li></ul>
+  <p><b>Assessment convention:</b> the primary outcome flow is the preferred intention-to-treat analysis of end-of-academic-year student English and mathematics test scores (Table 3, column 5). Counts are not derived from rounded percentages, and pooled counts are not assigned to arms without direct support.</p>
+</section>
+<section id="exp1">
+  <h2>Experiment 1: Partnership Schools for Liberia school-level randomized controlled trial</h2>
+  <div class="summary"><strong>2 of 8 required blocks complete (25%)</strong>Denominator: eligibility + randomization + allocation, follow-up, and analysis for each of two arms.</div>
+  <h3 id="diagram-exp1">Participant-flow diagram</h3>
+  <p>Click any diagram block to jump to its evidence row. Units change from randomized <b>schools</b> to followed/analyzed <b>students</b>.</p>
+  <div class="legend"><span><i class="swatch" style="background:#e8f5ee;border:1px solid #247a4b"></i>Complete</span><span><i class="swatch" style="background:#fff3d6;border:1px solid #a56800"></i>Unclear</span><span><i class="swatch" style="background:#fdecec;border:1px solid #ad3535"></i>Not reported/incomplete</span></div>
+  <div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 900 680" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg">
+      <title id="flow-title">Participant flow for the Partnership Schools for Liberia randomized experiment</title>
+      <desc id="flow-desc">Eligibility leads to 185 randomized schools, branching to 93 treatment and 92 control schools, with missing or unclear receipt, follow-up, and arm-level analysis counts.</desc>
+      <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#53606b"/></marker></defs>
+      <g class="edges" fill="none" stroke="#53606b" stroke-width="2" marker-end="url(#arrow)"><path d="M450 90 V135"/><path d="M450 205 V230 H230 V260"/><path d="M450 230 H670 V260"/><path d="M230 350 V405"/><path d="M670 350 V405"/><path d="M230 495 V550"/><path d="M670 495 V550"/></g>
+      <a href="#evidence-exp1-eligibility" aria-label="Open evidence for Eligibility"><g class="node"><rect x="280" y="20" width="340" height="70" rx="10" fill="#e8f5ee" stroke="#247a4b" stroke-width="2"/><text x="450.0" y="46" text-anchor="middle" font-size="14" font-weight="700">Eligibility</text><text x="450.0" y="66" text-anchor="middle" font-size="14" font-weight="500">School criteria reported</text></g></a><a href="#evidence-exp1-randomized" aria-label="Open evidence for Randomized"><g class="node"><rect x="280" y="135" width="340" height="70" rx="10" fill="#e8f5ee" stroke="#247a4b" stroke-width="2"/><text x="450.0" y="161" text-anchor="middle" font-size="14" font-weight="700">Randomized</text><text x="450.0" y="181" text-anchor="middle" font-size="14" font-weight="500">185 schools</text></g></a><a href="#evidence-exp1-allocation-treatment" aria-label="Open evidence for Allocation — PSL treatment schools"><g class="node"><rect x="35" y="260" width="390" height="90" rx="10" fill="#fff3d6" stroke="#a56800" stroke-width="2"/><text x="230.0" y="286" text-anchor="middle" font-size="14" font-weight="700">Allocation — PSL treatment schools</text><text x="230.0" y="306" text-anchor="middle" font-size="14" font-weight="500">93 allocated</text><text x="230.0" y="326" text-anchor="middle" font-size="14" font-weight="500">Received: Unclear (82 vs 86)</text></g></a><a href="#evidence-exp1-allocation-control" aria-label="Open evidence for Allocation — Control schools"><g class="node"><rect x="475" y="260" width="390" height="90" rx="10" fill="#fdecec" stroke="#ad3535" stroke-width="2"/><text x="670.0" y="286" text-anchor="middle" font-size="14" font-weight="700">Allocation — Control schools</text><text x="670.0" y="306" text-anchor="middle" font-size="14" font-weight="500">92 allocated</text><text x="670.0" y="326" text-anchor="middle" font-size="14" font-weight="500">Received: Not reported</text></g></a><a href="#evidence-exp1-followup-treatment" aria-label="Open evidence for Follow-up — PSL treatment schools"><g class="node"><rect x="35" y="405" width="390" height="90" rx="10" fill="#fdecec" stroke="#ad3535" stroke-width="2"/><text x="230.0" y="431" text-anchor="middle" font-size="14" font-weight="700">Follow-up — PSL treatment schools</text><text x="230.0" y="451" text-anchor="middle" font-size="14" font-weight="500">Lost: Not reported</text><text x="230.0" y="471" text-anchor="middle" font-size="14" font-weight="500">Unit: students</text></g></a><a href="#evidence-exp1-followup-control" aria-label="Open evidence for Follow-up — Control schools"><g class="node"><rect x="475" y="405" width="390" height="90" rx="10" fill="#fdecec" stroke="#ad3535" stroke-width="2"/><text x="670.0" y="431" text-anchor="middle" font-size="14" font-weight="700">Follow-up — Control schools</text><text x="670.0" y="451" text-anchor="middle" font-size="14" font-weight="500">Lost: Not reported</text><text x="670.0" y="471" text-anchor="middle" font-size="14" font-weight="500">Unit: students</text></g></a><a href="#evidence-exp1-analysis-treatment" aria-label="Open evidence for Analysis — PSL treatment schools"><g class="node"><rect x="35" y="550" width="390" height="100" rx="10" fill="#fdecec" stroke="#ad3535" stroke-width="2"/><text x="230.0" y="576" text-anchor="middle" font-size="14" font-weight="700">Analysis — PSL treatment schools</text><text x="230.0" y="596" text-anchor="middle" font-size="14" font-weight="500">Analyzed/excluded: Not reported by arm</text><text x="230.0" y="616" text-anchor="middle" font-size="14" font-weight="500">Pooled analysis N = 3,492 students</text></g></a><a href="#evidence-exp1-analysis-control" aria-label="Open evidence for Analysis — Control schools"><g class="node"><rect x="475" y="550" width="390" height="100" rx="10" fill="#fdecec" stroke="#ad3535" stroke-width="2"/><text x="670.0" y="576" text-anchor="middle" font-size="14" font-weight="700">Analysis — Control schools</text><text x="670.0" y="596" text-anchor="middle" font-size="14" font-weight="500">Analyzed/excluded: Not reported by arm</text><text x="670.0" y="616" text-anchor="middle" font-size="14" font-weight="500">Pooled analysis N = 3,492 students</text></g></a>
+    </svg></div>
+  <details><summary><b>Mermaid source (reproducibility)</b></summary><pre>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;School criteria reported&quot;] --&gt; R[&quot;Randomized&lt;br/&gt;185 schools&quot;]
+  R --&gt; AT[&quot;Allocation — PSL treatment schools&lt;br/&gt;93 allocated; received: Unclear (82 vs 86)&quot;]
+  R --&gt; AC[&quot;Allocation — Control schools&lt;br/&gt;92 allocated; received: Not reported&quot;]
+  AT --&gt; FT[&quot;Follow-up — PSL treatment schools&lt;br/&gt;Lost: Not reported (students)&quot;]
+  AC --&gt; FC[&quot;Follow-up — Control schools&lt;br/&gt;Lost: Not reported (students)&quot;]
+  FT --&gt; XT[&quot;Analysis — PSL treatment schools&lt;br/&gt;Analyzed/excluded: Not reported by arm (students)&quot;]
+  FC --&gt; XC[&quot;Analysis — Control schools&lt;br/&gt;Analyzed/excluded: Not reported by arm (students)&quot;]
+  click E &quot;#evidence-exp1-eligibility&quot; &quot;Evidence: eligibility&quot;
+  click R &quot;#evidence-exp1-randomized&quot; &quot;Evidence: randomized&quot;
+  click AT &quot;#evidence-exp1-allocation-treatment&quot; &quot;Evidence: treatment allocation&quot;
+  click AC &quot;#evidence-exp1-allocation-control&quot; &quot;Evidence: control allocation&quot;
+  click FT &quot;#evidence-exp1-followup-treatment&quot; &quot;Evidence: treatment follow-up&quot;
+  click FC &quot;#evidence-exp1-followup-control&quot; &quot;Evidence: control follow-up&quot;
+  click XT &quot;#evidence-exp1-analysis-treatment&quot; &quot;Evidence: treatment analysis&quot;
+  click XC &quot;#evidence-exp1-analysis-control&quot; &quot;Evidence: control analysis&quot;</pre></details>
+  <h3>Completion summary</h3><ul><li>PSL treatment allocation: number receiving the allocated intervention is unclear because published sources imply 82 versus 86 schools.</li><li>Control allocation: number receiving/remained in the allocated control condition is not directly reported.</li><li>Both follow-up blocks: exact arm-level numbers lost for the primary end-of-year outcome and arm-level reasons are not reported; the percentage table also has conflicting arm/column labeling.</li><li>Both analysis blocks: exact arm-level numbers analyzed, arm-level numbers excluded, and reasons for any exclusions are not reported; only pooled N=3,492 is supplied.</li></ul>
+</section>
+<section id="evidence">
+  <h2>Evidence table</h2>
+  <p>Quotes and table entries are verbatim. “Not reported” means no direct support was found in either supplied document; “Unclear” indicates conflicting published evidence.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Block</th><th>Fields and assessment</th><th>Direct evidence</th></tr></thead>
+    <tbody><tr id="evidence-exp1-eligibility">
+          <td><a class="back" href="#diagram-exp1">↥ diagram</a><div class="block-name">Eligibility</div><div>Shared</div><div class="pill ok">Complete</div></td>
+          <td><ul><li><b>Eligibility Criteria:</b> Potential PSL schools should have at least six classrooms and six teachers, good road access, a single shift, and no secondary school on the premises; provider location and connectivity requirements also shaped the eligible list. A few schools were added at Bridge International Academies&#x27; request.</li></ul></td>
+          <td><div class="evidence-item"><div class="quote">“Private providers and the government agreed that potential PSL schools should have at least six classrooms and six teachers, good road access, a single shift, and should not contain a secondary school on their premises. A few schools were added to the list at the request of Bridge International Academies. Some of these schools had double shifts. Only 299 schools satisfied all the criteria, although some of these are ‘soft’ constraints that can be addressed if the program expands.”</div><div class="locator"><b>article</b> — PDF p. 14; printed p. 374; section I.B, ‘Sampling and Random Assignment’</div></div><div class="evidence-item"><div class="quote">“Two providers (Omega Schools and Bridge International Academies) required schools with 2G connectivity. Each provider submitted to the government a list of the regions in which they were willing to work (Bridge International Academies had first pick of schools). Based on preferences and requirements the list of eligible schools was partitioned across providers.”</div><div class="locator"><b>article</b> — PDF p. 14; printed p. 374; section I.B, ‘Sampling and Random Assignment’</div></div></td>
+        </tr><tr id="evidence-exp1-randomized">
+          <td><a class="back" href="#diagram-exp1">↥ diagram</a><div class="block-name">Randomized</div><div>Shared</div><div class="pill ok">Complete</div></td>
+          <td><ul><li><b>Total Randomized:</b> 185 schools</li></ul></td>
+          <td><div class="evidence-item"><div class="quote">“Observations                               93             92             185                 185”</div><div class="locator"><b>S001</b> — PDF p. 9; printed p. 9; Table A.3, row ‘Observations’; columns Treatment, Control, Difference, Difference (F.E.)</div></div><div class="evidence-item"><div class="quote">“The sample of RCT schools is the original treatment and control allocation.”</div><div class="locator"><b>S001</b> — PDF p. 7; printed p. 7; Table A.1 note</div></div></td>
+        </tr><tr id="evidence-exp1-allocation-treatment">
+          <td><a class="back" href="#diagram-exp1">↥ diagram</a><div class="block-name">Allocation</div><div>PSL treatment schools</div><div class="pill no">Incomplete</div></td>
+          <td><ul><li><b>Allocated:</b> 93 schools</li><li><b>Received Allocated Intervention:</b> <span class="status unclear">Unclear</span><div class="why">The supplement’s provider rows imply 82 of the 93 originally assigned treatment schools were compliant (11 noncompliant), whereas the main article states that there were seven noncompliant treatment schools, which would imply 86. The published sources conflict.</div></li></ul></td>
+          <td><div class="evidence-item"><div class="quote">“BRAC         20                  0                  0                   0                  20                   100%
+Bridge       23                  0                  0                   2                  25                   100%
+YMCA         4                   0                  0                   0                  4                    100%
+MtM          6                   2                  2                   0                  6                    67%
+Omega        19                  2                  0                   0                  17                   89%
+Rising       5                   1                  0                   1                  5                    80%
+Stella       4                   4                  0                   0                  0                    0%
+St. Child    12                  2                  2                   0                  12                   83%”</div><div class="locator"><b>S001</b> — PDF p. 8; printed p. 8; Table A.2, all provider rows; columns ‘Randomly assigned’, ‘Noncompliant’, ‘Replacement’, ‘Outside sample’, ‘Managed’, ‘% compliant in sample’</div></div><div class="evidence-item"><div class="quote">“The table shows the number of schools originally assigned to treatment (Column 1) and the schools that either did not meet Ministry of Education criteria or were rejected by providers (Column 2).”</div><div class="locator"><b>S001</b> — PDF p. 8; printed p. 8; Table A.2 note</div></div><div class="evidence-item"><div class="quote">“In total, there are seven noncompliant treatment schools.”</div><div class="locator"><b>article</b> — PDF p. 15; printed p. 375; section I.B, ‘Sampling and Random Assignment’</div></div><div class="evidence-item"><div class="quote">“While Stella Maris never actually took control of their assigned schools”</div><div class="locator"><b>article</b> — PDF p. 6; printed p. 368; section I.A, provider description</div></div><div class="review-note">Missing/unclear fields were assessed across article.pdf pp. 1–38 and S001.pdf pp. 1–26, including the cited displays.</div></td>
+        </tr><tr id="evidence-exp1-allocation-control">
+          <td><a class="back" href="#diagram-exp1">↥ diagram</a><div class="block-name">Allocation</div><div>Control schools</div><div class="pill no">Incomplete</div></td>
+          <td><ul><li><b>Allocated:</b> 92 schools</li><li><b>Received Allocated Intervention:</b> <span class="status missing">Not reported</span><div class="why">No direct statement or arm-level count establishes how many of the 92 control schools received/remained in the allocated traditional-public-school condition.</div></li></ul></td>
+          <td><div class="evidence-item"><div class="quote">“Observations                               93             92             185                 185”</div><div class="locator"><b>S001</b> — PDF p. 9; printed p. 9; Table A.3, row ‘Observations’; columns Treatment, Control, Difference, Difference (F.E.)</div></div><div class="evidence-item"><div class="quote">“The intended differences between treated (PSL) and control (traditional public) schools are summarized in Table 1.”</div><div class="locator"><b>article</b> — PDF p. 7; printed p. 369; section I.A; prose immediately below Table 1</div></div><div class="review-note">Missing/unclear fields were assessed across article.pdf pp. 1–38 and S001.pdf pp. 1–26, including the cited displays.</div></td>
+        </tr><tr id="evidence-exp1-followup-treatment">
+          <td><a class="back" href="#diagram-exp1">↥ diagram</a><div class="block-name">Follow-up</div><div>PSL treatment schools</div><div class="pill no">Incomplete</div></td>
+          <td><ul><li><b>Lost To Follow Up Primary Outcome:</b> <span class="status missing">Not reported</span><div class="why">Exact treatment-arm number lost between the first and second student assessments is not reported. Table 2 supplies only a percentage and pooled N=3,511; its note also reverses the arm/column labels shown in the header.</div></li><li><b>Reasons For Losses:</b> <span class="status missing">Not reported</span><div class="why">No treatment-arm reasons for second-wave losses are reported.</div></li></ul></td>
+          <td><div class="evidence-item"><div class="quote">“Panel C. Attrition in the second wave of data collection (observations = 3,511)
+Percent interviewed  95.60  95.74  −0.14  −0.35”</div><div class="locator"><b>article</b> — PDF p. 16; printed p. 378; Table 2, Panel C; header labels column (1) Treatment and column (2) Control</div></div><div class="evidence-item"><div class="quote">“This table presents the mean and standard error of the mean (in parentheses) for the control (column 1) and treatment (column 2)”</div><div class="locator"><b>article</b> — PDF p. 16; printed p. 378; Table 2 note; conflicts with the displayed header’s arm ordering</div></div><div class="evidence-item"><div class="quote">“Attrition in the second wave of data collection from our original sample is balanced between treatment and control and is below 4 percent (see panel C).”</div><div class="locator"><b>article</b> — PDF p. 17; printed p. 379; section I.B, ‘Balance and Attrition’</div></div><div class="review-note">Missing/unclear fields were assessed across article.pdf pp. 1–38 and S001.pdf pp. 1–26, including the cited displays.</div></td>
+        </tr><tr id="evidence-exp1-followup-control">
+          <td><a class="back" href="#diagram-exp1">↥ diagram</a><div class="block-name">Follow-up</div><div>Control schools</div><div class="pill no">Incomplete</div></td>
+          <td><ul><li><b>Lost To Follow Up Primary Outcome:</b> <span class="status missing">Not reported</span><div class="why">Exact control-arm number lost between the first and second student assessments is not reported. Table 2 supplies only a percentage and pooled N=3,511; its note also reverses the arm/column labels shown in the header.</div></li><li><b>Reasons For Losses:</b> <span class="status missing">Not reported</span><div class="why">No control-arm reasons for second-wave losses are reported.</div></li></ul></td>
+          <td><div class="evidence-item"><div class="quote">“Panel C. Attrition in the second wave of data collection (observations = 3,511)
+Percent interviewed  95.60  95.74  −0.14  −0.35”</div><div class="locator"><b>article</b> — PDF p. 16; printed p. 378; Table 2, Panel C; header labels column (1) Treatment and column (2) Control</div></div><div class="evidence-item"><div class="quote">“This table presents the mean and standard error of the mean (in parentheses) for the control (column 1) and treatment (column 2)”</div><div class="locator"><b>article</b> — PDF p. 16; printed p. 378; Table 2 note; conflicts with the displayed header’s arm ordering</div></div><div class="evidence-item"><div class="quote">“Attrition in the second wave of data collection from our original sample is balanced between treatment and control and is below 4 percent (see panel C).”</div><div class="locator"><b>article</b> — PDF p. 17; printed p. 379; section I.B, ‘Balance and Attrition’</div></div><div class="review-note">Missing/unclear fields were assessed across article.pdf pp. 1–38 and S001.pdf pp. 1–26, including the cited displays.</div></td>
+        </tr><tr id="evidence-exp1-analysis-treatment">
+          <td><a class="back" href="#diagram-exp1">↥ diagram</a><div class="block-name">Analysis</div><div>PSL treatment schools</div><div class="pill no">Incomplete</div></td>
+          <td><ul><li><b>Analyzed Primary Outcome:</b> <span class="status missing">Not reported</span><div class="why">Treatment-arm number analyzed for the preferred end-of-year English and mathematics ITT analysis is not reported; only pooled N=3,492 is given.</div></li><li><b>Excluded From Analysis:</b> <span class="status missing">Not reported</span><div class="why">Treatment-arm analysis exclusion count is not reported.</div></li><li><b>Reasons For Exclusions:</b> <span class="status missing">Not reported</span><div class="why">Treatment-arm reasons for any analysis exclusions are not reported.</div></li></ul></td>
+          <td><div class="evidence-item"><div class="quote">“Observations  3,508  3,508  3,508  3,492  3,492  3,492”</div><div class="locator"><b>article</b> — PDF p. 18; printed p. 380; Table 3, row ‘Observations’; first-wave columns (1)–(3), second-wave columns (4)–(6)</div></div><div class="evidence-item"><div class="quote">“In our preferred specification (column 5), the treatment effect of PSL after one academic year is 0.18σ for English (p-value &lt; 0.001) and 0.18σ for math (p-value &lt; 0.001).”</div><div class="locator"><b>article</b> — PDF p. 18; printed p. 380; section II.A, prose below Table 3</div></div><div class="review-note">Missing/unclear fields were assessed across article.pdf pp. 1–38 and S001.pdf pp. 1–26, including the cited displays.</div></td>
+        </tr><tr id="evidence-exp1-analysis-control">
+          <td><a class="back" href="#diagram-exp1">↥ diagram</a><div class="block-name">Analysis</div><div>Control schools</div><div class="pill no">Incomplete</div></td>
+          <td><ul><li><b>Analyzed Primary Outcome:</b> <span class="status missing">Not reported</span><div class="why">Control-arm number analyzed for the preferred end-of-year English and mathematics ITT analysis is not reported; only pooled N=3,492 is given.</div></li><li><b>Excluded From Analysis:</b> <span class="status missing">Not reported</span><div class="why">Control-arm analysis exclusion count is not reported.</div></li><li><b>Reasons For Exclusions:</b> <span class="status missing">Not reported</span><div class="why">Control-arm reasons for any analysis exclusions are not reported.</div></li></ul></td>
+          <td><div class="evidence-item"><div class="quote">“Observations  3,508  3,508  3,508  3,492  3,492  3,492”</div><div class="locator"><b>article</b> — PDF p. 18; printed p. 380; Table 3, row ‘Observations’; first-wave columns (1)–(3), second-wave columns (4)–(6)</div></div><div class="evidence-item"><div class="quote">“Columns 4–6 are based on the second wave of data and show the difference between treatment and control”</div><div class="locator"><b>article</b> — PDF p. 18; printed p. 380; Table 3 note</div></div><div class="review-note">Missing/unclear fields were assessed across article.pdf pp. 1–38 and S001.pdf pp. 1–26, including the cited displays.</div></td>
+        </tr></tbody>
+  </table></div>
+</section>
+</main>
+<footer>EXP328 · Generated from one structured record shared by this HTML, its embedded JSON, the diagram, evidence table, completion summary, and report.json.</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP328",
+  "paper_title": "Outsourcing Education: Experimental Evidence from Liberia",
+  "source_scope": "Independent participant-flow review restricted to the published main article (article.pdf) and supplied online appendix (supplements/S001.pdf). No preregistration, registry, replication data, code, web source, or external reference was consulted. All 38 article PDF pages and all 26 supplement PDF pages were text-screened; original participant-flow-relevant displays were visually inspected.",
+  "reviewed_sources": [
+    {
+      "source_id": "article",
+      "document": "article.pdf",
+      "reviewed_ranges": "PDF pp. 1–38 (full document text-screened); participant-flow evidence concentrated on PDF pp. 6–7 and 14–18 (printed pp. 368–369 and 374–380); original Tables 2–3 visually inspected."
+    },
+    {
+      "source_id": "S001",
+      "document": "supplements/S001.pdf",
+      "reviewed_ranges": "PDF/printed pp. 1–26 (full document text-screened); participant-flow evidence concentrated on pp. 7–10 and 20–21; original Tables A.2–A.4 visually inspected."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "Partnership Schools for Liberia school-level randomized controlled trial",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>School criteria reported\"] --> R[\"Randomized<br/>185 schools\"]\n  R --> AT[\"Allocation — PSL treatment schools<br/>93 allocated; received: Unclear (82 vs 86)\"]\n  R --> AC[\"Allocation — Control schools<br/>92 allocated; received: Not reported\"]\n  AT --> FT[\"Follow-up — PSL treatment schools<br/>Lost: Not reported (students)\"]\n  AC --> FC[\"Follow-up — Control schools<br/>Lost: Not reported (students)\"]\n  FT --> XT[\"Analysis — PSL treatment schools<br/>Analyzed/excluded: Not reported by arm (students)\"]\n  FC --> XC[\"Analysis — Control schools<br/>Analyzed/excluded: Not reported by arm (students)\"]\n  click E \"#evidence-exp1-eligibility\" \"Evidence: eligibility\"\n  click R \"#evidence-exp1-randomized\" \"Evidence: randomized\"\n  click AT \"#evidence-exp1-allocation-treatment\" \"Evidence: treatment allocation\"\n  click AC \"#evidence-exp1-allocation-control\" \"Evidence: control allocation\"\n  click FT \"#evidence-exp1-followup-treatment\" \"Evidence: treatment follow-up\"\n  click FC \"#evidence-exp1-followup-control\" \"Evidence: control follow-up\"\n  click XT \"#evidence-exp1-analysis-treatment\" \"Evidence: treatment analysis\"\n  click XC \"#evidence-exp1-analysis-control\" \"Evidence: control analysis\"",
+      "arms": [
+        "PSL treatment schools",
+        "Control schools"
+      ],
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Potential PSL schools should have at least six classrooms and six teachers, good road access, a single shift, and no secondary school on the premises; provider location and connectivity requirements also shaped the eligible list. A few schools were added at Bridge International Academies' request.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Private providers and the government agreed that potential PSL schools should have at least six classrooms and six teachers, good road access, a single shift, and should not contain a secondary school on their premises. A few schools were added to the list at the request of Bridge International Academies. Some of these schools had double shifts. Only 299 schools satisfied all the criteria, although some of these are ‘soft’ constraints that can be addressed if the program expands.",
+              "locator": "PDF p. 14; printed p. 374; section I.B, ‘Sampling and Random Assignment’"
+            },
+            {
+              "source_id": "article",
+              "quote": "Two providers (Omega Schools and Bridge International Academies) required schools with 2G connectivity. Each provider submitted to the government a list of the regions in which they were willing to work (Bridge International Academies had first pick of schools). Based on preferences and requirements the list of eligible schools was partitioned across providers.",
+              "locator": "PDF p. 14; printed p. 374; section I.B, ‘Sampling and Random Assignment’"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": "185 schools",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Observations                               93             92             185                 185",
+              "locator": "PDF p. 9; printed p. 9; Table A.3, row ‘Observations’; columns Treatment, Control, Difference, Difference (F.E.)"
+            },
+            {
+              "source_id": "S001",
+              "quote": "The sample of RCT schools is the original treatment and control allocation.",
+              "locator": "PDF p. 7; printed p. 7; Table A.1 note"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-treatment",
+          "type": "allocation",
+          "arm": "PSL treatment schools",
+          "complete": false,
+          "fields": [
+            {
+              "name": "allocated",
+              "value": "93 schools",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "received_allocated_intervention",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The supplement’s provider rows imply 82 of the 93 originally assigned treatment schools were compliant (11 noncompliant), whereas the main article states that there were seven noncompliant treatment schools, which would imply 86. The published sources conflict."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "BRAC         20                  0                  0                   0                  20                   100%\nBridge       23                  0                  0                   2                  25                   100%\nYMCA         4                   0                  0                   0                  4                    100%\nMtM          6                   2                  2                   0                  6                    67%\nOmega        19                  2                  0                   0                  17                   89%\nRising       5                   1                  0                   1                  5                    80%\nStella       4                   4                  0                   0                  0                    0%\nSt. Child    12                  2                  2                   0                  12                   83%",
+              "locator": "PDF p. 8; printed p. 8; Table A.2, all provider rows; columns ‘Randomly assigned’, ‘Noncompliant’, ‘Replacement’, ‘Outside sample’, ‘Managed’, ‘% compliant in sample’"
+            },
+            {
+              "source_id": "S001",
+              "quote": "The table shows the number of schools originally assigned to treatment (Column 1) and the schools that either did not meet Ministry of Education criteria or were rejected by providers (Column 2).",
+              "locator": "PDF p. 8; printed p. 8; Table A.2 note"
+            },
+            {
+              "source_id": "article",
+              "quote": "In total, there are seven noncompliant treatment schools.",
+              "locator": "PDF p. 15; printed p. 375; section I.B, ‘Sampling and Random Assignment’"
+            },
+            {
+              "source_id": "article",
+              "quote": "While Stella Maris never actually took control of their assigned schools",
+              "locator": "PDF p. 6; printed p. 368; section I.A, provider description"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-control",
+          "type": "allocation",
+          "arm": "Control schools",
+          "complete": false,
+          "fields": [
+            {
+              "name": "allocated",
+              "value": "92 schools",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No direct statement or arm-level count establishes how many of the 92 control schools received/remained in the allocated traditional-public-school condition."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Observations                               93             92             185                 185",
+              "locator": "PDF p. 9; printed p. 9; Table A.3, row ‘Observations’; columns Treatment, Control, Difference, Difference (F.E.)"
+            },
+            {
+              "source_id": "article",
+              "quote": "The intended differences between treated (PSL) and control (traditional public) schools are summarized in Table 1.",
+              "locator": "PDF p. 7; printed p. 369; section I.A; prose immediately below Table 1"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-followup-treatment",
+          "type": "follow_up",
+          "arm": "PSL treatment schools",
+          "complete": false,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Exact treatment-arm number lost between the first and second student assessments is not reported. Table 2 supplies only a percentage and pooled N=3,511; its note also reverses the arm/column labels shown in the header."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No treatment-arm reasons for second-wave losses are reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Panel C. Attrition in the second wave of data collection (observations = 3,511)\nPercent interviewed  95.60  95.74  −0.14  −0.35",
+              "locator": "PDF p. 16; printed p. 378; Table 2, Panel C; header labels column (1) Treatment and column (2) Control"
+            },
+            {
+              "source_id": "article",
+              "quote": "This table presents the mean and standard error of the mean (in parentheses) for the control (column 1) and treatment (column 2)",
+              "locator": "PDF p. 16; printed p. 378; Table 2 note; conflicts with the displayed header’s arm ordering"
+            },
+            {
+              "source_id": "article",
+              "quote": "Attrition in the second wave of data collection from our original sample is balanced between treatment and control and is below 4 percent (see panel C).",
+              "locator": "PDF p. 17; printed p. 379; section I.B, ‘Balance and Attrition’"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-followup-control",
+          "type": "follow_up",
+          "arm": "Control schools",
+          "complete": false,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Exact control-arm number lost between the first and second student assessments is not reported. Table 2 supplies only a percentage and pooled N=3,511; its note also reverses the arm/column labels shown in the header."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No control-arm reasons for second-wave losses are reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Panel C. Attrition in the second wave of data collection (observations = 3,511)\nPercent interviewed  95.60  95.74  −0.14  −0.35",
+              "locator": "PDF p. 16; printed p. 378; Table 2, Panel C; header labels column (1) Treatment and column (2) Control"
+            },
+            {
+              "source_id": "article",
+              "quote": "This table presents the mean and standard error of the mean (in parentheses) for the control (column 1) and treatment (column 2)",
+              "locator": "PDF p. 16; printed p. 378; Table 2 note; conflicts with the displayed header’s arm ordering"
+            },
+            {
+              "source_id": "article",
+              "quote": "Attrition in the second wave of data collection from our original sample is balanced between treatment and control and is below 4 percent (see panel C).",
+              "locator": "PDF p. 17; printed p. 379; section I.B, ‘Balance and Attrition’"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-treatment",
+          "type": "analysis",
+          "arm": "PSL treatment schools",
+          "complete": false,
+          "fields": [
+            {
+              "name": "analyzed_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Treatment-arm number analyzed for the preferred end-of-year English and mathematics ITT analysis is not reported; only pooled N=3,492 is given."
+            },
+            {
+              "name": "excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Treatment-arm analysis exclusion count is not reported."
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Treatment-arm reasons for any analysis exclusions are not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Observations  3,508  3,508  3,508  3,492  3,492  3,492",
+              "locator": "PDF p. 18; printed p. 380; Table 3, row ‘Observations’; first-wave columns (1)–(3), second-wave columns (4)–(6)"
+            },
+            {
+              "source_id": "article",
+              "quote": "In our preferred specification (column 5), the treatment effect of PSL after one academic year is 0.18σ for English (p-value < 0.001) and 0.18σ for math (p-value < 0.001).",
+              "locator": "PDF p. 18; printed p. 380; section II.A, prose below Table 3"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-control",
+          "type": "analysis",
+          "arm": "Control schools",
+          "complete": false,
+          "fields": [
+            {
+              "name": "analyzed_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Control-arm number analyzed for the preferred end-of-year English and mathematics ITT analysis is not reported; only pooled N=3,492 is given."
+            },
+            {
+              "name": "excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Control-arm analysis exclusion count is not reported."
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Control-arm reasons for any analysis exclusions are not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Observations  3,508  3,508  3,508  3,492  3,492  3,492",
+              "locator": "PDF p. 18; printed p. 380; Table 3, row ‘Observations’; first-wave columns (1)–(3), second-wave columns (4)–(6)"
+            },
+            {
+              "source_id": "article",
+              "quote": "Columns 4–6 are based on the second wave of data and show the difference between treatment and control",
+              "locator": "PDF p. 18; printed p. 380; Table 3 note"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 2,
+        "denominator": 8,
+        "percentage": 25.0,
+        "missing_fields": [
+          "PSL treatment allocation: number receiving the allocated intervention is unclear because published sources imply 82 versus 86 schools.",
+          "Control allocation: number receiving/remained in the allocated control condition is not directly reported.",
+          "Both follow-up blocks: exact arm-level numbers lost for the primary end-of-year outcome and arm-level reasons are not reported; the percentage table also has conflicting arm/column labeling.",
+          "Both analysis blocks: exact arm-level numbers analyzed, arm-level numbers excluded, and reasons for any exclusions are not reported; only pooled N=3,492 is supplied."
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function() {
+  var button = document.getElementById('download-json');
+  button.addEventListener('click', function() {
+    var text = document.getElementById('report-data').textContent;
+    var blob = new Blob([text + '\n'], {type:'application/json'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a'); a.href = url; a.download = 'EXP328.json';
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  });
+})();
+</script>
+</body></html>

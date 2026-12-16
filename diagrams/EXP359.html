@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP359 participant-flow review</title>
+<style>
+:root{--ink:#17202a;--muted:#566573;--blue:#165d8b;--blue2:#eaf4fb;--amber:#8a4b08;--amber2:#fff4df;--line:#c8d2da;--paper:#fff;--bg:#edf2f5;--ok:#1d6b45}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.48 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:var(--blue)} .shell{max-width:1240px;margin:auto;background:var(--paper);min-height:100vh;box-shadow:0 0 28px #18334420}
+header{padding:42px 5vw 28px;background:linear-gradient(135deg,#123d5a,#166a8f);color:#fff} header h1{font-size:clamp(1.75rem,4vw,3rem);line-height:1.12;margin:.25rem 0 .8rem;max-width:980px} .kicker{letter-spacing:.12em;text-transform:uppercase;font-size:.82rem;font-weight:750} .meta{max-width:960px;color:#e8f6ff}
+.notice{margin:24px 5vw 0;border:3px solid #b35b00;background:#fff4df;color:#5d2f00;padding:18px 20px;font-size:1.08rem;font-weight:750;border-radius:10px}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:20px;align-items:center;padding:12px 5vw;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 3px 12px #19334412;overflow:auto;white-space:nowrap} nav a{font-weight:700;text-decoration:none} nav .download{margin-left:auto;background:var(--blue);color:#fff;border:0;border-radius:7px;padding:9px 13px;font:inherit;font-weight:750;cursor:pointer}
+main{padding:18px 5vw 60px} section{scroll-margin-top:72px} .scope{padding:24px 0 10px} h2{font-size:clamp(1.45rem,3vw,2.15rem);line-height:1.2;margin:1.6rem 0 .7rem} h3{margin:1.4rem 0 .6rem} .small{color:var(--muted);font-size:.94rem}
+.score{display:flex;gap:20px;align-items:center;margin:18px 0 24px;padding:18px;border-left:7px solid var(--amber);background:var(--amber2);border-radius:8px} .score strong{font-size:1.38rem} .score .pct{font-size:2.3rem;font-weight:800;color:var(--amber)}
+.diagram-wrap{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fbfdff;overflow:auto} .flow-svg{display:block;width:100%;min-width:720px;height:auto;max-height:900px} .flow-svg a{text-decoration:none} .block{stroke-width:2} .block.reported{fill:var(--blue2);stroke:var(--blue)} .block.missing{fill:var(--amber2);stroke:#b35b00;stroke-dasharray:7 4} .flow-svg a:hover .block,.flow-svg a:focus .block{stroke-width:5} .box-title{font:700 20px system-ui;fill:var(--ink)} .box-text{font:16px system-ui;fill:#263c4a} .connector{fill:none;stroke:#607583;stroke-width:3;marker-end:url(#arrow)} .hint{font:italic 16px system-ui;fill:var(--muted)}
+details{margin:16px 0;border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:#f8fafb} summary{cursor:pointer;font-weight:700} pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.82rem}
+.table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px} table{width:100%;border-collapse:collapse;min-width:900px} thead th{background:#193f57;color:#fff;text-align:left;padding:13px} tbody th,td{vertical-align:top;text-align:left;padding:15px;border-top:1px solid var(--line)} tbody th{width:20%;background:#f5f8fa} td:nth-child(2){width:31%} tr:target{outline:4px solid #e29b28;outline-offset:-4px;background:#fffaf0} .arm{font-weight:500;color:var(--muted);margin:.3rem 0 .55rem} .pill{display:inline-block;border-radius:999px;padding:3px 9px;font-size:.78rem} .pill.yes{background:#dff4e8;color:var(--ok)} .pill.no{background:#fde8d0;color:#7b3e00} .field{margin-bottom:10px} .field-name{font-weight:700} .missing-info{color:var(--muted);font-size:.9rem;margin-top:2px} .missing-text{color:#934900;font-weight:800} blockquote{margin:0 0 5px;padding:8px 12px;border-left:4px solid #74a6c5;background:#f3f8fb} .locator{color:var(--muted);font-size:.88rem;margin:0 0 15px} .reviewer-finding{padding:9px 12px;margin-bottom:12px;background:#fff4df;border-left:4px solid #c46b0b} .back{text-decoration:none;float:right}
+.missing-list li{margin:.4rem 0} footer{padding:24px 5vw;background:#193f57;color:#eaf6fc} code{font-size:.9em}
+@media(max-width:700px){header{padding-top:28px} nav{position:static} nav .download{margin-left:0} .score{align-items:flex-start;flex-direction:column;gap:4px} main{padding-left:18px;padding-right:18px} .notice{margin-left:18px;margin-right:18px}}
+@media print{body{background:#fff;font-size:10pt} .shell{box-shadow:none;max-width:none} nav{display:none} header{background:#fff;color:#000;padding:0 0 12px} header .meta{color:#333} .notice{margin:8px 0;break-inside:avoid} main{padding:0} .diagram-wrap{border:0;padding:0;break-inside:avoid} .flow-svg{min-width:0;max-height:730px} details{display:block} details summary{display:none} details pre{display:block;font-size:6.5pt} .table-scroll{overflow:visible;border:0} table{min-width:0;font-size:8.2pt} thead th,tbody th,td{padding:7px} tr{break-inside:avoid} footer{background:#fff;color:#000;padding:10px 0}}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="shell">
+<header>
+  <div class="kicker">Independent experimental-reporting review · EXP359</div>
+  <h1>Electronic Food Vouchers: Evidence from an At-Scale Experiment in Indonesia</h1>
+  <div class="meta">Participant-flow assessment using one consistent evidentiary standard across all required blocks.</div>
+</header>
+<div class="notice" role="alert">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION. Counts, interpretations, quotations, and page locators should be checked against the supplied PDFs before use.</div>
+<nav aria-label="Report navigation"><a href="#scope">Scope</a><a href="#exp1">Experiment 1</a><a href="#evidence">Evidence</a><a href="#data">Data</a><button id="download-json" class="download" type="button">Download report.json</button></nav>
+<main>
+<section id="scope" class="scope">
+  <h2>Source scope</h2>
+  <p>Independent review restricted to the supplied published main article (article.pdf) and supplied online appendix (supplements/S001.pdf), including their prose, tables, figures, notes, and footnotes. No preregistration, registry, replication file, code, web source, external reference, prior review, or prior conversation was consulted. Pointers to excluded materials were not treated as evidence.</p>
+  <p class="small"><strong>Reviewed:</strong> article.pdf, PDF pp. 1–35; supplements/S001.pdf, PDF pp. 1–42. “PDF page” means the one-based file page. Printed pages are also given where shown.</p>
+  <p class="small"><strong>Experiment enumeration:</strong> the supplied sources identify one randomized experiment: assignment of 105 districts to 2018 versus 2019 conversion. Outcome and robustness tables are analyses of that assignment, not separate randomized experiments.</p>
+</section>
+<section id="exp1">
+  <h2>Experiment 1: District-level randomized timing of conversion</h2>
+  <p>The randomized units were districts. The diagram labels district counts at allocation; household observation totals in outcome tables are not substituted for missing arm-specific district flow.</p>
+  <div class="score"><div class="pct">50%</div><div><strong>4 of 8 required blocks complete</strong><br>Eligibility, randomization, and both allocation blocks are complete. Both follow-up and both analysis blocks lack required arm-specific counts.</div></div>
+  <h3 id="diagram-exp1">Participant-flow diagram</h3>
+  <div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1000 1030" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant flow for the district-level randomized experiment</title><desc id="flow-desc">Eligibility and randomization lead to voucher and in-kind control branches, each with allocation, follow-up, and analysis blocks. Every block links to its evidence table row.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><path class="connector" d="M500 134 V180"/><path class="connector" d="M500 284 V330 H255 V370"/><path class="connector" d="M500 330 H745 V370"/><path class="connector" d="M255 484 V570"/><path class="connector" d="M745 484 V570"/><path class="connector" d="M255 684 V770"/><path class="connector" d="M745 684 V770"/><a href="#evidence-exp1-eligibility" aria-label="Open evidence for Eligibility">
+      <rect x="275" y="30" width="450" height="104" rx="12" class="block reported"/>
+      <text x="293" y="59" class="box-title">Eligibility</text><text x="293" y="85" class="box-text">Readiness-ranked districts;</text><text x="293" y="106" class="box-text">105 deemed potentially ready</text>
+    </a><a href="#evidence-exp1-randomized" aria-label="Open evidence for Randomized">
+      <rect x="325" y="180" width="350" height="104" rx="12" class="block reported"/>
+      <text x="343" y="209" class="box-title">Randomized</text><text x="343" y="235" class="box-text">105 districts</text>
+    </a><a href="#evidence-exp1-allocation-voucher" aria-label="Open evidence for Allocation — Voucher">
+      <rect x="45" y="370" width="420" height="114" rx="12" class="block reported"/>
+      <text x="63" y="399" class="box-title">Allocation — Voucher</text><text x="63" y="425" class="box-text">42 districts allocated</text><text x="63" y="446" class="box-text">42 districts received vouchers</text>
+    </a><a href="#evidence-exp1-allocation-control" aria-label="Open evidence for Allocation — In-kind/control">
+      <rect x="535" y="370" width="420" height="114" rx="12" class="block reported"/>
+      <text x="553" y="399" class="box-title">Allocation — In-kind/control</text><text x="553" y="425" class="box-text">63 districts allocated</text><text x="553" y="446" class="box-text">60 received as allocated; 3 crossed over</text>
+    </a><a href="#evidence-exp1-followup-voucher" aria-label="Open evidence for Follow-up — Voucher">
+      <rect x="45" y="570" width="420" height="114" rx="12" class="block missing"/>
+      <text x="63" y="599" class="box-title">Follow-up — Voucher</text><text x="63" y="625" class="box-text">Lost for primary outcome: Not reported</text><text x="63" y="646" class="box-text">Reasons: Not reported</text>
+    </a><a href="#evidence-exp1-followup-control" aria-label="Open evidence for Follow-up — In-kind/control">
+      <rect x="535" y="570" width="420" height="114" rx="12" class="block missing"/>
+      <text x="553" y="599" class="box-title">Follow-up — In-kind/control</text><text x="553" y="625" class="box-text">Lost for primary outcome: Not reported</text><text x="553" y="646" class="box-text">Reasons: Not reported</text>
+    </a><a href="#evidence-exp1-analysis-voucher" aria-label="Open evidence for Analysis — Voucher">
+      <rect x="45" y="770" width="420" height="135" rx="12" class="block missing"/>
+      <text x="63" y="799" class="box-title">Analysis — Voucher</text><text x="63" y="825" class="box-text">Analyzed: Not reported</text><text x="63" y="846" class="box-text">Excluded: Not reported</text><text x="63" y="867" class="box-text">Outlier rule reported; count not reported</text>
+    </a><a href="#evidence-exp1-analysis-control" aria-label="Open evidence for Analysis — In-kind/control">
+      <rect x="535" y="770" width="420" height="135" rx="12" class="block missing"/>
+      <text x="553" y="799" class="box-title">Analysis — In-kind/control</text><text x="553" y="825" class="box-text">Analyzed: Not reported</text><text x="553" y="846" class="box-text">Excluded: Not reported</text><text x="553" y="867" class="box-text">Outlier rule reported; count not reported</text>
+    </a><text x="500" y="970" text-anchor="middle" class="hint">Select any block to jump to its evidence row.</text></svg></div>
+  <details><summary>Mermaid source (reproducibility)</summary><pre>flowchart TD
+    EL[&quot;Eligibility&lt;br/&gt;Districts ranked by readiness; 105 deemed potentially ready&quot;]
+    R[&quot;Randomized&lt;br/&gt;105 districts&quot;]
+    AV[&quot;Allocation — Voucher&lt;br/&gt;42 allocated; 42 received&quot;]
+    AI[&quot;Allocation — In-kind/control&lt;br/&gt;63 allocated; 60 received as allocated&quot;]
+    FV[&quot;Follow-up — Voucher&lt;br/&gt;Lost: Not reported&quot;]
+    FI[&quot;Follow-up — In-kind/control&lt;br/&gt;Lost: Not reported&quot;]
+    NV[&quot;Analysis — Voucher&lt;br/&gt;Analyzed/excluded: Not reported&quot;]
+    NI[&quot;Analysis — In-kind/control&lt;br/&gt;Analyzed/excluded: Not reported&quot;]
+    EL --&gt; R
+    R --&gt; AV --&gt; FV --&gt; NV
+    R --&gt; AI --&gt; FI --&gt; NI
+    click EL &quot;#evidence-exp1-eligibility&quot; &quot;Evidence: eligibility&quot;
+    click R &quot;#evidence-exp1-randomized&quot; &quot;Evidence: randomized&quot;
+    click AV &quot;#evidence-exp1-allocation-voucher&quot; &quot;Evidence: voucher allocation&quot;
+    click AI &quot;#evidence-exp1-allocation-control&quot; &quot;Evidence: control allocation&quot;
+    click FV &quot;#evidence-exp1-followup-voucher&quot; &quot;Evidence: voucher follow-up&quot;
+    click FI &quot;#evidence-exp1-followup-control&quot; &quot;Evidence: control follow-up&quot;
+    click NV &quot;#evidence-exp1-analysis-voucher&quot; &quot;Evidence: voucher analysis&quot;
+    click NI &quot;#evidence-exp1-analysis-control&quot; &quot;Evidence: control analysis&quot;</pre></details>
+  <h3>Completion gaps</h3>
+  <ul class="missing-list"><li>Voucher arm: number lost to follow-up for the primary outcome (and reasons cannot be established).</li><li>In-kind/control arm: number lost to follow-up for the primary outcome (and reasons cannot be established).</li><li>Voucher arm: number analyzed for the primary outcome and number excluded from analysis.</li><li>In-kind/control arm: number analyzed for the primary outcome and number excluded from analysis.</li></ul>
+</section>
+<section id="evidence">
+  <h2>Block-level evidence</h2>
+  <p>Quotations are exact source text or verbatim figure/table entries. Contextual quotations in incomplete rows do not fill the missing required fields. “No supporting passage” statements are explicitly labeled reviewer findings, not source quotations.</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Block / arm</th><th>Fields and assessment</th><th>Direct evidence and locator</th></tr></thead>
+    <tbody><tr id="evidence-exp1-eligibility">
+      <th scope="row"><a class="back" href="#diagram-exp1">↥</a> Eligibility<div class="arm">Shared</div><span class="pill yes">Complete</span></th>
+      <td><div class="field"><span class="field-name">Eligibility criteria:</span> Districts not already selected for definite 2018 conversion were ranked on a readiness indicator; 105 were deemed potentially ready for the next conversion, but the budget could not cover all 105 in 2018.</div><div class="field"><span class="field-name">Number assessed for eligibility optional:</span> <span class="status missing-text">Not reported</span><div class="missing-info">The number of districts ranked before the 105 were selected is not stated; this optional field does not affect completeness.</div></div></td>
+      <td><blockquote>“The government then ranked all of the remaining districts by a readiness indicator; based on this indicator, 105 districts were deemed potentially ready to be converted next.”</blockquote><div class="locator"><strong>article</strong> — PDF p. 9; printed p. 521; Section I.B, ‘Sample’.</div><blockquote>“However, given the government’s budget—they planned to convert the program for about 8.3 million beneficiary households total in 2018, including those in districts that were definitely chosen—the budget was insufficient to convert all of the 105 potentially ready districts to BPNT in the same year.”</blockquote><div class="locator"><strong>article</strong> — PDF p. 9; printed p. 521; Section I.B, ‘Sample’.</div></td>
+    </tr><tr id="evidence-exp1-randomized">
+      <th scope="row"><a class="back" href="#diagram-exp1">↥</a> Randomized<div class="arm">Shared</div><span class="pill yes">Complete</span></th>
+      <td><div class="field"><span class="field-name">Total randomized:</span> 105 districts</div></td>
+      <td><blockquote>“Therefore, the government randomized which of the 105 districts would be treated in 2018, and which ones would subsequently be treated in 2019 (see online Appendix Figure 1).”</blockquote><div class="locator"><strong>article</strong> — PDF p. 9; printed p. 521; Section I.B, ‘Sample’.</div><blockquote>“Sample / 105 Districts / 3.4 million beneficiary HH / 53 million total population”</blockquote><div class="locator"><strong>S001</strong> — PDF p. 2; printed p. 2; Appendix A.1, Appendix Figure 1, ‘Randomization Design’; sample box (verbatim figure entries).</div></td>
+    </tr><tr id="evidence-exp1-allocation-voucher">
+      <th scope="row"><a class="back" href="#diagram-exp1">↥</a> Allocation<div class="arm">Voucher (assigned conversion in 2018)</div><span class="pill yes">Complete</span></th>
+      <td><div class="field"><span class="field-name">Number allocated:</span> 42 districts</div><div class="field"><span class="field-name">Number received allocated intervention:</span> 42 districts</div></td>
+      <td><blockquote>“Forty-two districts were randomly chosen to be converted in 2018, while the remaining 63 were scheduled to be converted in 2019 (see online Appendix Figure 1).”</blockquote><div class="locator"><strong>article</strong> — PDF p. 9; printed p. 521; Section I.C, ‘Randomization Process and Compliance’.</div><blockquote>“All of the districts randomly chosen to receive vouchers were converted to vouchers in 2018.”</blockquote><div class="locator"><strong>article</strong> — PDF p. 10; printed p. 522; Section I.C, ‘Randomization Process and Compliance’.</div><blockquote>“Treatment / 42 Districts / 1.2 million beneficiary HH / 19 million total population”</blockquote><div class="locator"><strong>S001</strong> — PDF p. 2; printed p. 2; Appendix A.1, Appendix Figure 1, treatment box (verbatim figure entries).</div></td>
+    </tr><tr id="evidence-exp1-allocation-control">
+      <th scope="row"><a class="back" href="#diagram-exp1">↥</a> Allocation<div class="arm">In-kind/control (assigned conversion in 2019)</div><span class="pill yes">Complete</span></th>
+      <td><div class="field"><span class="field-name">Number allocated:</span> 63 districts</div><div class="field"><span class="field-name">Number received allocated intervention:</span> 60 districts (63 allocated minus 3 converted early in 2018)</div></td>
+      <td><blockquote>“Forty-two districts were randomly chosen to be converted in 2018, while the remaining 63 were scheduled to be converted in 2019 (see online Appendix Figure 1).”</blockquote><div class="locator"><strong>article</strong> — PDF p. 9; printed p. 521; Section I.C, ‘Randomization Process and Compliance’.</div><blockquote>“Only 3 of the 63 districts randomized to be converted in 2019 were in fact converted in 2018; given this small number, we study the reduced form effect of being assigned to the vouchers (i.e., the intent-to-treat effect).”</blockquote><div class="locator"><strong>article</strong> — PDF p. 10; printed p. 522; Section I.C, ‘Randomization Process and Compliance’. The displayed received count is the directly supported arithmetic 63 − 3 = 60 districts remaining on their allocated 2019-conversion schedule during 2018.</div><blockquote>“Control / 63 Districts / 2.3 million beneficiary HH / 34 million total population”</blockquote><div class="locator"><strong>S001</strong> — PDF p. 2; printed p. 2; Appendix A.1, Appendix Figure 1, control box (verbatim figure entries).</div></td>
+    </tr><tr id="evidence-exp1-followup-voucher">
+      <th scope="row"><a class="back" href="#diagram-exp1">↥</a> Follow Up<div class="arm">Voucher (assigned conversion in 2018)</div><span class="pill no">Incomplete</span></th>
+      <td><div class="field"><span class="field-name">Number lost to follow up for primary outcome:</span> <span class="status missing-text">Not reported</span><div class="missing-info">No arm-specific count of randomized voucher districts lost to primary-outcome follow-up is reported.</div></div><div class="field"><span class="field-name">Reasons for losses:</span> <span class="status missing-text">Not reported</span><div class="missing-info">No loss count is reported, so the presence of losses and any reasons cannot be established.</div></div></td>
+      <td><blockquote>“It is a repeated cross section of households.”</blockquote><div class="locator"><strong>article</strong> — PDF p. 10; printed p. 522; Section I.D, ‘Data’. Context only; it does not report district follow-up losses.</div><blockquote>“The primary outcome variables specified in the preanalysis plan are total subsidy received, self-reported quality of rice, and food insecurity indicators.”</blockquote><div class="locator"><strong>article</strong> — PDF p. 12; printed p. 524; footnote 11. Context only; no arm-specific district follow-up count is supplied.</div><div class="reviewer-finding"><strong>Reviewer finding (no direct supporting passage):</strong> No passage directly reports the number of voucher-arm randomized districts lost to follow-up for the primary outcomes or reasons for losses. Reviewed article PDF pp. 1–35 (especially Section I.D, Tables 1–5, and notes) and S001 PDF pp. 1–42 (especially Appendix Figure 1, Appendix Tables 1–30, and Appendix C Tables 1–3).</div></td>
+    </tr><tr id="evidence-exp1-followup-control">
+      <th scope="row"><a class="back" href="#diagram-exp1">↥</a> Follow Up<div class="arm">In-kind/control (assigned conversion in 2019)</div><span class="pill no">Incomplete</span></th>
+      <td><div class="field"><span class="field-name">Number lost to follow up for primary outcome:</span> <span class="status missing-text">Not reported</span><div class="missing-info">No arm-specific count of randomized in-kind/control districts lost to primary-outcome follow-up is reported.</div></div><div class="field"><span class="field-name">Reasons for losses:</span> <span class="status missing-text">Not reported</span><div class="missing-info">No loss count is reported, so the presence of losses and any reasons cannot be established.</div></div></td>
+      <td><blockquote>“It is a repeated cross section of households.”</blockquote><div class="locator"><strong>article</strong> — PDF p. 10; printed p. 522; Section I.D, ‘Data’. Context only; it does not report district follow-up losses.</div><blockquote>“The primary outcome variables specified in the preanalysis plan are total subsidy received, self-reported quality of rice, and food insecurity indicators.”</blockquote><div class="locator"><strong>article</strong> — PDF p. 12; printed p. 524; footnote 11. Context only; no arm-specific district follow-up count is supplied.</div><div class="reviewer-finding"><strong>Reviewer finding (no direct supporting passage):</strong> No passage directly reports the number of in-kind/control-arm randomized districts lost to follow-up for the primary outcomes or reasons for losses. Reviewed article PDF pp. 1–35 (especially Section I.D, Tables 1–5, and notes) and S001 PDF pp. 1–42 (especially Appendix Figure 1, Appendix Tables 1–30, and Appendix C Tables 1–3).</div></td>
+    </tr><tr id="evidence-exp1-analysis-voucher">
+      <th scope="row"><a class="back" href="#diagram-exp1">↥</a> Analysis<div class="arm">Voucher (assigned conversion in 2018)</div><span class="pill no">Incomplete</span></th>
+      <td><div class="field"><span class="field-name">Number analyzed for primary outcome:</span> <span class="status missing-text">Not reported</span><div class="missing-info">Primary-outcome tables give pooled household observation totals, not voucher-arm counts and not a directly connected count of randomized districts analyzed.</div></div><div class="field"><span class="field-name">Number excluded from analysis:</span> <span class="status missing-text">Not reported</span><div class="missing-info">No voucher-arm count excluded from primary analysis is reported.</div></div><div class="field"><span class="field-name">Reasons for exclusions:</span> For continuous outcome variables, values greater than 12 standard deviations from the mean were dropped.</div></td>
+      <td><blockquote>“For continuous outcome variables, we drop any value greater than 12 standard deviations from the mean.”</blockquote><div class="locator"><strong>article</strong> — PDF p. 16; printed p. 528; Table 1 note. Exclusion rule is reported, but neither a count nor an arm split is given.</div><blockquote>“Observations / 66494 / 16327 / 49566 / 66496 / 16329 / 49566 / 19355 / 19260”</blockquote><div class="locator"><strong>S001</strong> — PDF p. 14; printed p. 14; Appendix Table 4, row ‘Observations’, columns (1)–(8). These are pooled household counts by outcome/subgroup, not voucher-arm counts.</div><blockquote>“Observations / 16428 / 3998 / 12294 / 66494 / 16327 / 49566 / 82922 / 20325 / 61860”</blockquote><div class="locator"><strong>S001</strong> — PDF p. 41; printed p. 41; Appendix C Table 1, row ‘Observations’, columns (1)–(9). These primary-outcome totals are not split by randomized arm.</div><div class="reviewer-finding"><strong>Reviewer finding (no direct supporting passage):</strong> No passage directly reports the voucher-arm number analyzed or number excluded for the primary outcomes. Reviewed article PDF pp. 1–35 and S001 PDF pp. 1–42, including all table/figure notes and Appendix C primary-outcome displays.</div></td>
+    </tr><tr id="evidence-exp1-analysis-control">
+      <th scope="row"><a class="back" href="#diagram-exp1">↥</a> Analysis<div class="arm">In-kind/control (assigned conversion in 2019)</div><span class="pill no">Incomplete</span></th>
+      <td><div class="field"><span class="field-name">Number analyzed for primary outcome:</span> <span class="status missing-text">Not reported</span><div class="missing-info">Primary-outcome tables give pooled household observation totals, not in-kind/control-arm counts and not a directly connected count of randomized districts analyzed.</div></div><div class="field"><span class="field-name">Number excluded from analysis:</span> <span class="status missing-text">Not reported</span><div class="missing-info">No in-kind/control-arm count excluded from primary analysis is reported.</div></div><div class="field"><span class="field-name">Reasons for exclusions:</span> For continuous outcome variables, values greater than 12 standard deviations from the mean were dropped.</div></td>
+      <td><blockquote>“For continuous outcome variables, we drop any value greater than 12 standard deviations from the mean.”</blockquote><div class="locator"><strong>article</strong> — PDF p. 16; printed p. 528; Table 1 note. Exclusion rule is reported, but neither a count nor an arm split is given.</div><blockquote>“Observations / 66494 / 16327 / 49566 / 66496 / 16329 / 49566 / 19355 / 19260”</blockquote><div class="locator"><strong>S001</strong> — PDF p. 14; printed p. 14; Appendix Table 4, row ‘Observations’, columns (1)–(8). These are pooled household counts by outcome/subgroup, not control-arm counts.</div><blockquote>“Observations / 16428 / 3998 / 12294 / 66494 / 16327 / 49566 / 82922 / 20325 / 61860”</blockquote><div class="locator"><strong>S001</strong> — PDF p. 41; printed p. 41; Appendix C Table 1, row ‘Observations’, columns (1)–(9). These primary-outcome totals are not split by randomized arm.</div><div class="reviewer-finding"><strong>Reviewer finding (no direct supporting passage):</strong> No passage directly reports the in-kind/control-arm number analyzed or number excluded for the primary outcomes. Reviewed article PDF pp. 1–35 and S001 PDF pp. 1–42, including all table/figure notes and Appendix C primary-outcome displays.</div></td>
+    </tr></tbody>
+  </table></div>
+</section>
+<section id="data">
+  <h2>Machine-readable data</h2>
+  <p>The embedded data below are byte-for-byte the same JSON text written to <code>report.json</code>. Use the navigation button to download it offline.</p>
+  <details><summary>Preview embedded JSON</summary><pre id="json-preview"></pre></details>
+</section>
+</main>
+<footer>Prepared as an independent AI-assisted review from the supplied article and supplement only. Human verification remains required.</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP359",
+  "title": "Electronic Food Vouchers: Evidence from an At-Scale Experiment in Indonesia",
+  "source_scope": "Independent review restricted to the supplied published main article (article.pdf) and supplied online appendix (supplements/S001.pdf), including their prose, tables, figures, notes, and footnotes. No preregistration, registry, replication file, code, web source, external reference, prior review, or prior conversation was consulted. Pointers to excluded materials were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "article",
+      "path": "article.pdf",
+      "role": "main_article",
+      "reviewed_ranges": "PDF pp. 1–35 (all pages); detailed flow review of PDF pp. 2–16, printed pp. 514–528, especially Sections I.B–I.D, footnote 11, Table 1 and its note; Tables 2–5 and notes also checked for flow counts."
+    },
+    {
+      "source_id": "S001",
+      "path": "supplements/S001.pdf",
+      "role": "supplement",
+      "reviewed_ranges": "PDF pp. 1–42 (all pages); detailed flow review of Appendix Figure 1 (PDF/printed p. 2), Appendix Tables 1–30 and notes (PDF/printed pp. 10–39), and Appendix C Tables 1–3 (PDF/printed pp. 41–42)."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "District-level randomized timing of conversion from in-kind Rastra to electronic-voucher BPNT",
+      "mermaid": "flowchart TD\n    EL[\"Eligibility<br/>Districts ranked by readiness; 105 deemed potentially ready\"]\n    R[\"Randomized<br/>105 districts\"]\n    AV[\"Allocation — Voucher<br/>42 allocated; 42 received\"]\n    AI[\"Allocation — In-kind/control<br/>63 allocated; 60 received as allocated\"]\n    FV[\"Follow-up — Voucher<br/>Lost: Not reported\"]\n    FI[\"Follow-up — In-kind/control<br/>Lost: Not reported\"]\n    NV[\"Analysis — Voucher<br/>Analyzed/excluded: Not reported\"]\n    NI[\"Analysis — In-kind/control<br/>Analyzed/excluded: Not reported\"]\n    EL --> R\n    R --> AV --> FV --> NV\n    R --> AI --> FI --> NI\n    click EL \"#evidence-exp1-eligibility\" \"Evidence: eligibility\"\n    click R \"#evidence-exp1-randomized\" \"Evidence: randomized\"\n    click AV \"#evidence-exp1-allocation-voucher\" \"Evidence: voucher allocation\"\n    click AI \"#evidence-exp1-allocation-control\" \"Evidence: control allocation\"\n    click FV \"#evidence-exp1-followup-voucher\" \"Evidence: voucher follow-up\"\n    click FI \"#evidence-exp1-followup-control\" \"Evidence: control follow-up\"\n    click NV \"#evidence-exp1-analysis-voucher\" \"Evidence: voucher analysis\"\n    click NI \"#evidence-exp1-analysis-control\" \"Evidence: control analysis\"",
+      "arms": [
+        "Voucher (assigned conversion in 2018)",
+        "In-kind/control (assigned conversion in 2019)"
+      ],
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Districts not already selected for definite 2018 conversion were ranked on a readiness indicator; 105 were deemed potentially ready for the next conversion, but the budget could not cover all 105 in 2018.",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_assessed_for_eligibility_optional",
+              "value": "Not reported",
+              "status": "Not reported",
+              "missing_information": "The number of districts ranked before the 105 were selected is not stated; this optional field does not affect completeness."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "The government then ranked all of the remaining districts by a readiness indicator; based on this indicator, 105 districts were deemed potentially ready to be converted next.",
+              "locator": "PDF p. 9; printed p. 521; Section I.B, ‘Sample’."
+            },
+            {
+              "source_id": "article",
+              "quote": "However, given the government’s budget—they planned to convert the program for about 8.3 million beneficiary households total in 2018, including those in districts that were definitely chosen—the budget was insufficient to convert all of the 105 potentially ready districts to BPNT in the same year.",
+              "locator": "PDF p. 9; printed p. 521; Section I.B, ‘Sample’."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": "105 districts",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Therefore, the government randomized which of the 105 districts would be treated in 2018, and which ones would subsequently be treated in 2019 (see online Appendix Figure 1).",
+              "locator": "PDF p. 9; printed p. 521; Section I.B, ‘Sample’."
+            },
+            {
+              "source_id": "S001",
+              "quote": "Sample / 105 Districts / 3.4 million beneficiary HH / 53 million total population",
+              "locator": "PDF p. 2; printed p. 2; Appendix A.1, Appendix Figure 1, ‘Randomization Design’; sample box (verbatim figure entries)."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-voucher",
+          "type": "allocation",
+          "arm": "Voucher (assigned conversion in 2018)",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": "42 districts",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": "42 districts",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Forty-two districts were randomly chosen to be converted in 2018, while the remaining 63 were scheduled to be converted in 2019 (see online Appendix Figure 1).",
+              "locator": "PDF p. 9; printed p. 521; Section I.C, ‘Randomization Process and Compliance’."
+            },
+            {
+              "source_id": "article",
+              "quote": "All of the districts randomly chosen to receive vouchers were converted to vouchers in 2018.",
+              "locator": "PDF p. 10; printed p. 522; Section I.C, ‘Randomization Process and Compliance’."
+            },
+            {
+              "source_id": "S001",
+              "quote": "Treatment / 42 Districts / 1.2 million beneficiary HH / 19 million total population",
+              "locator": "PDF p. 2; printed p. 2; Appendix A.1, Appendix Figure 1, treatment box (verbatim figure entries)."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-control",
+          "type": "allocation",
+          "arm": "In-kind/control (assigned conversion in 2019)",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": "63 districts",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": "60 districts (63 allocated minus 3 converted early in 2018)",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Forty-two districts were randomly chosen to be converted in 2018, while the remaining 63 were scheduled to be converted in 2019 (see online Appendix Figure 1).",
+              "locator": "PDF p. 9; printed p. 521; Section I.C, ‘Randomization Process and Compliance’."
+            },
+            {
+              "source_id": "article",
+              "quote": "Only 3 of the 63 districts randomized to be converted in 2019 were in fact converted in 2018; given this small number, we study the reduced form effect of being assigned to the vouchers (i.e., the intent-to-treat effect).",
+              "locator": "PDF p. 10; printed p. 522; Section I.C, ‘Randomization Process and Compliance’. The displayed received count is the directly supported arithmetic 63 − 3 = 60 districts remaining on their allocated 2019-conversion schedule during 2018."
+            },
+            {
+              "source_id": "S001",
+              "quote": "Control / 63 Districts / 2.3 million beneficiary HH / 34 million total population",
+              "locator": "PDF p. 2; printed p. 2; Appendix A.1, Appendix Figure 1, control box (verbatim figure entries)."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-followup-voucher",
+          "type": "follow_up",
+          "arm": "Voucher (assigned conversion in 2018)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific count of randomized voucher districts lost to primary-outcome follow-up is reported."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No loss count is reported, so the presence of losses and any reasons cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "It is a repeated cross section of households.",
+              "locator": "PDF p. 10; printed p. 522; Section I.D, ‘Data’. Context only; it does not report district follow-up losses."
+            },
+            {
+              "source_id": "article",
+              "quote": "The primary outcome variables specified in the preanalysis plan are total subsidy received, self-reported quality of rice, and food insecurity indicators.",
+              "locator": "PDF p. 12; printed p. 524; footnote 11. Context only; no arm-specific district follow-up count is supplied."
+            }
+          ],
+          "evidence_note": "No passage directly reports the number of voucher-arm randomized districts lost to follow-up for the primary outcomes or reasons for losses. Reviewed article PDF pp. 1–35 (especially Section I.D, Tables 1–5, and notes) and S001 PDF pp. 1–42 (especially Appendix Figure 1, Appendix Tables 1–30, and Appendix C Tables 1–3)."
+        },
+        {
+          "block_id": "exp1-followup-control",
+          "type": "follow_up",
+          "arm": "In-kind/control (assigned conversion in 2019)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific count of randomized in-kind/control districts lost to primary-outcome follow-up is reported."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No loss count is reported, so the presence of losses and any reasons cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "It is a repeated cross section of households.",
+              "locator": "PDF p. 10; printed p. 522; Section I.D, ‘Data’. Context only; it does not report district follow-up losses."
+            },
+            {
+              "source_id": "article",
+              "quote": "The primary outcome variables specified in the preanalysis plan are total subsidy received, self-reported quality of rice, and food insecurity indicators.",
+              "locator": "PDF p. 12; printed p. 524; footnote 11. Context only; no arm-specific district follow-up count is supplied."
+            }
+          ],
+          "evidence_note": "No passage directly reports the number of in-kind/control-arm randomized districts lost to follow-up for the primary outcomes or reasons for losses. Reviewed article PDF pp. 1–35 (especially Section I.D, Tables 1–5, and notes) and S001 PDF pp. 1–42 (especially Appendix Figure 1, Appendix Tables 1–30, and Appendix C Tables 1–3)."
+        },
+        {
+          "block_id": "exp1-analysis-voucher",
+          "type": "analysis",
+          "arm": "Voucher (assigned conversion in 2018)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Primary-outcome tables give pooled household observation totals, not voucher-arm counts and not a directly connected count of randomized districts analyzed."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No voucher-arm count excluded from primary analysis is reported."
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": "For continuous outcome variables, values greater than 12 standard deviations from the mean were dropped.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "For continuous outcome variables, we drop any value greater than 12 standard deviations from the mean.",
+              "locator": "PDF p. 16; printed p. 528; Table 1 note. Exclusion rule is reported, but neither a count nor an arm split is given."
+            },
+            {
+              "source_id": "S001",
+              "quote": "Observations / 66494 / 16327 / 49566 / 66496 / 16329 / 49566 / 19355 / 19260",
+              "locator": "PDF p. 14; printed p. 14; Appendix Table 4, row ‘Observations’, columns (1)–(8). These are pooled household counts by outcome/subgroup, not voucher-arm counts."
+            },
+            {
+              "source_id": "S001",
+              "quote": "Observations / 16428 / 3998 / 12294 / 66494 / 16327 / 49566 / 82922 / 20325 / 61860",
+              "locator": "PDF p. 41; printed p. 41; Appendix C Table 1, row ‘Observations’, columns (1)–(9). These primary-outcome totals are not split by randomized arm."
+            }
+          ],
+          "evidence_note": "No passage directly reports the voucher-arm number analyzed or number excluded for the primary outcomes. Reviewed article PDF pp. 1–35 and S001 PDF pp. 1–42, including all table/figure notes and Appendix C primary-outcome displays."
+        },
+        {
+          "block_id": "exp1-analysis-control",
+          "type": "analysis",
+          "arm": "In-kind/control (assigned conversion in 2019)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Primary-outcome tables give pooled household observation totals, not in-kind/control-arm counts and not a directly connected count of randomized districts analyzed."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No in-kind/control-arm count excluded from primary analysis is reported."
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": "For continuous outcome variables, values greater than 12 standard deviations from the mean were dropped.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "For continuous outcome variables, we drop any value greater than 12 standard deviations from the mean.",
+              "locator": "PDF p. 16; printed p. 528; Table 1 note. Exclusion rule is reported, but neither a count nor an arm split is given."
+            },
+            {
+              "source_id": "S001",
+              "quote": "Observations / 66494 / 16327 / 49566 / 66496 / 16329 / 49566 / 19355 / 19260",
+              "locator": "PDF p. 14; printed p. 14; Appendix Table 4, row ‘Observations’, columns (1)–(8). These are pooled household counts by outcome/subgroup, not control-arm counts."
+            },
+            {
+              "source_id": "S001",
+              "quote": "Observations / 16428 / 3998 / 12294 / 66494 / 16327 / 49566 / 82922 / 20325 / 61860",
+              "locator": "PDF p. 41; printed p. 41; Appendix C Table 1, row ‘Observations’, columns (1)–(9). These primary-outcome totals are not split by randomized arm."
+            }
+          ],
+          "evidence_note": "No passage directly reports the in-kind/control-arm number analyzed or number excluded for the primary outcomes. Reviewed article PDF pp. 1–35 and S001 PDF pp. 1–42, including all table/figure notes and Appendix C primary-outcome displays."
+        }
+      ],
+      "completion": {
+        "numerator": 4,
+        "denominator": 8,
+        "percentage": 50.0,
+        "missing_fields": [
+          "Voucher arm: number lost to follow-up for the primary outcome (and reasons cannot be established).",
+          "In-kind/control arm: number lost to follow-up for the primary outcome (and reasons cannot be established).",
+          "Voucher arm: number analyzed for the primary outcome and number excluded from analysis.",
+          "In-kind/control arm: number analyzed for the primary outcome and number excluded from analysis."
+        ]
+      }
+    }
+  ]
+}
+</script>
+<script>
+(function(){
+  var raw=document.getElementById('report-data').textContent;
+  document.getElementById('json-preview').textContent=raw;
+  document.getElementById('download-json').addEventListener('click',function(){
+    var blob=new Blob([raw],{type:'application/json'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a'); a.href=url; a.download='EXP359.json';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(url)},1000);
+  });
+})();
+</script>
+</body>
+</html>

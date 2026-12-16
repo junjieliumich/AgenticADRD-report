@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP200 participant-flow review</title>
+<style>
+:root { --ink:#17202a; --muted:#52616b; --line:#c8d1d8; --paper:#fff; --wash:#f4f7f9; --accent:#1769aa; --danger:#9f2430; --ok:#276b39; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:#edf1f4; font:16px/1.48 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+a { color:var(--accent); }
+.page { width:min(1500px,100%); margin:auto; background:var(--paper); min-height:100vh; box-shadow:0 0 30px #22334420; }
+header { padding:2.2rem clamp(1rem,4vw,3.5rem) 1.5rem; border-bottom:1px solid var(--line); background:linear-gradient(135deg,#f8fbff,#eef6f9); }
+.eyebrow { color:var(--accent); font-weight:750; letter-spacing:.08em; text-transform:uppercase; font-size:.82rem; }
+h1 { margin:.35rem 0 .3rem; font:700 clamp(1.75rem,4vw,3rem)/1.12 Georgia,serif; }
+.subtitle { font-size:1.15rem; color:var(--muted); margin:.25rem 0 0; }
+.notice { margin:1.25rem 0 0; padding:.9rem 1rem; border:2px solid #b3434c; background:#fff3f4; color:#741b24; font-weight:750; border-radius:8px; }
+nav { position:sticky; top:0; z-index:5; display:flex; gap:.75rem; flex-wrap:wrap; padding:.75rem clamp(1rem,4vw,3.5rem); background:#17202aee; backdrop-filter:blur(8px); }
+nav a { color:white; text-decoration:none; padding:.3rem .55rem; border-radius:4px; } nav a:hover { background:#ffffff20; }
+main { padding:1rem clamp(1rem,4vw,3.5rem) 3rem; }
+section { scroll-margin-top:4.5rem; margin:2.1rem 0; }
+h2 { border-bottom:2px solid #d9e1e6; padding-bottom:.35rem; font:700 1.65rem/1.2 Georgia,serif; }
+h3 { font-size:1.15rem; margin-top:1.5rem; }
+.scope { background:var(--wash); border-left:5px solid var(--accent); padding:1rem 1.15rem; }
+.actions { display:flex; gap:.7rem; flex-wrap:wrap; margin:1rem 0; }
+.button { display:inline-block; border:1px solid var(--accent); background:var(--accent); color:white; padding:.6rem .9rem; border-radius:6px; text-decoration:none; font-weight:700; cursor:pointer; }
+.button.secondary { background:white; color:var(--accent); }
+.diagram-shell { overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:white; }
+.flow-svg { display:block; width:1490px; max-width:none; height:auto; }
+.flow-svg a:hover rect, .flow-svg a:focus rect { stroke-width:4; filter:drop-shadow(0 3px 4px #0003); }
+.connector { fill:none; stroke:#506070; stroke-width:2; marker-end:url(#arrow); }
+.svg-title { font:700 16px system-ui,sans-serif; fill:#16212a; }
+.svg-copy { font:14px system-ui,sans-serif; fill:#273944; }
+.svg-note { font:italic 14px system-ui,sans-serif; fill:#52616b; }
+details { margin-top:.8rem; border:1px solid var(--line); border-radius:8px; padding:.65rem .8rem; }
+pre { overflow:auto; padding:1rem; background:#101820; color:#eaf2f7; border-radius:6px; font-size:.84rem; }
+.score { display:grid; grid-template-columns:auto 1fr; gap:.5rem 1.2rem; align-items:center; padding:1.1rem; border:2px solid var(--accent); border-radius:10px; background:#f4faff; }
+.score-value { font:800 clamp(2rem,5vw,3.2rem)/1 Georgia,serif; color:var(--accent); }
+.score strong { font-size:1.08rem; }
+.caveat { color:var(--muted); }
+.table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:8px; }
+table { border-collapse:collapse; width:100%; min-width:1050px; }
+th,td { vertical-align:top; text-align:left; padding:.8rem; border-bottom:1px solid var(--line); }
+thead th { background:#253746; color:white; position:sticky; top:3.2rem; z-index:2; }
+tbody th { width:16%; background:#f7f9fa; }
+td:nth-child(2) { width:31%; }
+.row-anchor { font-weight:800; text-decoration:none; color:var(--ink); }
+.field-name { font-weight:700; }
+.missing-detail { margin:.25rem 0 .7rem; color:var(--muted); font-size:.92rem; }
+.status { display:inline-block; font-weight:800; border-radius:999px; padding:.12rem .5rem; font-size:.8rem; }
+.complete { color:#155a29; background:#dbf2e1; } .incomplete,.missing { color:#7c2029; background:#f9dfe2; }
+.evidence-item + .evidence-item { border-top:1px dashed var(--line); margin-top:.7rem; padding-top:.7rem; }
+blockquote { margin:0; font-family:Georgia,serif; }
+.locator { margin-top:.35rem; color:var(--muted); font-size:.9rem; }
+.source-chip { background:#e6edf2; color:#263845; border-radius:4px; padding:.1rem .35rem; font-weight:800; }
+footer { border-top:1px solid var(--line); padding:1.2rem clamp(1rem,4vw,3.5rem) 2rem; color:var(--muted); }
+@media (max-width:700px) { body { font-size:15px; } nav { position:static; } main { padding-top:.2rem; } .score { grid-template-columns:1fr; } .flow-svg { width:1120px; } }
+@media print { @page { size:landscape; margin:10mm; } body { background:white; font-size:10pt; } .page { width:100%; box-shadow:none; } nav,.actions { display:none; } section { break-inside:avoid; } .diagram-shell,.table-wrap { overflow:visible; border:0; } .flow-svg { width:100%; } table { min-width:0; font-size:8.3pt; } thead th { position:static; } tr { break-inside:avoid; } details { display:block; } details > summary { display:none; } pre { white-space:pre-wrap; color:#111; background:#f3f3f3; } a { color:inherit; text-decoration:none; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="page">
+<header>
+  <div class="eyebrow">Independent experimental-reporting review · EXP200</div>
+  <h1>Moral Hazard: Experimental Evidence from Tenancy Contracts</h1>
+  <p class="subtitle">Participant-flow assessment of the randomized tenancy-contract field experiment</p>
+  <div class="notice" role="alert">AI-generated review — awaits human verification before use or citation.</div>
+</header>
+<nav aria-label="Report navigation"><a href="#scope">Scope</a><a href="#experiment">Experiment</a><a href="#diagram">Diagram</a><a href="#completion">Completion</a><a href="#evidence">Evidence</a><a href="#data">JSON</a></nav>
+<main>
+<section id="scope">
+  <h2>Source scope</h2>
+  <p class="scope">Restricted to the published main article (article.pdf) and the supplied supplementary appendix (supplements/S001.pdf) listed in sources.json. No preregistrations, registries, replication files, code, external references, web sources, prior reviews, prior conversations, or other project files were used.</p>
+  <ul><li><strong>article</strong> — article.pdf: PDF pages 1–68 (all pages); detailed flow evidence on PDF pp. 17, 20–23, 25–26, and 31; original Figure II inspected on PDF p. 20.</li><li><strong>S001</strong> — supplements/S001.pdf: PDF pages 1–39 (all pages); detailed attrition evidence and original displays inspected on PDF pp. 18–19 (Supplementary Tables XI–XII).</li></ul>
+  <p class="caveat"><strong>Unit note.</strong> Randomization was at the club/village level. The later cohort and outcome stages count tenants, plots, or plot-season observations. Counts are not silently converted across these units.</p>
+</section>
+<section id="experiment">
+  <h2>Experiment 1 — randomized tenancy-contract field experiment</h2>
+  <p>The intervention was implemented in experimental Seasons 1 and 2. Four randomized conditions are shown separately because T2 was randomized into safe and risky transfer subgroups.</p>
+</section>
+<section id="diagram">
+  <h2>Participant-flow diagram</h2>
+  <p>Select a block to jump to its evidence row. “Not reported” means the exact required count was not directly supported in the allowed sources.</p>
+  <div class="diagram-shell"><svg class="flow-svg" viewBox="0 0 1490 910" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant flow for the randomized tenancy-contract field experiment</title><desc id="flow-desc">Eligibility and randomization lead to four arm columns, each with allocation, follow-up, and analysis blocks. Every block links to its evidence row.</desc><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#506070"/></marker></defs><a href="#evidence-eligibility" aria-label="View evidence for Eligibility"><rect x="535" y="25" width="420" height="100" rx="12" fill="#e9f4ff" stroke="#1769aa" stroke-width="2"/><text x="549" y="49" class="svg-title">Eligibility</text><text x="549" y="74" class="svg-copy">BRAC ELA clubs in 3 Uganda regions;</text><text x="549" y="93" class="svg-copy">female club members willing to rent under s = 0.5</text></a><path d="M745 125 L745 165" class="connector"/><a href="#evidence-randomized" aria-label="View evidence for Randomized"><rect x="585" y="165" width="320" height="80" rx="12" fill="#e9f4ff" stroke="#1769aa" stroke-width="2"/><text x="599" y="189" class="svg-title">Randomized</text><text x="599" y="214" class="svg-copy">300 clubs/villages</text></a><path d="M745 245 L745 280 L205 280 L205 320" class="connector"/><path d="M745 245 L745 280 L565 280 L565 320" class="connector"/><path d="M745 245 L745 280 L925 280 L925 320" class="connector"/><path d="M745 245 L745 280 L1285 280 L1285 320" class="connector"/><a href="#evidence-allocation-c" aria-label="View evidence for Allocation — Control (C)"><rect x="55" y="320" width="300" height="125" rx="12" fill="#eefbf1" stroke="#287a3d" stroke-width="2"/><text x="69" y="344" class="svg-title">Allocation — Control (C)</text><text x="69" y="369" class="svg-copy">Allocated: 100 clubs/villages</text><text x="69" y="388" class="svg-copy">Received: Not reported</text><text x="69" y="407" class="svg-copy">Unit: randomized club/village</text></a><path d="M205 445 L205 490" class="connector"/><a href="#evidence-follow-up-c" aria-label="View evidence for Follow-up — Control (C)"><rect x="55" y="490" width="300" height="140" rx="12" fill="#fff8e6" stroke="#9a6a00" stroke-width="2"/><text x="69" y="514" class="svg-title">Follow-up — Control (C)</text><text x="69" y="539" class="svg-copy">Lost for primary output: Not reported</text><text x="69" y="558" class="svg-copy">Overall probable reason: geographic</text><text x="69" y="577" class="svg-copy">mobility; arm-specific reasons absent</text></a><path d="M205 630 L205 675" class="connector"/><a href="#evidence-analysis-c" aria-label="View evidence for Analysis — Control (C)"><rect x="55" y="675" width="300" height="145" rx="12" fill="#fff0f1" stroke="#a43c45" stroke-width="2"/><text x="69" y="699" class="svg-title">Analysis — Control (C)</text><text x="69" y="724" class="svg-copy">Analyzed: Not reported by arm</text><text x="69" y="743" class="svg-copy">Excluded: Not reported by arm</text><text x="69" y="762" class="svg-copy">Primary analysis unit: plot-season</text></a><a href="#evidence-allocation-t1" aria-label="View evidence for Allocation — High s (T1)"><rect x="415" y="320" width="300" height="125" rx="12" fill="#eefbf1" stroke="#287a3d" stroke-width="2"/><text x="429" y="344" class="svg-title">Allocation — High s (T1)</text><text x="429" y="369" class="svg-copy">Allocated: 100 clubs/villages</text><text x="429" y="388" class="svg-copy">Received: Not reported</text><text x="429" y="407" class="svg-copy">Unit: randomized club/village</text></a><path d="M565 445 L565 490" class="connector"/><a href="#evidence-follow-up-t1" aria-label="View evidence for Follow-up — High s (T1)"><rect x="415" y="490" width="300" height="140" rx="12" fill="#fff8e6" stroke="#9a6a00" stroke-width="2"/><text x="429" y="514" class="svg-title">Follow-up — High s (T1)</text><text x="429" y="539" class="svg-copy">Lost for primary output: Not reported</text><text x="429" y="558" class="svg-copy">Overall probable reason: geographic</text><text x="429" y="577" class="svg-copy">mobility; arm-specific reasons absent</text></a><path d="M565 630 L565 675" class="connector"/><a href="#evidence-analysis-t1" aria-label="View evidence for Analysis — High s (T1)"><rect x="415" y="675" width="300" height="145" rx="12" fill="#fff0f1" stroke="#a43c45" stroke-width="2"/><text x="429" y="699" class="svg-title">Analysis — High s (T1)</text><text x="429" y="724" class="svg-copy">Analyzed: Not reported by arm</text><text x="429" y="743" class="svg-copy">Excluded: Not reported by arm</text><text x="429" y="762" class="svg-copy">Primary analysis unit: plot-season</text></a><a href="#evidence-allocation-t2a" aria-label="View evidence for Allocation — High w, safe (T2A)"><rect x="775" y="320" width="300" height="125" rx="12" fill="#eefbf1" stroke="#287a3d" stroke-width="2"/><text x="789" y="344" class="svg-title">Allocation — High w, safe (T2A)</text><text x="789" y="369" class="svg-copy">Allocated: 50 clubs/villages</text><text x="789" y="388" class="svg-copy">Received: Not reported</text><text x="789" y="407" class="svg-copy">Unit: randomized club/village</text></a><path d="M925 445 L925 490" class="connector"/><a href="#evidence-follow-up-t2a" aria-label="View evidence for Follow-up — High w, safe (T2A)"><rect x="775" y="490" width="300" height="140" rx="12" fill="#fff8e6" stroke="#9a6a00" stroke-width="2"/><text x="789" y="514" class="svg-title">Follow-up — High w, safe (T2A)</text><text x="789" y="539" class="svg-copy">Lost for primary output: Not reported</text><text x="789" y="558" class="svg-copy">Overall probable reason: geographic</text><text x="789" y="577" class="svg-copy">mobility; arm-specific reasons absent</text></a><path d="M925 630 L925 675" class="connector"/><a href="#evidence-analysis-t2a" aria-label="View evidence for Analysis — High w, safe (T2A)"><rect x="775" y="675" width="300" height="145" rx="12" fill="#fff0f1" stroke="#a43c45" stroke-width="2"/><text x="789" y="699" class="svg-title">Analysis — High w, safe (T2A)</text><text x="789" y="724" class="svg-copy">Analyzed: Not reported by arm</text><text x="789" y="743" class="svg-copy">Excluded: Not reported by arm</text><text x="789" y="762" class="svg-copy">Primary analysis unit: plot-season</text></a><a href="#evidence-allocation-t2b" aria-label="View evidence for Allocation — High w, risky (T2B)"><rect x="1135" y="320" width="300" height="125" rx="12" fill="#eefbf1" stroke="#287a3d" stroke-width="2"/><text x="1149" y="344" class="svg-title">Allocation — High w, risky (T2B)</text><text x="1149" y="369" class="svg-copy">Allocated: 50 clubs/villages</text><text x="1149" y="388" class="svg-copy">Received: Not reported</text><text x="1149" y="407" class="svg-copy">Unit: randomized club/village</text></a><path d="M1285 445 L1285 490" class="connector"/><a href="#evidence-follow-up-t2b" aria-label="View evidence for Follow-up — High w, risky (T2B)"><rect x="1135" y="490" width="300" height="140" rx="12" fill="#fff8e6" stroke="#9a6a00" stroke-width="2"/><text x="1149" y="514" class="svg-title">Follow-up — High w, risky (T2B)</text><text x="1149" y="539" class="svg-copy">Lost for primary output: Not reported</text><text x="1149" y="558" class="svg-copy">Overall probable reason: geographic</text><text x="1149" y="577" class="svg-copy">mobility; arm-specific reasons absent</text></a><path d="M1285 630 L1285 675" class="connector"/><a href="#evidence-analysis-t2b" aria-label="View evidence for Analysis — High w, risky (T2B)"><rect x="1135" y="675" width="300" height="145" rx="12" fill="#fff0f1" stroke="#a43c45" stroke-width="2"/><text x="1149" y="699" class="svg-title">Analysis — High w, risky (T2B)</text><text x="1149" y="724" class="svg-copy">Analyzed: Not reported by arm</text><text x="1149" y="743" class="svg-copy">Excluded: Not reported by arm</text><text x="1149" y="762" class="svg-copy">Primary analysis unit: plot-season</text></a><text x="745" y="865" text-anchor="middle" class="svg-note">Select any block to jump to its evidence row.</text></svg></div>
+  <details><summary>Mermaid source (reproducibility)</summary><pre>flowchart TD
+  E[&quot;Eligibility&lt;br/&gt;BRAC ELA clubs in eastern/western/central Uganda;&lt;br/&gt;female club members willing to rent under s = 0.5&quot;]
+  R[&quot;Randomized&lt;br/&gt;300 clubs/villages&quot;]
+  E --&gt; R
+  A_c[&quot;Allocation — Control (C)&lt;br/&gt;Allocated: 100 clubs/villages&lt;br/&gt;Received: Not reported&quot;]
+  F_c[&quot;Follow-up — Control (C)&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Overall reason: likely geographic mobility&quot;]
+  N_c[&quot;Analysis — Control (C)&lt;br/&gt;Analyzed: Not reported by arm&lt;br/&gt;Excluded: Not reported by arm&quot;]
+  R --&gt; A_c --&gt; F_c --&gt; N_c
+  click A_c &quot;#evidence-allocation-c&quot; &quot;View evidence&quot;
+  click F_c &quot;#evidence-follow-up-c&quot; &quot;View evidence&quot;
+  click N_c &quot;#evidence-analysis-c&quot; &quot;View evidence&quot;
+  A_t1[&quot;Allocation — High s (T1)&lt;br/&gt;Allocated: 100 clubs/villages&lt;br/&gt;Received: Not reported&quot;]
+  F_t1[&quot;Follow-up — High s (T1)&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Overall reason: likely geographic mobility&quot;]
+  N_t1[&quot;Analysis — High s (T1)&lt;br/&gt;Analyzed: Not reported by arm&lt;br/&gt;Excluded: Not reported by arm&quot;]
+  R --&gt; A_t1 --&gt; F_t1 --&gt; N_t1
+  click A_t1 &quot;#evidence-allocation-t1&quot; &quot;View evidence&quot;
+  click F_t1 &quot;#evidence-follow-up-t1&quot; &quot;View evidence&quot;
+  click N_t1 &quot;#evidence-analysis-t1&quot; &quot;View evidence&quot;
+  A_t2a[&quot;Allocation — High w, safe (T2A)&lt;br/&gt;Allocated: 50 clubs/villages&lt;br/&gt;Received: Not reported&quot;]
+  F_t2a[&quot;Follow-up — High w, safe (T2A)&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Overall reason: likely geographic mobility&quot;]
+  N_t2a[&quot;Analysis — High w, safe (T2A)&lt;br/&gt;Analyzed: Not reported by arm&lt;br/&gt;Excluded: Not reported by arm&quot;]
+  R --&gt; A_t2a --&gt; F_t2a --&gt; N_t2a
+  click A_t2a &quot;#evidence-allocation-t2a&quot; &quot;View evidence&quot;
+  click F_t2a &quot;#evidence-follow-up-t2a&quot; &quot;View evidence&quot;
+  click N_t2a &quot;#evidence-analysis-t2a&quot; &quot;View evidence&quot;
+  A_t2b[&quot;Allocation — High w, risky (T2B)&lt;br/&gt;Allocated: 50 clubs/villages&lt;br/&gt;Received: Not reported&quot;]
+  F_t2b[&quot;Follow-up — High w, risky (T2B)&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Overall reason: likely geographic mobility&quot;]
+  N_t2b[&quot;Analysis — High w, risky (T2B)&lt;br/&gt;Analyzed: Not reported by arm&lt;br/&gt;Excluded: Not reported by arm&quot;]
+  R --&gt; A_t2b --&gt; F_t2b --&gt; N_t2b
+  click A_t2b &quot;#evidence-allocation-t2b&quot; &quot;View evidence&quot;
+  click F_t2b &quot;#evidence-follow-up-t2b&quot; &quot;View evidence&quot;
+  click N_t2b &quot;#evidence-analysis-t2b&quot; &quot;View evidence&quot;
+  click E &quot;#evidence-eligibility&quot; &quot;View evidence&quot;
+  click R &quot;#evidence-randomized&quot; &quot;View evidence&quot;</pre></details>
+</section>
+<section id="completion">
+  <h2>Completion summary</h2>
+  <div class="score"><div class="score-value">2 / 14</div><div><strong>2 of 14 required blocks complete (14.3%)</strong><br>Eligibility and randomization are complete. Every arm-specific allocation, follow-up, and analysis block is incomplete.</div></div>
+  <h3>Fields preventing full completion</h3>
+  <ul><li>Control (C): number who received the allocated intervention</li><li>Control (C): number lost to follow-up for the primary outcome</li><li>Control (C): number analyzed for the primary outcome</li><li>Control (C): number excluded from the primary-outcome analysis</li><li>High s (T1): number who received the allocated intervention</li><li>High s (T1): number lost to follow-up for the primary outcome</li><li>High s (T1): number analyzed for the primary outcome</li><li>High s (T1): number excluded from the primary-outcome analysis</li><li>High w, safe (T2A): number who received the allocated intervention</li><li>High w, safe (T2A): number lost to follow-up for the primary outcome</li><li>High w, safe (T2A): number analyzed for the primary outcome</li><li>High w, safe (T2A): number excluded from the primary-outcome analysis</li><li>High w, risky (T2B): number who received the allocated intervention</li><li>High w, risky (T2B): number lost to follow-up for the primary outcome</li><li>High w, risky (T2B): number analyzed for the primary outcome</li><li>High w, risky (T2B): number excluded from the primary-outcome analysis</li></ul>
+  <p class="caveat">The denominator is 2 + 3 × 4 arms = 14. The optional assessed-for-eligibility count and optional pre-randomization exclusions branch are omitted and do not affect the score. Reasons were retained where reported, but reasons alone do not complete a block without the required counts.</p>
+</section>
+<section id="evidence">
+  <h2>Block-level evidence</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Displayed block</th><th>Fields and assessment</th><th>Exact supporting evidence and locator</th></tr></thead>
+    <tbody><tr id="evidence-eligibility">
+      <th scope="row"><a class="row-anchor" href="#diagram">Eligibility</a><div><span class="status complete">Complete</span></div></th>
+      <td><div><span class="field-name">eligibility criteria:</span> Study sites were BRAC ELA clubs selected in eastern, western, and central Uganda (at most one club per village). Prospective tenants were female club members willing to rent a roughly half-acre plot under a 50% sharecropping contract with no fixed payment for one season.</div></td>
+      <td><div class="evidence-item"><blockquote>“In July 2013, BRAC selected 300 clubs in eastern, western, and central regions of Uganda to implement the intervention. At most one club was selected per village; for the purpose of our experiment, the club and village level are the same. BRAC then attempted to rent a plot of agricultural land of roughly half an acre close to the club, and searched for up to three club members willing to rent the plot under a s = 0.5 sharecropping contract, with no fixed payment component, for one season.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 17; printed p. 296; Section III.B.1, ‘Season 0’</div></div><div class="evidence-item"><blockquote>“As part of these efforts, BRAC decided to lease plots of land to women who were interested in becoming farmers.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 17; printed p. 296; Section III.A, ‘Setting’</div></div></td>
+    </tr>
+<tr id="evidence-randomized">
+      <th scope="row"><a class="row-anchor" href="#diagram">Randomized</a><div><span class="status complete">Complete</span></div></th>
+      <td><div><span class="field-name">total randomized:</span> 300 clubs/villages</div></td>
+      <td><div class="evidence-item"><blockquote>“Assignment to treatment was randomized at the club and hence village level at the beginning of Season 0. We assigned equal fractions of the 300 potential study clubs to C, T1, and T2, stratified by blocks. Within T2 clubs we assigned 50 clubs to T2A and T2B, stratified by strata.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 23; printed p. 302; Section III.C.4, ‘Randomization’</div></div></td>
+    </tr>
+<tr id="evidence-allocation-c">
+      <th scope="row"><a class="row-anchor" href="#diagram">Allocation — Control (C)</a><div><span class="status incomplete">Incomplete</span></div></th>
+      <td><div><span class="field-name">number allocated:</span> 100 clubs/villages</div><div><span class="field-name">number received allocated intervention:</span> <span class="status missing">Not reported</span><div class="missing-detail">The exact number of tenants in Control (C) who received the allocated intervention is not reported. Implementation prose says tenants were informed, but supplies no arm-specific count.</div></div></td>
+      <td><div class="evidence-item"><blockquote>“Assignment to treatment was randomized at the club and hence village level at the beginning of Season 0. We assigned equal fractions of the 300 potential study clubs to C, T1, and T2, stratified by blocks. Within T2 clubs we assigned 50 clubs to T2A and T2B, stratified by strata.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 23; printed p. 302; Section III.C.4, ‘Randomization’</div></div><div class="evidence-item"><blockquote>“Control (C): Tenants keep the s = 0.5 contract.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 21; printed p. 300; Section III.C.1, ‘Treatments’</div></div><div class="evidence-item"><blockquote>“Tenants in treatment groups T1 and T2 were informed about the change in the terms of their contract, and comprehension checks were performed.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 21; printed p. 300; Section III.C.1, ‘Treatments’ (no arm-specific receipt count)</div></div></td>
+    </tr>
+<tr id="evidence-follow-up-c">
+      <th scope="row"><a class="row-anchor" href="#diagram">Follow Up — Control (C)</a><div><span class="status incomplete">Incomplete</span></div></th>
+      <td><div><span class="field-name">number lost to follow up for primary outcome:</span> <span class="status missing">Not reported</span><div class="missing-detail">No exact arm-specific count of tenants or plots lacking the preharvest crop assessment (the primary output measure) is reported for Control (C). Supplementary Tables XI–XII give regression coefficients/adjusted rates and a total N=304, not arm-specific loss counts.</div></div><div><span class="field-name">reasons for losses:</span> Reported only overall and probabilistically: high geographic mobility among the young women in the sample. No arm-specific reasons are reported.</div></td>
+      <td><div class="evidence-item"><blockquote>“Observations 304 304 304 304”</blockquote><div class="locator"><span class="source-chip">S001</span> PDF p. 18; no printed page number shown; Section V.B, Supplementary Table XI ‘Attrition Season 1’, row ‘Observations’, columns (1)–(4)</div></div><div class="evidence-item"><blockquote>“The sample includes all tenants who signed a tenancy contract with BRAC at the beginning of Season 1. The dependent variable is an indicator variable that is equal to 1 if no pre-harvest crop assessment survey was conducted (in columns 1 and 2) or no Tenant survey was conducted (in columns 3 and 4) for that tenant at the end of Season 1.”</blockquote><div class="locator"><span class="source-chip">S001</span> PDF p. 18; no printed page number shown; Section V.B, Supplementary Table XI note</div></div><div class="evidence-item"><blockquote>“The sample includes all tenants who signed a tenancy contract with BRAC at the beginning of Season 1. The dependent variable is an indicator variable that is equal to 1 if no pre-harvest crop assessment survey was conducted (in columns 1 and 2) or no Tenant Survey was conducted (in columns 3 and 4) for that tenant at the end of Season 2.”</blockquote><div class="locator"><span class="source-chip">S001</span> PDF p. 19; no printed page number shown; Section V.B, Supplementary Table XII note</div></div><div class="evidence-item"><blockquote>“Although it is comforting that we do not observe differential attrition across treatment groups, the average attrition rate in our experiment is high. This is probably because the tenants were young women who at the start of the experiment were living in their parents’ household and were not married, and geographic mobility among this group is relatively high.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 26; printed p. 305; Section III.E.2, ‘Attrition’</div></div></td>
+    </tr>
+<tr id="evidence-analysis-c">
+      <th scope="row"><a class="row-anchor" href="#diagram">Analysis — Control (C)</a><div><span class="status incomplete">Incomplete</span></div></th>
+      <td><div><span class="field-name">number analyzed for primary outcome:</span> <span class="status missing">Not reported</span><div class="missing-detail">Table II reports 473 pooled plot-season observations overall, but no arm-specific plot-level count for Control (C).</div></div><div><span class="field-name">number excluded from analysis:</span> <span class="status missing">Not reported</span><div class="missing-detail">The exact arm-specific number excluded from the primary output analysis is not reported for Control (C).</div></div><div><span class="field-name">reasons for analysis exclusions:</span> Season 2 replacement tenants were excluded to avoid post-randomization selection; plots with measured output above the 99th percentile were trimmed. Counts are not reported by arm.</div></td>
+      <td><div class="evidence-item"><blockquote>“Observations 473 473 473 473”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 31; printed p. 310; Table II ‘Effects on Output’, row ‘Observations’, columns (1)–(4)</div></div><div class="evidence-item"><blockquote>“The table reports ordinary least square estimates based on specification (4) at the plot level for Season 1 and Season 2. Output, y is the expected output of the plot measured through the preharvest crop assessment survey.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 31; printed p. 310; Table II note</div></div><div class="evidence-item"><blockquote>“In most cases where the tenants from Season 1 did not want to carry on cultivating the plot in Season 2, BRAC found replacement tenants. However, since this round of recruitment was carried on after the random assignment into treatment and control groups, we exclude these replacement tenants from the analysis in order to control for any selection effects.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 26; printed p. 305; footnote 28</div></div><div class="evidence-item"><blockquote>“This excludes plots on which the measured output was above the 99th percentile of the distribution of measured outputs, which we trimmed.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF pp. 25–26; printed pp. 304–305; footnotes 27 and 29</div></div></td>
+    </tr>
+<tr id="evidence-allocation-t1">
+      <th scope="row"><a class="row-anchor" href="#diagram">Allocation — High s (T1)</a><div><span class="status incomplete">Incomplete</span></div></th>
+      <td><div><span class="field-name">number allocated:</span> 100 clubs/villages</div><div><span class="field-name">number received allocated intervention:</span> <span class="status missing">Not reported</span><div class="missing-detail">The exact number of tenants in High s (T1) who received the allocated intervention is not reported. Implementation prose says tenants were informed, but supplies no arm-specific count.</div></div></td>
+      <td><div class="evidence-item"><blockquote>“Assignment to treatment was randomized at the club and hence village level at the beginning of Season 0. We assigned equal fractions of the 300 potential study clubs to C, T1, and T2, stratified by blocks. Within T2 clubs we assigned 50 clubs to T2A and T2B, stratified by strata.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 23; printed p. 302; Section III.C.4, ‘Randomization’</div></div><div class="evidence-item"><blockquote>“High s (T1): Tenants are offered a contract with s = 0.75.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 21; printed p. 300; Section III.C.1, ‘Treatments’</div></div><div class="evidence-item"><blockquote>“Tenants in treatment groups T1 and T2 were informed about the change in the terms of their contract, and comprehension checks were performed.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 21; printed p. 300; Section III.C.1, ‘Treatments’ (no arm-specific receipt count)</div></div></td>
+    </tr>
+<tr id="evidence-follow-up-t1">
+      <th scope="row"><a class="row-anchor" href="#diagram">Follow Up — High s (T1)</a><div><span class="status incomplete">Incomplete</span></div></th>
+      <td><div><span class="field-name">number lost to follow up for primary outcome:</span> <span class="status missing">Not reported</span><div class="missing-detail">No exact arm-specific count of tenants or plots lacking the preharvest crop assessment (the primary output measure) is reported for High s (T1). Supplementary Tables XI–XII give regression coefficients/adjusted rates and a total N=304, not arm-specific loss counts.</div></div><div><span class="field-name">reasons for losses:</span> Reported only overall and probabilistically: high geographic mobility among the young women in the sample. No arm-specific reasons are reported.</div></td>
+      <td><div class="evidence-item"><blockquote>“Observations 304 304 304 304”</blockquote><div class="locator"><span class="source-chip">S001</span> PDF p. 18; no printed page number shown; Section V.B, Supplementary Table XI ‘Attrition Season 1’, row ‘Observations’, columns (1)–(4)</div></div><div class="evidence-item"><blockquote>“The sample includes all tenants who signed a tenancy contract with BRAC at the beginning of Season 1. The dependent variable is an indicator variable that is equal to 1 if no pre-harvest crop assessment survey was conducted (in columns 1 and 2) or no Tenant survey was conducted (in columns 3 and 4) for that tenant at the end of Season 1.”</blockquote><div class="locator"><span class="source-chip">S001</span> PDF p. 18; no printed page number shown; Section V.B, Supplementary Table XI note</div></div><div class="evidence-item"><blockquote>“The sample includes all tenants who signed a tenancy contract with BRAC at the beginning of Season 1. The dependent variable is an indicator variable that is equal to 1 if no pre-harvest crop assessment survey was conducted (in columns 1 and 2) or no Tenant Survey was conducted (in columns 3 and 4) for that tenant at the end of Season 2.”</blockquote><div class="locator"><span class="source-chip">S001</span> PDF p. 19; no printed page number shown; Section V.B, Supplementary Table XII note</div></div><div class="evidence-item"><blockquote>“Although it is comforting that we do not observe differential attrition across treatment groups, the average attrition rate in our experiment is high. This is probably because the tenants were young women who at the start of the experiment were living in their parents’ household and were not married, and geographic mobility among this group is relatively high.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 26; printed p. 305; Section III.E.2, ‘Attrition’</div></div></td>
+    </tr>
+<tr id="evidence-analysis-t1">
+      <th scope="row"><a class="row-anchor" href="#diagram">Analysis — High s (T1)</a><div><span class="status incomplete">Incomplete</span></div></th>
+      <td><div><span class="field-name">number analyzed for primary outcome:</span> <span class="status missing">Not reported</span><div class="missing-detail">Table II reports 473 pooled plot-season observations overall, but no arm-specific plot-level count for High s (T1).</div></div><div><span class="field-name">number excluded from analysis:</span> <span class="status missing">Not reported</span><div class="missing-detail">The exact arm-specific number excluded from the primary output analysis is not reported for High s (T1).</div></div><div><span class="field-name">reasons for analysis exclusions:</span> Season 2 replacement tenants were excluded to avoid post-randomization selection; plots with measured output above the 99th percentile were trimmed. Counts are not reported by arm.</div></td>
+      <td><div class="evidence-item"><blockquote>“Observations 473 473 473 473”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 31; printed p. 310; Table II ‘Effects on Output’, row ‘Observations’, columns (1)–(4)</div></div><div class="evidence-item"><blockquote>“The table reports ordinary least square estimates based on specification (4) at the plot level for Season 1 and Season 2. Output, y is the expected output of the plot measured through the preharvest crop assessment survey.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 31; printed p. 310; Table II note</div></div><div class="evidence-item"><blockquote>“In most cases where the tenants from Season 1 did not want to carry on cultivating the plot in Season 2, BRAC found replacement tenants. However, since this round of recruitment was carried on after the random assignment into treatment and control groups, we exclude these replacement tenants from the analysis in order to control for any selection effects.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 26; printed p. 305; footnote 28</div></div><div class="evidence-item"><blockquote>“This excludes plots on which the measured output was above the 99th percentile of the distribution of measured outputs, which we trimmed.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF pp. 25–26; printed pp. 304–305; footnotes 27 and 29</div></div></td>
+    </tr>
+<tr id="evidence-allocation-t2a">
+      <th scope="row"><a class="row-anchor" href="#diagram">Allocation — High w, safe (T2A)</a><div><span class="status incomplete">Incomplete</span></div></th>
+      <td><div><span class="field-name">number allocated:</span> 50 clubs/villages</div><div><span class="field-name">number received allocated intervention:</span> <span class="status missing">Not reported</span><div class="missing-detail">The exact number of tenants in High w, safe (T2A) who received the allocated intervention is not reported. Implementation prose says tenants were informed, but supplies no arm-specific count.</div></div></td>
+      <td><div class="evidence-item"><blockquote>“Assignment to treatment was randomized at the club and hence village level at the beginning of Season 0. We assigned equal fractions of the 300 potential study clubs to C, T1, and T2, stratified by blocks. Within T2 clubs we assigned 50 clubs to T2A and T2B, stratified by strata.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 23; printed p. 302; Section III.C.4, ‘Randomization’</div></div><div class="evidence-item"><blockquote>“High w, safe (T2A): Tenants keep s = 0.5 and are offered a fixed payment w, with w being set to 25% of Season 0’s median harvest value, to be paid at the time of the next harvest.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 21; printed p. 300; Section III.C.1, ‘Treatments’</div></div><div class="evidence-item"><blockquote>“Tenants in treatment groups T1 and T2 were informed about the change in the terms of their contract, and comprehension checks were performed.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 21; printed p. 300; Section III.C.1, ‘Treatments’ (no arm-specific receipt count)</div></div></td>
+    </tr>
+<tr id="evidence-follow-up-t2a">
+      <th scope="row"><a class="row-anchor" href="#diagram">Follow Up — High w, safe (T2A)</a><div><span class="status incomplete">Incomplete</span></div></th>
+      <td><div><span class="field-name">number lost to follow up for primary outcome:</span> <span class="status missing">Not reported</span><div class="missing-detail">No exact arm-specific count of tenants or plots lacking the preharvest crop assessment (the primary output measure) is reported for High w, safe (T2A). Supplementary Tables XI–XII give regression coefficients/adjusted rates and a total N=304, not arm-specific loss counts.</div></div><div><span class="field-name">reasons for losses:</span> Reported only overall and probabilistically: high geographic mobility among the young women in the sample. No arm-specific reasons are reported.</div></td>
+      <td><div class="evidence-item"><blockquote>“Observations 304 304 304 304”</blockquote><div class="locator"><span class="source-chip">S001</span> PDF p. 18; no printed page number shown; Section V.B, Supplementary Table XI ‘Attrition Season 1’, row ‘Observations’, columns (1)–(4)</div></div><div class="evidence-item"><blockquote>“The sample includes all tenants who signed a tenancy contract with BRAC at the beginning of Season 1. The dependent variable is an indicator variable that is equal to 1 if no pre-harvest crop assessment survey was conducted (in columns 1 and 2) or no Tenant survey was conducted (in columns 3 and 4) for that tenant at the end of Season 1.”</blockquote><div class="locator"><span class="source-chip">S001</span> PDF p. 18; no printed page number shown; Section V.B, Supplementary Table XI note</div></div><div class="evidence-item"><blockquote>“The sample includes all tenants who signed a tenancy contract with BRAC at the beginning of Season 1. The dependent variable is an indicator variable that is equal to 1 if no pre-harvest crop assessment survey was conducted (in columns 1 and 2) or no Tenant Survey was conducted (in columns 3 and 4) for that tenant at the end of Season 2.”</blockquote><div class="locator"><span class="source-chip">S001</span> PDF p. 19; no printed page number shown; Section V.B, Supplementary Table XII note</div></div><div class="evidence-item"><blockquote>“Although it is comforting that we do not observe differential attrition across treatment groups, the average attrition rate in our experiment is high. This is probably because the tenants were young women who at the start of the experiment were living in their parents’ household and were not married, and geographic mobility among this group is relatively high.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 26; printed p. 305; Section III.E.2, ‘Attrition’</div></div></td>
+    </tr>
+<tr id="evidence-analysis-t2a">
+      <th scope="row"><a class="row-anchor" href="#diagram">Analysis — High w, safe (T2A)</a><div><span class="status incomplete">Incomplete</span></div></th>
+      <td><div><span class="field-name">number analyzed for primary outcome:</span> <span class="status missing">Not reported</span><div class="missing-detail">Table II reports 473 pooled plot-season observations overall, but no arm-specific plot-level count for High w, safe (T2A).</div></div><div><span class="field-name">number excluded from analysis:</span> <span class="status missing">Not reported</span><div class="missing-detail">The exact arm-specific number excluded from the primary output analysis is not reported for High w, safe (T2A).</div></div><div><span class="field-name">reasons for analysis exclusions:</span> Season 2 replacement tenants were excluded to avoid post-randomization selection; plots with measured output above the 99th percentile were trimmed. Counts are not reported by arm.</div></td>
+      <td><div class="evidence-item"><blockquote>“Observations 473 473 473 473”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 31; printed p. 310; Table II ‘Effects on Output’, row ‘Observations’, columns (1)–(4)</div></div><div class="evidence-item"><blockquote>“The table reports ordinary least square estimates based on specification (4) at the plot level for Season 1 and Season 2. Output, y is the expected output of the plot measured through the preharvest crop assessment survey.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 31; printed p. 310; Table II note</div></div><div class="evidence-item"><blockquote>“In most cases where the tenants from Season 1 did not want to carry on cultivating the plot in Season 2, BRAC found replacement tenants. However, since this round of recruitment was carried on after the random assignment into treatment and control groups, we exclude these replacement tenants from the analysis in order to control for any selection effects.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 26; printed p. 305; footnote 28</div></div><div class="evidence-item"><blockquote>“This excludes plots on which the measured output was above the 99th percentile of the distribution of measured outputs, which we trimmed.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF pp. 25–26; printed pp. 304–305; footnotes 27 and 29</div></div></td>
+    </tr>
+<tr id="evidence-allocation-t2b">
+      <th scope="row"><a class="row-anchor" href="#diagram">Allocation — High w, risky (T2B)</a><div><span class="status incomplete">Incomplete</span></div></th>
+      <td><div><span class="field-name">number allocated:</span> 50 clubs/villages</div><div><span class="field-name">number received allocated intervention:</span> <span class="status missing">Not reported</span><div class="missing-detail">The exact number of tenants in High w, risky (T2B) who received the allocated intervention is not reported. Implementation prose says tenants were informed, but supplies no arm-specific count.</div></div></td>
+      <td><div class="evidence-item"><blockquote>“Assignment to treatment was randomized at the club and hence village level at the beginning of Season 0. We assigned equal fractions of the 300 potential study clubs to C, T1, and T2, stratified by blocks. Within T2 clubs we assigned 50 clubs to T2A and T2B, stratified by strata.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 23; printed p. 302; Section III.C.4, ‘Randomization’</div></div><div class="evidence-item"><blockquote>“High w, risky (T2B): Tenants keep s = 0.5 and are offered a payment w, with w being 20% of Season 0’s median harvest value with probability 0.5, and 30% of Season 0’s median harvest value with probability 0.5, to be determined and paid out at harvest time.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 21; printed p. 300; Section III.C.1, ‘Treatments’</div></div><div class="evidence-item"><blockquote>“Tenants in treatment groups T1 and T2 were informed about the change in the terms of their contract, and comprehension checks were performed.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 21; printed p. 300; Section III.C.1, ‘Treatments’ (no arm-specific receipt count)</div></div></td>
+    </tr>
+<tr id="evidence-follow-up-t2b">
+      <th scope="row"><a class="row-anchor" href="#diagram">Follow Up — High w, risky (T2B)</a><div><span class="status incomplete">Incomplete</span></div></th>
+      <td><div><span class="field-name">number lost to follow up for primary outcome:</span> <span class="status missing">Not reported</span><div class="missing-detail">No exact arm-specific count of tenants or plots lacking the preharvest crop assessment (the primary output measure) is reported for High w, risky (T2B). Supplementary Tables XI–XII give regression coefficients/adjusted rates and a total N=304, not arm-specific loss counts.</div></div><div><span class="field-name">reasons for losses:</span> Reported only overall and probabilistically: high geographic mobility among the young women in the sample. No arm-specific reasons are reported.</div></td>
+      <td><div class="evidence-item"><blockquote>“Observations 304 304 304 304”</blockquote><div class="locator"><span class="source-chip">S001</span> PDF p. 18; no printed page number shown; Section V.B, Supplementary Table XI ‘Attrition Season 1’, row ‘Observations’, columns (1)–(4)</div></div><div class="evidence-item"><blockquote>“The sample includes all tenants who signed a tenancy contract with BRAC at the beginning of Season 1. The dependent variable is an indicator variable that is equal to 1 if no pre-harvest crop assessment survey was conducted (in columns 1 and 2) or no Tenant survey was conducted (in columns 3 and 4) for that tenant at the end of Season 1.”</blockquote><div class="locator"><span class="source-chip">S001</span> PDF p. 18; no printed page number shown; Section V.B, Supplementary Table XI note</div></div><div class="evidence-item"><blockquote>“The sample includes all tenants who signed a tenancy contract with BRAC at the beginning of Season 1. The dependent variable is an indicator variable that is equal to 1 if no pre-harvest crop assessment survey was conducted (in columns 1 and 2) or no Tenant Survey was conducted (in columns 3 and 4) for that tenant at the end of Season 2.”</blockquote><div class="locator"><span class="source-chip">S001</span> PDF p. 19; no printed page number shown; Section V.B, Supplementary Table XII note</div></div><div class="evidence-item"><blockquote>“Although it is comforting that we do not observe differential attrition across treatment groups, the average attrition rate in our experiment is high. This is probably because the tenants were young women who at the start of the experiment were living in their parents’ household and were not married, and geographic mobility among this group is relatively high.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 26; printed p. 305; Section III.E.2, ‘Attrition’</div></div></td>
+    </tr>
+<tr id="evidence-analysis-t2b">
+      <th scope="row"><a class="row-anchor" href="#diagram">Analysis — High w, risky (T2B)</a><div><span class="status incomplete">Incomplete</span></div></th>
+      <td><div><span class="field-name">number analyzed for primary outcome:</span> <span class="status missing">Not reported</span><div class="missing-detail">Table II reports 473 pooled plot-season observations overall, but no arm-specific plot-level count for High w, risky (T2B).</div></div><div><span class="field-name">number excluded from analysis:</span> <span class="status missing">Not reported</span><div class="missing-detail">The exact arm-specific number excluded from the primary output analysis is not reported for High w, risky (T2B).</div></div><div><span class="field-name">reasons for analysis exclusions:</span> Season 2 replacement tenants were excluded to avoid post-randomization selection; plots with measured output above the 99th percentile were trimmed. Counts are not reported by arm.</div></td>
+      <td><div class="evidence-item"><blockquote>“Observations 473 473 473 473”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 31; printed p. 310; Table II ‘Effects on Output’, row ‘Observations’, columns (1)–(4)</div></div><div class="evidence-item"><blockquote>“The table reports ordinary least square estimates based on specification (4) at the plot level for Season 1 and Season 2. Output, y is the expected output of the plot measured through the preharvest crop assessment survey.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 31; printed p. 310; Table II note</div></div><div class="evidence-item"><blockquote>“In most cases where the tenants from Season 1 did not want to carry on cultivating the plot in Season 2, BRAC found replacement tenants. However, since this round of recruitment was carried on after the random assignment into treatment and control groups, we exclude these replacement tenants from the analysis in order to control for any selection effects.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF p. 26; printed p. 305; footnote 28</div></div><div class="evidence-item"><blockquote>“This excludes plots on which the measured output was above the 99th percentile of the distribution of measured outputs, which we trimmed.”</blockquote><div class="locator"><span class="source-chip">article</span> PDF pp. 25–26; printed pp. 304–305; footnotes 27 and 29</div></div></td>
+    </tr></tbody>
+  </table></div>
+</section>
+<section id="data">
+  <h2>Structured data</h2>
+  <p>The downloadable JSON and this report are generated from the same record. The identical JSON object is embedded below in the required <code>report-data</code> element.</p>
+  <div class="actions"><a id="download-json" class="button" download="report.json" href="#">Download report.json</a><a class="button secondary" href="#diagram">Back to diagram</a></div>
+</section>
+</main>
+<footer>Prepared as an independent reporting audit. Human verification is required.</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP200",
+  "source_scope": "Restricted to the published main article (article.pdf) and the supplied supplementary appendix (supplements/S001.pdf) listed in sources.json. No preregistrations, registries, replication files, code, external references, web sources, prior reviews, prior conversations, or other project files were used.",
+  "reviewed_sources": [
+    {
+      "source_id": "article",
+      "document": "article.pdf",
+      "reviewed_ranges": "PDF pages 1–68 (all pages); detailed flow evidence on PDF pp. 17, 20–23, 25–26, and 31; original Figure II inspected on PDF p. 20."
+    },
+    {
+      "source_id": "S001",
+      "document": "supplements/S001.pdf",
+      "reviewed_ranges": "PDF pages 1–39 (all pages); detailed attrition evidence and original displays inspected on PDF pp. 18–19 (Supplementary Tables XI–XII)."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "EXP200-E1",
+      "name": "Randomized tenancy-contract field experiment (experimental Seasons 1 and 2)",
+      "mermaid": "flowchart TD\n  E[\"Eligibility<br/>BRAC ELA clubs in eastern/western/central Uganda;<br/>female club members willing to rent under s = 0.5\"]\n  R[\"Randomized<br/>300 clubs/villages\"]\n  E --> R\n  A_c[\"Allocation — Control (C)<br/>Allocated: 100 clubs/villages<br/>Received: Not reported\"]\n  F_c[\"Follow-up — Control (C)<br/>Lost for primary outcome: Not reported<br/>Overall reason: likely geographic mobility\"]\n  N_c[\"Analysis — Control (C)<br/>Analyzed: Not reported by arm<br/>Excluded: Not reported by arm\"]\n  R --> A_c --> F_c --> N_c\n  click A_c \"#evidence-allocation-c\" \"View evidence\"\n  click F_c \"#evidence-follow-up-c\" \"View evidence\"\n  click N_c \"#evidence-analysis-c\" \"View evidence\"\n  A_t1[\"Allocation — High s (T1)<br/>Allocated: 100 clubs/villages<br/>Received: Not reported\"]\n  F_t1[\"Follow-up — High s (T1)<br/>Lost for primary outcome: Not reported<br/>Overall reason: likely geographic mobility\"]\n  N_t1[\"Analysis — High s (T1)<br/>Analyzed: Not reported by arm<br/>Excluded: Not reported by arm\"]\n  R --> A_t1 --> F_t1 --> N_t1\n  click A_t1 \"#evidence-allocation-t1\" \"View evidence\"\n  click F_t1 \"#evidence-follow-up-t1\" \"View evidence\"\n  click N_t1 \"#evidence-analysis-t1\" \"View evidence\"\n  A_t2a[\"Allocation — High w, safe (T2A)<br/>Allocated: 50 clubs/villages<br/>Received: Not reported\"]\n  F_t2a[\"Follow-up — High w, safe (T2A)<br/>Lost for primary outcome: Not reported<br/>Overall reason: likely geographic mobility\"]\n  N_t2a[\"Analysis — High w, safe (T2A)<br/>Analyzed: Not reported by arm<br/>Excluded: Not reported by arm\"]\n  R --> A_t2a --> F_t2a --> N_t2a\n  click A_t2a \"#evidence-allocation-t2a\" \"View evidence\"\n  click F_t2a \"#evidence-follow-up-t2a\" \"View evidence\"\n  click N_t2a \"#evidence-analysis-t2a\" \"View evidence\"\n  A_t2b[\"Allocation — High w, risky (T2B)<br/>Allocated: 50 clubs/villages<br/>Received: Not reported\"]\n  F_t2b[\"Follow-up — High w, risky (T2B)<br/>Lost for primary outcome: Not reported<br/>Overall reason: likely geographic mobility\"]\n  N_t2b[\"Analysis — High w, risky (T2B)<br/>Analyzed: Not reported by arm<br/>Excluded: Not reported by arm\"]\n  R --> A_t2b --> F_t2b --> N_t2b\n  click A_t2b \"#evidence-allocation-t2b\" \"View evidence\"\n  click F_t2b \"#evidence-follow-up-t2b\" \"View evidence\"\n  click N_t2b \"#evidence-analysis-t2b\" \"View evidence\"\n  click E \"#evidence-eligibility\" \"View evidence\"\n  click R \"#evidence-randomized\" \"View evidence\"",
+      "arms": [
+        "Control (C)",
+        "High s (T1)",
+        "High w, safe (T2A)",
+        "High w, risky (T2B)"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Study sites were BRAC ELA clubs selected in eastern, western, and central Uganda (at most one club per village). Prospective tenants were female club members willing to rent a roughly half-acre plot under a 50% sharecropping contract with no fixed payment for one season.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "In July 2013, BRAC selected 300 clubs in eastern, western, and central regions of Uganda to implement the intervention. At most one club was selected per village; for the purpose of our experiment, the club and village level are the same. BRAC then attempted to rent a plot of agricultural land of roughly half an acre close to the club, and searched for up to three club members willing to rent the plot under a s = 0.5 sharecropping contract, with no fixed payment component, for one season.",
+              "locator": "PDF p. 17; printed p. 296; Section III.B.1, ‘Season 0’"
+            },
+            {
+              "source_id": "article",
+              "quote": "As part of these efforts, BRAC decided to lease plots of land to women who were interested in becoming farmers.",
+              "locator": "PDF p. 17; printed p. 296; Section III.A, ‘Setting’"
+            }
+          ]
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": "300 clubs/villages",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Assignment to treatment was randomized at the club and hence village level at the beginning of Season 0. We assigned equal fractions of the 300 potential study clubs to C, T1, and T2, stratified by blocks. Within T2 clubs we assigned 50 clubs to T2A and T2B, stratified by strata.",
+              "locator": "PDF p. 23; printed p. 302; Section III.C.4, ‘Randomization’"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-c",
+          "type": "allocation",
+          "arm": "Control (C)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": "100 clubs/villages",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The exact number of tenants in Control (C) who received the allocated intervention is not reported. Implementation prose says tenants were informed, but supplies no arm-specific count."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Assignment to treatment was randomized at the club and hence village level at the beginning of Season 0. We assigned equal fractions of the 300 potential study clubs to C, T1, and T2, stratified by blocks. Within T2 clubs we assigned 50 clubs to T2A and T2B, stratified by strata.",
+              "locator": "PDF p. 23; printed p. 302; Section III.C.4, ‘Randomization’"
+            },
+            {
+              "source_id": "article",
+              "quote": "Control (C): Tenants keep the s = 0.5 contract.",
+              "locator": "PDF p. 21; printed p. 300; Section III.C.1, ‘Treatments’"
+            },
+            {
+              "source_id": "article",
+              "quote": "Tenants in treatment groups T1 and T2 were informed about the change in the terms of their contract, and comprehension checks were performed.",
+              "locator": "PDF p. 21; printed p. 300; Section III.C.1, ‘Treatments’ (no arm-specific receipt count)"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-c",
+          "type": "follow_up",
+          "arm": "Control (C)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No exact arm-specific count of tenants or plots lacking the preharvest crop assessment (the primary output measure) is reported for Control (C). Supplementary Tables XI–XII give regression coefficients/adjusted rates and a total N=304, not arm-specific loss counts."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "Reported only overall and probabilistically: high geographic mobility among the young women in the sample. No arm-specific reasons are reported.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Observations 304 304 304 304",
+              "locator": "PDF p. 18; no printed page number shown; Section V.B, Supplementary Table XI ‘Attrition Season 1’, row ‘Observations’, columns (1)–(4)"
+            },
+            {
+              "source_id": "S001",
+              "quote": "The sample includes all tenants who signed a tenancy contract with BRAC at the beginning of Season 1. The dependent variable is an indicator variable that is equal to 1 if no pre-harvest crop assessment survey was conducted (in columns 1 and 2) or no Tenant survey was conducted (in columns 3 and 4) for that tenant at the end of Season 1.",
+              "locator": "PDF p. 18; no printed page number shown; Section V.B, Supplementary Table XI note"
+            },
+            {
+              "source_id": "S001",
+              "quote": "The sample includes all tenants who signed a tenancy contract with BRAC at the beginning of Season 1. The dependent variable is an indicator variable that is equal to 1 if no pre-harvest crop assessment survey was conducted (in columns 1 and 2) or no Tenant Survey was conducted (in columns 3 and 4) for that tenant at the end of Season 2.",
+              "locator": "PDF p. 19; no printed page number shown; Section V.B, Supplementary Table XII note"
+            },
+            {
+              "source_id": "article",
+              "quote": "Although it is comforting that we do not observe differential attrition across treatment groups, the average attrition rate in our experiment is high. This is probably because the tenants were young women who at the start of the experiment were living in their parents’ household and were not married, and geographic mobility among this group is relatively high.",
+              "locator": "PDF p. 26; printed p. 305; Section III.E.2, ‘Attrition’"
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-c",
+          "type": "analysis",
+          "arm": "Control (C)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Table II reports 473 pooled plot-season observations overall, but no arm-specific plot-level count for Control (C)."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The exact arm-specific number excluded from the primary output analysis is not reported for Control (C)."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Season 2 replacement tenants were excluded to avoid post-randomization selection; plots with measured output above the 99th percentile were trimmed. Counts are not reported by arm.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Observations 473 473 473 473",
+              "locator": "PDF p. 31; printed p. 310; Table II ‘Effects on Output’, row ‘Observations’, columns (1)–(4)"
+            },
+            {
+              "source_id": "article",
+              "quote": "The table reports ordinary least square estimates based on specification (4) at the plot level for Season 1 and Season 2. Output, y is the expected output of the plot measured through the preharvest crop assessment survey.",
+              "locator": "PDF p. 31; printed p. 310; Table II note"
+            },
+            {
+              "source_id": "article",
+              "quote": "In most cases where the tenants from Season 1 did not want to carry on cultivating the plot in Season 2, BRAC found replacement tenants. However, since this round of recruitment was carried on after the random assignment into treatment and control groups, we exclude these replacement tenants from the analysis in order to control for any selection effects.",
+              "locator": "PDF p. 26; printed p. 305; footnote 28"
+            },
+            {
+              "source_id": "article",
+              "quote": "This excludes plots on which the measured output was above the 99th percentile of the distribution of measured outputs, which we trimmed.",
+              "locator": "PDF pp. 25–26; printed pp. 304–305; footnotes 27 and 29"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-t1",
+          "type": "allocation",
+          "arm": "High s (T1)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": "100 clubs/villages",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The exact number of tenants in High s (T1) who received the allocated intervention is not reported. Implementation prose says tenants were informed, but supplies no arm-specific count."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Assignment to treatment was randomized at the club and hence village level at the beginning of Season 0. We assigned equal fractions of the 300 potential study clubs to C, T1, and T2, stratified by blocks. Within T2 clubs we assigned 50 clubs to T2A and T2B, stratified by strata.",
+              "locator": "PDF p. 23; printed p. 302; Section III.C.4, ‘Randomization’"
+            },
+            {
+              "source_id": "article",
+              "quote": "High s (T1): Tenants are offered a contract with s = 0.75.",
+              "locator": "PDF p. 21; printed p. 300; Section III.C.1, ‘Treatments’"
+            },
+            {
+              "source_id": "article",
+              "quote": "Tenants in treatment groups T1 and T2 were informed about the change in the terms of their contract, and comprehension checks were performed.",
+              "locator": "PDF p. 21; printed p. 300; Section III.C.1, ‘Treatments’ (no arm-specific receipt count)"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-t1",
+          "type": "follow_up",
+          "arm": "High s (T1)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No exact arm-specific count of tenants or plots lacking the preharvest crop assessment (the primary output measure) is reported for High s (T1). Supplementary Tables XI–XII give regression coefficients/adjusted rates and a total N=304, not arm-specific loss counts."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "Reported only overall and probabilistically: high geographic mobility among the young women in the sample. No arm-specific reasons are reported.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Observations 304 304 304 304",
+              "locator": "PDF p. 18; no printed page number shown; Section V.B, Supplementary Table XI ‘Attrition Season 1’, row ‘Observations’, columns (1)–(4)"
+            },
+            {
+              "source_id": "S001",
+              "quote": "The sample includes all tenants who signed a tenancy contract with BRAC at the beginning of Season 1. The dependent variable is an indicator variable that is equal to 1 if no pre-harvest crop assessment survey was conducted (in columns 1 and 2) or no Tenant survey was conducted (in columns 3 and 4) for that tenant at the end of Season 1.",
+              "locator": "PDF p. 18; no printed page number shown; Section V.B, Supplementary Table XI note"
+            },
+            {
+              "source_id": "S001",
+              "quote": "The sample includes all tenants who signed a tenancy contract with BRAC at the beginning of Season 1. The dependent variable is an indicator variable that is equal to 1 if no pre-harvest crop assessment survey was conducted (in columns 1 and 2) or no Tenant Survey was conducted (in columns 3 and 4) for that tenant at the end of Season 2.",
+              "locator": "PDF p. 19; no printed page number shown; Section V.B, Supplementary Table XII note"
+            },
+            {
+              "source_id": "article",
+              "quote": "Although it is comforting that we do not observe differential attrition across treatment groups, the average attrition rate in our experiment is high. This is probably because the tenants were young women who at the start of the experiment were living in their parents’ household and were not married, and geographic mobility among this group is relatively high.",
+              "locator": "PDF p. 26; printed p. 305; Section III.E.2, ‘Attrition’"
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-t1",
+          "type": "analysis",
+          "arm": "High s (T1)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Table II reports 473 pooled plot-season observations overall, but no arm-specific plot-level count for High s (T1)."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The exact arm-specific number excluded from the primary output analysis is not reported for High s (T1)."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Season 2 replacement tenants were excluded to avoid post-randomization selection; plots with measured output above the 99th percentile were trimmed. Counts are not reported by arm.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Observations 473 473 473 473",
+              "locator": "PDF p. 31; printed p. 310; Table II ‘Effects on Output’, row ‘Observations’, columns (1)–(4)"
+            },
+            {
+              "source_id": "article",
+              "quote": "The table reports ordinary least square estimates based on specification (4) at the plot level for Season 1 and Season 2. Output, y is the expected output of the plot measured through the preharvest crop assessment survey.",
+              "locator": "PDF p. 31; printed p. 310; Table II note"
+            },
+            {
+              "source_id": "article",
+              "quote": "In most cases where the tenants from Season 1 did not want to carry on cultivating the plot in Season 2, BRAC found replacement tenants. However, since this round of recruitment was carried on after the random assignment into treatment and control groups, we exclude these replacement tenants from the analysis in order to control for any selection effects.",
+              "locator": "PDF p. 26; printed p. 305; footnote 28"
+            },
+            {
+              "source_id": "article",
+              "quote": "This excludes plots on which the measured output was above the 99th percentile of the distribution of measured outputs, which we trimmed.",
+              "locator": "PDF pp. 25–26; printed pp. 304–305; footnotes 27 and 29"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-t2a",
+          "type": "allocation",
+          "arm": "High w, safe (T2A)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": "50 clubs/villages",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The exact number of tenants in High w, safe (T2A) who received the allocated intervention is not reported. Implementation prose says tenants were informed, but supplies no arm-specific count."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Assignment to treatment was randomized at the club and hence village level at the beginning of Season 0. We assigned equal fractions of the 300 potential study clubs to C, T1, and T2, stratified by blocks. Within T2 clubs we assigned 50 clubs to T2A and T2B, stratified by strata.",
+              "locator": "PDF p. 23; printed p. 302; Section III.C.4, ‘Randomization’"
+            },
+            {
+              "source_id": "article",
+              "quote": "High w, safe (T2A): Tenants keep s = 0.5 and are offered a fixed payment w, with w being set to 25% of Season 0’s median harvest value, to be paid at the time of the next harvest.",
+              "locator": "PDF p. 21; printed p. 300; Section III.C.1, ‘Treatments’"
+            },
+            {
+              "source_id": "article",
+              "quote": "Tenants in treatment groups T1 and T2 were informed about the change in the terms of their contract, and comprehension checks were performed.",
+              "locator": "PDF p. 21; printed p. 300; Section III.C.1, ‘Treatments’ (no arm-specific receipt count)"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-t2a",
+          "type": "follow_up",
+          "arm": "High w, safe (T2A)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No exact arm-specific count of tenants or plots lacking the preharvest crop assessment (the primary output measure) is reported for High w, safe (T2A). Supplementary Tables XI–XII give regression coefficients/adjusted rates and a total N=304, not arm-specific loss counts."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "Reported only overall and probabilistically: high geographic mobility among the young women in the sample. No arm-specific reasons are reported.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Observations 304 304 304 304",
+              "locator": "PDF p. 18; no printed page number shown; Section V.B, Supplementary Table XI ‘Attrition Season 1’, row ‘Observations’, columns (1)–(4)"
+            },
+            {
+              "source_id": "S001",
+              "quote": "The sample includes all tenants who signed a tenancy contract with BRAC at the beginning of Season 1. The dependent variable is an indicator variable that is equal to 1 if no pre-harvest crop assessment survey was conducted (in columns 1 and 2) or no Tenant survey was conducted (in columns 3 and 4) for that tenant at the end of Season 1.",
+              "locator": "PDF p. 18; no printed page number shown; Section V.B, Supplementary Table XI note"
+            },
+            {
+              "source_id": "S001",
+              "quote": "The sample includes all tenants who signed a tenancy contract with BRAC at the beginning of Season 1. The dependent variable is an indicator variable that is equal to 1 if no pre-harvest crop assessment survey was conducted (in columns 1 and 2) or no Tenant Survey was conducted (in columns 3 and 4) for that tenant at the end of Season 2.",
+              "locator": "PDF p. 19; no printed page number shown; Section V.B, Supplementary Table XII note"
+            },
+            {
+              "source_id": "article",
+              "quote": "Although it is comforting that we do not observe differential attrition across treatment groups, the average attrition rate in our experiment is high. This is probably because the tenants were young women who at the start of the experiment were living in their parents’ household and were not married, and geographic mobility among this group is relatively high.",
+              "locator": "PDF p. 26; printed p. 305; Section III.E.2, ‘Attrition’"
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-t2a",
+          "type": "analysis",
+          "arm": "High w, safe (T2A)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Table II reports 473 pooled plot-season observations overall, but no arm-specific plot-level count for High w, safe (T2A)."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The exact arm-specific number excluded from the primary output analysis is not reported for High w, safe (T2A)."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Season 2 replacement tenants were excluded to avoid post-randomization selection; plots with measured output above the 99th percentile were trimmed. Counts are not reported by arm.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Observations 473 473 473 473",
+              "locator": "PDF p. 31; printed p. 310; Table II ‘Effects on Output’, row ‘Observations’, columns (1)–(4)"
+            },
+            {
+              "source_id": "article",
+              "quote": "The table reports ordinary least square estimates based on specification (4) at the plot level for Season 1 and Season 2. Output, y is the expected output of the plot measured through the preharvest crop assessment survey.",
+              "locator": "PDF p. 31; printed p. 310; Table II note"
+            },
+            {
+              "source_id": "article",
+              "quote": "In most cases where the tenants from Season 1 did not want to carry on cultivating the plot in Season 2, BRAC found replacement tenants. However, since this round of recruitment was carried on after the random assignment into treatment and control groups, we exclude these replacement tenants from the analysis in order to control for any selection effects.",
+              "locator": "PDF p. 26; printed p. 305; footnote 28"
+            },
+            {
+              "source_id": "article",
+              "quote": "This excludes plots on which the measured output was above the 99th percentile of the distribution of measured outputs, which we trimmed.",
+              "locator": "PDF pp. 25–26; printed pp. 304–305; footnotes 27 and 29"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-t2b",
+          "type": "allocation",
+          "arm": "High w, risky (T2B)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": "50 clubs/villages",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The exact number of tenants in High w, risky (T2B) who received the allocated intervention is not reported. Implementation prose says tenants were informed, but supplies no arm-specific count."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Assignment to treatment was randomized at the club and hence village level at the beginning of Season 0. We assigned equal fractions of the 300 potential study clubs to C, T1, and T2, stratified by blocks. Within T2 clubs we assigned 50 clubs to T2A and T2B, stratified by strata.",
+              "locator": "PDF p. 23; printed p. 302; Section III.C.4, ‘Randomization’"
+            },
+            {
+              "source_id": "article",
+              "quote": "High w, risky (T2B): Tenants keep s = 0.5 and are offered a payment w, with w being 20% of Season 0’s median harvest value with probability 0.5, and 30% of Season 0’s median harvest value with probability 0.5, to be determined and paid out at harvest time.",
+              "locator": "PDF p. 21; printed p. 300; Section III.C.1, ‘Treatments’"
+            },
+            {
+              "source_id": "article",
+              "quote": "Tenants in treatment groups T1 and T2 were informed about the change in the terms of their contract, and comprehension checks were performed.",
+              "locator": "PDF p. 21; printed p. 300; Section III.C.1, ‘Treatments’ (no arm-specific receipt count)"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-t2b",
+          "type": "follow_up",
+          "arm": "High w, risky (T2B)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No exact arm-specific count of tenants or plots lacking the preharvest crop assessment (the primary output measure) is reported for High w, risky (T2B). Supplementary Tables XI–XII give regression coefficients/adjusted rates and a total N=304, not arm-specific loss counts."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "Reported only overall and probabilistically: high geographic mobility among the young women in the sample. No arm-specific reasons are reported.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Observations 304 304 304 304",
+              "locator": "PDF p. 18; no printed page number shown; Section V.B, Supplementary Table XI ‘Attrition Season 1’, row ‘Observations’, columns (1)–(4)"
+            },
+            {
+              "source_id": "S001",
+              "quote": "The sample includes all tenants who signed a tenancy contract with BRAC at the beginning of Season 1. The dependent variable is an indicator variable that is equal to 1 if no pre-harvest crop assessment survey was conducted (in columns 1 and 2) or no Tenant survey was conducted (in columns 3 and 4) for that tenant at the end of Season 1.",
+              "locator": "PDF p. 18; no printed page number shown; Section V.B, Supplementary Table XI note"
+            },
+            {
+              "source_id": "S001",
+              "quote": "The sample includes all tenants who signed a tenancy contract with BRAC at the beginning of Season 1. The dependent variable is an indicator variable that is equal to 1 if no pre-harvest crop assessment survey was conducted (in columns 1 and 2) or no Tenant Survey was conducted (in columns 3 and 4) for that tenant at the end of Season 2.",
+              "locator": "PDF p. 19; no printed page number shown; Section V.B, Supplementary Table XII note"
+            },
+            {
+              "source_id": "article",
+              "quote": "Although it is comforting that we do not observe differential attrition across treatment groups, the average attrition rate in our experiment is high. This is probably because the tenants were young women who at the start of the experiment were living in their parents’ household and were not married, and geographic mobility among this group is relatively high.",
+              "locator": "PDF p. 26; printed p. 305; Section III.E.2, ‘Attrition’"
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-t2b",
+          "type": "analysis",
+          "arm": "High w, risky (T2B)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Table II reports 473 pooled plot-season observations overall, but no arm-specific plot-level count for High w, risky (T2B)."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The exact arm-specific number excluded from the primary output analysis is not reported for High w, risky (T2B)."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Season 2 replacement tenants were excluded to avoid post-randomization selection; plots with measured output above the 99th percentile were trimmed. Counts are not reported by arm.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Observations 473 473 473 473",
+              "locator": "PDF p. 31; printed p. 310; Table II ‘Effects on Output’, row ‘Observations’, columns (1)–(4)"
+            },
+            {
+              "source_id": "article",
+              "quote": "The table reports ordinary least square estimates based on specification (4) at the plot level for Season 1 and Season 2. Output, y is the expected output of the plot measured through the preharvest crop assessment survey.",
+              "locator": "PDF p. 31; printed p. 310; Table II note"
+            },
+            {
+              "source_id": "article",
+              "quote": "In most cases where the tenants from Season 1 did not want to carry on cultivating the plot in Season 2, BRAC found replacement tenants. However, since this round of recruitment was carried on after the random assignment into treatment and control groups, we exclude these replacement tenants from the analysis in order to control for any selection effects.",
+              "locator": "PDF p. 26; printed p. 305; footnote 28"
+            },
+            {
+              "source_id": "article",
+              "quote": "This excludes plots on which the measured output was above the 99th percentile of the distribution of measured outputs, which we trimmed.",
+              "locator": "PDF pp. 25–26; printed pp. 304–305; footnotes 27 and 29"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 2,
+        "denominator": 14,
+        "percentage": 14.3,
+        "missing_fields": [
+          "Control (C): number who received the allocated intervention",
+          "Control (C): number lost to follow-up for the primary outcome",
+          "Control (C): number analyzed for the primary outcome",
+          "Control (C): number excluded from the primary-outcome analysis",
+          "High s (T1): number who received the allocated intervention",
+          "High s (T1): number lost to follow-up for the primary outcome",
+          "High s (T1): number analyzed for the primary outcome",
+          "High s (T1): number excluded from the primary-outcome analysis",
+          "High w, safe (T2A): number who received the allocated intervention",
+          "High w, safe (T2A): number lost to follow-up for the primary outcome",
+          "High w, safe (T2A): number analyzed for the primary outcome",
+          "High w, safe (T2A): number excluded from the primary-outcome analysis",
+          "High w, risky (T2B): number who received the allocated intervention",
+          "High w, risky (T2B): number lost to follow-up for the primary outcome",
+          "High w, risky (T2B): number analyzed for the primary outcome",
+          "High w, risky (T2B): number excluded from the primary-outcome analysis"
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function() {
+  var raw = document.getElementById('report-data').textContent;
+  var blob = new Blob([raw + '\n'], {type:'application/json;charset=utf-8'});
+  var link = document.getElementById('download-json');
+  link.href = URL.createObjectURL(blob);
+})();
+</script>
+</body>
+</html>

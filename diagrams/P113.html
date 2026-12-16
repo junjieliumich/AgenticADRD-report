@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P113 participant-flow review</title>
+<style>
+:root{--ink:#18272d;--muted:#53656d;--line:#c9d4d8;--paper:#fff;--wash:#f3f7f8;--nav:#123f4b;--ok:#176b4d;--okbg:#e8f6ef;--warn:#9b3e14;--warnbg:#fff1e8;--unclear:#765b00;--unclearbg:#fff7cf}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;color:var(--ink);background:var(--wash);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:#075c78} header{background:linear-gradient(135deg,#103f4b,#176172);color:white;padding:2.4rem max(1rem,calc((100% - 1180px)/2)) 2rem} header p{max-width:900px}
+h1{font-size:clamp(1.75rem,4vw,2.65rem);line-height:1.15;margin:.25rem 0 .9rem} h2{margin-top:0} h3{margin-top:2rem}
+.eyebrow{text-transform:uppercase;letter-spacing:.11em;font-size:.8rem;font-weight:750;opacity:.85} .notice{background:#fff3cd;color:#4f3900;border:3px solid #e0ae22;border-radius:10px;padding:1rem 1.1rem;margin:1.2rem 0 0;font-weight:750;max-width:900px}
+nav{position:sticky;top:0;z-index:5;background:var(--nav);padding:.65rem max(1rem,calc((100% - 1180px)/2));box-shadow:0 2px 8px #0003} nav a{color:white;margin-right:1.2rem;font-weight:650;text-decoration:none} nav a:hover{text-decoration:underline}
+main{max-width:1180px;margin:1.5rem auto;padding:0 1rem 4rem} section,.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(1rem,3vw,1.6rem);margin:1rem 0;box-shadow:0 2px 10px #173b4610}
+.scope{color:var(--muted)} .summary{display:grid;grid-template-columns:180px 1fr;gap:1.4rem;align-items:start} .score{border-radius:12px;padding:1rem;text-align:center;background:var(--warnbg);border:2px solid #d7723f} .score strong{display:block;font-size:2rem;color:var(--warn)}
+.legend{display:flex;flex-wrap:wrap;gap:1rem;font-size:.9rem;margin:.5rem 0 1rem} .swatch{width:.9rem;height:.9rem;display:inline-block;border-radius:2px;margin-right:.3rem;vertical-align:-.08rem} .swatch.ok{background:var(--okbg);border:2px solid var(--ok)} .swatch.warn{background:var(--warnbg);border:2px solid var(--warn)}
+.diagram-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fbfdfd;padding:.5rem} .flow-svg{display:block;min-width:900px;width:100%;height:auto} .edges path{fill:none;stroke:#617181;stroke-width:2.2;marker-end:url(#arrow)} .node rect{stroke-width:2} .node.complete rect{fill:var(--okbg);stroke:var(--ok)} .node.incomplete rect{fill:var(--warnbg);stroke:var(--warn)} .node:hover rect{filter:brightness(.96);stroke-width:3} .node-title{font-size:16px;font-weight:750;fill:var(--ink)} .node-line{font-size:14px;fill:var(--ink)}
+details{margin-top:1rem} pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#102d35;color:#eaf6f7;border-radius:8px;padding:1rem;font-size:.82rem}
+.table-wrap{overflow-x:auto} table{width:100%;border-collapse:collapse;font-size:.92rem} th,td{border:1px solid var(--line);padding:.75rem;vertical-align:top;text-align:left} thead th{background:#e9f1f3} tbody th{width:18%;background:#f7fafb} td:nth-child(2){width:36%} blockquote{margin:0 0 .75rem;padding:.65rem .8rem;background:#f7fafb;border-left:4px solid #7e9aa4} blockquote footer{margin-top:.35rem;color:var(--muted);font-size:.86rem} .field{margin-bottom:.65rem} code{font-size:.82em;overflow-wrap:anywhere} .missing{margin-top:.25rem;color:#7a310f;font-size:.9rem} .badge{display:inline-block;border-radius:999px;padding:.08rem .5rem;font-size:.76rem;font-weight:750;white-space:nowrap} .badge.reported{color:#0d593f;background:var(--okbg)} .badge.not-reported{color:#8b310e;background:var(--warnbg)} .badge.unclear{color:var(--unclear);background:var(--unclearbg)} .back{display:block;font-size:.78rem;font-weight:500;margin-bottom:.3rem}
+.download{display:inline-block;background:#08708e;color:white;text-decoration:none;font-weight:750;border-radius:8px;padding:.7rem 1rem} .download:hover{background:#065b74} .method-note{border-left:4px solid #527d8b;padding-left:1rem}
+footer.page{max-width:1180px;margin:0 auto;padding:0 1rem 3rem;color:var(--muted)}
+@media(max-width:700px){.summary{grid-template-columns:1fr} nav{position:static} table,thead,tbody,tr,th,td{display:block} thead{display:none} tbody th,td:nth-child(2){width:auto} tr{border:1px solid var(--line);margin-bottom:1rem} th,td{border:0;border-bottom:1px solid var(--line)}}
+@media print{body{background:white;font-size:10pt} header{background:white;color:black;padding:0} .notice{break-inside:avoid} nav,.download,.back{display:none} main{max-width:none;margin:0;padding:0} section,.card{box-shadow:none;border:0;padding:.4rem 0} .diagram-wrap{overflow:visible} .flow-svg{min-width:0} table{font-size:8pt} tr,blockquote,.summary{break-inside:avoid} details{display:block} details>summary{display:none} pre{color:black;background:white;border:1px solid #999} a{color:black;text-decoration:none}}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<header id="top"><div class="eyebrow">Independent experimental-reporting review · Paper P113</div><h1>Seeing the World Through the Other’s Eye: An Online Intervention Reducing Ethnic Prejudice</h1><p>Participant-flow reconstruction from the supplied published materials.</p><div class="notice" role="alert">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION. Counts derived by subtraction and judgments about missing or unclear reporting should be checked against the cited displays.</div></header>
+<nav aria-label="Report navigation"><a href="#scope">Scope</a><a href="#exp1">Experiment 1</a><a href="#evidence">Evidence</a><a href="#data">Data</a></nav>
+<main>
+<section id="scope"><h2>Source scope</h2><p class="scope">Restricted to the published main article (article.pdf) and supplied Supplementary Information (supplements/S001.pdf) listed in sources.json. No web sources, preregistrations, registries, replication files, code, or external references were consulted. The article’s pointers to excluded materials were not treated as evidence.</p><ul><li><strong>article</strong> — article.pdf: PDF pages 1–8 (printed pages 186–193), including prose, Table 1, its note, and footnotes.</li><li><strong>S001</strong> — supplements/S001.pdf: PDF pages 1–20, including all sections, Tables B1–F1, table notes, and footnotes.</li></ul><p class="method-note"><strong>Outcome-timepoint caution.</strong> The article identifies anti-Roma prejudice as the main outcome and reports it immediately (Wave 1) and at one month (Wave 2), but the supplied sources do not name either timepoint as the single primary endpoint. Both supported paths are shown; required primary-outcome fields remain <em>Unclear</em>.</p></section>
+<section id="exp1"><div class="eyebrow">Experiment 1</div><h2>Online perspective-taking game randomized experiment</h2><div class="summary"><div class="score"><strong>3 of 8</strong>required blocks complete<br>(37.5%)</div><div><p>The denominator is 2 shared blocks + 3 blocks × 2 randomized arms = 8. Eligibility, randomization, and treatment allocation are complete.</p><h3>Fields preventing full completion</h3><ul><li>Control allocation: number who received the allocated unrelated/placebo game is not reported.</li><li>Treatment follow-up: the primary outcome timepoint is unclear because both Wave 1 and Wave 2 prejudice outcomes are reported without one being designated primary.</li><li>Control follow-up: the primary outcome timepoint is unclear, and the reason for losses is not reported.</li><li>Treatment analysis: numbers analyzed and excluded for the primary outcome are unclear because no single primary timepoint is designated.</li><li>Control analysis: numbers analyzed and excluded for the primary outcome are unclear because no single primary timepoint is designated, and the exclusion reason is not reported.</li></ul></div></div>
+<h3 id="diagram-exp1">Participant-flow diagram</h3><div class="legend"><span><span class="swatch ok"></span>complete required block</span><span><span class="swatch warn"></span>incomplete required block</span><span>Counts marked “derived” are arithmetic from cited displayed entries.</span></div><p>Select any diagram block to jump to its evidence row.</p><div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1120 745" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="flow-title">Participant flow for the online perspective-taking game randomized experiment</title>
+<desc id="flow-desc">Eligibility and randomization lead to treatment and control allocation, follow-up, and analysis blocks. Each block links to its evidence row.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#617181"/></marker></defs>
+<g class="edges"><path d="M560.0 112 V128.5 H560.0 V145"/><path d="M560.0 221 V248.0 H285.0 V275"/><path d="M560.0 221 V248.0 H835.0 V275"/><path d="M285.0 359 V387.0 H285.0 V415"/><path d="M285.0 537 V566.0 H285.0 V595"/><path d="M835.0 359 V387.0 H835.0 V415"/><path d="M835.0 537 V566.0 H835.0 V595"/></g><a href="#evidence-eligibility" aria-label="Evidence for Eligibility"><g class="node complete"><rect x="385" y="20" width="350" height="92" rx="10"/><text class="node-title" x="560.0" y="47" text-anchor="middle">Eligibility</text><text class="node-line" x="560.0" y="66" text-anchor="middle">HLCS participants with an email address</text><text class="node-line" x="560.0" y="85" text-anchor="middle">and complete 2009 ethnic-prejudice battery</text><text class="node-line" x="560.0" y="104" text-anchor="middle">Sampling frame: 2,610 participants</text></g></a><a href="#evidence-randomized" aria-label="Evidence for Randomized"><g class="node complete"><rect x="385" y="145" width="350" height="76" rx="10"/><text class="node-title" x="560.0" y="172" text-anchor="middle">Randomized</text><text class="node-line" x="560.0" y="191" text-anchor="middle">579 participants</text><text class="node-line" x="560.0" y="210" text-anchor="middle">Block-randomized after opening Wave 1</text></g></a><a href="#evidence-allocation_treatment" aria-label="Evidence for Allocation — treatment group"><g class="node complete"><rect x="70" y="275" width="430" height="84" rx="10"/><text class="node-title" x="285.0" y="302" text-anchor="middle">Allocation — treatment group</text><text class="node-line" x="285.0" y="321" text-anchor="middle">Allocated: 292 participants</text><text class="node-line" x="285.0" y="340" text-anchor="middle">Started game (received): 231</text></g></a><a href="#evidence-allocation_control" aria-label="Evidence for Allocation — control group"><g class="node incomplete"><rect x="620" y="275" width="430" height="84" rx="10"/><text class="node-title" x="835.0" y="302" text-anchor="middle">Allocation — control group</text><text class="node-line" x="835.0" y="321" text-anchor="middle">Allocated: 287 participants</text><text class="node-line" x="835.0" y="340" text-anchor="middle">Received unrelated game: Not reported</text></g></a><a href="#evidence-followup_treatment" aria-label="Evidence for Follow-up — treatment group"><g class="node incomplete"><rect x="70" y="415" width="430" height="122" rx="10"/><text class="node-title" x="285.0" y="442" text-anchor="middle">Follow-up — treatment group</text><text class="node-line" x="285.0" y="461" text-anchor="middle">Primary timepoint: Unclear</text><text class="node-line" x="285.0" y="480" text-anchor="middle">Wave 1 attrition: 34% (100/292 derived)</text><text class="node-line" x="285.0" y="499" text-anchor="middle">Wave 2 attrition: 38% (110/292 derived)</text><text class="node-line" x="285.0" y="518" text-anchor="middle">Likely reason: higher workload</text></g></a><a href="#evidence-followup_control" aria-label="Evidence for Follow-up — control group"><g class="node incomplete"><rect x="620" y="415" width="430" height="122" rx="10"/><text class="node-title" x="835.0" y="442" text-anchor="middle">Follow-up — control group</text><text class="node-line" x="835.0" y="461" text-anchor="middle">Primary timepoint: Unclear</text><text class="node-line" x="835.0" y="480" text-anchor="middle">Wave 1 attrition: 9% (26/287 derived)</text><text class="node-line" x="835.0" y="499" text-anchor="middle">Wave 2 attrition: 29% (84/287 derived)</text><text class="node-line" x="835.0" y="518" text-anchor="middle">Reason: Not reported</text></g></a><a href="#evidence-analysis_treatment" aria-label="Evidence for Analysis — treatment group"><g class="node incomplete"><rect x="70" y="595" width="430" height="122" rx="10"/><text class="node-title" x="285.0" y="622" text-anchor="middle">Analysis — treatment group</text><text class="node-line" x="285.0" y="641" text-anchor="middle">Primary timepoint: Unclear</text><text class="node-line" x="285.0" y="660" text-anchor="middle">Wave 1 analyzed: 192; excluded: 100</text><text class="node-line" x="285.0" y="679" text-anchor="middle">Wave 2 analyzed: 182; excluded: 110</text><text class="node-line" x="285.0" y="698" text-anchor="middle">Reason: missing outcome after dropout</text></g></a><a href="#evidence-analysis_control" aria-label="Evidence for Analysis — control group"><g class="node incomplete"><rect x="620" y="595" width="430" height="122" rx="10"/><text class="node-title" x="835.0" y="622" text-anchor="middle">Analysis — control group</text><text class="node-line" x="835.0" y="641" text-anchor="middle">Primary timepoint: Unclear</text><text class="node-line" x="835.0" y="660" text-anchor="middle">Wave 1 analyzed: 261; excluded: 26</text><text class="node-line" x="835.0" y="679" text-anchor="middle">Wave 2 analyzed: 203; excluded: 84</text><text class="node-line" x="835.0" y="698" text-anchor="middle">Exclusion reason: Not reported</text></g></a></svg></div><details><summary>Mermaid source (reproducibility)</summary><pre>flowchart TD
+  ELIG[&quot;&lt;b&gt;Eligibility&lt;/b&gt;&lt;br/&gt;HLCS participants with an email address&lt;br/&gt;and complete 2009 ethnic-prejudice battery&lt;br/&gt;Sampling frame: 2,610 participants&quot;]
+  RAND[&quot;&lt;b&gt;Randomized&lt;/b&gt;&lt;br/&gt;579 participants&lt;br/&gt;Block-randomized after opening Wave 1&quot;]
+  AT[&quot;&lt;b&gt;Allocation — treatment group&lt;/b&gt;&lt;br/&gt;Allocated: 292 participants&lt;br/&gt;Started game (received): 231&quot;]
+  FT[&quot;&lt;b&gt;Follow-up — treatment group&lt;/b&gt;&lt;br/&gt;Primary timepoint: Unclear&lt;br/&gt;Wave 1 attrition: 34% (100/292 derived)&lt;br/&gt;Wave 2 attrition: 38% (110/292 derived)&lt;br/&gt;Likely reason: higher workload&quot;]
+  XT[&quot;&lt;b&gt;Analysis — treatment group&lt;/b&gt;&lt;br/&gt;Primary timepoint: Unclear&lt;br/&gt;Wave 1 analyzed: 192; excluded: 100&lt;br/&gt;Wave 2 analyzed: 182; excluded: 110&lt;br/&gt;Reason: missing outcome after dropout&quot;]
+  AC[&quot;&lt;b&gt;Allocation — control group&lt;/b&gt;&lt;br/&gt;Allocated: 287 participants&lt;br/&gt;Received unrelated game: Not reported&quot;]
+  FC[&quot;&lt;b&gt;Follow-up — control group&lt;/b&gt;&lt;br/&gt;Primary timepoint: Unclear&lt;br/&gt;Wave 1 attrition: 9% (26/287 derived)&lt;br/&gt;Wave 2 attrition: 29% (84/287 derived)&lt;br/&gt;Reason: Not reported&quot;]
+  XC[&quot;&lt;b&gt;Analysis — control group&lt;/b&gt;&lt;br/&gt;Primary timepoint: Unclear&lt;br/&gt;Wave 1 analyzed: 261; excluded: 26&lt;br/&gt;Wave 2 analyzed: 203; excluded: 84&lt;br/&gt;Exclusion reason: Not reported&quot;]
+  ELIG --&gt; RAND
+  RAND --&gt; AT
+  RAND --&gt; AC
+  AT --&gt; FT --&gt; XT
+  AC --&gt; FC --&gt; XC
+  classDef complete fill:#e8f6ef,stroke:#176b4d,color:#123b2d,stroke-width:2px;
+  classDef incomplete fill:#fff1e8,stroke:#a84818,color:#52210b,stroke-width:2px;
+  class ELIG,RAND,AT complete;
+  class FT,XT,AC,FC,XC incomplete;
+  click ELIG &quot;#evidence-eligibility&quot; &quot;Go to evidence&quot;
+  click RAND &quot;#evidence-randomized&quot; &quot;Go to evidence&quot;
+  click AT &quot;#evidence-allocation_treatment&quot; &quot;Go to evidence&quot;
+  click FT &quot;#evidence-followup_treatment&quot; &quot;Go to evidence&quot;
+  click XT &quot;#evidence-analysis_treatment&quot; &quot;Go to evidence&quot;
+  click AC &quot;#evidence-allocation_control&quot; &quot;Go to evidence&quot;
+  click FC &quot;#evidence-followup_control&quot; &quot;Go to evidence&quot;
+  click XC &quot;#evidence-analysis_control&quot; &quot;Go to evidence&quot;</pre></details></section>
+<section id="evidence"><h2>Evidence table</h2><p>Each row corresponds to one displayed diagram block. Quotations and table entries are exact; explanatory text appears only in locators or field notes.</p><div class="table-wrap"><table><thead><tr><th>Block</th><th>Fields and reporting status</th><th>Direct evidence</th></tr></thead><tbody><tr id="evidence-eligibility"><th scope="row"><a class="back" href="#diagram-exp1">↥ diagram</a><div>Eligibility</div><span class="badge reported">Complete</span></th><td><div class="field"><code>eligibility_criteria</code>: <span class="badge reported">Reported</span> <span>Participants in the Hungarian Life Course Survey who had provided an email address and responded to the full 2009 ethnic-prejudice battery.</span></div><div class="field"><code>number_assessed_for_eligibility_optional</code>: <span class="badge reported">Reported</span> <span>2610</span></div></td><td><blockquote>“Our subjects were participants of the Hungarian Life Course Survey (HLCS), a longitudinal study that was administered annually in six waves to a sample randomly selected from the population of eighth graders in Hungary in 2006 (Simonovits and Kézdi 2016).”<footer><strong>article</strong> — PDF p. 3; printed p. 188; Subjects</footer></blockquote><blockquote>“Our sampling frame consisted of the 2,610 individuals who had provided their email address and responded to the full battery of questions about ethnic prejudice in the 2009 wave of HLCS.”<footer><strong>article</strong> — PDF p. 4; printed p. 189; Subjects</footer></blockquote></td></tr><tr id="evidence-randomized"><th scope="row"><a class="back" href="#diagram-exp1">↥ diagram</a><div>Randomized</div><span class="badge reported">Complete</span></th><td><div class="field"><code>total_randomized</code>: <span class="badge reported">Reported</span> <span>579</span></div></td><td><blockquote>“Out of the 579 individuals that started the study and thus were assigned to treatment and control groups, we observed the outcomes for only 453 in the first wave, and 385 in the follow-up.”<footer><strong>article</strong> — PDF p. 5; printed p. 190; Statistical analysis</footer></blockquote><blockquote>“We invited all participants who opened the invitation email to the first wave and thus were assigned to an experimental group.”<footer><strong>article</strong> — PDF p. 5; printed p. 190; Experimental procedure</footer></blockquote></td></tr><tr id="evidence-allocation_treatment"><th scope="row"><a class="back" href="#diagram-exp1">↥ diagram</a><div>Allocation — treatment group</div><span class="badge reported">Complete</span></th><td><div class="field"><code>number_allocated</code>: <span class="badge reported">Reported</span> <span>292</span></div><div class="field"><code>number_received_allocated_intervention</code>: <span class="badge reported">Reported</span> <span>231</span></div></td><td><blockquote>“Observations 292 287 579 292 287 579”<footer><strong>S001</strong> — PDF p. 6; Table C1, Observations row; columns: Attrition from survey 1—Treated, Control, Pooled; Attrition from survey 2—Treated, Control, Pooled</footer></blockquote><blockquote>“We define take-up as an indicator that takes the value of one if a subject actually started the game.”<footer><strong>S001</strong> — PDF p. 10; Additional analyses comparing immediate and long-run effects</footer></blockquote><blockquote>“Complier 231 79.11”<footer><strong>S001</strong> — PDF p. 10; Table D3, row Complier; columns All treated subjects—N, (%)</footer></blockquote></td></tr><tr id="evidence-allocation_control"><th scope="row"><a class="back" href="#diagram-exp1">↥ diagram</a><div>Allocation — control group</div><span class="badge not-reported">Incomplete</span></th><td><div class="field"><code>number_allocated</code>: <span class="badge reported">Reported</span> <span>287</span></div><div class="field"><code>number_received_allocated_intervention</code>: <span class="badge not-reported">Not reported</span> <span>—</span><div class="missing"><strong>Missing/unclear:</strong> No exact number of control-group participants who played the allocated unrelated/placebo game is reported.</div></div></td><td><blockquote>“Observations 292 287 579 292 287 579”<footer><strong>S001</strong> — PDF p. 6; Table C1, Observations row; columns: Attrition from survey 1—Treated, Control, Pooled; Attrition from survey 2—Treated, Control, Pooled</footer></blockquote><blockquote>“Upon entering the study, respondents were block-randomized to either the treatment group (and played the perspective-taking game) or the control group (and played an unrelated game).”<footer><strong>article</strong> — PDF p. 4; printed p. 189; Subjects; supports intervention identity but supplies no received count</footer></blockquote><blockquote>“Finally, all respondents were asked to play the placebo game.”<footer><strong>article</strong> — PDF p. 5; printed p. 190; Experimental procedure; supplies no arm-specific received count</footer></blockquote></td></tr><tr id="evidence-followup_treatment"><th scope="row"><a class="back" href="#diagram-exp1">↥ diagram</a><div>Follow-up — treatment group</div><span class="badge not-reported">Incomplete</span></th><td><div class="field"><code>number_lost_to_follow_up_for_primary_outcome</code>: <span class="badge unclear">Unclear</span> <span>Unclear; Wave 1: 100 (292−192); Wave 2: 110 (292−182)</span><div class="missing"><strong>Missing/unclear:</strong> The sources report immediate and one-month prejudice outcomes but do not designate one timepoint as the single primary outcome. Counts are arithmetic derivations from displayed arm totals and observed-outcome counts.</div></div><div class="field"><code>reasons_for_losses</code>: <span class="badge reported">Reported</span> <span>Higher treatment workload was identified as the likely cause; non-compliers dropped out before or during the intervention.</span></div></td><td><blockquote>“Unconditional attrition rate (%) 34% 9% 22% 38% 29% 34%”<footer><strong>S001</strong> — PDF p. 6; Table C1; columns: survey 1—Treated, Control, Pooled; survey 2—Treated, Control, Pooled</footer></blockquote><blockquote>“Non-complier 61 20.89 0 0 29 15.93 / Complier 231 79.11 192 100 153 84.07”<footer><strong>S001</strong> — PDF p. 10; Table D3; rows Non-complier and Complier; columns All treated subjects, Treated subjects who finished wave 1, Treated subjects who finished wave 2. Thus Wave 1 observed=192 and Wave 2 observed=29+153=182.</footer></blockquote><blockquote>“Higher attrition in the treatment group was likely caused by higher workload: median completion time was 24 minutes in the treatment group and 5 minutes in the control group.”<footer><strong>article</strong> — PDF p. 5; printed p. 190; Statistical analysis</footer></blockquote><blockquote>“In our context, non-compliers are those subjects who were assigned to the treatment group but dropped out of the study before or during the intervention.”<footer><strong>S001</strong> — PDF p. 10; Additional analyses comparing immediate and long-run effects</footer></blockquote></td></tr><tr id="evidence-followup_control"><th scope="row"><a class="back" href="#diagram-exp1">↥ diagram</a><div>Follow-up — control group</div><span class="badge not-reported">Incomplete</span></th><td><div class="field"><code>number_lost_to_follow_up_for_primary_outcome</code>: <span class="badge unclear">Unclear</span> <span>Unclear; Wave 1: 26 (287−261); Wave 2: 84 (287−203)</span><div class="missing"><strong>Missing/unclear:</strong> The sources report immediate and one-month prejudice outcomes but do not designate one timepoint as the single primary outcome. Arm counts are arithmetic derivations: control observed counts equal pooled observed counts minus treated observed counts.</div></div><div class="field"><code>reasons_for_losses</code>: <span class="badge not-reported">Not reported</span> <span>—</span><div class="missing"><strong>Missing/unclear:</strong> No reason specific to control-group losses is reported.</div></div></td><td><blockquote>“Unconditional attrition rate (%) 34% 9% 22% 38% 29% 34%”<footer><strong>S001</strong> — PDF p. 6; Table C1; columns: survey 1—Treated, Control, Pooled; survey 2—Treated, Control, Pooled</footer></blockquote><blockquote>“Out of the 579 individuals that started the study and thus were assigned to treatment and control groups, we observed the outcomes for only 453 in the first wave, and 385 in the follow-up.”<footer><strong>article</strong> — PDF p. 5; printed p. 190; Statistical analysis</footer></blockquote><blockquote>“Non-complier 61 20.89 0 0 29 15.93 / Complier 231 79.11 192 100 153 84.07”<footer><strong>S001</strong> — PDF p. 10; Table D3; treated observed counts. Control observed counts are derived as Wave 1: 453−192=261; Wave 2: 385−(29+153)=203. No passage supplies a control-loss reason.</footer></blockquote></td></tr><tr id="evidence-analysis_treatment"><th scope="row"><a class="back" href="#diagram-exp1">↥ diagram</a><div>Analysis — treatment group</div><span class="badge not-reported">Incomplete</span></th><td><div class="field"><code>number_analyzed_for_primary_outcome</code>: <span class="badge unclear">Unclear</span> <span>Unclear; Wave 1: 192; Wave 2: 182</span><div class="missing"><strong>Missing/unclear:</strong> No single primary outcome timepoint is designated.</div></div><div class="field"><code>number_excluded_from_analysis</code>: <span class="badge unclear">Unclear</span> <span>Unclear; Wave 1: 100; Wave 2: 110</span><div class="missing"><strong>Missing/unclear:</strong> Depends on which reported prejudice timepoint is treated as primary; counts are allocated minus observed.</div></div><div class="field"><code>reasons_for_analysis_exclusions</code>: <span class="badge reported">Reported</span> <span>Dropped out before or during the intervention (Wave 1 non-compliers); otherwise missing outcomes due to attrition.</span></div></td><td><blockquote>“N 453 385 328 328 369”<footer><strong>article</strong> — PDF p. 6; printed p. 191; Table 1, N row; columns (1) Wave 1 standardized prejudice, (2) Wave 2 standardized prejudice, (3) Wave 1 among W1&amp;2, (4) Wave 2 among W1&amp;2, (5) Wave 2 far-right vote</footer></blockquote><blockquote>“Non-complier 61 20.89 0 0 29 15.93 / Complier 231 79.11 192 100 153 84.07”<footer><strong>S001</strong> — PDF p. 10; Table D3; treated Wave 1 analyzed=192; treated Wave 2 analyzed=29+153=182</footer></blockquote><blockquote>“subjects who dropped out of the study before or during the treatment and, as a result, they were excluded from the immediate comparisons but not from the follow-up survey.”<footer><strong>article</strong> — PDF p. 6; printed p. 191; Results</footer></blockquote></td></tr><tr id="evidence-analysis_control"><th scope="row"><a class="back" href="#diagram-exp1">↥ diagram</a><div>Analysis — control group</div><span class="badge not-reported">Incomplete</span></th><td><div class="field"><code>number_analyzed_for_primary_outcome</code>: <span class="badge unclear">Unclear</span> <span>Unclear; Wave 1: 261 (453−192); Wave 2: 203 (385−182)</span><div class="missing"><strong>Missing/unclear:</strong> No single primary outcome timepoint is designated; arm values are arithmetic derivations from pooled and treated observed counts.</div></div><div class="field"><code>number_excluded_from_analysis</code>: <span class="badge unclear">Unclear</span> <span>Unclear; Wave 1: 26 (287−261); Wave 2: 84 (287−203)</span><div class="missing"><strong>Missing/unclear:</strong> Depends on which reported prejudice timepoint is treated as primary; counts are arithmetic derivations.</div></div><div class="field"><code>reasons_for_analysis_exclusions</code>: <span class="badge not-reported">Not reported</span> <span>—</span><div class="missing"><strong>Missing/unclear:</strong> No reason specific to control-group analysis exclusions is reported.</div></div></td><td><blockquote>“N 453 385 328 328 369”<footer><strong>article</strong> — PDF p. 6; printed p. 191; Table 1, N row; columns (1) Wave 1 standardized prejudice, (2) Wave 2 standardized prejudice, (3) Wave 1 among W1&amp;2, (4) Wave 2 among W1&amp;2, (5) Wave 2 far-right vote</footer></blockquote><blockquote>“Non-complier 61 20.89 0 0 29 15.93 / Complier 231 79.11 192 100 153 84.07”<footer><strong>S001</strong> — PDF p. 10; Table D3; treated observed counts used with pooled Table 1 counts to derive control analyzed counts. No passage supplies a control-specific exclusion reason.</footer></blockquote></td></tr></tbody></table></div></section>
+<section id="data"><h2>Download structured data</h2><p>The JSON, Mermaid source, rendered diagram, evidence table, and completion result were generated from the same records. The embedded JSON below is identical to <code>report.json</code>.</p><a class="download" id="download-json" href="P113.json" download="P113-participant-flow-review.json">Download JSON</a><noscript><p>JavaScript is disabled; use the adjacent <code>report.json</code> file.</p></noscript></section>
+</main><footer class="page">Prepared from supplied local sources only. AI-generated review awaiting human verification.</footer>
+<script id="report-data" type="application/json">{
+  "paper_id": "P113",
+  "title": "Seeing the World Through the Other’s Eye: An Online Intervention Reducing Ethnic Prejudice",
+  "source_scope": "Restricted to the published main article (article.pdf) and supplied Supplementary Information (supplements/S001.pdf) listed in sources.json. No web sources, preregistrations, registries, replication files, code, or external references were consulted. The article’s pointers to excluded materials were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "article",
+      "document": "article.pdf",
+      "reviewed_range": "PDF pages 1–8 (printed pages 186–193), including prose, Table 1, its note, and footnotes."
+    },
+    {
+      "source_id": "S001",
+      "document": "supplements/S001.pdf",
+      "reviewed_range": "PDF pages 1–20, including all sections, Tables B1–F1, table notes, and footnotes."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "Online perspective-taking game randomized experiment",
+      "mermaid": "flowchart TD\n  ELIG[\"<b>Eligibility<\/b><br/>HLCS participants with an email address<br/>and complete 2009 ethnic-prejudice battery<br/>Sampling frame: 2,610 participants\"]\n  RAND[\"<b>Randomized<\/b><br/>579 participants<br/>Block-randomized after opening Wave 1\"]\n  AT[\"<b>Allocation — treatment group<\/b><br/>Allocated: 292 participants<br/>Started game (received): 231\"]\n  FT[\"<b>Follow-up — treatment group<\/b><br/>Primary timepoint: Unclear<br/>Wave 1 attrition: 34% (100/292 derived)<br/>Wave 2 attrition: 38% (110/292 derived)<br/>Likely reason: higher workload\"]\n  XT[\"<b>Analysis — treatment group<\/b><br/>Primary timepoint: Unclear<br/>Wave 1 analyzed: 192; excluded: 100<br/>Wave 2 analyzed: 182; excluded: 110<br/>Reason: missing outcome after dropout\"]\n  AC[\"<b>Allocation — control group<\/b><br/>Allocated: 287 participants<br/>Received unrelated game: Not reported\"]\n  FC[\"<b>Follow-up — control group<\/b><br/>Primary timepoint: Unclear<br/>Wave 1 attrition: 9% (26/287 derived)<br/>Wave 2 attrition: 29% (84/287 derived)<br/>Reason: Not reported\"]\n  XC[\"<b>Analysis — control group<\/b><br/>Primary timepoint: Unclear<br/>Wave 1 analyzed: 261; excluded: 26<br/>Wave 2 analyzed: 203; excluded: 84<br/>Exclusion reason: Not reported\"]\n  ELIG --> RAND\n  RAND --> AT\n  RAND --> AC\n  AT --> FT --> XT\n  AC --> FC --> XC\n  classDef complete fill:#e8f6ef,stroke:#176b4d,color:#123b2d,stroke-width:2px;\n  classDef incomplete fill:#fff1e8,stroke:#a84818,color:#52210b,stroke-width:2px;\n  class ELIG,RAND,AT complete;\n  class FT,XT,AC,FC,XC incomplete;\n  click ELIG \"#evidence-eligibility\" \"Go to evidence\"\n  click RAND \"#evidence-randomized\" \"Go to evidence\"\n  click AT \"#evidence-allocation_treatment\" \"Go to evidence\"\n  click FT \"#evidence-followup_treatment\" \"Go to evidence\"\n  click XT \"#evidence-analysis_treatment\" \"Go to evidence\"\n  click AC \"#evidence-allocation_control\" \"Go to evidence\"\n  click FC \"#evidence-followup_control\" \"Go to evidence\"\n  click XC \"#evidence-analysis_control\" \"Go to evidence\"",
+      "arms": [
+        "treatment group",
+        "control group"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "diagram_title": "Eligibility",
+          "diagram_lines": [
+            "HLCS participants with an email address",
+            "and complete 2009 ethnic-prejudice battery",
+            "Sampling frame: 2,610 participants"
+          ],
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Participants in the Hungarian Life Course Survey who had provided an email address and responded to the full 2009 ethnic-prejudice battery.",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_assessed_for_eligibility_optional",
+              "value": 2610,
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Our subjects were participants of the Hungarian Life Course Survey (HLCS), a longitudinal study that was administered annually in six waves to a sample randomly selected from the population of eighth graders in Hungary in 2006 (Simonovits and Kézdi 2016).",
+              "locator": "PDF p. 3; printed p. 188; Subjects"
+            },
+            {
+              "source_id": "article",
+              "quote": "Our sampling frame consisted of the 2,610 individuals who had provided their email address and responded to the full battery of questions about ethnic prejudice in the 2009 wave of HLCS.",
+              "locator": "PDF p. 4; printed p. 189; Subjects"
+            }
+          ]
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "diagram_title": "Randomized",
+          "diagram_lines": [
+            "579 participants",
+            "Block-randomized after opening Wave 1"
+          ],
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 579,
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Out of the 579 individuals that started the study and thus were assigned to treatment and control groups, we observed the outcomes for only 453 in the first wave, and 385 in the follow-up.",
+              "locator": "PDF p. 5; printed p. 190; Statistical analysis"
+            },
+            {
+              "source_id": "article",
+              "quote": "We invited all participants who opened the invitation email to the first wave and thus were assigned to an experimental group.",
+              "locator": "PDF p. 5; printed p. 190; Experimental procedure"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation_treatment",
+          "type": "allocation",
+          "arm": "treatment group",
+          "complete": true,
+          "diagram_title": "Allocation — treatment group",
+          "diagram_lines": [
+            "Allocated: 292 participants",
+            "Started game (received): 231"
+          ],
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 292,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 231,
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Observations 292 287 579 292 287 579",
+              "locator": "PDF p. 6; Table C1, Observations row; columns: Attrition from survey 1—Treated, Control, Pooled; Attrition from survey 2—Treated, Control, Pooled"
+            },
+            {
+              "source_id": "S001",
+              "quote": "We define take-up as an indicator that takes the value of one if a subject actually started the game.",
+              "locator": "PDF p. 10; Additional analyses comparing immediate and long-run effects"
+            },
+            {
+              "source_id": "S001",
+              "quote": "Complier 231 79.11",
+              "locator": "PDF p. 10; Table D3, row Complier; columns All treated subjects—N, (%)"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation_control",
+          "type": "allocation",
+          "arm": "control group",
+          "complete": false,
+          "diagram_title": "Allocation — control group",
+          "diagram_lines": [
+            "Allocated: 287 participants",
+            "Received unrelated game: Not reported"
+          ],
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 287,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No exact number of control-group participants who played the allocated unrelated/placebo game is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Observations 292 287 579 292 287 579",
+              "locator": "PDF p. 6; Table C1, Observations row; columns: Attrition from survey 1—Treated, Control, Pooled; Attrition from survey 2—Treated, Control, Pooled"
+            },
+            {
+              "source_id": "article",
+              "quote": "Upon entering the study, respondents were block-randomized to either the treatment group (and played the perspective-taking game) or the control group (and played an unrelated game).",
+              "locator": "PDF p. 4; printed p. 189; Subjects; supports intervention identity but supplies no received count"
+            },
+            {
+              "source_id": "article",
+              "quote": "Finally, all respondents were asked to play the placebo game.",
+              "locator": "PDF p. 5; printed p. 190; Experimental procedure; supplies no arm-specific received count"
+            }
+          ]
+        },
+        {
+          "block_id": "followup_treatment",
+          "type": "follow_up",
+          "arm": "treatment group",
+          "complete": false,
+          "diagram_title": "Follow-up — treatment group",
+          "diagram_lines": [
+            "Primary timepoint: Unclear",
+            "Wave 1 attrition: 34% (100/292 derived)",
+            "Wave 2 attrition: 38% (110/292 derived)",
+            "Likely reason: higher workload"
+          ],
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": "Unclear; Wave 1: 100 (292−192); Wave 2: 110 (292−182)",
+              "status": "Unclear",
+              "missing_information": "The sources report immediate and one-month prejudice outcomes but do not designate one timepoint as the single primary outcome. Counts are arithmetic derivations from displayed arm totals and observed-outcome counts."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "Higher treatment workload was identified as the likely cause; non-compliers dropped out before or during the intervention.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Unconditional attrition rate (%) 34% 9% 22% 38% 29% 34%",
+              "locator": "PDF p. 6; Table C1; columns: survey 1—Treated, Control, Pooled; survey 2—Treated, Control, Pooled"
+            },
+            {
+              "source_id": "S001",
+              "quote": "Non-complier 61 20.89 0 0 29 15.93 / Complier 231 79.11 192 100 153 84.07",
+              "locator": "PDF p. 10; Table D3; rows Non-complier and Complier; columns All treated subjects, Treated subjects who finished wave 1, Treated subjects who finished wave 2. Thus Wave 1 observed=192 and Wave 2 observed=29+153=182."
+            },
+            {
+              "source_id": "article",
+              "quote": "Higher attrition in the treatment group was likely caused by higher workload: median completion time was 24 minutes in the treatment group and 5 minutes in the control group.",
+              "locator": "PDF p. 5; printed p. 190; Statistical analysis"
+            },
+            {
+              "source_id": "S001",
+              "quote": "In our context, non-compliers are those subjects who were assigned to the treatment group but dropped out of the study before or during the intervention.",
+              "locator": "PDF p. 10; Additional analyses comparing immediate and long-run effects"
+            }
+          ]
+        },
+        {
+          "block_id": "followup_control",
+          "type": "follow_up",
+          "arm": "control group",
+          "complete": false,
+          "diagram_title": "Follow-up — control group",
+          "diagram_lines": [
+            "Primary timepoint: Unclear",
+            "Wave 1 attrition: 9% (26/287 derived)",
+            "Wave 2 attrition: 29% (84/287 derived)",
+            "Reason: Not reported"
+          ],
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": "Unclear; Wave 1: 26 (287−261); Wave 2: 84 (287−203)",
+              "status": "Unclear",
+              "missing_information": "The sources report immediate and one-month prejudice outcomes but do not designate one timepoint as the single primary outcome. Arm counts are arithmetic derivations: control observed counts equal pooled observed counts minus treated observed counts."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No reason specific to control-group losses is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Unconditional attrition rate (%) 34% 9% 22% 38% 29% 34%",
+              "locator": "PDF p. 6; Table C1; columns: survey 1—Treated, Control, Pooled; survey 2—Treated, Control, Pooled"
+            },
+            {
+              "source_id": "article",
+              "quote": "Out of the 579 individuals that started the study and thus were assigned to treatment and control groups, we observed the outcomes for only 453 in the first wave, and 385 in the follow-up.",
+              "locator": "PDF p. 5; printed p. 190; Statistical analysis"
+            },
+            {
+              "source_id": "S001",
+              "quote": "Non-complier 61 20.89 0 0 29 15.93 / Complier 231 79.11 192 100 153 84.07",
+              "locator": "PDF p. 10; Table D3; treated observed counts. Control observed counts are derived as Wave 1: 453−192=261; Wave 2: 385−(29+153)=203. No passage supplies a control-loss reason."
+            }
+          ]
+        },
+        {
+          "block_id": "analysis_treatment",
+          "type": "analysis",
+          "arm": "treatment group",
+          "complete": false,
+          "diagram_title": "Analysis — treatment group",
+          "diagram_lines": [
+            "Primary timepoint: Unclear",
+            "Wave 1 analyzed: 192; excluded: 100",
+            "Wave 2 analyzed: 182; excluded: 110",
+            "Reason: missing outcome after dropout"
+          ],
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": "Unclear; Wave 1: 192; Wave 2: 182",
+              "status": "Unclear",
+              "missing_information": "No single primary outcome timepoint is designated."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": "Unclear; Wave 1: 100; Wave 2: 110",
+              "status": "Unclear",
+              "missing_information": "Depends on which reported prejudice timepoint is treated as primary; counts are allocated minus observed."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Dropped out before or during the intervention (Wave 1 non-compliers); otherwise missing outcomes due to attrition.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "N 453 385 328 328 369",
+              "locator": "PDF p. 6; printed p. 191; Table 1, N row; columns (1) Wave 1 standardized prejudice, (2) Wave 2 standardized prejudice, (3) Wave 1 among W1&2, (4) Wave 2 among W1&2, (5) Wave 2 far-right vote"
+            },
+            {
+              "source_id": "S001",
+              "quote": "Non-complier 61 20.89 0 0 29 15.93 / Complier 231 79.11 192 100 153 84.07",
+              "locator": "PDF p. 10; Table D3; treated Wave 1 analyzed=192; treated Wave 2 analyzed=29+153=182"
+            },
+            {
+              "source_id": "article",
+              "quote": "subjects who dropped out of the study before or during the treatment and, as a result, they were excluded from the immediate comparisons but not from the follow-up survey.",
+              "locator": "PDF p. 6; printed p. 191; Results"
+            }
+          ]
+        },
+        {
+          "block_id": "analysis_control",
+          "type": "analysis",
+          "arm": "control group",
+          "complete": false,
+          "diagram_title": "Analysis — control group",
+          "diagram_lines": [
+            "Primary timepoint: Unclear",
+            "Wave 1 analyzed: 261; excluded: 26",
+            "Wave 2 analyzed: 203; excluded: 84",
+            "Exclusion reason: Not reported"
+          ],
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": "Unclear; Wave 1: 261 (453−192); Wave 2: 203 (385−182)",
+              "status": "Unclear",
+              "missing_information": "No single primary outcome timepoint is designated; arm values are arithmetic derivations from pooled and treated observed counts."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": "Unclear; Wave 1: 26 (287−261); Wave 2: 84 (287−203)",
+              "status": "Unclear",
+              "missing_information": "Depends on which reported prejudice timepoint is treated as primary; counts are arithmetic derivations."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No reason specific to control-group analysis exclusions is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "N 453 385 328 328 369",
+              "locator": "PDF p. 6; printed p. 191; Table 1, N row; columns (1) Wave 1 standardized prejudice, (2) Wave 2 standardized prejudice, (3) Wave 1 among W1&2, (4) Wave 2 among W1&2, (5) Wave 2 far-right vote"
+            },
+            {
+              "source_id": "S001",
+              "quote": "Non-complier 61 20.89 0 0 29 15.93 / Complier 231 79.11 192 100 153 84.07",
+              "locator": "PDF p. 10; Table D3; treated observed counts used with pooled Table 1 counts to derive control analyzed counts. No passage supplies a control-specific exclusion reason."
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 3,
+        "denominator": 8,
+        "percentage": 37.5,
+        "missing_fields": [
+          "Control allocation: number who received the allocated unrelated/placebo game is not reported.",
+          "Treatment follow-up: the primary outcome timepoint is unclear because both Wave 1 and Wave 2 prejudice outcomes are reported without one being designated primary.",
+          "Control follow-up: the primary outcome timepoint is unclear, and the reason for losses is not reported.",
+          "Treatment analysis: numbers analyzed and excluded for the primary outcome are unclear because no single primary timepoint is designated.",
+          "Control analysis: numbers analyzed and excluded for the primary outcome are unclear because no single primary timepoint is designated, and the exclusion reason is not reported."
+        ]
+      }
+    }
+  ]
+}</script>
+<script>(function(){const el=document.getElementById('report-data');const a=document.getElementById('download-json');try{const blob=new Blob([el.textContent],{type:'application/json'});a.href=URL.createObjectURL(blob);}catch(e){/* adjacent report.json remains the fallback */}})();</script>
+</body></html>

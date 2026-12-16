@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AJPS094 participant-flow review</title>
+<style>
+:root { --ink:#17202a; --muted:#546270; --line:#cbd5df; --paper:#fff; --wash:#f5f7fa; --navy:#183b56; --green:#177245; --green-bg:#e8f5ee; --amber:#a86500; --amber-bg:#fff4dc; --red:#a33a2b; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:#eef2f5; font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+a { color:#0b5d92; }
+.page { max-width:1500px; margin:0 auto; background:var(--paper); min-height:100vh; box-shadow:0 0 24px rgba(30,45,60,.12); }
+header { padding:2.2rem clamp(1rem,4vw,4rem) 1.5rem; border-bottom:1px solid var(--line); background:linear-gradient(135deg,#f9fbfd,#edf3f7); }
+.eyebrow { color:var(--navy); font-weight:700; letter-spacing:.08em; text-transform:uppercase; font-size:.78rem; }
+h1 { font:700 clamp(1.8rem,4vw,3.2rem)/1.12 Georgia,serif; margin:.45rem 0 .7rem; max-width:1100px; }
+.subtitle { color:var(--muted); max-width:980px; }
+.notice { margin:1.3rem 0 0; padding:1rem 1.15rem; border:3px solid var(--red); background:#fff2ef; color:#74261c; font-weight:800; font-size:1.05rem; }
+nav { position:sticky; top:0; z-index:5; display:flex; gap:.7rem; align-items:center; flex-wrap:wrap; padding:.75rem clamp(1rem,4vw,4rem); background:rgba(255,255,255,.96); border-bottom:1px solid var(--line); }
+nav a { padding:.42rem .68rem; border-radius:.4rem; text-decoration:none; font-weight:650; }
+nav a:hover, nav a:focus { background:#eaf3f9; }
+.download { margin-left:auto; background:var(--navy); color:#fff; }
+main { padding:1.5rem clamp(1rem,4vw,4rem) 4rem; }
+section { scroll-margin-top:5rem; }
+h2 { margin:2rem 0 .8rem; font:700 1.7rem/1.25 Georgia,serif; color:var(--navy); }
+h3 { margin:1.6rem 0 .6rem; font-size:1.12rem; }
+.scope, .interpretation { max-width:1050px; }
+.source-list { padding-left:1.25rem; }
+.summary-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:1rem; margin:1rem 0; }
+.summary-card { border:1px solid var(--line); border-radius:.7rem; padding:1rem; background:var(--wash); }
+.summary-card strong { display:block; font-size:1.45rem; color:var(--navy); }
+.diagram-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:.7rem; padding:.7rem; background:#fff; }
+.flow-svg { display:block; width:100%; min-width:980px; height:auto; }
+.connectors path { fill:none; stroke:#657788; stroke-width:2; marker-end:url(#arrow); }
+.diagram-node rect { stroke-width:2; filter:drop-shadow(0 2px 2px rgba(0,0,0,.08)); }
+.diagram-node.complete-node rect { fill:var(--green-bg); stroke:var(--green); }
+.diagram-node.incomplete-node rect { fill:var(--amber-bg); stroke:var(--amber); }
+.diagram-node:hover rect, .diagram-node:focus rect { stroke-width:4; }
+.node-text { font-size:14px; fill:#17202a; }
+.node-title { font-weight:750; font-size:15px; }
+.svg-note { font-size:13px; fill:#52606d; }
+.legend { display:flex; gap:1rem; flex-wrap:wrap; margin:.65rem 0; color:var(--muted); font-size:.92rem; }
+.swatch { display:inline-block; width:.85rem; height:.85rem; border-radius:.15rem; margin-right:.3rem; vertical-align:-.08rem; }
+.swatch.complete { background:var(--green-bg); border:2px solid var(--green); }
+.swatch.incomplete { background:var(--amber-bg); border:2px solid var(--amber); }
+details { margin:.9rem 0; border:1px solid var(--line); border-radius:.5rem; padding:.65rem .8rem; background:var(--wash); }
+summary { cursor:pointer; font-weight:700; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace; }
+.completion { border-left:5px solid var(--amber); background:var(--amber-bg); padding:1rem 1.2rem; margin:1.2rem 0; }
+.completion .score { font-weight:800; font-size:1.25rem; }
+.completion ul { columns:2; }
+.table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:.55rem; }
+table { width:100%; border-collapse:collapse; min-width:1050px; }
+th { text-align:left; color:#fff; background:var(--navy); position:sticky; top:3.55rem; z-index:2; }
+th, td { padding:.75rem; border-bottom:1px solid var(--line); vertical-align:top; }
+tbody tr:nth-child(even) { background:#f8fafb; }
+tbody tr:target { outline:4px solid #2f80b7; outline-offset:-4px; background:#eef8ff; }
+.field-name { font-weight:700; }
+.status { display:inline-block; border-radius:999px; padding:.1rem .5rem; font-size:.78rem; font-weight:750; white-space:nowrap; }
+.status.complete { background:var(--green-bg); color:#0f5d36; }
+.status.incomplete, .status.nr { background:var(--amber-bg); color:#7b4b00; }
+.status.unclear { background:#f1e9ff; color:#5a2c91; }
+.missing-note { margin-top:.5rem; padding:.55rem; background:#fff7e8; border-left:3px solid var(--amber); font-size:.9rem; }
+.source-chip { display:inline-block; padding:.08rem .42rem; border:1px solid #9db0c1; border-radius:.3rem; font:700 .76rem ui-monospace,monospace; color:var(--navy); }
+blockquote { margin:.35rem 0; padding:.25rem 0 .25rem .7rem; border-left:3px solid #9cb6c9; font-family:Georgia,serif; }
+.locator { color:var(--muted); font-size:.86rem; }
+.evidence-item + .evidence-item { margin-top:.8rem; }
+.row-anchor { font-weight:750; }
+footer { padding:1.2rem clamp(1rem,4vw,4rem); color:var(--muted); border-top:1px solid var(--line); background:var(--wash); }
+@media (max-width:700px) { nav { position:static; } .download { margin-left:0; } .completion ul { columns:1; } th { position:static; } }
+@media print { @page { size:landscape; margin:10mm; } body { background:#fff; font-size:10pt; } .page { box-shadow:none; max-width:none; } nav { display:none; } main, header { padding-left:0; padding-right:0; } .notice { border-width:2px; } .diagram-wrap, .table-wrap { overflow:visible; border:none; } .flow-svg { min-width:0; } details { break-inside:avoid; } details:not([open]) > *:not(summary) { display:block; } table { min-width:0; font-size:8pt; } th { position:static; } tr, blockquote { break-inside:avoid; } a { color:inherit; text-decoration:none; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="page">
+<header>
+  <div class="eyebrow">Independent experimental-reporting review · AJPS094</div>
+  <h1>Sources of Authoritarian Responsiveness: A Field Experiment in China</h1>
+  <p class="subtitle">Participant-flow reconstruction from the supplied publication package. Review date: 2026-12-15.</p>
+  <div class="notice" role="alert">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION BEFORE USE OR CITATION</div>
+</header>
+<nav aria-label="Report navigation">
+  <a href="#scope">Scope</a>
+  <a href="#experiment-1">Experiment 1</a>
+  <a href="#evidence">Evidence table</a>
+  <a class="download" download="report.json" href="data:application/json;charset=utf-8,%7B%0A%20%20%22paper_id%22%3A%20%22AJPS094%22%2C%0A%20%20%22paper_title%22%3A%20%22Sources%20of%20Authoritarian%20Responsiveness%3A%20A%20Field%20Experiment%20in%20China%22%2C%0A%20%20%22source_scope%22%3A%20%22This%20independent%20review%20used%20only%20the%20published%20main%20article%20%28article.pdf%29%20and%20the%20supplied%20supporting%20information%20%28supplements/S001.pdf%29%2C%20including%20their%20prose%2C%20tables%2C%20figures%2C%20notes%2C%20and%20footnotes.%20Preregistrations%2C%20registries%2C%20replication%20files%2C%20code%2C%20external%20references%2C%20the%20web%2C%20prior%20reviews%2C%20and%20prior%20conversations%20were%20not%20consulted.%22%2C%0A%20%20%22reviewed_sources%22%3A%20%5B%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%22path%22%3A%20%22article.pdf%22%2C%0A%20%20%20%20%20%20%22role%22%3A%20%22main_article%22%2C%0A%20%20%20%20%20%20%22reviewed_ranges%22%3A%20%22One-based%20PDF%20pp.%201%E2%80%9318%20in%20full%20%28printed%20pp.%20383%E2%80%93400%29%2C%20including%20all%20prose%2C%20Tables%201%E2%80%934%2C%20Figures%201%E2%80%936%2C%20notes%2C%20and%20footnotes.%22%0A%20%20%20%20%7D%2C%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22source_id%22%3A%20%22S001%22%2C%0A%20%20%20%20%20%20%22path%22%3A%20%22supplements/S001.pdf%22%2C%0A%20%20%20%20%20%20%22role%22%3A%20%22supplement%22%2C%0A%20%20%20%20%20%20%22reviewed_ranges%22%3A%20%22One-based%20PDF%20pp.%201%E2%80%9311%20in%20full%20%28printed%20pp.%20A-1%E2%80%93A-11%29%2C%20including%20Tables%20A1%E2%80%93A8%2C%20surrounding%20prose%2C%20and%20notes.%22%0A%20%20%20%20%7D%0A%20%20%5D%2C%0A%20%20%22experiments%22%3A%20%5B%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22experiment_id%22%3A%20%22experiment-1%22%2C%0A%20%20%20%20%20%20%22name%22%3A%20%22Online%20field%20experiment%20on%20county-government%20responsiveness%22%2C%0A%20%20%20%20%20%20%22mermaid%22%3A%20%22flowchart%20TB%5Cn%20%20eligibility%5B%5C%22Eligibility%3Cbr/%3ECounty-level%20governments%20in%20China%3Cbr/%3Erural%20counties%20and%20municipality%20districts%5C%22%5D%5Cn%20%20randomized%5B%5C%22Randomized%3Cbr/%3E2%2C869%20counties%5C%22%5D%5Cn%20%20eligibility%20--%3E%20randomized%5Cn%20%20alloc_control%5B%5C%22Control%3Cbr/%3EAllocation%3Cbr/%3EAllocated%3A%20Not%20reported%3Cbr/%3EReceived%3A%20519%20county-forum%20posts%5C%22%5D%5Cn%20%20follow_control%5B%5C%22Follow-up%3Cbr/%3ELost%3A%200%20counties%3Cbr/%3ENonresponse%20coded%200%5C%22%5D%5Cn%20%20analysis_control%5B%5C%22Analysis%3Cbr/%3EAnalyzed%3A%20Not%20reported%20by%20arm%3Cbr/%3EExcluded%3A%200%20counties%5C%22%5D%5Cn%20%20randomized%20--%3E%20alloc_control%5Cn%20%20alloc_control%20--%3E%20follow_control%20--%3E%20analysis_control%5Cn%20%20alloc_t1%5B%5C%22T1%3A%20collective%20action%20threat%3Cbr/%3EAllocation%3Cbr/%3EAllocated%3A%20Not%20reported%3Cbr/%3EReceived%3A%20525%20county-forum%20posts%5C%22%5D%5Cn%20%20follow_t1%5B%5C%22Follow-up%3Cbr/%3ELost%3A%200%20counties%3Cbr/%3ENonresponse%20coded%200%5C%22%5D%5Cn%20%20analysis_t1%5B%5C%22Analysis%3Cbr/%3EAnalyzed%3A%20Not%20reported%20by%20arm%3Cbr/%3EExcluded%3A%200%20counties%5C%22%5D%5Cn%20%20randomized%20--%3E%20alloc_t1%5Cn%20%20alloc_t1%20--%3E%20follow_t1%20--%3E%20analysis_t1%5Cn%20%20alloc_t2%5B%5C%22T2%3A%20tattling%20threat%3Cbr/%3EAllocation%3Cbr/%3EAllocated%3A%20Not%20reported%3Cbr/%3EReceived%3A%20531%20county-forum%20posts%5C%22%5D%5Cn%20%20follow_t2%5B%5C%22Follow-up%3Cbr/%3ELost%3A%200%20counties%3Cbr/%3ENonresponse%20coded%200%5C%22%5D%5Cn%20%20analysis_t2%5B%5C%22Analysis%3Cbr/%3EAnalyzed%3A%20Not%20reported%20by%20arm%3Cbr/%3EExcluded%3A%200%20counties%5C%22%5D%5Cn%20%20randomized%20--%3E%20alloc_t2%5Cn%20%20alloc_t2%20--%3E%20follow_t2%20--%3E%20analysis_t2%5Cn%20%20alloc_t3%5B%5C%22T3%3A%20claims%20of%20loyalty%3Cbr/%3EAllocation%3Cbr/%3EAllocated%3A%20Not%20reported%3Cbr/%3EReceived%3A%20528%20county-forum%20posts%5C%22%5D%5Cn%20%20follow_t3%5B%5C%22Follow-up%3Cbr/%3ELost%3A%200%20counties%3Cbr/%3ENonresponse%20coded%200%5C%22%5D%5Cn%20%20analysis_t3%5B%5C%22Analysis%3Cbr/%3EAnalyzed%3A%20Not%20reported%20by%20arm%3Cbr/%3EExcluded%3A%200%20counties%5C%22%5D%5Cn%20%20randomized%20--%3E%20alloc_t3%5Cn%20%20alloc_t3%20--%3E%20follow_t3%20--%3E%20analysis_t3%5Cn%20%20click%20eligibility%20href%20%5C%22%23evidence-eligibility%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20randomized%20href%20%5C%22%23evidence-randomized%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20alloc_control%20href%20%5C%22%23evidence-allocation-control%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20follow_control%20href%20%5C%22%23evidence-follow-up-control%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20analysis_control%20href%20%5C%22%23evidence-analysis-control%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20alloc_t1%20href%20%5C%22%23evidence-allocation-t1%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20follow_t1%20href%20%5C%22%23evidence-follow-up-t1%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20analysis_t1%20href%20%5C%22%23evidence-analysis-t1%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20alloc_t2%20href%20%5C%22%23evidence-allocation-t2%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20follow_t2%20href%20%5C%22%23evidence-follow-up-t2%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20analysis_t2%20href%20%5C%22%23evidence-analysis-t2%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20alloc_t3%20href%20%5C%22%23evidence-allocation-t3%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20follow_t3%20href%20%5C%22%23evidence-follow-up-t3%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20analysis_t3%20href%20%5C%22%23evidence-analysis-t3%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20classDef%20complete%20fill%3A%23e8f5ee%2Cstroke%3A%23177245%2Cstroke-width%3A2px%2Ccolor%3A%23102a1d%5Cn%20%20classDef%20incomplete%20fill%3A%23fff4dc%2Cstroke%3A%23a86500%2Cstroke-width%3A2px%2Ccolor%3A%233b2806%5Cn%20%20class%20eligibility%2Crandomized%20complete%5Cn%20%20class%20alloc_control%2Canalysis_control%2Calloc_t1%2Canalysis_t1%2Calloc_t2%2Canalysis_t2%2Calloc_t3%2Canalysis_t3%20incomplete%5Cn%20%20class%20follow_control%2Cfollow_t1%2Cfollow_t2%2Cfollow_t3%20complete%22%2C%0A%20%20%20%20%20%20%22arms%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%22Control%22%2C%0A%20%20%20%20%20%20%20%20%22T1%3A%20collective%20action%20threat%22%2C%0A%20%20%20%20%20%20%20%20%22T2%3A%20tattling%20threat%22%2C%0A%20%20%20%20%20%20%20%20%22T3%3A%20claims%20of%20loyalty%22%0A%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%22blocks%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22eligibility%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22eligibility%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22eligibility_criteria%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22County-level%20governments%20in%20China%3A%20rural%20counties%20and%20districts%20in%20municipalities%2C%20including%20districts%20in%20provincial-level%20municipalities.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22We%20test%20these%20hypotheses%20by%20posting%20requests%20on%20county%20government%20web%20forums%20in%20China%20and%20tracking%20the%20responses%20we%20receive%20from%20government%20officials.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22article.pdf%2C%20one-based%20PDF%20p.%203%2C%20printed%20p.%20385%2C%20Experimental%20Design.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22We%20focus%20on%20counties%2C%20including%20counties%20in%20rural%20areas%20and%20districts%20in%20municipalities%2C%20including%20districts%20in%20provincial-level%20municipalities%2C%20such%20as%20Beijing%2C%20Shanghai%2C%20Tianjin%2C%20and%20Chongqing.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22article.pdf%2C%20one-based%20PDF%20p.%203%2C%20printed%20p.%20385%2C%20footnote%204.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22total_randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%202869%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Randomization%20was%20conducted%20within%20prefectures%20to%20account%20for%20vast%20regional%20differences%20in%20economic%20development%20and%20government%20efficiency.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22article.pdf%2C%20one-based%20PDF%20p.%206%2C%20printed%20p.%20388%2C%20Randomization%20and%20Balance.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22As%20mentioned%20above%2C%20among%202%2C869%20Chinese%20counties%2C%20online%20forums%20were%20identified%20for%202%2C227%20%2877%25%29%2C%20and%20posts%20were%20successfully%20made%20to%202%2C103%20forums.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22article.pdf%2C%20one-based%20PDF%20p.%207%2C%20printed%20p.%20389%2C%20Characteristics%20of%20Government%20Web%20Forums.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22As%20can%20be%20seen%20from%20Table%201%2C%20randomization%20is%20successful%20and%20our%20treatment%20is%20balanced%20across%20all%20of%20the%20above%20dimensions.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22article.pdf%2C%20one-based%20PDF%20p.%207%2C%20printed%20p.%20389%2C%20prose%20immediately%20below%20Table%201.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Observations%202%2C869%202%2C869%202%2C869%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22article.pdf%2C%20one-based%20PDF%20p.%2010%2C%20printed%20p.%20392%2C%20Table%202%2C%20row%20%E2%80%98Observations%E2%80%99%2C%20unconditional%20columns%20%281%29%E2%80%93%283%29.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22allocation-control%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Control%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_allocated%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Not%20reported%3A%20the%20exact%20number%20of%20counties%20randomized/allocated%20to%20this%20arm.%20Reviewed%20article.pdf%20PDF%20pp.%201%E2%80%9318%20%28printed%20383%E2%80%93400%29%2C%20especially%20Table%201%20%28PDF%20p.%207%2C%20printed%20389%29%2C%20Figure%201%20%28PDF%20p.%208%2C%20printed%20390%29%2C%20and%20Table%202%20%28PDF%20p.%2010%2C%20printed%20392%29%2C%20and%20S001%20PDF%20pp.%201%E2%80%9311%20%28printed%20A-1%E2%80%93A-11%29%2C%20especially%20Tables%20A1%2C%20A2%2C%20and%20A8.%20The%20sources%20report%20exact%20successful-post%20counts%20and%20total%20observations%2C%20but%20no%20exact%20randomized%20arm%20sizes.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_received_allocated_intervention%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20519%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22units%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22counties%20/%20successfully%20submitted%20county-forum%20posts%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22In%20total%2C%20we%20submitted%20519%20posts%20to%20the%20control%20group%2C%20525%20posts%20to%20the%20first%20treatment%20group%20assessing%20threats%20of%20collective%20action%2C%20531%20posts%20to%20the%20second%20treatment%20group%20examining%20threats%20of%20tattling%20to%20upper%20levels%20of%20government%2C%20and%20528%20posts%20to%20the%20third%20treatment%20group%20focused%20on%20claims%20of%20long-standing%20loyalty%20to%20the%20CCP.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22article.pdf%2C%20one-based%20PDF%20p.%207%2C%20printed%20p.%20389%2C%20Characteristics%20of%20Government%20Web%20Forums%2C%20paragraph%20beside%20Table%201.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22follow-up-control%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22follow_up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Control%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_lost_to_follow_up_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%200%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22reason%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22Not%20applicable%3B%20no%20losses.%20Nonresponse%20by%20the%20final%20check%20was%20coded%20as%20outcome%20zero.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22primary_outcome_window%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22Government%20response%20by%2020%20business%20days%20%2828%20days%20/%204%20weeks%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22The%20forums%20were%20checked%2010%20and%2020%20business%20days%20after%20the%20date%20of%20submission%20for%20responses%2C%20and%20the%20date%20of%20the%20responses%20is%20recorded.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22article.pdf%2C%20one-based%20PDF%20p.%204%2C%20printed%20p.%20386%2C%20Experimental%20Design%20%28paragraph%20spanning%20the%20two%20columns%29.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22S001%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22The%20sample%20consists%20of%20all%202%2C869%20counties%2C%20including%20those%20do%20not%20have%20online%20forums.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22supplements/S001.pdf%2C%20one-based%20PDF%20p.%203%2C%20printed%20p.%20A-3%2C%20text%20above%20Table%20A2%20%28Speed%20of%20Government%20Responses%29.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22S001%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22The%20outcomes%20are%20coded%20as%20zero%20if%20no%20response%20is%20received%20within%20the%20specified%20time%20period.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22supplements/S001.pdf%2C%20one-based%20PDF%20p.%203%2C%20printed%20p.%20A-3%2C%20text%20above%20Table%20A2%20%28Speed%20of%20Government%20Responses%29.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22S001%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Observations%202%2C869%202%2C869%202%2C869%202%2C869%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22supplements/S001.pdf%2C%20one-based%20PDF%20p.%203%2C%20printed%20p.%20A-3%2C%20Table%20A2%2C%20row%20%E2%80%98Observations%E2%80%99%2C%20columns%20%281%29%201%20week%2C%20%282%29%202%20weeks%2C%20%283%29%203%20weeks%2C%20and%20%284%29%204%20weeks.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22analysis-control%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Control%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_analyzed_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Not%20reported%3A%20the%20exact%20number%20of%20counties%20analyzed%20in%20this%20arm%20for%20the%20primary%20outcome.%20Reviewed%20article.pdf%20PDF%20pp.%201%E2%80%9318%20%28printed%20383%E2%80%93400%29%2C%20especially%20Table%202%20%28PDF%20p.%2010%2C%20printed%20392%29%2C%20and%20S001%20PDF%20pp.%201%E2%80%9311%20%28printed%20A-1%E2%80%93A-11%29%2C%20especially%20Tables%20A1%20and%20A2.%20The%20displays%20give%20the%20total%20analysis%20N%3D2%2C869%2C%20not%20arm-specific%20analyzed%20counts.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_excluded_from_analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%200%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22reason%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22Not%20applicable%3B%20the%20unconditional%20primary-outcome%20analysis%20retained%20all%202%2C869%20randomized%20counties.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Columns%201%E2%80%933%20in%20Table%202%20show%20the%20results%20for%20all%20Chinese%20counties%20%28unconditional%20models%29%2C%20where%20the%20coefficient%20estimates%20represent%20the%20causal%20effect%20of%20treatments%20on%20government%20response.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22article.pdf%2C%20one-based%20PDF%20p.%209%2C%20printed%20p.%20391%2C%20Experimental%20Results%2C%20paragraph%20beside%20Figure%204.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Observations%202%2C869%202%2C869%202%2C869%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22article.pdf%2C%20one-based%20PDF%20p.%2010%2C%20printed%20p.%20392%2C%20Table%202%2C%20row%20%E2%80%98Observations%E2%80%99%2C%20unconditional%20columns%20%281%29%E2%80%93%283%29.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22S001%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22The%20sample%20consists%20of%20all%202%2C869%20counties%2C%20including%20those%20do%20not%20have%20online%20forums.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22supplements/S001.pdf%2C%20one-based%20PDF%20p.%202%2C%20printed%20p.%20A-2%2C%20text%20above%20Table%20A1%20%28Content%20of%20Responses%20by%20Treatment%20Group%29.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22allocation-t1%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22T1%3A%20collective%20action%20threat%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_allocated%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Not%20reported%3A%20the%20exact%20number%20of%20counties%20randomized/allocated%20to%20this%20arm.%20Reviewed%20article.pdf%20PDF%20pp.%201%E2%80%9318%20%28printed%20383%E2%80%93400%29%2C%20especially%20Table%201%20%28PDF%20p.%207%2C%20printed%20389%29%2C%20Figure%201%20%28PDF%20p.%208%2C%20printed%20390%29%2C%20and%20Table%202%20%28PDF%20p.%2010%2C%20printed%20392%29%2C%20and%20S001%20PDF%20pp.%201%E2%80%9311%20%28printed%20A-1%E2%80%93A-11%29%2C%20especially%20Tables%20A1%2C%20A2%2C%20and%20A8.%20The%20sources%20report%20exact%20successful-post%20counts%20and%20total%20observations%2C%20but%20no%20exact%20randomized%20arm%20sizes.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_received_allocated_intervention%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20525%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22units%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22counties%20/%20successfully%20submitted%20county-forum%20posts%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22In%20total%2C%20we%20submitted%20519%20posts%20to%20the%20control%20group%2C%20525%20posts%20to%20the%20first%20treatment%20group%20assessing%20threats%20of%20collective%20action%2C%20531%20posts%20to%20the%20second%20treatment%20group%20examining%20threats%20of%20tattling%20to%20upper%20levels%20of%20government%2C%20and%20528%20posts%20to%20the%20third%20treatment%20group%20focused%20on%20claims%20of%20long-standing%20loyalty%20to%20the%20CCP.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22article.pdf%2C%20one-based%20PDF%20p.%207%2C%20printed%20p.%20389%2C%20Characteristics%20of%20Government%20Web%20Forums%2C%20paragraph%20beside%20Table%201.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22follow-up-t1%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22follow_up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22T1%3A%20collective%20action%20threat%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_lost_to_follow_up_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%200%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22reason%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22Not%20applicable%3B%20no%20losses.%20Nonresponse%20by%20the%20final%20check%20was%20coded%20as%20outcome%20zero.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22primary_outcome_window%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22Government%20response%20by%2020%20business%20days%20%2828%20days%20/%204%20weeks%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22The%20forums%20were%20checked%2010%20and%2020%20business%20days%20after%20the%20date%20of%20submission%20for%20responses%2C%20and%20the%20date%20of%20the%20responses%20is%20recorded.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22article.pdf%2C%20one-based%20PDF%20p.%204%2C%20printed%20p.%20386%2C%20Experimental%20Design%20%28paragraph%20spanning%20the%20two%20columns%29.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22S001%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22The%20sample%20consists%20of%20all%202%2C869%20counties%2C%20including%20those%20do%20not%20have%20online%20forums.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22supplements/S001.pdf%2C%20one-based%20PDF%20p.%203%2C%20printed%20p.%20A-3%2C%20text%20above%20Table%20A2%20%28Speed%20of%20Government%20Responses%29.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22S001%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22The%20outcomes%20are%20coded%20as%20zero%20if%20no%20response%20is%20received%20within%20the%20specified%20time%20period.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22supplements/S001.pdf%2C%20one-based%20PDF%20p.%203%2C%20printed%20p.%20A-3%2C%20text%20above%20Table%20A2%20%28Speed%20of%20Government%20Responses%29.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22S001%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Observations%202%2C869%202%2C869%202%2C869%202%2C869%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22supplements/S001.pdf%2C%20one-based%20PDF%20p.%203%2C%20printed%20p.%20A-3%2C%20Table%20A2%2C%20row%20%E2%80%98Observations%E2%80%99%2C%20columns%20%281%29%201%20week%2C%20%282%29%202%20weeks%2C%20%283%29%203%20weeks%2C%20and%20%284%29%204%20weeks.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22analysis-t1%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22T1%3A%20collective%20action%20threat%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_analyzed_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Not%20reported%3A%20the%20exact%20number%20of%20counties%20analyzed%20in%20this%20arm%20for%20the%20primary%20outcome.%20Reviewed%20article.pdf%20PDF%20pp.%201%E2%80%9318%20%28printed%20383%E2%80%93400%29%2C%20especially%20Table%202%20%28PDF%20p.%2010%2C%20printed%20392%29%2C%20and%20S001%20PDF%20pp.%201%E2%80%9311%20%28printed%20A-1%E2%80%93A-11%29%2C%20especially%20Tables%20A1%20and%20A2.%20The%20displays%20give%20the%20total%20analysis%20N%3D2%2C869%2C%20not%20arm-specific%20analyzed%20counts.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_excluded_from_analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%200%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22reason%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22Not%20applicable%3B%20the%20unconditional%20primary-outcome%20analysis%20retained%20all%202%2C869%20randomized%20counties.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Columns%201%E2%80%933%20in%20Table%202%20show%20the%20results%20for%20all%20Chinese%20counties%20%28unconditional%20models%29%2C%20where%20the%20coefficient%20estimates%20represent%20the%20causal%20effect%20of%20treatments%20on%20government%20response.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22article.pdf%2C%20one-based%20PDF%20p.%209%2C%20printed%20p.%20391%2C%20Experimental%20Results%2C%20paragraph%20beside%20Figure%204.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Observations%202%2C869%202%2C869%202%2C869%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22article.pdf%2C%20one-based%20PDF%20p.%2010%2C%20printed%20p.%20392%2C%20Table%202%2C%20row%20%E2%80%98Observations%E2%80%99%2C%20unconditional%20columns%20%281%29%E2%80%93%283%29.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22S001%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22The%20sample%20consists%20of%20all%202%2C869%20counties%2C%20including%20those%20do%20not%20have%20online%20forums.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22supplements/S001.pdf%2C%20one-based%20PDF%20p.%202%2C%20printed%20p.%20A-2%2C%20text%20above%20Table%20A1%20%28Content%20of%20Responses%20by%20Treatment%20Group%29.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22allocation-t2%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22T2%3A%20tattling%20threat%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_allocated%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Not%20reported%3A%20the%20exact%20number%20of%20counties%20randomized/allocated%20to%20this%20arm.%20Reviewed%20article.pdf%20PDF%20pp.%201%E2%80%9318%20%28printed%20383%E2%80%93400%29%2C%20especially%20Table%201%20%28PDF%20p.%207%2C%20printed%20389%29%2C%20Figure%201%20%28PDF%20p.%208%2C%20printed%20390%29%2C%20and%20Table%202%20%28PDF%20p.%2010%2C%20printed%20392%29%2C%20and%20S001%20PDF%20pp.%201%E2%80%9311%20%28printed%20A-1%E2%80%93A-11%29%2C%20especially%20Tables%20A1%2C%20A2%2C%20and%20A8.%20The%20sources%20report%20exact%20successful-post%20counts%20and%20total%20observations%2C%20but%20no%20exact%20randomized%20arm%20sizes.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_received_allocated_intervention%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20531%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22units%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22counties%20/%20successfully%20submitted%20county-forum%20posts%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22In%20total%2C%20we%20submitted%20519%20posts%20to%20the%20control%20group%2C%20525%20posts%20to%20the%20first%20treatment%20group%20assessing%20threats%20of%20collective%20action%2C%20531%20posts%20to%20the%20second%20treatment%20group%20examining%20threats%20of%20tattling%20to%20upper%20levels%20of%20government%2C%20and%20528%20posts%20to%20the%20third%20treatment%20group%20focused%20on%20claims%20of%20long-standing%20loyalty%20to%20the%20CCP.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22article.pdf%2C%20one-based%20PDF%20p.%207%2C%20printed%20p.%20389%2C%20Characteristics%20of%20Government%20Web%20Forums%2C%20paragraph%20beside%20Table%201.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22follow-up-t2%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22follow_up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22T2%3A%20tattling%20threat%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_lost_to_follow_up_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%200%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22reason%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22Not%20applicable%3B%20no%20losses.%20Nonresponse%20by%20the%20final%20check%20was%20coded%20as%20outcome%20zero.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22primary_outcome_window%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22Government%20response%20by%2020%20business%20days%20%2828%20days%20/%204%20weeks%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22The%20forums%20were%20checked%2010%20and%2020%20business%20days%20after%20the%20date%20of%20submission%20for%20responses%2C%20and%20the%20date%20of%20the%20responses%20is%20recorded.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22article.pdf%2C%20one-based%20PDF%20p.%204%2C%20printed%20p.%20386%2C%20Experimental%20Design%20%28paragraph%20spanning%20the%20two%20columns%29.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22S001%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22The%20sample%20consists%20of%20all%202%2C869%20counties%2C%20including%20those%20do%20not%20have%20online%20forums.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22supplements/S001.pdf%2C%20one-based%20PDF%20p.%203%2C%20printed%20p.%20A-3%2C%20text%20above%20Table%20A2%20%28Speed%20of%20Government%20Responses%29.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22S001%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22The%20outcomes%20are%20coded%20as%20zero%20if%20no%20response%20is%20received%20within%20the%20specified%20time%20period.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22supplements/S001.pdf%2C%20one-based%20PDF%20p.%203%2C%20printed%20p.%20A-3%2C%20text%20above%20Table%20A2%20%28Speed%20of%20Government%20Responses%29.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22S001%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Observations%202%2C869%202%2C869%202%2C869%202%2C869%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22supplements/S001.pdf%2C%20one-based%20PDF%20p.%203%2C%20printed%20p.%20A-3%2C%20Table%20A2%2C%20row%20%E2%80%98Observations%E2%80%99%2C%20columns%20%281%29%201%20week%2C%20%282%29%202%20weeks%2C%20%283%29%203%20weeks%2C%20and%20%284%29%204%20weeks.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22analysis-t2%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22T2%3A%20tattling%20threat%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_analyzed_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Not%20reported%3A%20the%20exact%20number%20of%20counties%20analyzed%20in%20this%20arm%20for%20the%20primary%20outcome.%20Reviewed%20article.pdf%20PDF%20pp.%201%E2%80%9318%20%28printed%20383%E2%80%93400%29%2C%20especially%20Table%202%20%28PDF%20p.%2010%2C%20printed%20392%29%2C%20and%20S001%20PDF%20pp.%201%E2%80%9311%20%28printed%20A-1%E2%80%93A-11%29%2C%20especially%20Tables%20A1%20and%20A2.%20The%20displays%20give%20the%20total%20analysis%20N%3D2%2C869%2C%20not%20arm-specific%20analyzed%20counts.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_excluded_from_analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%200%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22reason%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22Not%20applicable%3B%20the%20unconditional%20primary-outcome%20analysis%20retained%20all%202%2C869%20randomized%20counties.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Columns%201%E2%80%933%20in%20Table%202%20show%20the%20results%20for%20all%20Chinese%20counties%20%28unconditional%20models%29%2C%20where%20the%20coefficient%20estimates%20represent%20the%20causal%20effect%20of%20treatments%20on%20government%20response.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22article.pdf%2C%20one-based%20PDF%20p.%209%2C%20printed%20p.%20391%2C%20Experimental%20Results%2C%20paragraph%20beside%20Figure%204.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Observations%202%2C869%202%2C869%202%2C869%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22article.pdf%2C%20one-based%20PDF%20p.%2010%2C%20printed%20p.%20392%2C%20Table%202%2C%20row%20%E2%80%98Observations%E2%80%99%2C%20unconditional%20columns%20%281%29%E2%80%93%283%29.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22S001%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22The%20sample%20consists%20of%20all%202%2C869%20counties%2C%20including%20those%20do%20not%20have%20online%20forums.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22supplements/S001.pdf%2C%20one-based%20PDF%20p.%202%2C%20printed%20p.%20A-2%2C%20text%20above%20Table%20A1%20%28Content%20of%20Responses%20by%20Treatment%20Group%29.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22allocation-t3%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22T3%3A%20claims%20of%20loyalty%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_allocated%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Not%20reported%3A%20the%20exact%20number%20of%20counties%20randomized/allocated%20to%20this%20arm.%20Reviewed%20article.pdf%20PDF%20pp.%201%E2%80%9318%20%28printed%20383%E2%80%93400%29%2C%20especially%20Table%201%20%28PDF%20p.%207%2C%20printed%20389%29%2C%20Figure%201%20%28PDF%20p.%208%2C%20printed%20390%29%2C%20and%20Table%202%20%28PDF%20p.%2010%2C%20printed%20392%29%2C%20and%20S001%20PDF%20pp.%201%E2%80%9311%20%28printed%20A-1%E2%80%93A-11%29%2C%20especially%20Tables%20A1%2C%20A2%2C%20and%20A8.%20The%20sources%20report%20exact%20successful-post%20counts%20and%20total%20observations%2C%20but%20no%20exact%20randomized%20arm%20sizes.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_received_allocated_intervention%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20528%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22units%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22counties%20/%20successfully%20submitted%20county-forum%20posts%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22In%20total%2C%20we%20submitted%20519%20posts%20to%20the%20control%20group%2C%20525%20posts%20to%20the%20first%20treatment%20group%20assessing%20threats%20of%20collective%20action%2C%20531%20posts%20to%20the%20second%20treatment%20group%20examining%20threats%20of%20tattling%20to%20upper%20levels%20of%20government%2C%20and%20528%20posts%20to%20the%20third%20treatment%20group%20focused%20on%20claims%20of%20long-standing%20loyalty%20to%20the%20CCP.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22article.pdf%2C%20one-based%20PDF%20p.%207%2C%20printed%20p.%20389%2C%20Characteristics%20of%20Government%20Web%20Forums%2C%20paragraph%20beside%20Table%201.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22follow-up-t3%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22follow_up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22T3%3A%20claims%20of%20loyalty%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_lost_to_follow_up_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%200%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22reason%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22Not%20applicable%3B%20no%20losses.%20Nonresponse%20by%20the%20final%20check%20was%20coded%20as%20outcome%20zero.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22primary_outcome_window%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22Government%20response%20by%2020%20business%20days%20%2828%20days%20/%204%20weeks%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22The%20forums%20were%20checked%2010%20and%2020%20business%20days%20after%20the%20date%20of%20submission%20for%20responses%2C%20and%20the%20date%20of%20the%20responses%20is%20recorded.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22article.pdf%2C%20one-based%20PDF%20p.%204%2C%20printed%20p.%20386%2C%20Experimental%20Design%20%28paragraph%20spanning%20the%20two%20columns%29.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22S001%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22The%20sample%20consists%20of%20all%202%2C869%20counties%2C%20including%20those%20do%20not%20have%20online%20forums.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22supplements/S001.pdf%2C%20one-based%20PDF%20p.%203%2C%20printed%20p.%20A-3%2C%20text%20above%20Table%20A2%20%28Speed%20of%20Government%20Responses%29.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22S001%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22The%20outcomes%20are%20coded%20as%20zero%20if%20no%20response%20is%20received%20within%20the%20specified%20time%20period.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22supplements/S001.pdf%2C%20one-based%20PDF%20p.%203%2C%20printed%20p.%20A-3%2C%20text%20above%20Table%20A2%20%28Speed%20of%20Government%20Responses%29.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22S001%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Observations%202%2C869%202%2C869%202%2C869%202%2C869%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22supplements/S001.pdf%2C%20one-based%20PDF%20p.%203%2C%20printed%20p.%20A-3%2C%20Table%20A2%2C%20row%20%E2%80%98Observations%E2%80%99%2C%20columns%20%281%29%201%20week%2C%20%282%29%202%20weeks%2C%20%283%29%203%20weeks%2C%20and%20%284%29%204%20weeks.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22analysis-t3%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22T3%3A%20claims%20of%20loyalty%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_analyzed_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Not%20reported%3A%20the%20exact%20number%20of%20counties%20analyzed%20in%20this%20arm%20for%20the%20primary%20outcome.%20Reviewed%20article.pdf%20PDF%20pp.%201%E2%80%9318%20%28printed%20383%E2%80%93400%29%2C%20especially%20Table%202%20%28PDF%20p.%2010%2C%20printed%20392%29%2C%20and%20S001%20PDF%20pp.%201%E2%80%9311%20%28printed%20A-1%E2%80%93A-11%29%2C%20especially%20Tables%20A1%20and%20A2.%20The%20displays%20give%20the%20total%20analysis%20N%3D2%2C869%2C%20not%20arm-specific%20analyzed%20counts.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_excluded_from_analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%200%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22reason%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22Not%20applicable%3B%20the%20unconditional%20primary-outcome%20analysis%20retained%20all%202%2C869%20randomized%20counties.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Columns%201%E2%80%933%20in%20Table%202%20show%20the%20results%20for%20all%20Chinese%20counties%20%28unconditional%20models%29%2C%20where%20the%20coefficient%20estimates%20represent%20the%20causal%20effect%20of%20treatments%20on%20government%20response.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22article.pdf%2C%20one-based%20PDF%20p.%209%2C%20printed%20p.%20391%2C%20Experimental%20Results%2C%20paragraph%20beside%20Figure%204.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Observations%202%2C869%202%2C869%202%2C869%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22article.pdf%2C%20one-based%20PDF%20p.%2010%2C%20printed%20p.%20392%2C%20Table%202%2C%20row%20%E2%80%98Observations%E2%80%99%2C%20unconditional%20columns%20%281%29%E2%80%93%283%29.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22S001%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22The%20sample%20consists%20of%20all%202%2C869%20counties%2C%20including%20those%20do%20not%20have%20online%20forums.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22supplements/S001.pdf%2C%20one-based%20PDF%20p.%202%2C%20printed%20p.%20A-2%2C%20text%20above%20Table%20A1%20%28Content%20of%20Responses%20by%20Treatment%20Group%29.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%22completion%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%22numerator%22%3A%206%2C%0A%20%20%20%20%20%20%20%20%22denominator%22%3A%2014%2C%0A%20%20%20%20%20%20%20%20%22percentage%22%3A%2042.9%2C%0A%20%20%20%20%20%20%20%20%22missing_fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%22Number%20allocated%20to%20Control%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Number%20analyzed%20for%20the%20primary%20outcome%20in%20Control%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Number%20allocated%20to%20T1%3A%20collective%20action%20threat%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Number%20analyzed%20for%20the%20primary%20outcome%20in%20T1%3A%20collective%20action%20threat%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Number%20allocated%20to%20T2%3A%20tattling%20threat%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Number%20analyzed%20for%20the%20primary%20outcome%20in%20T2%3A%20tattling%20threat%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Number%20allocated%20to%20T3%3A%20claims%20of%20loyalty%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Number%20analyzed%20for%20the%20primary%20outcome%20in%20T3%3A%20claims%20of%20loyalty%22%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%0A%20%20%5D%0A%7D">Download JSON</a>
+</nav>
+<main>
+<section id="scope">
+  <h2>Source scope and review basis</h2>
+  <p class="scope">This independent review used only the published main article (article.pdf) and the supplied supporting information (supplements/S001.pdf), including their prose, tables, figures, notes, and footnotes. Preregistrations, registries, replication files, code, external references, the web, prior reviews, and prior conversations were not consulted.</p>
+  <ul class="source-list"><li><strong>article</strong> — article.pdf: One-based PDF pp. 1–18 in full (printed pp. 383–400), including all prose, Tables 1–4, Figures 1–6, notes, and footnotes.</li><li><strong>S001</strong> — supplements/S001.pdf: One-based PDF pp. 1–11 in full (printed pp. A-1–A-11), including Tables A1–A8, surrounding prose, and notes.</li></ul>
+  <p class="interpretation"><strong>Unit and outcome convention.</strong> The randomized and analyzed units are counties. “Received” is the number of successfully submitted county-forum posts. For flow purposes, the primary outcome is the article’s main binary government-response outcome at the final 20-business-day (28-day / 4-week) check. The sources analyze every randomized county in the unconditional models and code no response as zero.</p>
+</section>
+<section id="experiment-1">
+  <h2>Experiment 1: Online field experiment on county-government responsiveness</h2>
+  <div class="summary-grid">
+    <div class="summary-card"><span>Randomized</span><strong>2,869 counties</strong><span>within prefectures</span></div>
+    <div class="summary-card"><span>Randomized arms</span><strong>4</strong><span>Control plus three treatments</span></div>
+    <div class="summary-card"><span>Successful posts</span><strong>2,103</strong><span>519 + 525 + 531 + 528</span></div>
+    <div class="summary-card"><span>Completion</span><strong>6 / 14</strong><span>42.9% of required blocks</span></div>
+  </div>
+  <h3 id="diagram-experiment-1">Participant-flow diagram</h3>
+  <p>Select any diagram block to jump to its evidence row.</p>
+  <div class="legend"><span><i class="swatch complete"></i>Complete required block</span><span><i class="swatch incomplete"></i>Incomplete required block</span></div>
+  <div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1190 720" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant-flow diagram for the county-government responsiveness field experiment</title><desc id="flow-desc">Eligibility and randomization lead to four arms, each with allocation, follow-up, and analysis blocks. Select any block to jump to its evidence row.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><g class="connectors"><path d="M595 100 L595 135"/><path d="M595 225 L595 250 L155 250 L155 280"/><path d="M595 250 L450 250 L450 280"/><path d="M595 250 L745 250 L745 280"/><path d="M595 250 L1040 250 L1040 280"/><path d="M155.0 395 L155.0 430"/><path d="M155.0 535 L155.0 570"/><path d="M450.0 395 L450.0 430"/><path d="M450.0 535 L450.0 570"/><path d="M745.0 395 L745.0 430"/><path d="M745.0 535 L745.0 570"/><path d="M1040.0 395 L1040.0 430"/><path d="M1040.0 535 L1040.0 570"/></g><a href="#evidence-eligibility" aria-label="View evidence for eligibility"><g class="diagram-node complete-node"><rect x="385" y="15" width="420" height="85" rx="12"/><text x="595.0" y="43" text-anchor="middle" class="node-text"><tspan x="595.0" dy="0" class="node-title">Eligibility</tspan><tspan x="595.0" dy="18">County-level governments in China</tspan><tspan x="595.0" dy="18">rural counties and municipality districts</tspan></text></g></a><a href="#evidence-randomized" aria-label="View evidence for randomized"><g class="diagram-node complete-node"><rect x="445" y="135" width="300" height="90" rx="12"/><text x="595.0" y="163" text-anchor="middle" class="node-text"><tspan x="595.0" dy="0" class="node-title">Randomized</tspan><tspan x="595.0" dy="18">2,869 counties</tspan></text></g></a><a href="#evidence-allocation-control" aria-label="View evidence for allocation-control"><g class="diagram-node incomplete-node"><rect x="25" y="280" width="260" height="115" rx="12"/><text x="155.0" y="308" text-anchor="middle" class="node-text"><tspan x="155.0" dy="0" class="node-title">Control</tspan><tspan x="155.0" dy="18">Allocation</tspan><tspan x="155.0" dy="18">Allocated: Not reported</tspan><tspan x="155.0" dy="18">Received: 519 county-forum posts</tspan></text></g></a><a href="#evidence-follow-up-control" aria-label="View evidence for follow-up-control"><g class="diagram-node complete-node"><rect x="25" y="430" width="260" height="105" rx="12"/><text x="155.0" y="458" text-anchor="middle" class="node-text"><tspan x="155.0" dy="0" class="node-title">Follow-up</tspan><tspan x="155.0" dy="18">Lost: 0 counties</tspan><tspan x="155.0" dy="18">Nonresponse coded as outcome 0</tspan></text></g></a><a href="#evidence-analysis-control" aria-label="View evidence for analysis-control"><g class="diagram-node incomplete-node"><rect x="25" y="570" width="260" height="115" rx="12"/><text x="155.0" y="598" text-anchor="middle" class="node-text"><tspan x="155.0" dy="0" class="node-title">Analysis</tspan><tspan x="155.0" dy="18">Analyzed: Not reported by arm</tspan><tspan x="155.0" dy="18">Excluded: 0 counties</tspan></text></g></a><a href="#evidence-allocation-t1" aria-label="View evidence for allocation-t1"><g class="diagram-node incomplete-node"><rect x="320" y="280" width="260" height="115" rx="12"/><text x="450.0" y="308" text-anchor="middle" class="node-text"><tspan x="450.0" dy="0" class="node-title">T1: collective action threat</tspan><tspan x="450.0" dy="18">Allocation</tspan><tspan x="450.0" dy="18">Allocated: Not reported</tspan><tspan x="450.0" dy="18">Received: 525 county-forum posts</tspan></text></g></a><a href="#evidence-follow-up-t1" aria-label="View evidence for follow-up-t1"><g class="diagram-node complete-node"><rect x="320" y="430" width="260" height="105" rx="12"/><text x="450.0" y="458" text-anchor="middle" class="node-text"><tspan x="450.0" dy="0" class="node-title">Follow-up</tspan><tspan x="450.0" dy="18">Lost: 0 counties</tspan><tspan x="450.0" dy="18">Nonresponse coded as outcome 0</tspan></text></g></a><a href="#evidence-analysis-t1" aria-label="View evidence for analysis-t1"><g class="diagram-node incomplete-node"><rect x="320" y="570" width="260" height="115" rx="12"/><text x="450.0" y="598" text-anchor="middle" class="node-text"><tspan x="450.0" dy="0" class="node-title">Analysis</tspan><tspan x="450.0" dy="18">Analyzed: Not reported by arm</tspan><tspan x="450.0" dy="18">Excluded: 0 counties</tspan></text></g></a><a href="#evidence-allocation-t2" aria-label="View evidence for allocation-t2"><g class="diagram-node incomplete-node"><rect x="615" y="280" width="260" height="115" rx="12"/><text x="745.0" y="308" text-anchor="middle" class="node-text"><tspan x="745.0" dy="0" class="node-title">T2: tattling threat</tspan><tspan x="745.0" dy="18">Allocation</tspan><tspan x="745.0" dy="18">Allocated: Not reported</tspan><tspan x="745.0" dy="18">Received: 531 county-forum posts</tspan></text></g></a><a href="#evidence-follow-up-t2" aria-label="View evidence for follow-up-t2"><g class="diagram-node complete-node"><rect x="615" y="430" width="260" height="105" rx="12"/><text x="745.0" y="458" text-anchor="middle" class="node-text"><tspan x="745.0" dy="0" class="node-title">Follow-up</tspan><tspan x="745.0" dy="18">Lost: 0 counties</tspan><tspan x="745.0" dy="18">Nonresponse coded as outcome 0</tspan></text></g></a><a href="#evidence-analysis-t2" aria-label="View evidence for analysis-t2"><g class="diagram-node incomplete-node"><rect x="615" y="570" width="260" height="115" rx="12"/><text x="745.0" y="598" text-anchor="middle" class="node-text"><tspan x="745.0" dy="0" class="node-title">Analysis</tspan><tspan x="745.0" dy="18">Analyzed: Not reported by arm</tspan><tspan x="745.0" dy="18">Excluded: 0 counties</tspan></text></g></a><a href="#evidence-allocation-t3" aria-label="View evidence for allocation-t3"><g class="diagram-node incomplete-node"><rect x="910" y="280" width="260" height="115" rx="12"/><text x="1040.0" y="308" text-anchor="middle" class="node-text"><tspan x="1040.0" dy="0" class="node-title">T3: claims of loyalty</tspan><tspan x="1040.0" dy="18">Allocation</tspan><tspan x="1040.0" dy="18">Allocated: Not reported</tspan><tspan x="1040.0" dy="18">Received: 528 county-forum posts</tspan></text></g></a><a href="#evidence-follow-up-t3" aria-label="View evidence for follow-up-t3"><g class="diagram-node complete-node"><rect x="910" y="430" width="260" height="105" rx="12"/><text x="1040.0" y="458" text-anchor="middle" class="node-text"><tspan x="1040.0" dy="0" class="node-title">Follow-up</tspan><tspan x="1040.0" dy="18">Lost: 0 counties</tspan><tspan x="1040.0" dy="18">Nonresponse coded as outcome 0</tspan></text></g></a><a href="#evidence-analysis-t3" aria-label="View evidence for analysis-t3"><g class="diagram-node incomplete-node"><rect x="910" y="570" width="260" height="115" rx="12"/><text x="1040.0" y="598" text-anchor="middle" class="node-text"><tspan x="1040.0" dy="0" class="node-title">Analysis</tspan><tspan x="1040.0" dy="18">Analyzed: Not reported by arm</tspan><tspan x="1040.0" dy="18">Excluded: 0 counties</tspan></text></g></a><text x="595" y="710" text-anchor="middle" class="svg-note">Units: counties at randomization/analysis; successfully submitted county-forum posts at intervention receipt.</text></svg></div>
+  <details>
+    <summary>Mermaid source (reproducibility)</summary>
+    <pre>flowchart TB
+  eligibility[&quot;Eligibility&lt;br/&gt;County-level governments in China&lt;br/&gt;rural counties and municipality districts&quot;]
+  randomized[&quot;Randomized&lt;br/&gt;2,869 counties&quot;]
+  eligibility --&gt; randomized
+  alloc_control[&quot;Control&lt;br/&gt;Allocation&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: 519 county-forum posts&quot;]
+  follow_control[&quot;Follow-up&lt;br/&gt;Lost: 0 counties&lt;br/&gt;Nonresponse coded 0&quot;]
+  analysis_control[&quot;Analysis&lt;br/&gt;Analyzed: Not reported by arm&lt;br/&gt;Excluded: 0 counties&quot;]
+  randomized --&gt; alloc_control
+  alloc_control --&gt; follow_control --&gt; analysis_control
+  alloc_t1[&quot;T1: collective action threat&lt;br/&gt;Allocation&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: 525 county-forum posts&quot;]
+  follow_t1[&quot;Follow-up&lt;br/&gt;Lost: 0 counties&lt;br/&gt;Nonresponse coded 0&quot;]
+  analysis_t1[&quot;Analysis&lt;br/&gt;Analyzed: Not reported by arm&lt;br/&gt;Excluded: 0 counties&quot;]
+  randomized --&gt; alloc_t1
+  alloc_t1 --&gt; follow_t1 --&gt; analysis_t1
+  alloc_t2[&quot;T2: tattling threat&lt;br/&gt;Allocation&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: 531 county-forum posts&quot;]
+  follow_t2[&quot;Follow-up&lt;br/&gt;Lost: 0 counties&lt;br/&gt;Nonresponse coded 0&quot;]
+  analysis_t2[&quot;Analysis&lt;br/&gt;Analyzed: Not reported by arm&lt;br/&gt;Excluded: 0 counties&quot;]
+  randomized --&gt; alloc_t2
+  alloc_t2 --&gt; follow_t2 --&gt; analysis_t2
+  alloc_t3[&quot;T3: claims of loyalty&lt;br/&gt;Allocation&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: 528 county-forum posts&quot;]
+  follow_t3[&quot;Follow-up&lt;br/&gt;Lost: 0 counties&lt;br/&gt;Nonresponse coded 0&quot;]
+  analysis_t3[&quot;Analysis&lt;br/&gt;Analyzed: Not reported by arm&lt;br/&gt;Excluded: 0 counties&quot;]
+  randomized --&gt; alloc_t3
+  alloc_t3 --&gt; follow_t3 --&gt; analysis_t3
+  click eligibility href &quot;#evidence-eligibility&quot; &quot;View evidence&quot;
+  click randomized href &quot;#evidence-randomized&quot; &quot;View evidence&quot;
+  click alloc_control href &quot;#evidence-allocation-control&quot; &quot;View evidence&quot;
+  click follow_control href &quot;#evidence-follow-up-control&quot; &quot;View evidence&quot;
+  click analysis_control href &quot;#evidence-analysis-control&quot; &quot;View evidence&quot;
+  click alloc_t1 href &quot;#evidence-allocation-t1&quot; &quot;View evidence&quot;
+  click follow_t1 href &quot;#evidence-follow-up-t1&quot; &quot;View evidence&quot;
+  click analysis_t1 href &quot;#evidence-analysis-t1&quot; &quot;View evidence&quot;
+  click alloc_t2 href &quot;#evidence-allocation-t2&quot; &quot;View evidence&quot;
+  click follow_t2 href &quot;#evidence-follow-up-t2&quot; &quot;View evidence&quot;
+  click analysis_t2 href &quot;#evidence-analysis-t2&quot; &quot;View evidence&quot;
+  click alloc_t3 href &quot;#evidence-allocation-t3&quot; &quot;View evidence&quot;
+  click follow_t3 href &quot;#evidence-follow-up-t3&quot; &quot;View evidence&quot;
+  click analysis_t3 href &quot;#evidence-analysis-t3&quot; &quot;View evidence&quot;
+  classDef complete fill:#e8f5ee,stroke:#177245,stroke-width:2px,color:#102a1d
+  classDef incomplete fill:#fff4dc,stroke:#a86500,stroke-width:2px,color:#3b2806
+  class eligibility,randomized complete
+  class alloc_control,analysis_control,alloc_t1,analysis_t1,alloc_t2,analysis_t2,alloc_t3,analysis_t3 incomplete
+  class follow_control,follow_t1,follow_t2,follow_t3 complete</pre>
+  </details>
+  <div class="completion">
+    <div class="score">6 of 14 required blocks complete (42.9%)</div>
+    <p>Denominator: 2 shared blocks + (3 required blocks × 4 arms) = 14. Complete blocks are eligibility, randomization, and all four follow-up blocks. Allocation is incomplete for every arm because exact allocated counts are absent. Analysis is incomplete for every arm because exact arm-specific analyzed counts are absent.</p>
+    <p><strong>Fields preventing full completion:</strong></p>
+    <ul><li>Number allocated to Control</li><li>Number analyzed for the primary outcome in Control</li><li>Number allocated to T1: collective action threat</li><li>Number analyzed for the primary outcome in T1: collective action threat</li><li>Number allocated to T2: tattling threat</li><li>Number analyzed for the primary outcome in T2: tattling threat</li><li>Number allocated to T3: claims of loyalty</li><li>Number analyzed for the primary outcome in T3: claims of loyalty</li></ul>
+  </div>
+  <h3 id="evidence">Evidence table</h3>
+  <p>Each quotation is exact. Table entries are verbatim and include row/column interpretation in the locator. “Not reported” means that no direct supporting passage was found in either reviewed document.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Block</th><th>Type</th><th>Arm</th><th>Fields</th><th>Direct evidence and locator</th></tr></thead>
+      <tbody><tr id="evidence-eligibility"><td><a class="row-anchor" href="#diagram-experiment-1">eligibility</a><div><span class="status complete">Complete</span></div></td><td>eligibility</td><td>Shared</td><td><div><span class="field-name">eligibility criteria:</span> County-level governments in China: rural counties and districts in municipalities, including districts in provincial-level municipalities.</div></td><td><div class="evidence-item"><div class="source-chip">article</div><blockquote>“We test these hypotheses by posting requests on county government web forums in China and tracking the responses we receive from government officials.”</blockquote><div class="locator">article.pdf, one-based PDF p. 3, printed p. 385, Experimental Design.</div></div><div class="evidence-item"><div class="source-chip">article</div><blockquote>“We focus on counties, including counties in rural areas and districts in municipalities, including districts in provincial-level municipalities, such as Beijing, Shanghai, Tianjin, and Chongqing.”</blockquote><div class="locator">article.pdf, one-based PDF p. 3, printed p. 385, footnote 4.</div></div></td></tr><tr id="evidence-randomized"><td><a class="row-anchor" href="#diagram-experiment-1">randomized</a><div><span class="status complete">Complete</span></div></td><td>randomized</td><td>Shared</td><td><div><span class="field-name">total randomized:</span> 2,869</div></td><td><div class="evidence-item"><div class="source-chip">article</div><blockquote>“Randomization was conducted within prefectures to account for vast regional differences in economic development and government efficiency.”</blockquote><div class="locator">article.pdf, one-based PDF p. 6, printed p. 388, Randomization and Balance.</div></div><div class="evidence-item"><div class="source-chip">article</div><blockquote>“As mentioned above, among 2,869 Chinese counties, online forums were identified for 2,227 (77%), and posts were successfully made to 2,103 forums.”</blockquote><div class="locator">article.pdf, one-based PDF p. 7, printed p. 389, Characteristics of Government Web Forums.</div></div><div class="evidence-item"><div class="source-chip">article</div><blockquote>“As can be seen from Table 1, randomization is successful and our treatment is balanced across all of the above dimensions.”</blockquote><div class="locator">article.pdf, one-based PDF p. 7, printed p. 389, prose immediately below Table 1.</div></div><div class="evidence-item"><div class="source-chip">article</div><blockquote>“Observations 2,869 2,869 2,869”</blockquote><div class="locator">article.pdf, one-based PDF p. 10, printed p. 392, Table 2, row ‘Observations’, unconditional columns (1)–(3).</div></div></td></tr><tr id="evidence-allocation-control"><td><a class="row-anchor" href="#diagram-experiment-1">allocation-control</a><div><span class="status incomplete">Incomplete</span></div></td><td>allocation</td><td>Control</td><td><div><span class="field-name">number allocated:</span> <span class="status nr">Not reported</span></div><div><span class="field-name">number received allocated intervention:</span> 519</div><div><span class="field-name">units:</span> counties / successfully submitted county-forum posts</div><div class="missing-note"><strong>Missing:</strong> Not reported: the exact number of counties randomized/allocated to this arm. Reviewed article.pdf PDF pp. 1–18 (printed 383–400), especially Table 1 (PDF p. 7, printed 389), Figure 1 (PDF p. 8, printed 390), and Table 2 (PDF p. 10, printed 392), and S001 PDF pp. 1–11 (printed A-1–A-11), especially Tables A1, A2, and A8. The sources report exact successful-post counts and total observations, but no exact randomized arm sizes.</div></td><td><div class="evidence-item"><div class="source-chip">article</div><blockquote>“In total, we submitted 519 posts to the control group, 525 posts to the first treatment group assessing threats of collective action, 531 posts to the second treatment group examining threats of tattling to upper levels of government, and 528 posts to the third treatment group focused on claims of long-standing loyalty to the CCP.”</blockquote><div class="locator">article.pdf, one-based PDF p. 7, printed p. 389, Characteristics of Government Web Forums, paragraph beside Table 1.</div></div></td></tr><tr id="evidence-follow-up-control"><td><a class="row-anchor" href="#diagram-experiment-1">follow-up-control</a><div><span class="status complete">Complete</span></div></td><td>follow up</td><td>Control</td><td><div><span class="field-name">number lost to follow up for primary outcome:</span> 0</div><div><span class="field-name">reason:</span> Not applicable; no losses. Nonresponse by the final check was coded as outcome zero.</div><div><span class="field-name">primary outcome window:</span> Government response by 20 business days (28 days / 4 weeks)</div></td><td><div class="evidence-item"><div class="source-chip">article</div><blockquote>“The forums were checked 10 and 20 business days after the date of submission for responses, and the date of the responses is recorded.”</blockquote><div class="locator">article.pdf, one-based PDF p. 4, printed p. 386, Experimental Design (paragraph spanning the two columns).</div></div><div class="evidence-item"><div class="source-chip">S001</div><blockquote>“The sample consists of all 2,869 counties, including those do not have online forums.”</blockquote><div class="locator">supplements/S001.pdf, one-based PDF p. 3, printed p. A-3, text above Table A2 (Speed of Government Responses).</div></div><div class="evidence-item"><div class="source-chip">S001</div><blockquote>“The outcomes are coded as zero if no response is received within the specified time period.”</blockquote><div class="locator">supplements/S001.pdf, one-based PDF p. 3, printed p. A-3, text above Table A2 (Speed of Government Responses).</div></div><div class="evidence-item"><div class="source-chip">S001</div><blockquote>“Observations 2,869 2,869 2,869 2,869”</blockquote><div class="locator">supplements/S001.pdf, one-based PDF p. 3, printed p. A-3, Table A2, row ‘Observations’, columns (1) 1 week, (2) 2 weeks, (3) 3 weeks, and (4) 4 weeks.</div></div></td></tr><tr id="evidence-analysis-control"><td><a class="row-anchor" href="#diagram-experiment-1">analysis-control</a><div><span class="status incomplete">Incomplete</span></div></td><td>analysis</td><td>Control</td><td><div><span class="field-name">number analyzed for primary outcome:</span> <span class="status nr">Not reported</span></div><div><span class="field-name">number excluded from analysis:</span> 0</div><div><span class="field-name">reason:</span> Not applicable; the unconditional primary-outcome analysis retained all 2,869 randomized counties.</div><div class="missing-note"><strong>Missing:</strong> Not reported: the exact number of counties analyzed in this arm for the primary outcome. Reviewed article.pdf PDF pp. 1–18 (printed 383–400), especially Table 2 (PDF p. 10, printed 392), and S001 PDF pp. 1–11 (printed A-1–A-11), especially Tables A1 and A2. The displays give the total analysis N=2,869, not arm-specific analyzed counts.</div></td><td><div class="evidence-item"><div class="source-chip">article</div><blockquote>“Columns 1–3 in Table 2 show the results for all Chinese counties (unconditional models), where the coefficient estimates represent the causal effect of treatments on government response.”</blockquote><div class="locator">article.pdf, one-based PDF p. 9, printed p. 391, Experimental Results, paragraph beside Figure 4.</div></div><div class="evidence-item"><div class="source-chip">article</div><blockquote>“Observations 2,869 2,869 2,869”</blockquote><div class="locator">article.pdf, one-based PDF p. 10, printed p. 392, Table 2, row ‘Observations’, unconditional columns (1)–(3).</div></div><div class="evidence-item"><div class="source-chip">S001</div><blockquote>“The sample consists of all 2,869 counties, including those do not have online forums.”</blockquote><div class="locator">supplements/S001.pdf, one-based PDF p. 2, printed p. A-2, text above Table A1 (Content of Responses by Treatment Group).</div></div></td></tr><tr id="evidence-allocation-t1"><td><a class="row-anchor" href="#diagram-experiment-1">allocation-t1</a><div><span class="status incomplete">Incomplete</span></div></td><td>allocation</td><td>T1: collective action threat</td><td><div><span class="field-name">number allocated:</span> <span class="status nr">Not reported</span></div><div><span class="field-name">number received allocated intervention:</span> 525</div><div><span class="field-name">units:</span> counties / successfully submitted county-forum posts</div><div class="missing-note"><strong>Missing:</strong> Not reported: the exact number of counties randomized/allocated to this arm. Reviewed article.pdf PDF pp. 1–18 (printed 383–400), especially Table 1 (PDF p. 7, printed 389), Figure 1 (PDF p. 8, printed 390), and Table 2 (PDF p. 10, printed 392), and S001 PDF pp. 1–11 (printed A-1–A-11), especially Tables A1, A2, and A8. The sources report exact successful-post counts and total observations, but no exact randomized arm sizes.</div></td><td><div class="evidence-item"><div class="source-chip">article</div><blockquote>“In total, we submitted 519 posts to the control group, 525 posts to the first treatment group assessing threats of collective action, 531 posts to the second treatment group examining threats of tattling to upper levels of government, and 528 posts to the third treatment group focused on claims of long-standing loyalty to the CCP.”</blockquote><div class="locator">article.pdf, one-based PDF p. 7, printed p. 389, Characteristics of Government Web Forums, paragraph beside Table 1.</div></div></td></tr><tr id="evidence-follow-up-t1"><td><a class="row-anchor" href="#diagram-experiment-1">follow-up-t1</a><div><span class="status complete">Complete</span></div></td><td>follow up</td><td>T1: collective action threat</td><td><div><span class="field-name">number lost to follow up for primary outcome:</span> 0</div><div><span class="field-name">reason:</span> Not applicable; no losses. Nonresponse by the final check was coded as outcome zero.</div><div><span class="field-name">primary outcome window:</span> Government response by 20 business days (28 days / 4 weeks)</div></td><td><div class="evidence-item"><div class="source-chip">article</div><blockquote>“The forums were checked 10 and 20 business days after the date of submission for responses, and the date of the responses is recorded.”</blockquote><div class="locator">article.pdf, one-based PDF p. 4, printed p. 386, Experimental Design (paragraph spanning the two columns).</div></div><div class="evidence-item"><div class="source-chip">S001</div><blockquote>“The sample consists of all 2,869 counties, including those do not have online forums.”</blockquote><div class="locator">supplements/S001.pdf, one-based PDF p. 3, printed p. A-3, text above Table A2 (Speed of Government Responses).</div></div><div class="evidence-item"><div class="source-chip">S001</div><blockquote>“The outcomes are coded as zero if no response is received within the specified time period.”</blockquote><div class="locator">supplements/S001.pdf, one-based PDF p. 3, printed p. A-3, text above Table A2 (Speed of Government Responses).</div></div><div class="evidence-item"><div class="source-chip">S001</div><blockquote>“Observations 2,869 2,869 2,869 2,869”</blockquote><div class="locator">supplements/S001.pdf, one-based PDF p. 3, printed p. A-3, Table A2, row ‘Observations’, columns (1) 1 week, (2) 2 weeks, (3) 3 weeks, and (4) 4 weeks.</div></div></td></tr><tr id="evidence-analysis-t1"><td><a class="row-anchor" href="#diagram-experiment-1">analysis-t1</a><div><span class="status incomplete">Incomplete</span></div></td><td>analysis</td><td>T1: collective action threat</td><td><div><span class="field-name">number analyzed for primary outcome:</span> <span class="status nr">Not reported</span></div><div><span class="field-name">number excluded from analysis:</span> 0</div><div><span class="field-name">reason:</span> Not applicable; the unconditional primary-outcome analysis retained all 2,869 randomized counties.</div><div class="missing-note"><strong>Missing:</strong> Not reported: the exact number of counties analyzed in this arm for the primary outcome. Reviewed article.pdf PDF pp. 1–18 (printed 383–400), especially Table 2 (PDF p. 10, printed 392), and S001 PDF pp. 1–11 (printed A-1–A-11), especially Tables A1 and A2. The displays give the total analysis N=2,869, not arm-specific analyzed counts.</div></td><td><div class="evidence-item"><div class="source-chip">article</div><blockquote>“Columns 1–3 in Table 2 show the results for all Chinese counties (unconditional models), where the coefficient estimates represent the causal effect of treatments on government response.”</blockquote><div class="locator">article.pdf, one-based PDF p. 9, printed p. 391, Experimental Results, paragraph beside Figure 4.</div></div><div class="evidence-item"><div class="source-chip">article</div><blockquote>“Observations 2,869 2,869 2,869”</blockquote><div class="locator">article.pdf, one-based PDF p. 10, printed p. 392, Table 2, row ‘Observations’, unconditional columns (1)–(3).</div></div><div class="evidence-item"><div class="source-chip">S001</div><blockquote>“The sample consists of all 2,869 counties, including those do not have online forums.”</blockquote><div class="locator">supplements/S001.pdf, one-based PDF p. 2, printed p. A-2, text above Table A1 (Content of Responses by Treatment Group).</div></div></td></tr><tr id="evidence-allocation-t2"><td><a class="row-anchor" href="#diagram-experiment-1">allocation-t2</a><div><span class="status incomplete">Incomplete</span></div></td><td>allocation</td><td>T2: tattling threat</td><td><div><span class="field-name">number allocated:</span> <span class="status nr">Not reported</span></div><div><span class="field-name">number received allocated intervention:</span> 531</div><div><span class="field-name">units:</span> counties / successfully submitted county-forum posts</div><div class="missing-note"><strong>Missing:</strong> Not reported: the exact number of counties randomized/allocated to this arm. Reviewed article.pdf PDF pp. 1–18 (printed 383–400), especially Table 1 (PDF p. 7, printed 389), Figure 1 (PDF p. 8, printed 390), and Table 2 (PDF p. 10, printed 392), and S001 PDF pp. 1–11 (printed A-1–A-11), especially Tables A1, A2, and A8. The sources report exact successful-post counts and total observations, but no exact randomized arm sizes.</div></td><td><div class="evidence-item"><div class="source-chip">article</div><blockquote>“In total, we submitted 519 posts to the control group, 525 posts to the first treatment group assessing threats of collective action, 531 posts to the second treatment group examining threats of tattling to upper levels of government, and 528 posts to the third treatment group focused on claims of long-standing loyalty to the CCP.”</blockquote><div class="locator">article.pdf, one-based PDF p. 7, printed p. 389, Characteristics of Government Web Forums, paragraph beside Table 1.</div></div></td></tr><tr id="evidence-follow-up-t2"><td><a class="row-anchor" href="#diagram-experiment-1">follow-up-t2</a><div><span class="status complete">Complete</span></div></td><td>follow up</td><td>T2: tattling threat</td><td><div><span class="field-name">number lost to follow up for primary outcome:</span> 0</div><div><span class="field-name">reason:</span> Not applicable; no losses. Nonresponse by the final check was coded as outcome zero.</div><div><span class="field-name">primary outcome window:</span> Government response by 20 business days (28 days / 4 weeks)</div></td><td><div class="evidence-item"><div class="source-chip">article</div><blockquote>“The forums were checked 10 and 20 business days after the date of submission for responses, and the date of the responses is recorded.”</blockquote><div class="locator">article.pdf, one-based PDF p. 4, printed p. 386, Experimental Design (paragraph spanning the two columns).</div></div><div class="evidence-item"><div class="source-chip">S001</div><blockquote>“The sample consists of all 2,869 counties, including those do not have online forums.”</blockquote><div class="locator">supplements/S001.pdf, one-based PDF p. 3, printed p. A-3, text above Table A2 (Speed of Government Responses).</div></div><div class="evidence-item"><div class="source-chip">S001</div><blockquote>“The outcomes are coded as zero if no response is received within the specified time period.”</blockquote><div class="locator">supplements/S001.pdf, one-based PDF p. 3, printed p. A-3, text above Table A2 (Speed of Government Responses).</div></div><div class="evidence-item"><div class="source-chip">S001</div><blockquote>“Observations 2,869 2,869 2,869 2,869”</blockquote><div class="locator">supplements/S001.pdf, one-based PDF p. 3, printed p. A-3, Table A2, row ‘Observations’, columns (1) 1 week, (2) 2 weeks, (3) 3 weeks, and (4) 4 weeks.</div></div></td></tr><tr id="evidence-analysis-t2"><td><a class="row-anchor" href="#diagram-experiment-1">analysis-t2</a><div><span class="status incomplete">Incomplete</span></div></td><td>analysis</td><td>T2: tattling threat</td><td><div><span class="field-name">number analyzed for primary outcome:</span> <span class="status nr">Not reported</span></div><div><span class="field-name">number excluded from analysis:</span> 0</div><div><span class="field-name">reason:</span> Not applicable; the unconditional primary-outcome analysis retained all 2,869 randomized counties.</div><div class="missing-note"><strong>Missing:</strong> Not reported: the exact number of counties analyzed in this arm for the primary outcome. Reviewed article.pdf PDF pp. 1–18 (printed 383–400), especially Table 2 (PDF p. 10, printed 392), and S001 PDF pp. 1–11 (printed A-1–A-11), especially Tables A1 and A2. The displays give the total analysis N=2,869, not arm-specific analyzed counts.</div></td><td><div class="evidence-item"><div class="source-chip">article</div><blockquote>“Columns 1–3 in Table 2 show the results for all Chinese counties (unconditional models), where the coefficient estimates represent the causal effect of treatments on government response.”</blockquote><div class="locator">article.pdf, one-based PDF p. 9, printed p. 391, Experimental Results, paragraph beside Figure 4.</div></div><div class="evidence-item"><div class="source-chip">article</div><blockquote>“Observations 2,869 2,869 2,869”</blockquote><div class="locator">article.pdf, one-based PDF p. 10, printed p. 392, Table 2, row ‘Observations’, unconditional columns (1)–(3).</div></div><div class="evidence-item"><div class="source-chip">S001</div><blockquote>“The sample consists of all 2,869 counties, including those do not have online forums.”</blockquote><div class="locator">supplements/S001.pdf, one-based PDF p. 2, printed p. A-2, text above Table A1 (Content of Responses by Treatment Group).</div></div></td></tr><tr id="evidence-allocation-t3"><td><a class="row-anchor" href="#diagram-experiment-1">allocation-t3</a><div><span class="status incomplete">Incomplete</span></div></td><td>allocation</td><td>T3: claims of loyalty</td><td><div><span class="field-name">number allocated:</span> <span class="status nr">Not reported</span></div><div><span class="field-name">number received allocated intervention:</span> 528</div><div><span class="field-name">units:</span> counties / successfully submitted county-forum posts</div><div class="missing-note"><strong>Missing:</strong> Not reported: the exact number of counties randomized/allocated to this arm. Reviewed article.pdf PDF pp. 1–18 (printed 383–400), especially Table 1 (PDF p. 7, printed 389), Figure 1 (PDF p. 8, printed 390), and Table 2 (PDF p. 10, printed 392), and S001 PDF pp. 1–11 (printed A-1–A-11), especially Tables A1, A2, and A8. The sources report exact successful-post counts and total observations, but no exact randomized arm sizes.</div></td><td><div class="evidence-item"><div class="source-chip">article</div><blockquote>“In total, we submitted 519 posts to the control group, 525 posts to the first treatment group assessing threats of collective action, 531 posts to the second treatment group examining threats of tattling to upper levels of government, and 528 posts to the third treatment group focused on claims of long-standing loyalty to the CCP.”</blockquote><div class="locator">article.pdf, one-based PDF p. 7, printed p. 389, Characteristics of Government Web Forums, paragraph beside Table 1.</div></div></td></tr><tr id="evidence-follow-up-t3"><td><a class="row-anchor" href="#diagram-experiment-1">follow-up-t3</a><div><span class="status complete">Complete</span></div></td><td>follow up</td><td>T3: claims of loyalty</td><td><div><span class="field-name">number lost to follow up for primary outcome:</span> 0</div><div><span class="field-name">reason:</span> Not applicable; no losses. Nonresponse by the final check was coded as outcome zero.</div><div><span class="field-name">primary outcome window:</span> Government response by 20 business days (28 days / 4 weeks)</div></td><td><div class="evidence-item"><div class="source-chip">article</div><blockquote>“The forums were checked 10 and 20 business days after the date of submission for responses, and the date of the responses is recorded.”</blockquote><div class="locator">article.pdf, one-based PDF p. 4, printed p. 386, Experimental Design (paragraph spanning the two columns).</div></div><div class="evidence-item"><div class="source-chip">S001</div><blockquote>“The sample consists of all 2,869 counties, including those do not have online forums.”</blockquote><div class="locator">supplements/S001.pdf, one-based PDF p. 3, printed p. A-3, text above Table A2 (Speed of Government Responses).</div></div><div class="evidence-item"><div class="source-chip">S001</div><blockquote>“The outcomes are coded as zero if no response is received within the specified time period.”</blockquote><div class="locator">supplements/S001.pdf, one-based PDF p. 3, printed p. A-3, text above Table A2 (Speed of Government Responses).</div></div><div class="evidence-item"><div class="source-chip">S001</div><blockquote>“Observations 2,869 2,869 2,869 2,869”</blockquote><div class="locator">supplements/S001.pdf, one-based PDF p. 3, printed p. A-3, Table A2, row ‘Observations’, columns (1) 1 week, (2) 2 weeks, (3) 3 weeks, and (4) 4 weeks.</div></div></td></tr><tr id="evidence-analysis-t3"><td><a class="row-anchor" href="#diagram-experiment-1">analysis-t3</a><div><span class="status incomplete">Incomplete</span></div></td><td>analysis</td><td>T3: claims of loyalty</td><td><div><span class="field-name">number analyzed for primary outcome:</span> <span class="status nr">Not reported</span></div><div><span class="field-name">number excluded from analysis:</span> 0</div><div><span class="field-name">reason:</span> Not applicable; the unconditional primary-outcome analysis retained all 2,869 randomized counties.</div><div class="missing-note"><strong>Missing:</strong> Not reported: the exact number of counties analyzed in this arm for the primary outcome. Reviewed article.pdf PDF pp. 1–18 (printed 383–400), especially Table 2 (PDF p. 10, printed 392), and S001 PDF pp. 1–11 (printed A-1–A-11), especially Tables A1 and A2. The displays give the total analysis N=2,869, not arm-specific analyzed counts.</div></td><td><div class="evidence-item"><div class="source-chip">article</div><blockquote>“Columns 1–3 in Table 2 show the results for all Chinese counties (unconditional models), where the coefficient estimates represent the causal effect of treatments on government response.”</blockquote><div class="locator">article.pdf, one-based PDF p. 9, printed p. 391, Experimental Results, paragraph beside Figure 4.</div></div><div class="evidence-item"><div class="source-chip">article</div><blockquote>“Observations 2,869 2,869 2,869”</blockquote><div class="locator">article.pdf, one-based PDF p. 10, printed p. 392, Table 2, row ‘Observations’, unconditional columns (1)–(3).</div></div><div class="evidence-item"><div class="source-chip">S001</div><blockquote>“The sample consists of all 2,869 counties, including those do not have online forums.”</blockquote><div class="locator">supplements/S001.pdf, one-based PDF p. 2, printed p. A-2, text above Table A1 (Content of Responses by Treatment Group).</div></div></td></tr></tbody>
+    </table>
+  </div>
+</section>
+</main>
+<footer>Independent AI-generated review of AJPS094. Human verification is required. No excluded or external source was used.</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "AJPS094",
+  "paper_title": "Sources of Authoritarian Responsiveness: A Field Experiment in China",
+  "source_scope": "This independent review used only the published main article (article.pdf) and the supplied supporting information (supplements/S001.pdf), including their prose, tables, figures, notes, and footnotes. Preregistrations, registries, replication files, code, external references, the web, prior reviews, and prior conversations were not consulted.",
+  "reviewed_sources": [
+    {
+      "source_id": "article",
+      "path": "article.pdf",
+      "role": "main_article",
+      "reviewed_ranges": "One-based PDF pp. 1–18 in full (printed pp. 383–400), including all prose, Tables 1–4, Figures 1–6, notes, and footnotes."
+    },
+    {
+      "source_id": "S001",
+      "path": "supplements/S001.pdf",
+      "role": "supplement",
+      "reviewed_ranges": "One-based PDF pp. 1–11 in full (printed pp. A-1–A-11), including Tables A1–A8, surrounding prose, and notes."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "experiment-1",
+      "name": "Online field experiment on county-government responsiveness",
+      "mermaid": "flowchart TB\n  eligibility[\"Eligibility<br/>County-level governments in China<br/>rural counties and municipality districts\"]\n  randomized[\"Randomized<br/>2,869 counties\"]\n  eligibility --> randomized\n  alloc_control[\"Control<br/>Allocation<br/>Allocated: Not reported<br/>Received: 519 county-forum posts\"]\n  follow_control[\"Follow-up<br/>Lost: 0 counties<br/>Nonresponse coded 0\"]\n  analysis_control[\"Analysis<br/>Analyzed: Not reported by arm<br/>Excluded: 0 counties\"]\n  randomized --> alloc_control\n  alloc_control --> follow_control --> analysis_control\n  alloc_t1[\"T1: collective action threat<br/>Allocation<br/>Allocated: Not reported<br/>Received: 525 county-forum posts\"]\n  follow_t1[\"Follow-up<br/>Lost: 0 counties<br/>Nonresponse coded 0\"]\n  analysis_t1[\"Analysis<br/>Analyzed: Not reported by arm<br/>Excluded: 0 counties\"]\n  randomized --> alloc_t1\n  alloc_t1 --> follow_t1 --> analysis_t1\n  alloc_t2[\"T2: tattling threat<br/>Allocation<br/>Allocated: Not reported<br/>Received: 531 county-forum posts\"]\n  follow_t2[\"Follow-up<br/>Lost: 0 counties<br/>Nonresponse coded 0\"]\n  analysis_t2[\"Analysis<br/>Analyzed: Not reported by arm<br/>Excluded: 0 counties\"]\n  randomized --> alloc_t2\n  alloc_t2 --> follow_t2 --> analysis_t2\n  alloc_t3[\"T3: claims of loyalty<br/>Allocation<br/>Allocated: Not reported<br/>Received: 528 county-forum posts\"]\n  follow_t3[\"Follow-up<br/>Lost: 0 counties<br/>Nonresponse coded 0\"]\n  analysis_t3[\"Analysis<br/>Analyzed: Not reported by arm<br/>Excluded: 0 counties\"]\n  randomized --> alloc_t3\n  alloc_t3 --> follow_t3 --> analysis_t3\n  click eligibility href \"#evidence-eligibility\" \"View evidence\"\n  click randomized href \"#evidence-randomized\" \"View evidence\"\n  click alloc_control href \"#evidence-allocation-control\" \"View evidence\"\n  click follow_control href \"#evidence-follow-up-control\" \"View evidence\"\n  click analysis_control href \"#evidence-analysis-control\" \"View evidence\"\n  click alloc_t1 href \"#evidence-allocation-t1\" \"View evidence\"\n  click follow_t1 href \"#evidence-follow-up-t1\" \"View evidence\"\n  click analysis_t1 href \"#evidence-analysis-t1\" \"View evidence\"\n  click alloc_t2 href \"#evidence-allocation-t2\" \"View evidence\"\n  click follow_t2 href \"#evidence-follow-up-t2\" \"View evidence\"\n  click analysis_t2 href \"#evidence-analysis-t2\" \"View evidence\"\n  click alloc_t3 href \"#evidence-allocation-t3\" \"View evidence\"\n  click follow_t3 href \"#evidence-follow-up-t3\" \"View evidence\"\n  click analysis_t3 href \"#evidence-analysis-t3\" \"View evidence\"\n  classDef complete fill:#e8f5ee,stroke:#177245,stroke-width:2px,color:#102a1d\n  classDef incomplete fill:#fff4dc,stroke:#a86500,stroke-width:2px,color:#3b2806\n  class eligibility,randomized complete\n  class alloc_control,analysis_control,alloc_t1,analysis_t1,alloc_t2,analysis_t2,alloc_t3,analysis_t3 incomplete\n  class follow_control,follow_t1,follow_t2,follow_t3 complete",
+      "arms": [
+        "Control",
+        "T1: collective action threat",
+        "T2: tattling threat",
+        "T3: claims of loyalty"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "County-level governments in China: rural counties and districts in municipalities, including districts in provincial-level municipalities.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "We test these hypotheses by posting requests on county government web forums in China and tracking the responses we receive from government officials.",
+              "locator": "article.pdf, one-based PDF p. 3, printed p. 385, Experimental Design."
+            },
+            {
+              "source_id": "article",
+              "quote": "We focus on counties, including counties in rural areas and districts in municipalities, including districts in provincial-level municipalities, such as Beijing, Shanghai, Tianjin, and Chongqing.",
+              "locator": "article.pdf, one-based PDF p. 3, printed p. 385, footnote 4."
+            }
+          ]
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 2869,
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Randomization was conducted within prefectures to account for vast regional differences in economic development and government efficiency.",
+              "locator": "article.pdf, one-based PDF p. 6, printed p. 388, Randomization and Balance."
+            },
+            {
+              "source_id": "article",
+              "quote": "As mentioned above, among 2,869 Chinese counties, online forums were identified for 2,227 (77%), and posts were successfully made to 2,103 forums.",
+              "locator": "article.pdf, one-based PDF p. 7, printed p. 389, Characteristics of Government Web Forums."
+            },
+            {
+              "source_id": "article",
+              "quote": "As can be seen from Table 1, randomization is successful and our treatment is balanced across all of the above dimensions.",
+              "locator": "article.pdf, one-based PDF p. 7, printed p. 389, prose immediately below Table 1."
+            },
+            {
+              "source_id": "article",
+              "quote": "Observations 2,869 2,869 2,869",
+              "locator": "article.pdf, one-based PDF p. 10, printed p. 392, Table 2, row ‘Observations’, unconditional columns (1)–(3)."
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-control",
+          "type": "allocation",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Not reported: the exact number of counties randomized/allocated to this arm. Reviewed article.pdf PDF pp. 1–18 (printed 383–400), especially Table 1 (PDF p. 7, printed 389), Figure 1 (PDF p. 8, printed 390), and Table 2 (PDF p. 10, printed 392), and S001 PDF pp. 1–11 (printed A-1–A-11), especially Tables A1, A2, and A8. The sources report exact successful-post counts and total observations, but no exact randomized arm sizes."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 519,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "units",
+              "value": "counties / successfully submitted county-forum posts",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "In total, we submitted 519 posts to the control group, 525 posts to the first treatment group assessing threats of collective action, 531 posts to the second treatment group examining threats of tattling to upper levels of government, and 528 posts to the third treatment group focused on claims of long-standing loyalty to the CCP.",
+              "locator": "article.pdf, one-based PDF p. 7, printed p. 389, Characteristics of Government Web Forums, paragraph beside Table 1."
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-control",
+          "type": "follow_up",
+          "arm": "Control",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "reason",
+              "value": "Not applicable; no losses. Nonresponse by the final check was coded as outcome zero.",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "primary_outcome_window",
+              "value": "Government response by 20 business days (28 days / 4 weeks)",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "The forums were checked 10 and 20 business days after the date of submission for responses, and the date of the responses is recorded.",
+              "locator": "article.pdf, one-based PDF p. 4, printed p. 386, Experimental Design (paragraph spanning the two columns)."
+            },
+            {
+              "source_id": "S001",
+              "quote": "The sample consists of all 2,869 counties, including those do not have online forums.",
+              "locator": "supplements/S001.pdf, one-based PDF p. 3, printed p. A-3, text above Table A2 (Speed of Government Responses)."
+            },
+            {
+              "source_id": "S001",
+              "quote": "The outcomes are coded as zero if no response is received within the specified time period.",
+              "locator": "supplements/S001.pdf, one-based PDF p. 3, printed p. A-3, text above Table A2 (Speed of Government Responses)."
+            },
+            {
+              "source_id": "S001",
+              "quote": "Observations 2,869 2,869 2,869 2,869",
+              "locator": "supplements/S001.pdf, one-based PDF p. 3, printed p. A-3, Table A2, row ‘Observations’, columns (1) 1 week, (2) 2 weeks, (3) 3 weeks, and (4) 4 weeks."
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-control",
+          "type": "analysis",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Not reported: the exact number of counties analyzed in this arm for the primary outcome. Reviewed article.pdf PDF pp. 1–18 (printed 383–400), especially Table 2 (PDF p. 10, printed 392), and S001 PDF pp. 1–11 (printed A-1–A-11), especially Tables A1 and A2. The displays give the total analysis N=2,869, not arm-specific analyzed counts."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "reason",
+              "value": "Not applicable; the unconditional primary-outcome analysis retained all 2,869 randomized counties.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Columns 1–3 in Table 2 show the results for all Chinese counties (unconditional models), where the coefficient estimates represent the causal effect of treatments on government response.",
+              "locator": "article.pdf, one-based PDF p. 9, printed p. 391, Experimental Results, paragraph beside Figure 4."
+            },
+            {
+              "source_id": "article",
+              "quote": "Observations 2,869 2,869 2,869",
+              "locator": "article.pdf, one-based PDF p. 10, printed p. 392, Table 2, row ‘Observations’, unconditional columns (1)–(3)."
+            },
+            {
+              "source_id": "S001",
+              "quote": "The sample consists of all 2,869 counties, including those do not have online forums.",
+              "locator": "supplements/S001.pdf, one-based PDF p. 2, printed p. A-2, text above Table A1 (Content of Responses by Treatment Group)."
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-t1",
+          "type": "allocation",
+          "arm": "T1: collective action threat",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Not reported: the exact number of counties randomized/allocated to this arm. Reviewed article.pdf PDF pp. 1–18 (printed 383–400), especially Table 1 (PDF p. 7, printed 389), Figure 1 (PDF p. 8, printed 390), and Table 2 (PDF p. 10, printed 392), and S001 PDF pp. 1–11 (printed A-1–A-11), especially Tables A1, A2, and A8. The sources report exact successful-post counts and total observations, but no exact randomized arm sizes."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 525,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "units",
+              "value": "counties / successfully submitted county-forum posts",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "In total, we submitted 519 posts to the control group, 525 posts to the first treatment group assessing threats of collective action, 531 posts to the second treatment group examining threats of tattling to upper levels of government, and 528 posts to the third treatment group focused on claims of long-standing loyalty to the CCP.",
+              "locator": "article.pdf, one-based PDF p. 7, printed p. 389, Characteristics of Government Web Forums, paragraph beside Table 1."
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-t1",
+          "type": "follow_up",
+          "arm": "T1: collective action threat",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "reason",
+              "value": "Not applicable; no losses. Nonresponse by the final check was coded as outcome zero.",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "primary_outcome_window",
+              "value": "Government response by 20 business days (28 days / 4 weeks)",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "The forums were checked 10 and 20 business days after the date of submission for responses, and the date of the responses is recorded.",
+              "locator": "article.pdf, one-based PDF p. 4, printed p. 386, Experimental Design (paragraph spanning the two columns)."
+            },
+            {
+              "source_id": "S001",
+              "quote": "The sample consists of all 2,869 counties, including those do not have online forums.",
+              "locator": "supplements/S001.pdf, one-based PDF p. 3, printed p. A-3, text above Table A2 (Speed of Government Responses)."
+            },
+            {
+              "source_id": "S001",
+              "quote": "The outcomes are coded as zero if no response is received within the specified time period.",
+              "locator": "supplements/S001.pdf, one-based PDF p. 3, printed p. A-3, text above Table A2 (Speed of Government Responses)."
+            },
+            {
+              "source_id": "S001",
+              "quote": "Observations 2,869 2,869 2,869 2,869",
+              "locator": "supplements/S001.pdf, one-based PDF p. 3, printed p. A-3, Table A2, row ‘Observations’, columns (1) 1 week, (2) 2 weeks, (3) 3 weeks, and (4) 4 weeks."
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-t1",
+          "type": "analysis",
+          "arm": "T1: collective action threat",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Not reported: the exact number of counties analyzed in this arm for the primary outcome. Reviewed article.pdf PDF pp. 1–18 (printed 383–400), especially Table 2 (PDF p. 10, printed 392), and S001 PDF pp. 1–11 (printed A-1–A-11), especially Tables A1 and A2. The displays give the total analysis N=2,869, not arm-specific analyzed counts."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "reason",
+              "value": "Not applicable; the unconditional primary-outcome analysis retained all 2,869 randomized counties.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Columns 1–3 in Table 2 show the results for all Chinese counties (unconditional models), where the coefficient estimates represent the causal effect of treatments on government response.",
+              "locator": "article.pdf, one-based PDF p. 9, printed p. 391, Experimental Results, paragraph beside Figure 4."
+            },
+            {
+              "source_id": "article",
+              "quote": "Observations 2,869 2,869 2,869",
+              "locator": "article.pdf, one-based PDF p. 10, printed p. 392, Table 2, row ‘Observations’, unconditional columns (1)–(3)."
+            },
+            {
+              "source_id": "S001",
+              "quote": "The sample consists of all 2,869 counties, including those do not have online forums.",
+              "locator": "supplements/S001.pdf, one-based PDF p. 2, printed p. A-2, text above Table A1 (Content of Responses by Treatment Group)."
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-t2",
+          "type": "allocation",
+          "arm": "T2: tattling threat",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Not reported: the exact number of counties randomized/allocated to this arm. Reviewed article.pdf PDF pp. 1–18 (printed 383–400), especially Table 1 (PDF p. 7, printed 389), Figure 1 (PDF p. 8, printed 390), and Table 2 (PDF p. 10, printed 392), and S001 PDF pp. 1–11 (printed A-1–A-11), especially Tables A1, A2, and A8. The sources report exact successful-post counts and total observations, but no exact randomized arm sizes."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 531,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "units",
+              "value": "counties / successfully submitted county-forum posts",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "In total, we submitted 519 posts to the control group, 525 posts to the first treatment group assessing threats of collective action, 531 posts to the second treatment group examining threats of tattling to upper levels of government, and 528 posts to the third treatment group focused on claims of long-standing loyalty to the CCP.",
+              "locator": "article.pdf, one-based PDF p. 7, printed p. 389, Characteristics of Government Web Forums, paragraph beside Table 1."
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-t2",
+          "type": "follow_up",
+          "arm": "T2: tattling threat",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "reason",
+              "value": "Not applicable; no losses. Nonresponse by the final check was coded as outcome zero.",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "primary_outcome_window",
+              "value": "Government response by 20 business days (28 days / 4 weeks)",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "The forums were checked 10 and 20 business days after the date of submission for responses, and the date of the responses is recorded.",
+              "locator": "article.pdf, one-based PDF p. 4, printed p. 386, Experimental Design (paragraph spanning the two columns)."
+            },
+            {
+              "source_id": "S001",
+              "quote": "The sample consists of all 2,869 counties, including those do not have online forums.",
+              "locator": "supplements/S001.pdf, one-based PDF p. 3, printed p. A-3, text above Table A2 (Speed of Government Responses)."
+            },
+            {
+              "source_id": "S001",
+              "quote": "The outcomes are coded as zero if no response is received within the specified time period.",
+              "locator": "supplements/S001.pdf, one-based PDF p. 3, printed p. A-3, text above Table A2 (Speed of Government Responses)."
+            },
+            {
+              "source_id": "S001",
+              "quote": "Observations 2,869 2,869 2,869 2,869",
+              "locator": "supplements/S001.pdf, one-based PDF p. 3, printed p. A-3, Table A2, row ‘Observations’, columns (1) 1 week, (2) 2 weeks, (3) 3 weeks, and (4) 4 weeks."
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-t2",
+          "type": "analysis",
+          "arm": "T2: tattling threat",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Not reported: the exact number of counties analyzed in this arm for the primary outcome. Reviewed article.pdf PDF pp. 1–18 (printed 383–400), especially Table 2 (PDF p. 10, printed 392), and S001 PDF pp. 1–11 (printed A-1–A-11), especially Tables A1 and A2. The displays give the total analysis N=2,869, not arm-specific analyzed counts."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "reason",
+              "value": "Not applicable; the unconditional primary-outcome analysis retained all 2,869 randomized counties.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Columns 1–3 in Table 2 show the results for all Chinese counties (unconditional models), where the coefficient estimates represent the causal effect of treatments on government response.",
+              "locator": "article.pdf, one-based PDF p. 9, printed p. 391, Experimental Results, paragraph beside Figure 4."
+            },
+            {
+              "source_id": "article",
+              "quote": "Observations 2,869 2,869 2,869",
+              "locator": "article.pdf, one-based PDF p. 10, printed p. 392, Table 2, row ‘Observations’, unconditional columns (1)–(3)."
+            },
+            {
+              "source_id": "S001",
+              "quote": "The sample consists of all 2,869 counties, including those do not have online forums.",
+              "locator": "supplements/S001.pdf, one-based PDF p. 2, printed p. A-2, text above Table A1 (Content of Responses by Treatment Group)."
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-t3",
+          "type": "allocation",
+          "arm": "T3: claims of loyalty",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Not reported: the exact number of counties randomized/allocated to this arm. Reviewed article.pdf PDF pp. 1–18 (printed 383–400), especially Table 1 (PDF p. 7, printed 389), Figure 1 (PDF p. 8, printed 390), and Table 2 (PDF p. 10, printed 392), and S001 PDF pp. 1–11 (printed A-1–A-11), especially Tables A1, A2, and A8. The sources report exact successful-post counts and total observations, but no exact randomized arm sizes."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 528,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "units",
+              "value": "counties / successfully submitted county-forum posts",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "In total, we submitted 519 posts to the control group, 525 posts to the first treatment group assessing threats of collective action, 531 posts to the second treatment group examining threats of tattling to upper levels of government, and 528 posts to the third treatment group focused on claims of long-standing loyalty to the CCP.",
+              "locator": "article.pdf, one-based PDF p. 7, printed p. 389, Characteristics of Government Web Forums, paragraph beside Table 1."
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-t3",
+          "type": "follow_up",
+          "arm": "T3: claims of loyalty",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "reason",
+              "value": "Not applicable; no losses. Nonresponse by the final check was coded as outcome zero.",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "primary_outcome_window",
+              "value": "Government response by 20 business days (28 days / 4 weeks)",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "The forums were checked 10 and 20 business days after the date of submission for responses, and the date of the responses is recorded.",
+              "locator": "article.pdf, one-based PDF p. 4, printed p. 386, Experimental Design (paragraph spanning the two columns)."
+            },
+            {
+              "source_id": "S001",
+              "quote": "The sample consists of all 2,869 counties, including those do not have online forums.",
+              "locator": "supplements/S001.pdf, one-based PDF p. 3, printed p. A-3, text above Table A2 (Speed of Government Responses)."
+            },
+            {
+              "source_id": "S001",
+              "quote": "The outcomes are coded as zero if no response is received within the specified time period.",
+              "locator": "supplements/S001.pdf, one-based PDF p. 3, printed p. A-3, text above Table A2 (Speed of Government Responses)."
+            },
+            {
+              "source_id": "S001",
+              "quote": "Observations 2,869 2,869 2,869 2,869",
+              "locator": "supplements/S001.pdf, one-based PDF p. 3, printed p. A-3, Table A2, row ‘Observations’, columns (1) 1 week, (2) 2 weeks, (3) 3 weeks, and (4) 4 weeks."
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-t3",
+          "type": "analysis",
+          "arm": "T3: claims of loyalty",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Not reported: the exact number of counties analyzed in this arm for the primary outcome. Reviewed article.pdf PDF pp. 1–18 (printed 383–400), especially Table 2 (PDF p. 10, printed 392), and S001 PDF pp. 1–11 (printed A-1–A-11), especially Tables A1 and A2. The displays give the total analysis N=2,869, not arm-specific analyzed counts."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "reason",
+              "value": "Not applicable; the unconditional primary-outcome analysis retained all 2,869 randomized counties.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Columns 1–3 in Table 2 show the results for all Chinese counties (unconditional models), where the coefficient estimates represent the causal effect of treatments on government response.",
+              "locator": "article.pdf, one-based PDF p. 9, printed p. 391, Experimental Results, paragraph beside Figure 4."
+            },
+            {
+              "source_id": "article",
+              "quote": "Observations 2,869 2,869 2,869",
+              "locator": "article.pdf, one-based PDF p. 10, printed p. 392, Table 2, row ‘Observations’, unconditional columns (1)–(3)."
+            },
+            {
+              "source_id": "S001",
+              "quote": "The sample consists of all 2,869 counties, including those do not have online forums.",
+              "locator": "supplements/S001.pdf, one-based PDF p. 2, printed p. A-2, text above Table A1 (Content of Responses by Treatment Group)."
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 6,
+        "denominator": 14,
+        "percentage": 42.9,
+        "missing_fields": [
+          "Number allocated to Control",
+          "Number analyzed for the primary outcome in Control",
+          "Number allocated to T1: collective action threat",
+          "Number analyzed for the primary outcome in T1: collective action threat",
+          "Number allocated to T2: tattling threat",
+          "Number analyzed for the primary outcome in T2: tattling threat",
+          "Number allocated to T3: claims of loyalty",
+          "Number analyzed for the primary outcome in T3: claims of loyalty"
+        ]
+      }
+    }
+  ]
+}</script>
+</body>
+</html>

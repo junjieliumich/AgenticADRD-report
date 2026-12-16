@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P083 participant-flow review</title>
+<style>
+:root{--ink:#193039;--muted:#5d6d73;--paper:#f5f1e8;--card:#fffdfa;--green:#297a6c;--green2:#dfeeea;--amber:#b66a18;--amber-bg:#fff7e8;--line:#d8d5cb;--nav:#142d34}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:#17685b} .wrap{width:min(1180px,calc(100% - 32px));margin:auto} header{background:linear-gradient(135deg,#102b31,#214b50);color:white;padding:64px 0 48px;border-bottom:8px solid #d6a14e}
+.kicker,.eyebrow{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800} h1{font:700 clamp(2rem,5vw,4.4rem)/1.02 ui-serif,Georgia,serif;max-width:1050px;margin:.35rem 0 1rem} h2{font:700 clamp(1.55rem,3vw,2.4rem)/1.14 ui-serif,Georgia,serif;margin:0 0 .7rem} h3{font:700 1.18rem/1.25 ui-serif,Georgia,serif;margin:.2rem 0 .6rem} .subtitle{font-size:1.15rem;color:#d7e7e6;max-width:850px}
+.notice{margin-top:28px;background:#fff3cd;color:#563b05;border:2px solid #edbe55;border-radius:14px;padding:15px 18px;font-weight:800;display:flex;gap:12px;align-items:center} .notice b{font-size:1.3rem}
+nav{position:sticky;top:0;z-index:5;background:var(--nav);color:white;box-shadow:0 2px 10px #0003} nav .wrap{display:flex;gap:8px;align-items:center;overflow:auto;padding:10px 0} nav a{color:white;text-decoration:none;padding:8px 11px;border-radius:8px;white-space:nowrap;font-weight:650} nav a:hover{background:#ffffff18} .download{margin-left:auto!important;background:#d6a14e;color:#142d34!important}
+main{padding:42px 0 80px} .scope,.experiment,.sources{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,4vw,42px);box-shadow:0 14px 35px #233b4010;margin-bottom:28px} .scope-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:32px} .fact{border-left:4px solid var(--green);padding-left:16px} .fact strong{display:block;font-size:1.5rem} .experiment-head{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:28px} .experiment-label{display:inline-block;background:var(--green2);color:#155a4f;padding:5px 10px;border-radius:999px;font-weight:800;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
+.diagram-shell{background:white;border:1px solid var(--line);border-radius:18px;overflow:hidden} .diagram-toolbar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#edf4f2;border-bottom:1px solid var(--line)} .diagram-toolbar span{font-weight:800} .flow-svg{display:block;width:100%;height:auto;min-height:400px} .node-title{font:700 25px ui-serif,Georgia,serif;fill:#193039} .node-count{font:800 22px ui-sans-serif,system-ui;fill:#155a4f} .node-text{font:500 18px ui-sans-serif,system-ui;fill:#31464d} .node-link{font:700 14px ui-sans-serif,system-ui;fill:#17685b} .callout-title{font:800 17px ui-sans-serif,system-ui;fill:#75410c} .callout-text{font:500 14px ui-sans-serif,system-ui;fill:#75410c} .flow-node:hover rect{fill:#eef8f5} details{border-top:1px solid var(--line);padding:12px 16px} summary{cursor:pointer;font-weight:750} pre{overflow:auto;background:#122b32;color:#e6f3f0;padding:16px;border-radius:10px;font-size:.82rem}
+.finding{margin:24px 0;background:var(--amber-bg);border-left:6px solid var(--amber);padding:20px;border-radius:0 14px 14px 0} .finding strong{display:block;color:#75410c;font-size:1.1rem} .score-null{font:800 clamp(1.3rem,3vw,2rem) ui-serif,Georgia,serif;color:#75410c}
+.evidence{margin-top:36px} .evidence-row{display:grid;grid-template-columns:310px 1fr;border-top:1px solid var(--line);padding:28px 0;gap:30px;scroll-margin-top:70px} .block-summary{position:relative} .complete-badge{display:inline-block;background:#dff2e8;color:#17634f;border-radius:999px;padding:5px 9px;font-size:.78rem;font-weight:800;margin-bottom:12px} .field{padding:10px 0;border-top:1px dashed #d6d2c8} .field code{font-size:.78rem;color:#374f56} .field small{color:var(--muted);display:block} .field p{font-size:.85rem;color:var(--muted);margin:.3rem 0 0} .status{font-weight:800} .status.not-reported,.status.unclear{color:#9a5412} .back-link{display:block;margin-top:12px;font-size:.86rem}
+.evidence-item{background:#faf8f2;border:1px solid #e2ded3;border-radius:14px;padding:17px;margin-bottom:12px} .source-tag{display:inline-block;background:#24484e;color:white;padding:3px 8px;border-radius:6px;text-transform:uppercase;letter-spacing:.08em;font-size:.7rem;font-weight:850} blockquote{margin:10px 0;font:500 1rem/1.5 ui-serif,Georgia,serif;color:#233c43} .locator{font-size:.83rem;color:var(--muted)} .conflict{background:#fffaf0;border:1px solid #ead0a5;border-radius:16px;padding:20px;margin-top:24px} ul{padding-left:1.25rem} li+li{margin-top:.55rem}
+.source-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px} .source-grid article{border:1px solid var(--line);border-radius:14px;padding:18px;background:#faf8f2} footer{background:#142d34;color:#cddbd9;padding:34px 0} footer strong{color:white}
+@media(max-width:760px){.scope-grid,.evidence-row,.source-grid{grid-template-columns:1fr} nav .download{margin-left:0!important} .flow-svg{min-width:760px} .diagram-shell{overflow:auto} header{padding-top:42px}}
+@media print{body{background:white;font-size:10pt} header{background:white;color:#111;border-bottom:3px solid #111;padding:20px 0} header .subtitle{color:#333} nav,.download,.back-link{display:none!important} .wrap{width:100%} main{padding:15px 0} .scope,.experiment,.sources{box-shadow:none;border:1px solid #aaa;padding:18px;break-inside:auto} .evidence-row,.evidence-item,.diagram-shell{break-inside:avoid} .flow-svg{min-height:0} details{display:block} details>summary{display:none} details>pre{display:block;white-space:pre-wrap;color:#111;background:white;border:1px solid #aaa}}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<header><div class="wrap"><div class="kicker">Independent experimental-reporting review · P083</div><h1>Bureaucratic Representation and Gender Mainstreaming in International Organizations: Evidence from the World Bank</h1><p class="subtitle">Participant-flow reconstruction from the published article and supplied supplement</p><div class="notice"><b>⚠</b><span>AI-generated review — awaits human verification before use or citation.</span></div></div></header>
+<nav aria-label="Report navigation"><div class="wrap"><a href="#scope">Scope</a><a href="#exp1">Experiment 1</a><a href="#evidence">Evidence</a><a href="#sources">Sources</a><a class="download" id="download-json" download="report.json" href="#">Download JSON</a></div></nav>
+<main class="wrap">
+<section class="scope" id="scope"><div class="scope-grid"><div><div class="eyebrow">Source scope</div><h2>Published materials only</h2><p>Independent participant-flow review restricted to the supplied published main article (article.pdf) and supplied supplement (supplements/S001.pdf). No preregistration, registry, replication file, code, external reference, prior review, prior conversation, or web source was used. The preregistration pointer in the publications was treated only as a pointer and was not followed.</p></div><div class="fact"><span>Experiments identified</span><strong>1</strong><span>Paired-profile conjoint survey experiment</span></div></div></section>
+<article class="experiment" id="exp1"><header class="experiment-head"><span class="experiment-label">Experiment 1</span><h2>Elite paired-profile conjoint survey experiment with World Bank Task Team Leaders</h2><p>The article’s only randomized study. Observational models and interviews were not treated as experiments.</p></header>
+<section id="diagram-exp1" aria-labelledby="diagram-heading"><div class="diagram-toolbar"><span id="diagram-heading">Participant-flow diagram</span><small>Tap a green block for evidence</small></div><div class="diagram-shell"><svg class="flow-svg" viewBox="0 0 980 485" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg">
+  <title id="flow-title">Participant flow for the elite paired-profile conjoint survey experiment</title>
+  <desc id="flow-desc">Eligibility leads to 178 randomized TTL respondents. No arm branches are drawn because randomized arm enumeration is unclear.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#51636d"/></marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-opacity=".12"/></filter>
+  </defs>
+  <a href="#evidence-exp1-eligibility" aria-label="View eligibility evidence">
+    <g class="flow-node" filter="url(#shadow)">
+      <rect x="175" y="28" width="630" height="125" rx="18" fill="#f7fbfa" stroke="#297a6c" stroke-width="3"/>
+      <text x="490" y="63" text-anchor="middle" class="node-title">Eligibility</text>
+      <text x="490" y="94" text-anchor="middle" class="node-text">World Bank TTLs who oversaw ≥1 project, 2000–2020</text>
+      <text x="490" y="120" text-anchor="middle" class="node-text">Consent acknowledgement included age 18</text>
+      <text x="775" y="142" text-anchor="end" class="node-link">Evidence ↘</text>
+    </g>
+  </a>
+  <path d="M490 153 L490 203" stroke="#51636d" stroke-width="4" marker-end="url(#arrow)"/>
+  <a href="#evidence-exp1-randomized" aria-label="View randomization evidence">
+    <g class="flow-node" filter="url(#shadow)">
+      <rect x="175" y="215" width="630" height="158" rx="18" fill="#f7fbfa" stroke="#297a6c" stroke-width="3"/>
+      <text x="490" y="252" text-anchor="middle" class="node-title">Randomized</text>
+      <text x="490" y="286" text-anchor="middle" class="node-count">178 TTL respondents</text>
+      <text x="490" y="318" text-anchor="middle" class="node-text">Repeated randomization across 7 paired-profile tasks</text>
+      <text x="775" y="360" text-anchor="end" class="node-link">Evidence ↘</text>
+    </g>
+  </a>
+  <g class="callout">
+    <path d="M490 373 L490 405" stroke="#b66a18" stroke-width="3" stroke-dasharray="7 7"/>
+    <rect x="110" y="405" width="760" height="62" rx="14" fill="#fff7e8" stroke="#b66a18" stroke-width="2" stroke-dasharray="7 5"/>
+    <text x="490" y="430" text-anchor="middle" class="callout-title">Arm enumeration unclear — downstream branches not drawable</text>
+    <text x="490" y="452" text-anchor="middle" class="callout-text">Eight independently randomized binary features; no stable named participant arms or realized combination counts reported.</text>
+  </g>
+</svg><details><summary>Mermaid source (reproducibility)</summary><pre>flowchart TD
+    E[&quot;Eligibility&lt;br/&gt;World Bank TTLs who oversaw ≥1 project, 2000–2020;&lt;br/&gt;consent acknowledged age 18&quot;]
+    R[&quot;Randomized&lt;br/&gt;178 TTL respondents&lt;br/&gt;Repeated randomization across 7 paired-profile tasks&lt;br/&gt;&lt;b&gt;Arm enumeration: Unclear&lt;/b&gt;&quot;]
+    E --&gt; R
+    click E href &quot;#evidence-exp1-eligibility&quot; &quot;View eligibility evidence&quot;
+    click R href &quot;#evidence-exp1-randomized&quot; &quot;View randomization evidence&quot;</pre></details></div></section>
+<section class="finding"><strong>Completion percentage cannot be calculated</strong><div class="score-null">Null of null required blocks (percentage: null)</div><p>The denominator is <code>2 + 3 × number of arms</code>. Because the publications do not define an unambiguous participant-arm set for this repeated conjoint randomization, the contract requires all three completion numbers to be null. The two supported shared blocks are shown but not converted into a partial percentage.</p><ul><li>Randomized arm enumeration is unclear: the sources report eight independently randomized binary profile features but no stable participant arms or realized combination-level arm counts.</li><li>For an indeterminate set of arms: number allocated, number receiving the allocated intervention, primary-outcome follow-up losses (and reasons if positive), number analyzed, and analysis exclusions (and reasons if positive) cannot be entered or scored.</li><li>Participant-level number analyzed for the primary outcome is not reported.</li><li>Observation totals conflict across displays: article prose reports 2,478 dataset observations; Supplementary Table A17 reports 2,492 observations for each full AMCE model; article Table 3 reports 2,422 observations for each women-versus-men subgroup model. The sources do not reconcile these totals.</li></ul></section>
+<section class="evidence" id="evidence"><div class="eyebrow">Audit trail</div><h2>Block-level evidence</h2><p>Every populated required field below has direct published support. The eligibility count is optional and therefore does not affect completeness of its displayed block.</p>
+      <section class="evidence-row" id="evidence-exp1-eligibility">
+        <div class="block-summary">
+          <div class="eyebrow">Displayed block</div>
+          <h3>Eligibility</h3>
+          <span class="complete-badge">Complete required fields</span>
+          <div class='field'><div><code>eligibility_criteria</code> <small>required</small></div><div>World Bank Task Team Leaders (TTLs) who oversaw at least one project from 2000 to 2020; consent acknowledgement included age 18.</div></div><div class='field'><div><code>number_assessed_for_eligibility</code> <small>optional / structural</small></div><div><span class="status not-reported">Not reported</span></div><p>The number formally assessed against eligibility criteria is not reported. The 4,949 identified email addresses are a sampling-frame count, not explicitly an assessed-for-eligibility count.</p></div>
+          <a class="back-link" href="#diagram-exp1">Back to diagram ↑</a>
+        </div>
+        <div class="evidence-list"><div class='evidence-item'><div class='source-tag'>article</div><blockquote>“We identified respondents based on our TTL database, identified 4,949 email addresses of TTLs that oversaw at least one project from 2000 to 2020, and emailed TTLs to invite them to share ‘how differences between TTLs affect their opinions on Bank projects.’”</blockquote><div class='locator'>PDF p. 11; printed p. 342; section ‘Experimental Analysis of Gender Mainstreaming in World Bank Projects,’ right column.</div></div><div class='evidence-item'><div class='source-tag'>S001</div><blockquote>“By clicking the button below, you acknowledge: Your participation in the study is voluntary. You are 18 years of age. You are aware that you may choose to terminate your participation at any time for any reason”</blockquote><div class='locator'>PDF p. 4; printed p. 3; §2 ‘Ethical practices concerning human participants,’ Survey experiment—Consent.</div></div></div>
+      </section>
+    
+      <section class="evidence-row" id="evidence-exp1-randomized">
+        <div class="block-summary">
+          <div class="eyebrow">Displayed block</div>
+          <h3>Randomized</h3>
+          <span class="complete-badge">Complete required fields</span>
+          <div class='field'><div><code>total_randomized</code> <small>required</small></div><div>178 TTL respondents</div></div><div class='field'><div><code>randomization_structure</code> <small>optional / structural</small></div><div>Each respondent rated seven pairs of profiles; each profile had eight independently randomized binary features.</div></div><div class='field'><div><code>randomized_arm_enumeration</code> <small>optional / structural</small></div><div><span class="status unclear">Unclear</span></div><p>The publications identify eight independently randomized two-level features, but do not define stable participant arms, name the realized profile-combination arms, or report combination-level allocation counts. A participant-flow branch set therefore cannot be determined without inventing an arm definition.</p></div>
+          <a class="back-link" href="#diagram-exp1">Back to diagram ↑</a>
+        </div>
+        <div class="evidence-list"><div class='evidence-item'><div class='source-tag'>article</div><blockquote>“Of the sent emails, 2,328 (47%) reached their intended addressee and 178 TTLs answered the survey, resulting in a response rate of 7.6%.”</blockquote><div class='locator'>PDF p. 11; printed p. 342; section ‘Experimental Analysis of Gender Mainstreaming in World Bank Projects,’ right column.</div></div><div class='evidence-item'><div class='source-tag'>article</div><blockquote>“For each of the project profiles, these features randomly took on one of two different levels (see Supplementary Material for full discussion).”</blockquote><div class='locator'>PDF p. 11; printed p. 342; section ‘Experimental Analysis of Gender Mainstreaming in World Bank Projects,’ right column.</div></div><div class='evidence-item'><div class='source-tag'>article</div><blockquote>“Each respondent rated seven pairs of profiles, and our dataset includes 2,478 observations.”</blockquote><div class='locator'>PDF p. 11; printed p. 342; section ‘Experimental Analysis of Gender Mainstreaming in World Bank Projects,’ right column.</div></div><div class='evidence-item'><div class='source-tag'>S001</div><blockquote>“The two profiles that respondents see were described as two hypothetical World Bank DPLs. They included eight features with two levels each. The eight features focused on key project design and country environment factors that may impact decisions. The levels were independently randomized.”</blockquote><div class='locator'>PDF p. 6; printed p. 5; §3 ‘Pre-registration,’ Survey design, immediately above Table A2.</div></div><div class='evidence-item'><div class='source-tag'>S001</div><blockquote>“Number of prior action conditions | 16 | 4; Project amount | Above average | Below average; Environmental and social risk | High | Low; Macroeconomic risk | High | Low; Gender-disaggregated targets | Yes | No; Recipient country CPIA score | 4 | 2; US has opposed last project of recipient country | Yes | No; Recipient country income level | MIC | LIC”</blockquote><div class='locator'>PDF p. 6; printed p. 5; Table A2 ‘features and levels of project profiles in the conjoint experiment’; columns Feature, Level 1, Level 2 (verbatim table entries).</div></div></div>
+      </section>
+    
+<section class="conflict" id="analysis-conflict"><div class="eyebrow">Unclear analysis flow</div><h3>Published observation totals are not reconciled</h3><p>These counts are profile/outcome observations, not reported participant counts by randomized arm. They cannot populate an analysis block, and their disagreement reinforces the need for human verification.</p><div class='evidence-item'><div class='source-tag'>article</div><blockquote>“Each respondent rated seven pairs of profiles, and our dataset includes 2,478 observations.”</blockquote><div class='locator'>PDF p. 11; printed p. 342; experimental-analysis prose.</div></div><div class='evidence-item'><div class='source-tag'>S001</div><blockquote>“Observations | 2492 | 2492”</blockquote><div class='locator'>PDF p. 24; printed p. 23; Table A17 ‘Full results of conjoint experiment (AMCE)’; row Observations, columns (37) Approval and (38) Impact.</div></div><div class='evidence-item'><div class='source-tag'>article</div><blockquote>“Observations | 2,422 | 2,422”</blockquote><div class='locator'>PDF p. 12; printed p. 343; Table 3 ‘Difference in Marginal Means between Women and Men’; row Observations, columns (9) Approval and (10) Impact.</div></div></section></section></article>
+<section class="sources" id="sources"><div class="eyebrow">Reviewed source inventory</div><h2>Coverage</h2><div class="source-grid"><article><div class='source-tag'>article</div><h3>article.pdf</h3><p>PDF pages 1–17 (printed pages 332–348), all extracted text; original displays inspected where decisive, especially PDF pages 11–12 (printed 342–343).</p></article><article><div class='source-tag'>S001</div><h3>supplements/S001.pdf</h3><p>PDF pages 1–27 (printed pages 1–25 plus title/contents pagination), all supplied reading text; original displays inspected where decisive, especially PDF pages 4–7 and 24 (printed 3–6 and 23).</p></article></div><p><strong>Display policy:</strong> prose, tables, notes, figures, and footnotes were treated equally. The relevant original PDF pages were visually inspected; the supplied reading aid retained original PDF-page boundaries.</p></section>
+</main>
+<footer><div class="wrap"><strong>P083 participant-flow review.</strong> Generated from the same structured record used for <code>report.json</code>. Human verification pending.</div></footer>
+<script id="report-data" type="application/json">{
+  "paper_id": "P083",
+  "title": "Bureaucratic Representation and Gender Mainstreaming in International Organizations: Evidence from the World Bank",
+  "source_scope": "Independent participant-flow review restricted to the supplied published main article (article.pdf) and supplied supplement (supplements/S001.pdf). No preregistration, registry, replication file, code, external reference, prior review, prior conversation, or web source was used. The preregistration pointer in the publications was treated only as a pointer and was not followed.",
+  "reviewed_sources": [
+    {
+      "source_id": "article",
+      "document": "article.pdf",
+      "role": "main_article",
+      "reviewed_ranges": "PDF pages 1–17 (printed pages 332–348), all extracted text; original displays inspected where decisive, especially PDF pages 11–12 (printed 342–343)."
+    },
+    {
+      "source_id": "S001",
+      "document": "supplements/S001.pdf",
+      "role": "supplement",
+      "reviewed_ranges": "PDF pages 1–27 (printed pages 1–25 plus title/contents pagination), all supplied reading text; original displays inspected where decisive, especially PDF pages 4–7 and 24 (printed 3–6 and 23)."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "Elite paired-profile conjoint survey experiment with World Bank Task Team Leaders",
+      "mermaid": "flowchart TD\n    E[\"Eligibility<br/>World Bank TTLs who oversaw ≥1 project, 2000–2020;<br/>consent acknowledged age 18\"]\n    R[\"Randomized<br/>178 TTL respondents<br/>Repeated randomization across 7 paired-profile tasks<br/><b>Arm enumeration: Unclear<\/b>\"]\n    E --> R\n    click E href \"#evidence-exp1-eligibility\" \"View eligibility evidence\"\n    click R href \"#evidence-exp1-randomized\" \"View randomization evidence\"",
+      "arms": null,
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "required": true,
+              "value": "World Bank Task Team Leaders (TTLs) who oversaw at least one project from 2000 to 2020; consent acknowledgement included age 18.",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_assessed_for_eligibility",
+              "required": false,
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number formally assessed against eligibility criteria is not reported. The 4,949 identified email addresses are a sampling-frame count, not explicitly an assessed-for-eligibility count."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "We identified respondents based on our TTL database, identified 4,949 email addresses of TTLs that oversaw at least one project from 2000 to 2020, and emailed TTLs to invite them to share ‘how differences between TTLs affect their opinions on Bank projects.’",
+              "locator": "PDF p. 11; printed p. 342; section ‘Experimental Analysis of Gender Mainstreaming in World Bank Projects,’ right column."
+            },
+            {
+              "source_id": "S001",
+              "quote": "By clicking the button below, you acknowledge: Your participation in the study is voluntary. You are 18 years of age. You are aware that you may choose to terminate your participation at any time for any reason",
+              "locator": "PDF p. 4; printed p. 3; §2 ‘Ethical practices concerning human participants,’ Survey experiment—Consent."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "required": true,
+              "value": 178,
+              "unit": "TTL respondents",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "randomization_structure",
+              "required": false,
+              "value": "Each respondent rated seven pairs of profiles; each profile had eight independently randomized binary features.",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "randomized_arm_enumeration",
+              "required": false,
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The publications identify eight independently randomized two-level features, but do not define stable participant arms, name the realized profile-combination arms, or report combination-level allocation counts. A participant-flow branch set therefore cannot be determined without inventing an arm definition."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Of the sent emails, 2,328 (47%) reached their intended addressee and 178 TTLs answered the survey, resulting in a response rate of 7.6%.",
+              "locator": "PDF p. 11; printed p. 342; section ‘Experimental Analysis of Gender Mainstreaming in World Bank Projects,’ right column."
+            },
+            {
+              "source_id": "article",
+              "quote": "For each of the project profiles, these features randomly took on one of two different levels (see Supplementary Material for full discussion).",
+              "locator": "PDF p. 11; printed p. 342; section ‘Experimental Analysis of Gender Mainstreaming in World Bank Projects,’ right column."
+            },
+            {
+              "source_id": "article",
+              "quote": "Each respondent rated seven pairs of profiles, and our dataset includes 2,478 observations.",
+              "locator": "PDF p. 11; printed p. 342; section ‘Experimental Analysis of Gender Mainstreaming in World Bank Projects,’ right column."
+            },
+            {
+              "source_id": "S001",
+              "quote": "The two profiles that respondents see were described as two hypothetical World Bank DPLs. They included eight features with two levels each. The eight features focused on key project design and country environment factors that may impact decisions. The levels were independently randomized.",
+              "locator": "PDF p. 6; printed p. 5; §3 ‘Pre-registration,’ Survey design, immediately above Table A2."
+            },
+            {
+              "source_id": "S001",
+              "quote": "Number of prior action conditions | 16 | 4; Project amount | Above average | Below average; Environmental and social risk | High | Low; Macroeconomic risk | High | Low; Gender-disaggregated targets | Yes | No; Recipient country CPIA score | 4 | 2; US has opposed last project of recipient country | Yes | No; Recipient country income level | MIC | LIC",
+              "locator": "PDF p. 6; printed p. 5; Table A2 ‘features and levels of project profiles in the conjoint experiment’; columns Feature, Level 1, Level 2 (verbatim table entries)."
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": null,
+        "denominator": null,
+        "percentage": null,
+        "missing_fields": [
+          "Randomized arm enumeration is unclear: the sources report eight independently randomized binary profile features but no stable participant arms or realized combination-level arm counts.",
+          "For an indeterminate set of arms: number allocated, number receiving the allocated intervention, primary-outcome follow-up losses (and reasons if positive), number analyzed, and analysis exclusions (and reasons if positive) cannot be entered or scored.",
+          "Participant-level number analyzed for the primary outcome is not reported.",
+          "Observation totals conflict across displays: article prose reports 2,478 dataset observations; Supplementary Table A17 reports 2,492 observations for each full AMCE model; article Table 3 reports 2,422 observations for each women-versus-men subgroup model. The sources do not reconcile these totals."
+        ]
+      },
+      "analysis_count_evidence": [
+        {
+          "source_id": "article",
+          "quote": "Each respondent rated seven pairs of profiles, and our dataset includes 2,478 observations.",
+          "locator": "PDF p. 11; printed p. 342; experimental-analysis prose."
+        },
+        {
+          "source_id": "S001",
+          "quote": "Observations | 2492 | 2492",
+          "locator": "PDF p. 24; printed p. 23; Table A17 ‘Full results of conjoint experiment (AMCE)’; row Observations, columns (37) Approval and (38) Impact."
+        },
+        {
+          "source_id": "article",
+          "quote": "Observations | 2,422 | 2,422",
+          "locator": "PDF p. 12; printed p. 343; Table 3 ‘Difference in Marginal Means between Women and Men’; row Observations, columns (9) Approval and (10) Impact."
+        }
+      ]
+    }
+  ]
+}</script>
+<script>(function(){const raw=document.getElementById('report-data').textContent;const blob=new Blob([raw],{type:'application/json'});document.getElementById('download-json').href=URL.createObjectURL(blob);})();</script>
+</body></html>

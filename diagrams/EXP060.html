@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EXP060 Participant-Flow Review</title>
+<style>
+:root{--ink:#152536;--muted:#5a6876;--paper:#fff;--wash:#eef3f7;--line:#cbd5df;--accent:#075c78;--accent2:#e8f5f7;--warn:#9a4d00;--warnbg:#fff3dc;--ok:#17633c;--okbg:#e8f6ee;--optional:#67517e}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;color:var(--ink);background:#e8edf1;font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:var(--accent)} .page{max-width:1500px;margin:auto;background:var(--paper);min-height:100vh;box-shadow:0 0 30px #23354722}
+header{padding:2.5rem clamp(1.1rem,4vw,4rem);background:linear-gradient(130deg,#12394c,#075c78);color:white} header p{max-width:1000px;margin:.5rem 0} h1{font-size:clamp(1.8rem,4vw,3.2rem);line-height:1.1;margin:.2rem 0 1rem} .kicker{font-weight:750;letter-spacing:.12em;text-transform:uppercase;font-size:.8rem}
+.notice{margin:1.2rem 0 0;padding:1rem 1.2rem;background:#fff3dc;color:#5a3000;border:3px solid #f4ba55;border-radius:10px;font-weight:800;font-size:1.08rem}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:1rem;flex-wrap:wrap;padding:.75rem clamp(1rem,4vw,4rem);background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 8px #23354712} nav a{font-weight:700;text-decoration:none} main{padding:1.5rem clamp(1rem,4vw,4rem) 4rem}
+section{scroll-margin-top:5rem} h2{font-size:clamp(1.45rem,3vw,2rem);margin:2.2rem 0 .8rem} h3{font-size:1.2rem} .scope,.method-note{max-width:1100px}
+.source-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:.8rem;padding:0;list-style:none} .source-list li{background:var(--wash);padding:1rem;border-radius:8px;border-left:4px solid var(--accent)}
+.summary{display:grid;grid-template-columns:minmax(220px,320px) 1fr;gap:1rem;margin:1rem 0 2rem} .score{background:var(--accent2);border:2px solid #72b9c6;border-radius:12px;padding:1.3rem} .score b{display:block;font-size:2rem;color:var(--accent)} .missing{background:var(--warnbg);border-radius:12px;padding:1rem 1.2rem} .missing ul{margin:.4rem 0;padding-left:1.2rem}
+.diagram-wrap{overflow:auto;background:#fbfcfd;border:1px solid var(--line);border-radius:12px;padding:.75rem} .flow-svg{display:block;width:100%;min-width:760px;height:auto;max-height:900px} .flow-svg .block rect{fill:white;stroke:#24728a;stroke-width:2.3} .flow-svg .optional rect{fill:#f5f1f8;stroke:#78608c} .flow-svg .incomplete rect{fill:var(--warnbg);stroke:#b56a19} .flow-svg text{font-size:15px;fill:var(--ink)} .flow-svg .head{font-size:18px;font-weight:800} .flow-svg .legend{font-size:13px;fill:var(--muted)} .flow-svg a:hover rect,.flow-svg a:focus rect{stroke-width:5;filter:drop-shadow(0 3px 4px #20344533)}
+details{margin:.8rem 0 1.5rem;border:1px solid var(--line);border-radius:8px;background:#fafcfd} summary{cursor:pointer;padding:.7rem 1rem;font-weight:700} pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:1rem;border-top:1px solid var(--line);font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px} table{border-collapse:collapse;width:100%;min-width:980px} th,td{vertical-align:top;text-align:left;padding:1rem;border-bottom:1px solid var(--line)} thead th{background:#183f52;color:white;position:sticky;top:0} tbody th{width:22%;background:#f4f7f9} tbody td:nth-child(2){width:33%} tr:target th,tr:target td{background:#fff6cf;animation:flash 1.8s ease-out} @keyframes flash{from{box-shadow:inset 0 0 0 4px #e5a300}to{box-shadow:none}}
+.row-anchor{color:var(--ink);text-decoration:none} .arm{display:block;font-size:.9rem;color:var(--muted);margin-top:.25rem} .badge{display:inline-block;margin-top:.65rem;padding:.15rem .45rem;border-radius:999px;font-size:.72rem;text-transform:uppercase;letter-spacing:.04em} .badge.complete{color:var(--ok);background:var(--okbg)} .badge.incomplete{color:var(--warn);background:var(--warnbg)} .badge.optional{color:var(--optional);background:#eee8f4}
+.field{padding:.25rem 0 .7rem} .field span,.field small{display:block} .field span{color:var(--muted);font-size:.85rem} .field small{margin-top:.25rem;color:#704000} .status-unclear{color:var(--warn)} blockquote{margin:.2rem 0 .45rem;padding:.55rem .8rem;border-left:3px solid #75a9b7;background:#f7fafb;font-family:Georgia,serif} .locator{margin:0 0 1rem;font-size:.83rem;color:var(--muted)}
+.download{display:inline-block;padding:.75rem 1rem;border-radius:7px;background:var(--accent);color:white;text-decoration:none;font-weight:750} footer{padding:2rem clamp(1rem,4vw,4rem);background:#122f3f;color:#dbe7ec}
+@media(max-width:760px){.summary{grid-template-columns:1fr} nav{position:static} header{padding-top:1.5rem}}
+@media print{body{background:white;font-size:10pt} .page{box-shadow:none} nav,.download{display:none} header{background:white;color:black;padding:0 0 1rem} main{padding:0} .notice{border:2px solid #555} .diagram-wrap{break-inside:avoid} details{display:block} details>summary{display:none} details>pre{display:block} tr{break-inside:avoid} thead th{position:static} a{color:black;text-decoration:none} .table-wrap{overflow:visible} table{min-width:0} th,td{padding:.5rem}}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div><div class="page">
+<header>
+<div class="kicker">Independent experimental-reporting review · EXP060</div>
+<h1>Citizen monitoring promotes informed and inclusive forest governance in Liberia</h1>
+<p>Participant-flow reconstruction from the published article and supplied supporting information.</p>
+<div class="notice">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION. Verify every count, interpretation, quotation, and locator against the source PDFs before use.</div>
+</header>
+<nav aria-label="Report navigation"><a href="#scope">Scope</a><a href="#exp-1-citizen-monitoring">Experiment</a><a href="#evidence">Evidence</a><a href="#data">JSON</a></nav>
+<main>
+<section id="scope"><h2>Source scope</h2><p class="scope">Restricted to the published main article (article.pdf) and supplied supporting information (supplements/S001.pdf) listed in sources.json. No preregistrations, registries, replication files, code, external references, web sources, prior reviews, prior conversations, or other project files were consulted. References or links from the included documents were not followed.</p>
+<ul class="source-list"><li><b>article</b> · article.pdf<br>PDF pp. 1–7 (complete document; PDF p. 1 is the JSTOR cover and PDF pp. 2–7 are printed pp. 1–6), including prose, tables, figures, notes, and footnotes</li><li><b>S001</b> · supplements/S001.pdf<br>PDF pp. 1–28 (complete document; printed pp. 1–28), including prose, tables, figures, notes, and footnotes</li></ul></section>
+<section id="exp-1-citizen-monitoring"><h2>Experiment 1 — Citizen monitoring field experiment</h2>
+<p class="method-note">The supplied CONSORT figure branches on marginal citizen-monitoring assignment: 60 assigned to CM and 60 not assigned to CM, and says that the latter includes communities assigned to the negotiation-only arm. The article calls negotiation a second randomized treatment arm ‘subject to a separate analysis.’ This review therefore reproduces the two published CM branches and does not infer unreported counts for the four factorial cells.</p>
+<div class="summary"><div class="score"><span>Required-block completion</span><b>4 of 8</b><strong>50%</strong><p>Eligibility and randomization count once; allocation, follow-up, and analysis count once per displayed CM arm. The optional exclusion block is not scored.</p></div>
+<div class="missing"><h3>Fields preventing full completion</h3><ul><li>Assigned to Citizen Monitoring (CM), follow-up: number lost to follow-up for the primary outcome is unclear because no single primary outcome is designated and the reported follow-up populations differ.</li><li>Not Assigned to CM, follow-up: number lost to follow-up for the primary outcome is unclear because no single primary outcome is designated.</li><li>Assigned to Citizen Monitoring (CM), analysis: number analyzed and number excluded (with reasons) for the primary outcome are unclear because outcome-specific counts differ.</li><li>Not Assigned to CM, analysis: number analyzed and number excluded (with reasons) for the primary outcome are unclear because no single primary outcome is designated.</li></ul></div></div>
+<h3>Participant flow</h3><p>Select any diagram block to jump to its evidence row.</p><div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1180 1060" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="flow-title">Participant flow for the citizen monitoring field experiment</title>
+<desc id="flow-desc">Eligibility and randomization of 120 communities, then branches for assigned and not assigned to citizen monitoring. Follow-up and analysis blocks are outcome-population specific and primary-outcome counts are unclear.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#40536b"/></marker></defs>
+<g class="edges" fill="none" stroke="#40536b" stroke-width="2.2" marker-end="url(#arrow)">
+<path d="M590 135 V195"/><path d="M810 95 H925" stroke-dasharray="7 6"/><path d="M590 285 V335 H295 V375"/><path d="M590 335 H885 V375"/><path d="M295 510 V585"/><path d="M885 510 V585"/><path d="M295 720 V805"/><path d="M885 720 V805"/>
+</g><a href="#evidence-eligibility" aria-label="View evidence for eligibility"><g class="block"><rect x="370" y="35" width="440" height="100" rx="12"/><text class="head" x="590.0" y="59" text-anchor="middle">Eligibility</text><text class="" x="590.0" y="78" text-anchor="middle">Qualifying Bong County communities</text><text class="" x="590.0" y="97" text-anchor="middle">Assessed: 138 communities</text></g></a><a href="#evidence-exclusions-before-randomization" aria-label="View evidence for exclusions-before-randomization"><g class="block optional"><rect x="925" y="35" width="225" height="120" rx="12"/><text class="head" x="1037.5" y="59" text-anchor="middle">Excluded</text><text class="" x="1037.5" y="78" text-anchor="middle">18 communities</text><text class="" x="1037.5" y="97" text-anchor="middle">Minimize spillovers</text></g></a><a href="#evidence-randomized" aria-label="View evidence for randomized"><g class="block"><rect x="420" y="195" width="340" height="90" rx="12"/><text class="head" x="590.0" y="219" text-anchor="middle">Randomized</text><text class="" x="590.0" y="238" text-anchor="middle">120 communities</text><text class="" x="590.0" y="257" text-anchor="middle">2×2 factorial design</text></g></a><a href="#evidence-allocation-cm" aria-label="View evidence for allocation-cm"><g class="block"><rect x="60" y="375" width="470" height="135" rx="12"/><text class="head" x="295.0" y="399" text-anchor="middle">Allocation — Assigned to CM</text><text class="" x="295.0" y="418" text-anchor="middle">Allocated: 60 communities</text><text class="" x="295.0" y="437" text-anchor="middle">Received: 58</text><text class="" x="295.0" y="456" text-anchor="middle">Did not receive: 2</text><text class="" x="295.0" y="475" text-anchor="middle">Reason: refused CF access</text></g></a><a href="#evidence-allocation-no-cm" aria-label="View evidence for allocation-no-cm"><g class="block"><rect x="650" y="375" width="470" height="135" rx="12"/><text class="head" x="885.0" y="399" text-anchor="middle">Allocation — Not Assigned to CM</text><text class="" x="885.0" y="418" text-anchor="middle">Allocated: 60 communities</text><text class="" x="885.0" y="437" text-anchor="middle">Received condition: 60</text><text class="" x="885.0" y="456" text-anchor="middle">Did not receive: 0</text><text class="" x="885.0" y="475" text-anchor="middle">Includes NEG-only communities</text></g></a><a href="#evidence-follow-up-cm" aria-label="View evidence for follow-up-cm"><g class="block incomplete"><rect x="60" y="585" width="470" height="135" rx="12"/><text class="head" x="295.0" y="609" text-anchor="middle">Follow-up — Assigned to CM</text><text class="" x="295.0" y="628" text-anchor="middle">60 communities · 762 respondents</text><text class="" x="295.0" y="647" text-anchor="middle">58 environmental assessments</text><text class="" x="295.0" y="666" text-anchor="middle">Primary-outcome losses: Unclear</text></g></a><a href="#evidence-follow-up-no-cm" aria-label="View evidence for follow-up-no-cm"><g class="block incomplete"><rect x="650" y="585" width="470" height="135" rx="12"/><text class="head" x="885.0" y="609" text-anchor="middle">Follow-up — Not Assigned to CM</text><text class="" x="885.0" y="628" text-anchor="middle">60 communities · 595 respondents</text><text class="" x="885.0" y="647" text-anchor="middle">60 environmental assessments</text><text class="" x="885.0" y="666" text-anchor="middle">Primary-outcome losses: Unclear</text></g></a><a href="#evidence-analysis-cm" aria-label="View evidence for analysis-cm"><g class="block incomplete"><rect x="60" y="805" width="470" height="150" rx="12"/><text class="head" x="295.0" y="829" text-anchor="middle">Analysis — Assigned to CM</text><text class="" x="295.0" y="848" text-anchor="middle">60 communities · 764 respondents</text><text class="" x="295.0" y="867" text-anchor="middle">58 environmental assessments</text><text class="" x="295.0" y="886" text-anchor="middle">Primary-outcome analyzed/excluded:</text><text class="" x="295.0" y="905" text-anchor="middle">Unclear</text></g></a><a href="#evidence-analysis-no-cm" aria-label="View evidence for analysis-no-cm"><g class="block incomplete"><rect x="650" y="805" width="470" height="150" rx="12"/><text class="head" x="885.0" y="829" text-anchor="middle">Analysis — Not Assigned to CM</text><text class="" x="885.0" y="848" text-anchor="middle">60 communities · 597 respondents</text><text class="" x="885.0" y="867" text-anchor="middle">60 environmental assessments</text><text class="" x="885.0" y="886" text-anchor="middle">Primary-outcome analyzed/excluded:</text><text class="" x="885.0" y="905" text-anchor="middle">Unclear</text></g></a><text class="legend" x="590" y="1015" text-anchor="middle">Select any block to jump to its evidence row. EA = environmental assessment; CF = community forest; NEG = negotiation intervention.</text></svg></div>
+<details><summary>Mermaid source (reproducibility)</summary><pre>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;Bong County communities hosting logging crews&lt;br/&gt;with a qualifying community forest&lt;br/&gt;Assessed: 138 communities&quot;]
+  X[&quot;Excluded before randomization&lt;br/&gt;18 communities&lt;br/&gt;Removed to minimize spillovers&quot;]
+  R[&quot;Randomized&lt;br/&gt;120 communities&lt;br/&gt;2×2 factorial design&quot;]
+  ACM[&quot;Allocation — Assigned to Citizen Monitoring (CM)&lt;br/&gt;Allocated: 60 communities&lt;br/&gt;Received: 58; did not receive: 2&lt;br/&gt;Reason: refused access to CF&quot;]
+  ANO[&quot;Allocation — Not Assigned to CM&lt;br/&gt;Allocated: 60 communities&lt;br/&gt;Received condition: 60; did not receive: 0&lt;br/&gt;(includes NEG-only communities)&quot;]
+  FCM[&quot;Follow-up — Assigned to CM&lt;br/&gt;60 communities; 762 respondents; 58 EAs&lt;br/&gt;Primary-outcome losses: Unclear&quot;]
+  FNO[&quot;Follow-up — Not Assigned to CM&lt;br/&gt;60 communities; 595 respondents; 60 EAs&lt;br/&gt;Primary-outcome losses: Unclear&quot;]
+  NCM[&quot;Analysis — Assigned to CM&lt;br/&gt;60 communities; 764 respondents; 58 EAs&lt;br/&gt;Primary-outcome analyzed/excluded: Unclear&quot;]
+  NNO[&quot;Analysis — Not Assigned to CM&lt;br/&gt;60 communities; 597 respondents; 60 EAs&lt;br/&gt;Primary-outcome analyzed/excluded: Unclear&quot;]
+  E -.-&gt; X
+  E --&gt; R
+  R --&gt; ACM
+  R --&gt; ANO
+  ACM --&gt; FCM --&gt; NCM
+  ANO --&gt; FNO --&gt; NNO
+  click E &quot;#evidence-eligibility&quot; &quot;View evidence&quot;
+  click X &quot;#evidence-exclusions-before-randomization&quot; &quot;View evidence&quot;
+  click R &quot;#evidence-randomized&quot; &quot;View evidence&quot;
+  click ACM &quot;#evidence-allocation-cm&quot; &quot;View evidence&quot;
+  click ANO &quot;#evidence-allocation-no-cm&quot; &quot;View evidence&quot;
+  click FCM &quot;#evidence-follow-up-cm&quot; &quot;View evidence&quot;
+  click FNO &quot;#evidence-follow-up-no-cm&quot; &quot;View evidence&quot;
+  click NCM &quot;#evidence-analysis-cm&quot; &quot;View evidence&quot;
+  click NNO &quot;#evidence-analysis-no-cm&quot; &quot;View evidence&quot;</pre></details>
+</section>
+<section id="evidence"><h2>Evidence table</h2><p>Quotations and table/figure entries are verbatim. “Unclear” is used where the included sources provide related counts but do not directly identify the required primary-outcome count.</p>
+<div class="table-wrap"><table><thead><tr><th>Displayed block</th><th>Fields and review judgment</th><th>Direct evidence</th></tr></thead><tbody><tr id="evidence-eligibility">
+<th scope="row"><a class="row-anchor" href="#evidence-eligibility">1. Eligibility</a><span class="badge complete">Complete</span></th>
+<td><div class="field"><span>Eligibility criteria</span><strong class="status-reported">Bong County communities that hosted logging crews and reported a community forest; communities without a qualifying, externally accessible community forest were ineligible.</strong></div><div class="field"><span>Assessed for eligibility (optional)</span><strong class="status-reported">138 communities</strong></div></td>
+<td><blockquote>“In collaboration with the Liberia Chainsaw and Timber Dealers Union and our implementing partner, we mapped communities in Bong County that hosted logging crews and reported community forests. Communities that do not have a community forest — forestland owned by the community (not by a particular individual) that does not overlap with neighboring communities’ claims and can be accessed and used by community members for various purposes, including private economic activities — were not eligible. This includes communities where the community forest is only used for traditional purposes (e.g., secret society meetings) and, thus, can not be entered by outsiders. This generated a frame of 138 communities.”</blockquote><p class="locator"><b>S001</b> — PDF p. 4; printed p. 4 of 28; §2A, ‘Sampling of Communities,’ lines 57–63</p><blockquote>“Assessed for Eligibility (n = 138 communities)”</blockquote><p class="locator"><b>S001</b> — PDF p. 17; printed p. 17 of 28; Fig. S6, ‘Consort Diagram,’ Enrollment box</p></td>
+</tr><tr id="evidence-exclusions-before-randomization">
+<th scope="row"><a class="row-anchor" href="#evidence-exclusions-before-randomization">2. Exclusions Before Randomization</a><span class="badge optional">Optional / not scored</span></th>
+<td><div class="field"><span>Excluded before randomization (optional)</span><strong class="status-reported">18 communities</strong></div><div class="field"><span>Reason (optional)</span><strong class="status-reported">Removed to minimize spillovers</strong></div></td>
+<td><blockquote>“Excluded (n = 18) Removed to minimize spillovers (see SI Sec. 2A)”</blockquote><p class="locator"><b>S001</b> — PDF p. 17; printed p. 17 of 28; Fig. S6, exclusion box</p><blockquote>“To trim the sample to 120 and minimize spatial spillovers, we removed the 18 communities that maximized the minimum pairwise distance between communities.”</blockquote><p class="locator"><b>S001</b> — PDF p. 4; printed p. 4 of 28; §2A, lines 63–64</p></td>
+</tr><tr id="evidence-randomized">
+<th scope="row"><a class="row-anchor" href="#evidence-randomized">3. Randomized</a><span class="badge complete">Complete</span></th>
+<td><div class="field"><span>Total randomized</span><strong class="status-reported">120 communities</strong></div></td>
+<td><blockquote>“Randomized Using 2x2 Factorial Design (n = 120)”</blockquote><p class="locator"><b>S001</b> — PDF p. 17; printed p. 17 of 28; Fig. S6, randomization box</p><blockquote>“We randomly assigned communities to receive the CM intervention (N = 60) or to a control condition (N = 60).”</blockquote><p class="locator"><b>article</b> — PDF p. 3; printed p. 2 of 6; ‘Randomization’</p></td>
+</tr><tr id="evidence-allocation-cm">
+<th scope="row"><a class="row-anchor" href="#evidence-allocation-cm">4. Allocation<span class="arm">Assigned to Citizen Monitoring (CM)</span></a><span class="badge complete">Complete</span></th>
+<td><div class="field"><span>Allocated</span><strong class="status-reported">60 communities</strong></div><div class="field"><span>Received allocated intervention</span><strong class="status-reported">58 communities (compliers)</strong></div><div class="field"><span>Did not receive allocated intervention</span><strong class="status-reported">2 communities</strong></div><div class="field"><span>Reason</span><strong class="status-reported">Refused access to the community forest</strong></div></td>
+<td><blockquote>“Assigned to Citizen Monitoring (CM) (n = 60) Compliers (n = 58) Non-compliers (n = 2 refused access to CF)”</blockquote><p class="locator"><b>S001</b> — PDF p. 17; printed p. 17 of 28; Fig. S6, Allocation—Assigned to Citizen Monitoring (CM)</p></td>
+</tr><tr id="evidence-allocation-no-cm">
+<th scope="row"><a class="row-anchor" href="#evidence-allocation-no-cm">5. Allocation<span class="arm">Not Assigned to CM</span></a><span class="badge complete">Complete</span></th>
+<td><div class="field"><span>Allocated</span><strong class="status-reported">60 communities</strong></div><div class="field"><span>Received allocated condition</span><strong class="status-reported">60 communities (compliers)</strong></div><div class="field"><span>Did not receive allocated condition</span><strong class="status-reported">0 communities</strong></div></td>
+<td><blockquote>“Not Assigned to CM (n = 60)* Compliers (n = 60) Non-compliers (n = 0) * Includes communities assigned to NEG only arm.”</blockquote><p class="locator"><b>S001</b> — PDF p. 17; printed p. 17 of 28; Fig. S6, Allocation—Not Assigned to CM and figure note</p></td>
+</tr><tr id="evidence-follow-up-cm">
+<th scope="row"><a class="row-anchor" href="#evidence-follow-up-cm">6. Follow Up<span class="arm">Assigned to Citizen Monitoring (CM)</span></a><span class="badge incomplete">Incomplete</span></th>
+<td><div class="field"><span>Communities at follow-up (reported population)</span><strong class="status-reported">60 communities</strong></div><div class="field"><span>Respondents at follow-up (reported population)</span><strong class="status-reported">762 respondents, including 178 community-forest monitors</strong></div><div class="field"><span>Environmental assessments at follow-up (reported population)</span><strong class="status-reported">58 communities</strong></div><div class="field"><span>Lost to follow-up for the primary outcome</span><strong class="status-unclear">Unclear</strong><small>No single primary outcome is designated. The CONSORT figure gives 60 communities, 762 respondents, and 58 environmental assessments at follow-up; therefore an outcome-specific loss count cannot be selected under a uniform evidentiary rule. Two communities refused environmental-assessment access, while forest-loss data existed for all communities.</small></div></td>
+<td><blockquote>“Communities (n = 60) Respondents (n = 762) (178 CF Monitors incl.) Env. Assessment (n = 58) (2 refused access to CF)”</blockquote><p class="locator"><b>S001</b> — PDF p. 17; printed p. 17 of 28; Fig. S6, Follow-Up—Assigned to Citizen Monitoring (CM)</p><blockquote>“Forest loss (satellite) −4.61 (19.15) 120; Private forest use (env. ass.) 0.06 (0.55) 118; External forest use (env. ass.) 0.46 (0.28) 118”</blockquote><p class="locator"><b>article</b> — PDF p. 6; printed p. 5 of 6; Table 3, rows ‘Forest loss (satellite),’ ‘Private forest use (env. ass.),’ and ‘External forest use (env. ass.)’; columns ATE (SE), N</p></td>
+</tr><tr id="evidence-follow-up-no-cm">
+<th scope="row"><a class="row-anchor" href="#evidence-follow-up-no-cm">7. Follow Up<span class="arm">Not Assigned to CM</span></a><span class="badge incomplete">Incomplete</span></th>
+<td><div class="field"><span>Communities at follow-up (reported population)</span><strong class="status-reported">60 communities</strong></div><div class="field"><span>Respondents at follow-up (reported population)</span><strong class="status-reported">595 respondents</strong></div><div class="field"><span>Environmental assessments at follow-up (reported population)</span><strong class="status-reported">60 communities</strong></div><div class="field"><span>Lost to follow-up for the primary outcome</span><strong class="status-unclear">Unclear</strong><small>No single primary outcome is designated. The CONSORT figure gives several follow-up populations, so a primary-outcome loss count is not directly supported.</small></div></td>
+<td><blockquote>“Communities (n = 60) Respondents (n = 595) Env. Assessment (n = 60)”</blockquote><p class="locator"><b>S001</b> — PDF p. 17; printed p. 17 of 28; Fig. S6, Follow-Up—Not Assigned to CM</p><blockquote>“Enumerators conducted a small number of endline surveys in late January and early February 2019 to interview respondents who were absent when enumeration team visited their community.”</blockquote><p class="locator"><b>S001</b> — PDF p. 17; printed p. 17 of 28; Fig. S6, follow-up footnote</p></td>
+</tr><tr id="evidence-analysis-cm">
+<th scope="row"><a class="row-anchor" href="#evidence-analysis-cm">8. Analysis<span class="arm">Assigned to Citizen Monitoring (CM)</span></a><span class="badge incomplete">Incomplete</span></th>
+<td><div class="field"><span>Communities analyzed (reported population)</span><strong class="status-reported">60 communities; forest-loss data existed for all</strong></div><div class="field"><span>Respondents analyzed (reported population)</span><strong class="status-reported">764 respondents, including 178 community-forest monitors</strong></div><div class="field"><span>Environmental assessments analyzed (reported population)</span><strong class="status-reported">58 communities</strong></div><div class="field"><span>Analyzed for the primary outcome</span><strong class="status-unclear">Unclear</strong><small>No single primary outcome is designated, and analysis counts differ by satellite, survey, and environmental-assessment outcome.</small></div><div class="field"><span>Excluded from primary-outcome analysis and reasons</span><strong class="status-unclear">Unclear</strong><small>The sources support two unavailable environmental assessments because access was refused and zero missing forest-loss community records, but do not identify which outcome is primary or give one primary-outcome exclusion count.</small></div></td>
+<td><blockquote>“Communities (n = 60)† Respondents (n = 764) (178 CF Monitors incl.) Env. Assessment (n = 58) (2 refused access to CF) † Forest loss data exists for all communities.”</blockquote><p class="locator"><b>S001</b> — PDF p. 17; printed p. 17 of 28; Fig. S6, Analysis—Assigned to Citizen Monitoring (CM) and dagger note</p><blockquote>“Two communities (of 120) do not permit outsiders in their community forest and refused the environmental assessment (env. ass.).”</blockquote><p class="locator"><b>article</b> — PDF p. 6; printed p. 5 of 6; Table 3 note</p></td>
+</tr><tr id="evidence-analysis-no-cm">
+<th scope="row"><a class="row-anchor" href="#evidence-analysis-no-cm">9. Analysis<span class="arm">Not Assigned to CM</span></a><span class="badge incomplete">Incomplete</span></th>
+<td><div class="field"><span>Communities analyzed (reported population)</span><strong class="status-reported">60 communities; forest-loss data existed for all</strong></div><div class="field"><span>Respondents analyzed (reported population)</span><strong class="status-reported">597 respondents</strong></div><div class="field"><span>Environmental assessments analyzed (reported population)</span><strong class="status-reported">60 communities</strong></div><div class="field"><span>Analyzed for the primary outcome</span><strong class="status-unclear">Unclear</strong><small>No single primary outcome is designated, and analysis counts differ by outcome/data source.</small></div><div class="field"><span>Excluded from primary-outcome analysis and reasons</span><strong class="status-unclear">Unclear</strong><small>A single primary-outcome exclusion count is not reported because no primary outcome is identified.</small></div></td>
+<td><blockquote>“Communities (n = 60)† Respondents (n = 597) Env. Assessment (n = 60) † Forest loss data exists for all communities.”</blockquote><p class="locator"><b>S001</b> — PDF p. 17; printed p. 17 of 28; Fig. S6, Analysis—Not Assigned to CM and dagger note</p></td>
+</tr></tbody></table></div></section>
+<section id="data"><h2>Downloadable structured data</h2><p>The JSON below is the same record used to generate the diagram, evidence table, and completion summary.</p>
+<a class="download" id="json-download" href="data:application/json;charset=utf-8,{
+  &quot;paper_id&quot;: &quot;EXP060&quot;,
+  &quot;source_scope&quot;: &quot;Restricted to the published main article (article.pdf) and supplied supporting information (supplements/S001.pdf) listed in sources.json. No preregistrations, registries, replication files, code, external references, web sources, prior reviews, prior conversations, or other project files were consulted. References or links from the included documents were not followed.&quot;,
+  &quot;reviewed_sources&quot;: [
+    {
+      &quot;source_id&quot;: &quot;article&quot;,
+      &quot;document&quot;: &quot;article.pdf&quot;,
+      &quot;reviewed_range&quot;: &quot;PDF pp. 1–7 (complete document; PDF p. 1 is the JSTOR cover and PDF pp. 2–7 are printed pp. 1–6), including prose, tables, figures, notes, and footnotes&quot;
+    },
+    {
+      &quot;source_id&quot;: &quot;S001&quot;,
+      &quot;document&quot;: &quot;supplements/S001.pdf&quot;,
+      &quot;reviewed_range&quot;: &quot;PDF pp. 1–28 (complete document; printed pp. 1–28), including prose, tables, figures, notes, and footnotes&quot;
+    }
+  ],
+  &quot;experiments&quot;: [
+    {
+      &quot;experiment_id&quot;: &quot;exp-1-citizen-monitoring&quot;,
+      &quot;name&quot;: &quot;Citizen monitoring field experiment&quot;,
+      &quot;mermaid&quot;: &quot;flowchart TB\n  E[\&quot;Eligibility&lt;br/&gt;Bong County communities hosting logging crews&lt;br/&gt;with a qualifying community forest&lt;br/&gt;Assessed: 138 communities\&quot;]\n  X[\&quot;Excluded before randomization&lt;br/&gt;18 communities&lt;br/&gt;Removed to minimize spillovers\&quot;]\n  R[\&quot;Randomized&lt;br/&gt;120 communities&lt;br/&gt;2×2 factorial design\&quot;]\n  ACM[\&quot;Allocation — Assigned to Citizen Monitoring (CM)&lt;br/&gt;Allocated: 60 communities&lt;br/&gt;Received: 58; did not receive: 2&lt;br/&gt;Reason: refused access to CF\&quot;]\n  ANO[\&quot;Allocation — Not Assigned to CM&lt;br/&gt;Allocated: 60 communities&lt;br/&gt;Received condition: 60; did not receive: 0&lt;br/&gt;(includes NEG-only communities)\&quot;]\n  FCM[\&quot;Follow-up — Assigned to CM&lt;br/&gt;60 communities; 762 respondents; 58 EAs&lt;br/&gt;Primary-outcome losses: Unclear\&quot;]\n  FNO[\&quot;Follow-up — Not Assigned to CM&lt;br/&gt;60 communities; 595 respondents; 60 EAs&lt;br/&gt;Primary-outcome losses: Unclear\&quot;]\n  NCM[\&quot;Analysis — Assigned to CM&lt;br/&gt;60 communities; 764 respondents; 58 EAs&lt;br/&gt;Primary-outcome analyzed/excluded: Unclear\&quot;]\n  NNO[\&quot;Analysis — Not Assigned to CM&lt;br/&gt;60 communities; 597 respondents; 60 EAs&lt;br/&gt;Primary-outcome analyzed/excluded: Unclear\&quot;]\n  E -.-&gt; X\n  E --&gt; R\n  R --&gt; ACM\n  R --&gt; ANO\n  ACM --&gt; FCM --&gt; NCM\n  ANO --&gt; FNO --&gt; NNO\n  click E \&quot;#evidence-eligibility\&quot; \&quot;View evidence\&quot;\n  click X \&quot;#evidence-exclusions-before-randomization\&quot; \&quot;View evidence\&quot;\n  click R \&quot;#evidence-randomized\&quot; \&quot;View evidence\&quot;\n  click ACM \&quot;#evidence-allocation-cm\&quot; \&quot;View evidence\&quot;\n  click ANO \&quot;#evidence-allocation-no-cm\&quot; \&quot;View evidence\&quot;\n  click FCM \&quot;#evidence-follow-up-cm\&quot; \&quot;View evidence\&quot;\n  click FNO \&quot;#evidence-follow-up-no-cm\&quot; \&quot;View evidence\&quot;\n  click NCM \&quot;#evidence-analysis-cm\&quot; \&quot;View evidence\&quot;\n  click NNO \&quot;#evidence-analysis-no-cm\&quot; \&quot;View evidence\&quot;&quot;,
+      &quot;arms&quot;: [
+        &quot;Assigned to Citizen Monitoring (CM)&quot;,
+        &quot;Not Assigned to CM&quot;
+      ],
+      &quot;blocks&quot;: [
+        {
+          &quot;block_id&quot;: &quot;eligibility&quot;,
+          &quot;type&quot;: &quot;eligibility&quot;,
+          &quot;arm&quot;: null,
+          &quot;complete&quot;: true,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;Eligibility criteria&quot;,
+              &quot;value&quot;: &quot;Bong County communities that hosted logging crews and reported a community forest; communities without a qualifying, externally accessible community forest were ineligible.&quot;,
+              &quot;status&quot;: &quot;Reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;Assessed for eligibility (optional)&quot;,
+              &quot;value&quot;: &quot;138 communities&quot;,
+              &quot;status&quot;: &quot;Reported&quot;,
+              &quot;missing_information&quot;: null
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;S001&quot;,
+              &quot;quote&quot;: &quot;In collaboration with the Liberia Chainsaw and Timber Dealers Union and our implementing partner, we mapped communities in Bong County that hosted logging crews and reported community forests. Communities that do not have a community forest — forestland owned by the community (not by a particular individual) that does not overlap with neighboring communities’ claims and can be accessed and used by community members for various purposes, including private economic activities — were not eligible. This includes communities where the community forest is only used for traditional purposes (e.g., secret society meetings) and, thus, can not be entered by outsiders. This generated a frame of 138 communities.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 4; printed p. 4 of 28; §2A, ‘Sampling of Communities,’ lines 57–63&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;S001&quot;,
+              &quot;quote&quot;: &quot;Assessed for Eligibility (n = 138 communities)&quot;,
+              &quot;locator&quot;: &quot;PDF p. 17; printed p. 17 of 28; Fig. S6, ‘Consort Diagram,’ Enrollment box&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exclusions-before-randomization&quot;,
+          &quot;type&quot;: &quot;exclusions_before_randomization&quot;,
+          &quot;arm&quot;: null,
+          &quot;complete&quot;: true,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;Excluded before randomization (optional)&quot;,
+              &quot;value&quot;: &quot;18 communities&quot;,
+              &quot;status&quot;: &quot;Reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;Reason (optional)&quot;,
+              &quot;value&quot;: &quot;Removed to minimize spillovers&quot;,
+              &quot;status&quot;: &quot;Reported&quot;,
+              &quot;missing_information&quot;: null
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;S001&quot;,
+              &quot;quote&quot;: &quot;Excluded (n = 18) Removed to minimize spillovers (see SI Sec. 2A)&quot;,
+              &quot;locator&quot;: &quot;PDF p. 17; printed p. 17 of 28; Fig. S6, exclusion box&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;S001&quot;,
+              &quot;quote&quot;: &quot;To trim the sample to 120 and minimize spatial spillovers, we removed the 18 communities that maximized the minimum pairwise distance between communities.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 4; printed p. 4 of 28; §2A, lines 63–64&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;randomized&quot;,
+          &quot;type&quot;: &quot;randomized&quot;,
+          &quot;arm&quot;: null,
+          &quot;complete&quot;: true,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;Total randomized&quot;,
+              &quot;value&quot;: &quot;120 communities&quot;,
+              &quot;status&quot;: &quot;Reported&quot;,
+              &quot;missing_information&quot;: null
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;S001&quot;,
+              &quot;quote&quot;: &quot;Randomized Using 2x2 Factorial Design (n = 120)&quot;,
+              &quot;locator&quot;: &quot;PDF p. 17; printed p. 17 of 28; Fig. S6, randomization box&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article&quot;,
+              &quot;quote&quot;: &quot;We randomly assigned communities to receive the CM intervention (N = 60) or to a control condition (N = 60).&quot;,
+              &quot;locator&quot;: &quot;PDF p. 3; printed p. 2 of 6; ‘Randomization’&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;allocation-cm&quot;,
+          &quot;type&quot;: &quot;allocation&quot;,
+          &quot;arm&quot;: &quot;Assigned to Citizen Monitoring (CM)&quot;,
+          &quot;complete&quot;: true,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;Allocated&quot;,
+              &quot;value&quot;: &quot;60 communities&quot;,
+              &quot;status&quot;: &quot;Reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;Received allocated intervention&quot;,
+              &quot;value&quot;: &quot;58 communities (compliers)&quot;,
+              &quot;status&quot;: &quot;Reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;Did not receive allocated intervention&quot;,
+              &quot;value&quot;: &quot;2 communities&quot;,
+              &quot;status&quot;: &quot;Reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;Reason&quot;,
+              &quot;value&quot;: &quot;Refused access to the community forest&quot;,
+              &quot;status&quot;: &quot;Reported&quot;,
+              &quot;missing_information&quot;: null
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;S001&quot;,
+              &quot;quote&quot;: &quot;Assigned to Citizen Monitoring (CM) (n = 60) Compliers (n = 58) Non-compliers (n = 2 refused access to CF)&quot;,
+              &quot;locator&quot;: &quot;PDF p. 17; printed p. 17 of 28; Fig. S6, Allocation—Assigned to Citizen Monitoring (CM)&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;allocation-no-cm&quot;,
+          &quot;type&quot;: &quot;allocation&quot;,
+          &quot;arm&quot;: &quot;Not Assigned to CM&quot;,
+          &quot;complete&quot;: true,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;Allocated&quot;,
+              &quot;value&quot;: &quot;60 communities&quot;,
+              &quot;status&quot;: &quot;Reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;Received allocated condition&quot;,
+              &quot;value&quot;: &quot;60 communities (compliers)&quot;,
+              &quot;status&quot;: &quot;Reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;Did not receive allocated condition&quot;,
+              &quot;value&quot;: &quot;0 communities&quot;,
+              &quot;status&quot;: &quot;Reported&quot;,
+              &quot;missing_information&quot;: null
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;S001&quot;,
+              &quot;quote&quot;: &quot;Not Assigned to CM (n = 60)* Compliers (n = 60) Non-compliers (n = 0) * Includes communities assigned to NEG only arm.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 17; printed p. 17 of 28; Fig. S6, Allocation—Not Assigned to CM and figure note&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;follow-up-cm&quot;,
+          &quot;type&quot;: &quot;follow_up&quot;,
+          &quot;arm&quot;: &quot;Assigned to Citizen Monitoring (CM)&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;Communities at follow-up (reported population)&quot;,
+              &quot;value&quot;: &quot;60 communities&quot;,
+              &quot;status&quot;: &quot;Reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;Respondents at follow-up (reported population)&quot;,
+              &quot;value&quot;: &quot;762 respondents, including 178 community-forest monitors&quot;,
+              &quot;status&quot;: &quot;Reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;Environmental assessments at follow-up (reported population)&quot;,
+              &quot;value&quot;: &quot;58 communities&quot;,
+              &quot;status&quot;: &quot;Reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;Lost to follow-up for the primary outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Unclear&quot;,
+              &quot;missing_information&quot;: &quot;No single primary outcome is designated. The CONSORT figure gives 60 communities, 762 respondents, and 58 environmental assessments at follow-up; therefore an outcome-specific loss count cannot be selected under a uniform evidentiary rule. Two communities refused environmental-assessment access, while forest-loss data existed for all communities.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;S001&quot;,
+              &quot;quote&quot;: &quot;Communities (n = 60) Respondents (n = 762) (178 CF Monitors incl.) Env. Assessment (n = 58) (2 refused access to CF)&quot;,
+              &quot;locator&quot;: &quot;PDF p. 17; printed p. 17 of 28; Fig. S6, Follow-Up—Assigned to Citizen Monitoring (CM)&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article&quot;,
+              &quot;quote&quot;: &quot;Forest loss (satellite) −4.61 (19.15) 120; Private forest use (env. ass.) 0.06 (0.55) 118; External forest use (env. ass.) 0.46 (0.28) 118&quot;,
+              &quot;locator&quot;: &quot;PDF p. 6; printed p. 5 of 6; Table 3, rows ‘Forest loss (satellite),’ ‘Private forest use (env. ass.),’ and ‘External forest use (env. ass.)’; columns ATE (SE), N&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;follow-up-no-cm&quot;,
+          &quot;type&quot;: &quot;follow_up&quot;,
+          &quot;arm&quot;: &quot;Not Assigned to CM&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;Communities at follow-up (reported population)&quot;,
+              &quot;value&quot;: &quot;60 communities&quot;,
+              &quot;status&quot;: &quot;Reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;Respondents at follow-up (reported population)&quot;,
+              &quot;value&quot;: &quot;595 respondents&quot;,
+              &quot;status&quot;: &quot;Reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;Environmental assessments at follow-up (reported population)&quot;,
+              &quot;value&quot;: &quot;60 communities&quot;,
+              &quot;status&quot;: &quot;Reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;Lost to follow-up for the primary outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Unclear&quot;,
+              &quot;missing_information&quot;: &quot;No single primary outcome is designated. The CONSORT figure gives several follow-up populations, so a primary-outcome loss count is not directly supported.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;S001&quot;,
+              &quot;quote&quot;: &quot;Communities (n = 60) Respondents (n = 595) Env. Assessment (n = 60)&quot;,
+              &quot;locator&quot;: &quot;PDF p. 17; printed p. 17 of 28; Fig. S6, Follow-Up—Not Assigned to CM&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;S001&quot;,
+              &quot;quote&quot;: &quot;Enumerators conducted a small number of endline surveys in late January and early February 2019 to interview respondents who were absent when enumeration team visited their community.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 17; printed p. 17 of 28; Fig. S6, follow-up footnote&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;analysis-cm&quot;,
+          &quot;type&quot;: &quot;analysis&quot;,
+          &quot;arm&quot;: &quot;Assigned to Citizen Monitoring (CM)&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;Communities analyzed (reported population)&quot;,
+              &quot;value&quot;: &quot;60 communities; forest-loss data existed for all&quot;,
+              &quot;status&quot;: &quot;Reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;Respondents analyzed (reported population)&quot;,
+              &quot;value&quot;: &quot;764 respondents, including 178 community-forest monitors&quot;,
+              &quot;status&quot;: &quot;Reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;Environmental assessments analyzed (reported population)&quot;,
+              &quot;value&quot;: &quot;58 communities&quot;,
+              &quot;status&quot;: &quot;Reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;Analyzed for the primary outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Unclear&quot;,
+              &quot;missing_information&quot;: &quot;No single primary outcome is designated, and analysis counts differ by satellite, survey, and environmental-assessment outcome.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;Excluded from primary-outcome analysis and reasons&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Unclear&quot;,
+              &quot;missing_information&quot;: &quot;The sources support two unavailable environmental assessments because access was refused and zero missing forest-loss community records, but do not identify which outcome is primary or give one primary-outcome exclusion count.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;S001&quot;,
+              &quot;quote&quot;: &quot;Communities (n = 60)† Respondents (n = 764) (178 CF Monitors incl.) Env. Assessment (n = 58) (2 refused access to CF) † Forest loss data exists for all communities.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 17; printed p. 17 of 28; Fig. S6, Analysis—Assigned to Citizen Monitoring (CM) and dagger note&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article&quot;,
+              &quot;quote&quot;: &quot;Two communities (of 120) do not permit outsiders in their community forest and refused the environmental assessment (env. ass.).&quot;,
+              &quot;locator&quot;: &quot;PDF p. 6; printed p. 5 of 6; Table 3 note&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;analysis-no-cm&quot;,
+          &quot;type&quot;: &quot;analysis&quot;,
+          &quot;arm&quot;: &quot;Not Assigned to CM&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;Communities analyzed (reported population)&quot;,
+              &quot;value&quot;: &quot;60 communities; forest-loss data existed for all&quot;,
+              &quot;status&quot;: &quot;Reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;Respondents analyzed (reported population)&quot;,
+              &quot;value&quot;: &quot;597 respondents&quot;,
+              &quot;status&quot;: &quot;Reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;Environmental assessments analyzed (reported population)&quot;,
+              &quot;value&quot;: &quot;60 communities&quot;,
+              &quot;status&quot;: &quot;Reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;Analyzed for the primary outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Unclear&quot;,
+              &quot;missing_information&quot;: &quot;No single primary outcome is designated, and analysis counts differ by outcome/data source.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;Excluded from primary-outcome analysis and reasons&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Unclear&quot;,
+              &quot;missing_information&quot;: &quot;A single primary-outcome exclusion count is not reported because no primary outcome is identified.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;S001&quot;,
+              &quot;quote&quot;: &quot;Communities (n = 60)† Respondents (n = 597) Env. Assessment (n = 60) † Forest loss data exists for all communities.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 17; printed p. 17 of 28; Fig. S6, Analysis—Not Assigned to CM and dagger note&quot;
+            }
+          ]
+        }
+      ],
+      &quot;completion&quot;: {
+        &quot;numerator&quot;: 4,
+        &quot;denominator&quot;: 8,
+        &quot;percentage&quot;: 50.0,
+        &quot;missing_fields&quot;: [
+          &quot;Assigned to Citizen Monitoring (CM), follow-up: number lost to follow-up for the primary outcome is unclear because no single primary outcome is designated and the reported follow-up populations differ.&quot;,
+          &quot;Not Assigned to CM, follow-up: number lost to follow-up for the primary outcome is unclear because no single primary outcome is designated.&quot;,
+          &quot;Assigned to Citizen Monitoring (CM), analysis: number analyzed and number excluded (with reasons) for the primary outcome are unclear because outcome-specific counts differ.&quot;,
+          &quot;Not Assigned to CM, analysis: number analyzed and number excluded (with reasons) for the primary outcome are unclear because no single primary outcome is designated.&quot;
+        ]
+      },
+      &quot;arm_scope_note&quot;: &quot;The supplied CONSORT figure branches on marginal citizen-monitoring assignment: 60 assigned to CM and 60 not assigned to CM, and says that the latter includes communities assigned to the negotiation-only arm. The article calls negotiation a second randomized treatment arm ‘subject to a separate analysis.’ This review therefore reproduces the two published CM branches and does not infer unreported counts for the four factorial cells.&quot;
+    }
+  ]
+}" download="report.json">Download report.json</a>
+</section>
+</main>
+<footer>Prepared from the restricted source set for EXP060. Human verification remains required.</footer>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP060",
+  "source_scope": "Restricted to the published main article (article.pdf) and supplied supporting information (supplements/S001.pdf) listed in sources.json. No preregistrations, registries, replication files, code, external references, web sources, prior reviews, prior conversations, or other project files were consulted. References or links from the included documents were not followed.",
+  "reviewed_sources": [
+    {
+      "source_id": "article",
+      "document": "article.pdf",
+      "reviewed_range": "PDF pp. 1–7 (complete document; PDF p. 1 is the JSTOR cover and PDF pp. 2–7 are printed pp. 1–6), including prose, tables, figures, notes, and footnotes"
+    },
+    {
+      "source_id": "S001",
+      "document": "supplements/S001.pdf",
+      "reviewed_range": "PDF pp. 1–28 (complete document; printed pp. 1–28), including prose, tables, figures, notes, and footnotes"
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp-1-citizen-monitoring",
+      "name": "Citizen monitoring field experiment",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>Bong County communities hosting logging crews<br/>with a qualifying community forest<br/>Assessed: 138 communities\"]\n  X[\"Excluded before randomization<br/>18 communities<br/>Removed to minimize spillovers\"]\n  R[\"Randomized<br/>120 communities<br/>2×2 factorial design\"]\n  ACM[\"Allocation — Assigned to Citizen Monitoring (CM)<br/>Allocated: 60 communities<br/>Received: 58; did not receive: 2<br/>Reason: refused access to CF\"]\n  ANO[\"Allocation — Not Assigned to CM<br/>Allocated: 60 communities<br/>Received condition: 60; did not receive: 0<br/>(includes NEG-only communities)\"]\n  FCM[\"Follow-up — Assigned to CM<br/>60 communities; 762 respondents; 58 EAs<br/>Primary-outcome losses: Unclear\"]\n  FNO[\"Follow-up — Not Assigned to CM<br/>60 communities; 595 respondents; 60 EAs<br/>Primary-outcome losses: Unclear\"]\n  NCM[\"Analysis — Assigned to CM<br/>60 communities; 764 respondents; 58 EAs<br/>Primary-outcome analyzed/excluded: Unclear\"]\n  NNO[\"Analysis — Not Assigned to CM<br/>60 communities; 597 respondents; 60 EAs<br/>Primary-outcome analyzed/excluded: Unclear\"]\n  E -.-> X\n  E --> R\n  R --> ACM\n  R --> ANO\n  ACM --> FCM --> NCM\n  ANO --> FNO --> NNO\n  click E \"#evidence-eligibility\" \"View evidence\"\n  click X \"#evidence-exclusions-before-randomization\" \"View evidence\"\n  click R \"#evidence-randomized\" \"View evidence\"\n  click ACM \"#evidence-allocation-cm\" \"View evidence\"\n  click ANO \"#evidence-allocation-no-cm\" \"View evidence\"\n  click FCM \"#evidence-follow-up-cm\" \"View evidence\"\n  click FNO \"#evidence-follow-up-no-cm\" \"View evidence\"\n  click NCM \"#evidence-analysis-cm\" \"View evidence\"\n  click NNO \"#evidence-analysis-no-cm\" \"View evidence\"",
+      "arms": [
+        "Assigned to Citizen Monitoring (CM)",
+        "Not Assigned to CM"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "Eligibility criteria",
+              "value": "Bong County communities that hosted logging crews and reported a community forest; communities without a qualifying, externally accessible community forest were ineligible.",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Assessed for eligibility (optional)",
+              "value": "138 communities",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "In collaboration with the Liberia Chainsaw and Timber Dealers Union and our implementing partner, we mapped communities in Bong County that hosted logging crews and reported community forests. Communities that do not have a community forest — forestland owned by the community (not by a particular individual) that does not overlap with neighboring communities’ claims and can be accessed and used by community members for various purposes, including private economic activities — were not eligible. This includes communities where the community forest is only used for traditional purposes (e.g., secret society meetings) and, thus, can not be entered by outsiders. This generated a frame of 138 communities.",
+              "locator": "PDF p. 4; printed p. 4 of 28; §2A, ‘Sampling of Communities,’ lines 57–63"
+            },
+            {
+              "source_id": "S001",
+              "quote": "Assessed for Eligibility (n = 138 communities)",
+              "locator": "PDF p. 17; printed p. 17 of 28; Fig. S6, ‘Consort Diagram,’ Enrollment box"
+            }
+          ]
+        },
+        {
+          "block_id": "exclusions-before-randomization",
+          "type": "exclusions_before_randomization",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "Excluded before randomization (optional)",
+              "value": "18 communities",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Reason (optional)",
+              "value": "Removed to minimize spillovers",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Excluded (n = 18) Removed to minimize spillovers (see SI Sec. 2A)",
+              "locator": "PDF p. 17; printed p. 17 of 28; Fig. S6, exclusion box"
+            },
+            {
+              "source_id": "S001",
+              "quote": "To trim the sample to 120 and minimize spatial spillovers, we removed the 18 communities that maximized the minimum pairwise distance between communities.",
+              "locator": "PDF p. 4; printed p. 4 of 28; §2A, lines 63–64"
+            }
+          ]
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "Total randomized",
+              "value": "120 communities",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Randomized Using 2x2 Factorial Design (n = 120)",
+              "locator": "PDF p. 17; printed p. 17 of 28; Fig. S6, randomization box"
+            },
+            {
+              "source_id": "article",
+              "quote": "We randomly assigned communities to receive the CM intervention (N = 60) or to a control condition (N = 60).",
+              "locator": "PDF p. 3; printed p. 2 of 6; ‘Randomization’"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-cm",
+          "type": "allocation",
+          "arm": "Assigned to Citizen Monitoring (CM)",
+          "complete": true,
+          "fields": [
+            {
+              "name": "Allocated",
+              "value": "60 communities",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Received allocated intervention",
+              "value": "58 communities (compliers)",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Did not receive allocated intervention",
+              "value": "2 communities",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Reason",
+              "value": "Refused access to the community forest",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Assigned to Citizen Monitoring (CM) (n = 60) Compliers (n = 58) Non-compliers (n = 2 refused access to CF)",
+              "locator": "PDF p. 17; printed p. 17 of 28; Fig. S6, Allocation—Assigned to Citizen Monitoring (CM)"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-no-cm",
+          "type": "allocation",
+          "arm": "Not Assigned to CM",
+          "complete": true,
+          "fields": [
+            {
+              "name": "Allocated",
+              "value": "60 communities",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Received allocated condition",
+              "value": "60 communities (compliers)",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Did not receive allocated condition",
+              "value": "0 communities",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Not Assigned to CM (n = 60)* Compliers (n = 60) Non-compliers (n = 0) * Includes communities assigned to NEG only arm.",
+              "locator": "PDF p. 17; printed p. 17 of 28; Fig. S6, Allocation—Not Assigned to CM and figure note"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-cm",
+          "type": "follow_up",
+          "arm": "Assigned to Citizen Monitoring (CM)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Communities at follow-up (reported population)",
+              "value": "60 communities",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Respondents at follow-up (reported population)",
+              "value": "762 respondents, including 178 community-forest monitors",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Environmental assessments at follow-up (reported population)",
+              "value": "58 communities",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Lost to follow-up for the primary outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "No single primary outcome is designated. The CONSORT figure gives 60 communities, 762 respondents, and 58 environmental assessments at follow-up; therefore an outcome-specific loss count cannot be selected under a uniform evidentiary rule. Two communities refused environmental-assessment access, while forest-loss data existed for all communities."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Communities (n = 60) Respondents (n = 762) (178 CF Monitors incl.) Env. Assessment (n = 58) (2 refused access to CF)",
+              "locator": "PDF p. 17; printed p. 17 of 28; Fig. S6, Follow-Up—Assigned to Citizen Monitoring (CM)"
+            },
+            {
+              "source_id": "article",
+              "quote": "Forest loss (satellite) −4.61 (19.15) 120; Private forest use (env. ass.) 0.06 (0.55) 118; External forest use (env. ass.) 0.46 (0.28) 118",
+              "locator": "PDF p. 6; printed p. 5 of 6; Table 3, rows ‘Forest loss (satellite),’ ‘Private forest use (env. ass.),’ and ‘External forest use (env. ass.)’; columns ATE (SE), N"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-no-cm",
+          "type": "follow_up",
+          "arm": "Not Assigned to CM",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Communities at follow-up (reported population)",
+              "value": "60 communities",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Respondents at follow-up (reported population)",
+              "value": "595 respondents",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Environmental assessments at follow-up (reported population)",
+              "value": "60 communities",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Lost to follow-up for the primary outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "No single primary outcome is designated. The CONSORT figure gives several follow-up populations, so a primary-outcome loss count is not directly supported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Communities (n = 60) Respondents (n = 595) Env. Assessment (n = 60)",
+              "locator": "PDF p. 17; printed p. 17 of 28; Fig. S6, Follow-Up—Not Assigned to CM"
+            },
+            {
+              "source_id": "S001",
+              "quote": "Enumerators conducted a small number of endline surveys in late January and early February 2019 to interview respondents who were absent when enumeration team visited their community.",
+              "locator": "PDF p. 17; printed p. 17 of 28; Fig. S6, follow-up footnote"
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-cm",
+          "type": "analysis",
+          "arm": "Assigned to Citizen Monitoring (CM)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Communities analyzed (reported population)",
+              "value": "60 communities; forest-loss data existed for all",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Respondents analyzed (reported population)",
+              "value": "764 respondents, including 178 community-forest monitors",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Environmental assessments analyzed (reported population)",
+              "value": "58 communities",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Analyzed for the primary outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "No single primary outcome is designated, and analysis counts differ by satellite, survey, and environmental-assessment outcome."
+            },
+            {
+              "name": "Excluded from primary-outcome analysis and reasons",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The sources support two unavailable environmental assessments because access was refused and zero missing forest-loss community records, but do not identify which outcome is primary or give one primary-outcome exclusion count."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Communities (n = 60)† Respondents (n = 764) (178 CF Monitors incl.) Env. Assessment (n = 58) (2 refused access to CF) † Forest loss data exists for all communities.",
+              "locator": "PDF p. 17; printed p. 17 of 28; Fig. S6, Analysis—Assigned to Citizen Monitoring (CM) and dagger note"
+            },
+            {
+              "source_id": "article",
+              "quote": "Two communities (of 120) do not permit outsiders in their community forest and refused the environmental assessment (env. ass.).",
+              "locator": "PDF p. 6; printed p. 5 of 6; Table 3 note"
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-no-cm",
+          "type": "analysis",
+          "arm": "Not Assigned to CM",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Communities analyzed (reported population)",
+              "value": "60 communities; forest-loss data existed for all",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Respondents analyzed (reported population)",
+              "value": "597 respondents",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Environmental assessments analyzed (reported population)",
+              "value": "60 communities",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Analyzed for the primary outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "No single primary outcome is designated, and analysis counts differ by outcome/data source."
+            },
+            {
+              "name": "Excluded from primary-outcome analysis and reasons",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "A single primary-outcome exclusion count is not reported because no primary outcome is identified."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Communities (n = 60)† Respondents (n = 597) Env. Assessment (n = 60) † Forest loss data exists for all communities.",
+              "locator": "PDF p. 17; printed p. 17 of 28; Fig. S6, Analysis—Not Assigned to CM and dagger note"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 4,
+        "denominator": 8,
+        "percentage": 50.0,
+        "missing_fields": [
+          "Assigned to Citizen Monitoring (CM), follow-up: number lost to follow-up for the primary outcome is unclear because no single primary outcome is designated and the reported follow-up populations differ.",
+          "Not Assigned to CM, follow-up: number lost to follow-up for the primary outcome is unclear because no single primary outcome is designated.",
+          "Assigned to Citizen Monitoring (CM), analysis: number analyzed and number excluded (with reasons) for the primary outcome are unclear because outcome-specific counts differ.",
+          "Not Assigned to CM, analysis: number analyzed and number excluded (with reasons) for the primary outcome are unclear because no single primary outcome is designated."
+        ]
+      },
+      "arm_scope_note": "The supplied CONSORT figure branches on marginal citizen-monitoring assignment: 60 assigned to CM and 60 not assigned to CM, and says that the latter includes communities assigned to the negotiation-only arm. The article calls negotiation a second randomized treatment arm ‘subject to a separate analysis.’ This review therefore reproduces the two published CM branches and does not infer unreported counts for the four factorial cells."
+    }
+  ]
+}</script>
+</div></body></html>

@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EXP065 participant-flow review</title>
+  <style>
+    :root{--ink:#17212b;--muted:#52606d;--navy:#173f5f;--paper:#fff;--bg:#f4f7f9;--line:#ccd6dd;--ok:#237a4b;--ok-bg:#e9f8ef;--warn:#8a4d00;--warn-bg:#fff4df;--notice:#fff0f0}
+    *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.52 system-ui,-apple-system,"Segoe UI",sans-serif}
+    a{color:#075a9c} a:focus-visible{outline:3px solid #e09f00;outline-offset:3px} .shell{max-width:1180px;margin:auto;background:var(--paper);min-height:100vh;box-shadow:0 0 30px #18212a18}
+    header{padding:2.3rem clamp(1rem,4vw,3.5rem);background:linear-gradient(135deg,#123650,#245f7e);color:white} .eyebrow{letter-spacing:.12em;text-transform:uppercase;font-weight:750;font-size:.78rem}
+    h1{font-size:clamp(1.8rem,4vw,3rem);line-height:1.15;margin:.4rem 0 .8rem;max-width:22ch} h2{font-size:clamp(1.45rem,3vw,2rem);line-height:1.2;color:var(--navy);margin-top:0} h3{line-height:1.25}
+    nav{position:sticky;top:0;z-index:3;display:flex;gap:.5rem;flex-wrap:wrap;padding:.7rem clamp(1rem,4vw,3.5rem);background:#fff;border-bottom:1px solid var(--line)} nav a{padding:.35rem .65rem;text-decoration:none;font-weight:650}
+    main{padding:1.7rem clamp(1rem,4vw,3.5rem) 4rem} section{scroll-margin-top:5rem;margin-bottom:3rem} .notice{border:3px solid #a32323;background:var(--notice);padding:1rem 1.2rem;font-weight:800;font-size:1.08rem;margin:0 0 1.6rem}
+    .scope{border-left:5px solid #2d728f;padding:.2rem 0 .2rem 1rem;max-width:85ch} .source-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1rem} .source-grid article{border:1px solid var(--line);border-radius:10px;padding:1rem} .source-grid h3{margin:.1rem 0 .5rem}
+    .summary{display:grid;grid-template-columns:minmax(180px,.55fr) 2fr;gap:1rem;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:1rem 0 1.5rem} .score{display:grid;place-content:center;text-align:center;background:var(--navy);color:white;padding:1.2rem} .score strong{font-size:2.5rem;line-height:1} .summary-copy{padding:1rem 1.2rem} .summary-copy p{margin-top:0}
+    .diagram-wrap{border:1px solid var(--line);border-radius:12px;padding:1rem;background:#fbfcfd;overflow:auto} .flow-svg{display:block;width:100%;min-width:680px;height:auto;max-height:850px} .node-title{font-size:16px;font-weight:750;fill:var(--ink)} .node-line{font-size:13.5px;fill:var(--ink)} .node-status{font-size:11px;font-weight:700;fill:var(--muted)} .edge{fill:none;stroke:#52606d;stroke-width:2;marker-end:url(#arrow)}
+    details{margin-top:1rem} pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#17212b;color:#eef5f8;border-radius:8px;padding:1rem;font-size:.83rem} .download{display:inline-block;background:#075a9c;color:white;text-decoration:none;font-weight:750;border-radius:7px;padding:.65rem 1rem;margin:.3rem 0}
+    .table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px} table{border-collapse:collapse;width:100%;min-width:900px} th,td{vertical-align:top;text-align:left;padding:.9rem;border-bottom:1px solid var(--line)} thead th{background:#e9eff3;color:#173f5f} tbody th{width:17%;background:#f8fafb} tbody td:nth-child(2){width:31%} tr:target{outline:4px solid #e09f00;outline-offset:-4px;background:#fffbea} .badge{display:inline-block;border-radius:999px;padding:.15rem .5rem;font-size:.76rem;margin-top:.5rem} .badge.ok{color:var(--ok);background:var(--ok-bg)} .badge.warn{color:var(--warn);background:var(--warn-bg)} .back{font-size:.72rem;font-weight:500}
+    .field{margin-bottom:.5rem} .field>span{font-weight:720} .field.missing{border-left:3px solid #bd6b00;padding-left:.55rem} .field-missing{font-size:.87rem;color:var(--muted);margin-top:.18rem} .assessment{font-size:.9rem;border-top:1px dashed var(--line);padding-top:.6rem;color:#34434f} .quote{margin:0 0 .85rem} blockquote{margin:0;background:#f6f8fa;border-left:3px solid #7b93a4;padding:.65rem .8rem} figcaption{font-size:.82rem;color:var(--muted);margin-top:.25rem} .source{font-weight:750;color:#34434f}
+    footer{border-top:1px solid var(--line);padding:1.2rem clamp(1rem,4vw,3.5rem);color:var(--muted)}
+    @media(max-width:700px){nav{position:static} .summary{grid-template-columns:1fr} .flow-svg{min-width:620px}}
+    @media print{@page{size:landscape;margin:10mm} body{background:white;font-size:10pt} .shell{max-width:none;box-shadow:none} header{background:white;color:black;padding:0 0 8mm} nav,.download,.back{display:none} main{padding:0} section{break-before:page;margin:0} section:first-of-type{break-before:auto} .notice{break-after:avoid} .summary{break-inside:avoid} .diagram-wrap{border:0;padding:0} .flow-svg{min-width:0;max-height:165mm} details{display:block} details summary{display:none} details pre{display:none} .table-scroll{overflow:visible;border:0} table{min-width:0;font-size:8pt} th,td{padding:4px} tr{break-inside:avoid} a{color:inherit;text-decoration:none}}
+  </style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="shell">
+  <header><div class="eyebrow">Independent experimental-reporting review · EXP065</div><h1>The Fast Track intervention’s impact on behaviors of despair in adolescence and young adulthood</h1><p>Participant-flow completeness assessment</p></header>
+  <nav aria-label="Report navigation"><a href="#scope">Scope</a><a href="#experiment-1">Experiment 1</a><a href="#diagram">Diagram</a><a href="#evidence">Evidence</a><a href="#data">JSON</a></nav>
+  <main>
+    <div class="notice" role="alert">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION. Verify every transcription, inference, and completeness judgment against the supplied PDFs before use.</div>
+    <section id="scope"><h2>Source scope</h2><p class="scope">This review uses only the supplied published main article (article.pdf) and supplied supporting information (supplements/S001.pdf). All pages of both documents were reviewed. No preregistration, registry, replication file, code, external reference, website, or prior review was consulted.</p><div class="source-grid"><article><h3>article: article.pdf</h3><p>published main article. PDF pages 1–7 (all pages); printed pages 31748–31753 where shown, plus cover page.</p><p>All prose, Figures 1–3, captions, notes, footnotes, and Materials and Methods.</p></article><article><h3>S001: supplements/S001.pdf</h3><p>supplied supporting information. PDF pages 1–11 (all pages); printed pages 1–11.</p><p>All text and Tables S1–S5, including titles, row/column labels, and notes.</p></article></div></section>
+    <section id="experiment-1"><h2>Experiment 1 — Fast Track randomized prevention trial</h2><p><strong>Primary outcome used for flow:</strong> Any behavior of despair from adolescence through young adulthood (ages 15–25), analyzed with full-information maximum likelihood (FIML).</p>
+      <div class="summary"><div class="score"><strong>4 / 8</strong><span>required blocks complete</span><strong>50%</strong></div><div class="summary-copy"><p><strong>Completion:</strong> 4 of 8 required blocks complete (50%).</p><p>Eligibility and randomization are counted once; allocation, follow-up, and analysis are counted for each of two arms. The fields preventing full completion are:</p><ul><li>intervention allocation: exact number who received the allocated intervention</li><li>control allocation: exact number who received the allocated control condition</li><li>intervention follow-up: number lost to follow-up for the primary outcome (and therefore loss reasons cannot be assessed)</li><li>control follow-up: number lost to follow-up for the primary outcome (and therefore loss reasons cannot be assessed)</li></ul></div></div>
+      <div id="diagram"><h2>Participant-flow diagram</h2><p>Select any diagram block to jump to its evidence row. Green blocks are complete; amber blocks are incomplete.</p><div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 900 760" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg">
+      <title id="flow-title">Participant flow for the Fast Track randomized prevention trial</title>
+      <desc id="flow-desc">Eligibility leads to 891 randomized children, branching to intervention and control allocation, follow-up, and analysis. Each block links to its evidence row.</desc>
+      
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#52606d"/></marker></defs>
+      <path d="M450 125 L450 165" class="edge"/>
+      <path d="M450 255 L450 280 L215 280 L215 315" class="edge"/>
+      <path d="M450 255 L450 280 L685 280 L685 315" class="edge"/>
+      <path d="M215 420 L215 480" class="edge"/>
+      <path d="M685 420 L685 480" class="edge"/>
+      <path d="M215 570 L215 630" class="edge"/>
+      <path d="M685 570 L685 630" class="edge"/>
+    <a href="#evidence-eligibility" aria-label="Eligibility; Complete"><rect x="260" y="20" width="380" height="105" rx="12" fill="#e9f8ef" stroke="#237a4b" stroke-width="2"/><text x="450.0" y="45" text-anchor="middle" class="node-title">Eligibility</text><text x="450.0" y="69" text-anchor="middle" class="node-line">High-risk schools; two-stage child screen</text><text x="450.0" y="87" text-anchor="middle" class="node-line">9,594 kindergarteners screened</text><text x="630" y="116" text-anchor="end" class="node-status">Complete · evidence ↘</text></a><a href="#evidence-randomized" aria-label="Randomized; Complete"><rect x="300" y="165" width="300" height="90" rx="12" fill="#e9f8ef" stroke="#237a4b" stroke-width="2"/><text x="450.0" y="190" text-anchor="middle" class="node-title">Randomized</text><text x="450.0" y="214" text-anchor="middle" class="node-line">891 children; assignment based on school</text><text x="590" y="246" text-anchor="end" class="node-status">Complete · evidence ↘</text></a><a href="#evidence-allocation_intervention" aria-label="Intervention · allocation; Incomplete"><rect x="35" y="315" width="360" height="105" rx="12" fill="#fff4df" stroke="#a15b00" stroke-width="2"/><text x="215.0" y="340" text-anchor="middle" class="node-title">Intervention · allocation</text><text x="215.0" y="364" text-anchor="middle" class="node-line">Allocated: 445 children</text><text x="215.0" y="382" text-anchor="middle" class="node-line">Received: Not reported</text><text x="385" y="411" text-anchor="end" class="node-status">Incomplete · evidence ↘</text></a><a href="#evidence-allocation_control" aria-label="Control · allocation; Incomplete"><rect x="505" y="315" width="360" height="105" rx="12" fill="#fff4df" stroke="#a15b00" stroke-width="2"/><text x="685.0" y="340" text-anchor="middle" class="node-title">Control · allocation</text><text x="685.0" y="364" text-anchor="middle" class="node-line">Allocated: 446 children</text><text x="685.0" y="382" text-anchor="middle" class="node-line">Received: Not reported</text><text x="855" y="411" text-anchor="end" class="node-status">Incomplete · evidence ↘</text></a><a href="#evidence-followup_intervention" aria-label="Intervention · follow-up; Incomplete"><rect x="35" y="480" width="360" height="90" rx="12" fill="#fff4df" stroke="#a15b00" stroke-width="2"/><text x="215.0" y="505" text-anchor="middle" class="node-title">Intervention · follow-up</text><text x="215.0" y="529" text-anchor="middle" class="node-line">Lost for primary outcome: Unclear</text><text x="385" y="561" text-anchor="end" class="node-status">Incomplete · evidence ↘</text></a><a href="#evidence-followup_control" aria-label="Control · follow-up; Incomplete"><rect x="505" y="480" width="360" height="90" rx="12" fill="#fff4df" stroke="#a15b00" stroke-width="2"/><text x="685.0" y="505" text-anchor="middle" class="node-title">Control · follow-up</text><text x="685.0" y="529" text-anchor="middle" class="node-line">Lost for primary outcome: Unclear</text><text x="855" y="561" text-anchor="end" class="node-status">Incomplete · evidence ↘</text></a><a href="#evidence-analysis_intervention" aria-label="Intervention · analysis; Complete"><rect x="35" y="630" width="360" height="105" rx="12" fill="#e9f8ef" stroke="#237a4b" stroke-width="2"/><text x="215.0" y="655" text-anchor="middle" class="node-title">Intervention · analysis</text><text x="215.0" y="679" text-anchor="middle" class="node-line">Analyzed: 445 children</text><text x="215.0" y="697" text-anchor="middle" class="node-line">Excluded: 0</text><text x="385" y="726" text-anchor="end" class="node-status">Complete · evidence ↘</text></a><a href="#evidence-analysis_control" aria-label="Control · analysis; Complete"><rect x="505" y="630" width="360" height="105" rx="12" fill="#e9f8ef" stroke="#237a4b" stroke-width="2"/><text x="685.0" y="655" text-anchor="middle" class="node-title">Control · analysis</text><text x="685.0" y="679" text-anchor="middle" class="node-line">Analyzed: 446 children</text><text x="685.0" y="697" text-anchor="middle" class="node-line">Excluded: 0</text><text x="855" y="726" text-anchor="end" class="node-status">Complete · evidence ↘</text></a>
+    </svg></div>
+        <details><summary>Mermaid source (reproducibility)</summary><pre><code>flowchart TB
+  eligibility[&quot;Eligibility&lt;br/&gt;High-risk schools; two-stage screen of high-risk kindergarteners&lt;br/&gt;Assessed: 9,594 kindergarteners&quot;]
+  randomized[&quot;Randomized: 891 children&lt;br/&gt;(allocation based on school)&quot;]
+  allocation_intervention[&quot;Intervention allocation&lt;br/&gt;Allocated: 445&lt;br/&gt;Received: Not reported&quot;]
+  followup_intervention[&quot;Intervention follow-up&lt;br/&gt;Lost for primary outcome: Unclear&quot;]
+  analysis_intervention[&quot;Intervention analysis&lt;br/&gt;Analyzed: 445; excluded: 0&quot;]
+  allocation_control[&quot;Control allocation&lt;br/&gt;Allocated: 446&lt;br/&gt;Received: Not reported&quot;]
+  followup_control[&quot;Control follow-up&lt;br/&gt;Lost for primary outcome: Unclear&quot;]
+  analysis_control[&quot;Control analysis&lt;br/&gt;Analyzed: 446; excluded: 0&quot;]
+  eligibility --&gt; randomized
+  randomized --&gt; allocation_intervention --&gt; followup_intervention --&gt; analysis_intervention
+  randomized --&gt; allocation_control --&gt; followup_control --&gt; analysis_control
+  click eligibility href &quot;#evidence-eligibility&quot;
+  click randomized href &quot;#evidence-randomized&quot;
+  click allocation_intervention href &quot;#evidence-allocation_intervention&quot;
+  click followup_intervention href &quot;#evidence-followup_intervention&quot;
+  click analysis_intervention href &quot;#evidence-analysis_intervention&quot;
+  click allocation_control href &quot;#evidence-allocation_control&quot;
+  click followup_control href &quot;#evidence-followup_control&quot;
+  click analysis_control href &quot;#evidence-analysis_control&quot;
+</code></pre></details>
+      </div>
+    </section>
+    <section id="evidence"><h2>Block-level evidence</h2><p>Quotations are exact transcriptions from the supplied documents. “Not reported” means no direct support for the required field was found after reviewing all pages and displays listed in the source scope.</p><div class="table-scroll"><table><thead><tr><th>Displayed block</th><th>Fields and assessment</th><th>Direct evidence and locator</th></tr></thead><tbody>
+          <tr id="evidence-eligibility">
+            <th scope="row"><a class="back" href="#diagram">↑ diagram</a><div>Eligibility</div><span class="badge ok">Complete</span></th>
+            <td><div class="field "><span>eligibility criteria:</span> High-risk elementary schools in four sites, selected using neighborhood crime and poverty rates; high-risk kindergarteners screened in two stages (teacher aggressive-behavior score, then parent behavior-problem measure for children in the top 40% within cohort and site), with recruitment proceeding from the highest combined risk scores until designated sample sizes were reached.</div><div class="field "><span>number assessed for eligibility optional:</span> 9594</div><p class="assessment">Complete. The assessed count is optional and does not affect scoring.</p></td>
+            <td><figure class="quote"><blockquote>“High-risk elementary schools (n = 55) were selected for study participation based on neighborhood crime and poverty rates in four geographic areas: Durham, NC; Nashville, TN; rural Pennsylvania; and Seattle, WA.”</blockquote><figcaption><span class="source">article</span> — PDF p. 5; printed p. 31751; Materials and Methods, Participants</figcaption></figure><figure class="quote"><blockquote>“Three consecutive cohorts (1991 to 1993) of high-risk kindergarten children were identified using a two-step screening procedure (48). First, teachers completed the Authority Acceptance scale of the Teacher Observation of Classroom Adjustment–Revised (49) measure on all kindergarteners (n = 9,594), yielding an aggressive behavior sum score. Then, parents of children scoring in the top 40% within cohort and site were solicited to complete a 22-item instrument based on the Child Behavior Checklist (50) to capture behavior problems at home.”</blockquote><figcaption><span class="source">article</span> — PDF p. 5; printed p. 31751; Materials and Methods, Participants</figcaption></figure><figure class="quote"><blockquote>“Children within cohort and site were rank ordered based on this screen score, and study children were recruited starting with the highest risk until designated sample sizes were reached within sites, cohorts, and conditions.”</blockquote><figcaption><span class="source">article</span> — PDF p. 5; printed p. 31751; Materials and Methods, Participants</figcaption></figure></td>
+          </tr>
+          <tr id="evidence-randomized">
+            <th scope="row"><a class="back" href="#diagram">↑ diagram</a><div>Randomized</div><span class="badge ok">Complete</span></th>
+            <td><div class="field "><span>number randomized:</span> 891</div><div class="field "><span>units:</span> children; allocation was based on school (cluster assignment)</div><p class="assessment">Complete.</p></td>
+            <td><figure class="quote"><blockquote>“Ninety-one percent of recruited families consented, yielding a sample of 891 children, with randomization based on their school (intervention n = 445; control n = 446).”</blockquote><figcaption><span class="source">article</span> — PDF p. 5; printed p. 31751; Materials and Methods, Participants</figcaption></figure></td>
+          </tr>
+          <tr id="evidence-allocation_intervention">
+            <th scope="row"><a class="back" href="#diagram">↑ diagram</a><div>Allocation — intervention</div><span class="badge warn">Incomplete</span></th>
+            <td><div class="field "><span>number allocated:</span> 445</div><div class="field missing"><span>number received allocated intervention:</span> Not reported<div class="field-missing">Missing: An exact count of intervention-arm children who received the allocated intervention. The article gives only attendance percentages and does not provide their denominators as counts for this field.</div></div><p class="assessment">Incomplete: allocated count is supported, but an exact received count is not reported.</p></td>
+            <td><figure class="quote"><blockquote>“Ninety-one percent of recruited families consented, yielding a sample of 891 children, with randomization based on their school (intervention n = 445; control n = 446).”</blockquote><figcaption><span class="source">article</span> — PDF p. 5; printed p. 31751; Materials and Methods, Participants</figcaption></figure><figure class="quote"><blockquote>“Initial program participation was extremely high, with 96% of parents and 98% of children attending at least one group session during first grade.”</blockquote><figcaption><span class="source">article</span> — PDF p. 5; printed p. 31751; Materials and Methods, Participants</figcaption></figure></td>
+          </tr>
+          <tr id="evidence-followup_intervention">
+            <th scope="row"><a class="back" href="#diagram">↑ diagram</a><div>Follow Up — intervention</div><span class="badge warn">Incomplete</span></th>
+            <td><div class="field missing"><span>number lost to follow up for primary outcome:</span> Unclear<div class="field-missing">Missing: The number of intervention-arm participants lost to follow-up for the primary outcome (any behavior of despair across ages 15–25). General participation counts are not identified as primary-outcome losses, and their arm labels conflict across the prose and Figure 1.</div></div><div class="field missing"><span>reasons for losses:</span> Not assessable<div class="field-missing">Missing: Reasons would be required if a positive primary-outcome loss count were established; the sources mention deaths and general survey participation but do not tie an arm-specific loss count to the primary outcome.</div></div><p class="assessment">Incomplete. General participation is not a primary-outcome loss count. The prose arm labels (control 335; intervention 358) conflict with Figure 1 (intervention 335; control 358), so these counts cannot safely be assigned as losses.</p></td>
+            <td><figure class="quote"><blockquote>“This study includes seven waves of data collection as youths were followed after completing the intervention from ages 15 to 20 and age 25; 78% of living study participants completed at least 50% of the surveys (n = 693). By age 25, 12 intervention and 7 control participants had passed away. Participation did not vary by intervention status (control n = 335; intervention n = 358).”</blockquote><figcaption><span class="source">article</span> — PDF p. 5; printed p. 31751; Materials and Methods, Participants</figcaption></figure><figure class="quote"><blockquote>“Intervention (n=335) … Control (n=358)”</blockquote><figcaption><span class="source">article</span> — PDF p. 3; printed p. 31749; Figure 1 legend entries</figcaption></figure></td>
+          </tr>
+          <tr id="evidence-analysis_intervention">
+            <th scope="row"><a class="back" href="#diagram">↑ diagram</a><div>Analysis — intervention</div><span class="badge ok">Complete</span></th>
+            <td><div class="field "><span>number analyzed for primary outcome:</span> 445</div><div class="field "><span>number excluded from analysis:</span> 0</div><div class="field "><span>reasons for exclusions:</span> Not applicable (0 excluded)</div><p class="assessment">Complete. The primary FIML analysis N (891) equals the full randomized sample (891); therefore all 445 randomized intervention children were included and 0 were excluded. This uses the linked totals exactly as permitted by the shared-count rule.</p></td>
+            <td><figure class="quote"><blockquote>“Ninety-one percent of recruited families consented, yielding a sample of 891 children, with randomization based on their school (intervention n = 445; control n = 446).”</blockquote><figcaption><span class="source">article</span> — PDF p. 5; printed p. 31751; Materials and Methods, Participants</figcaption></figure><figure class="quote"><blockquote>“Table S1: Complete Results for FIML Logistic Regressions Estimating Probability of Behaviors of Despair (N=891)”</blockquote><figcaption><span class="source">S001</span> — PDF p. 2; printed p. 2; Table S1 title</figcaption></figure></td>
+          </tr>
+          <tr id="evidence-allocation_control">
+            <th scope="row"><a class="back" href="#diagram">↑ diagram</a><div>Allocation — control</div><span class="badge warn">Incomplete</span></th>
+            <td><div class="field "><span>number allocated:</span> 446</div><div class="field missing"><span>number received allocated intervention:</span> Not reported<div class="field-missing">Missing: An exact count of control-arm children who received their allocated control condition.</div></div><p class="assessment">Incomplete: allocated count is supported, but receipt of the allocated control condition is not quantified.</p></td>
+            <td><figure class="quote"><blockquote>“Ninety-one percent of recruited families consented, yielding a sample of 891 children, with randomization based on their school (intervention n = 445; control n = 446).”</blockquote><figcaption><span class="source">article</span> — PDF p. 5; printed p. 31751; Materials and Methods, Participants</figcaption></figure></td>
+          </tr>
+          <tr id="evidence-followup_control">
+            <th scope="row"><a class="back" href="#diagram">↑ diagram</a><div>Follow Up — control</div><span class="badge warn">Incomplete</span></th>
+            <td><div class="field missing"><span>number lost to follow up for primary outcome:</span> Unclear<div class="field-missing">Missing: The number of control-arm participants lost to follow-up for the primary outcome (any behavior of despair across ages 15–25). General participation counts are not identified as primary-outcome losses, and their arm labels conflict across the prose and Figure 1.</div></div><div class="field missing"><span>reasons for losses:</span> Not assessable<div class="field-missing">Missing: Reasons would be required if a positive primary-outcome loss count were established; the sources mention deaths and general survey participation but do not tie an arm-specific loss count to the primary outcome.</div></div><p class="assessment">Incomplete. General participation is not a primary-outcome loss count. The prose arm labels (control 335; intervention 358) conflict with Figure 1 (intervention 335; control 358), so these counts cannot safely be assigned as losses.</p></td>
+            <td><figure class="quote"><blockquote>“This study includes seven waves of data collection as youths were followed after completing the intervention from ages 15 to 20 and age 25; 78% of living study participants completed at least 50% of the surveys (n = 693). By age 25, 12 intervention and 7 control participants had passed away. Participation did not vary by intervention status (control n = 335; intervention n = 358).”</blockquote><figcaption><span class="source">article</span> — PDF p. 5; printed p. 31751; Materials and Methods, Participants</figcaption></figure><figure class="quote"><blockquote>“Intervention (n=335) … Control (n=358)”</blockquote><figcaption><span class="source">article</span> — PDF p. 3; printed p. 31749; Figure 1 legend entries</figcaption></figure></td>
+          </tr>
+          <tr id="evidence-analysis_control">
+            <th scope="row"><a class="back" href="#diagram">↑ diagram</a><div>Analysis — control</div><span class="badge ok">Complete</span></th>
+            <td><div class="field "><span>number analyzed for primary outcome:</span> 446</div><div class="field "><span>number excluded from analysis:</span> 0</div><div class="field "><span>reasons for exclusions:</span> Not applicable (0 excluded)</div><p class="assessment">Complete. The primary FIML analysis N (891) equals the full randomized sample (891); therefore all 446 randomized control children were included and 0 were excluded. This uses the linked totals exactly as permitted by the shared-count rule.</p></td>
+            <td><figure class="quote"><blockquote>“Ninety-one percent of recruited families consented, yielding a sample of 891 children, with randomization based on their school (intervention n = 445; control n = 446).”</blockquote><figcaption><span class="source">article</span> — PDF p. 5; printed p. 31751; Materials and Methods, Participants</figcaption></figure><figure class="quote"><blockquote>“Table S1: Complete Results for FIML Logistic Regressions Estimating Probability of Behaviors of Despair (N=891)”</blockquote><figcaption><span class="source">S001</span> — PDF p. 2; printed p. 2; Table S1 title</figcaption></figure></td>
+          </tr></tbody></table></div></section>
+    <section id="data"><h2>Structured data</h2><p>The diagram, table, score, and this download were generated from the same record. The JSON below is also embedded verbatim in this HTML as <code>script#report-data</code>.</p><a class="download" href="data:application/json;charset=utf-8,%7B%0A%20%20%22paper_id%22%3A%20%22EXP065%22%2C%0A%20%20%22paper_title%22%3A%20%22The%20Fast%20Track%20intervention%E2%80%99s%20impact%20on%20behaviors%20of%20despair%20in%20adolescence%20and%20young%20adulthood%22%2C%0A%20%20%22source_scope%22%3A%20%22This%20review%20uses%20only%20the%20supplied%20published%20main%20article%20%28article.pdf%29%20and%20supplied%20supporting%20information%20%28supplements/S001.pdf%29.%20All%20pages%20of%20both%20documents%20were%20reviewed.%20No%20preregistration%2C%20registry%2C%20replication%20file%2C%20code%2C%20external%20reference%2C%20website%2C%20or%20prior%20review%20was%20consulted.%22%2C%0A%20%20%22reviewed_sources%22%3A%20%5B%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%22document%22%3A%20%22article.pdf%22%2C%0A%20%20%20%20%20%20%22role%22%3A%20%22published%20main%20article%22%2C%0A%20%20%20%20%20%20%22reviewed_range%22%3A%20%22PDF%20pages%201%E2%80%937%20%28all%20pages%29%3B%20printed%20pages%2031748%E2%80%9331753%20where%20shown%2C%20plus%20cover%20page%22%2C%0A%20%20%20%20%20%20%22displays_reviewed%22%3A%20%22All%20prose%2C%20Figures%201%E2%80%933%2C%20captions%2C%20notes%2C%20footnotes%2C%20and%20Materials%20and%20Methods%22%0A%20%20%20%20%7D%2C%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22source_id%22%3A%20%22S001%22%2C%0A%20%20%20%20%20%20%22document%22%3A%20%22supplements/S001.pdf%22%2C%0A%20%20%20%20%20%20%22role%22%3A%20%22supplied%20supporting%20information%22%2C%0A%20%20%20%20%20%20%22reviewed_range%22%3A%20%22PDF%20pages%201%E2%80%9311%20%28all%20pages%29%3B%20printed%20pages%201%E2%80%9311%22%2C%0A%20%20%20%20%20%20%22displays_reviewed%22%3A%20%22All%20text%20and%20Tables%20S1%E2%80%93S5%2C%20including%20titles%2C%20row/column%20labels%2C%20and%20notes%22%0A%20%20%20%20%7D%0A%20%20%5D%2C%0A%20%20%22experiments%22%3A%20%5B%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22experiment_id%22%3A%20%22EXP065-1%22%2C%0A%20%20%20%20%20%20%22name%22%3A%20%22Fast%20Track%20randomized%20prevention%20trial%22%2C%0A%20%20%20%20%20%20%22primary_outcome_for_flow%22%3A%20%22Any%20behavior%20of%20despair%20from%20adolescence%20through%20young%20adulthood%20%28ages%2015%E2%80%9325%29%2C%20analyzed%20with%20FIML%22%2C%0A%20%20%20%20%20%20%22mermaid%22%3A%20%22flowchart%20TB%5Cn%20%20eligibility%5B%5C%22Eligibility%3Cbr/%3EHigh-risk%20schools%3B%20two-stage%20screen%20of%20high-risk%20kindergarteners%3Cbr/%3EAssessed%3A%209%2C594%20kindergarteners%5C%22%5D%5Cn%20%20randomized%5B%5C%22Randomized%3A%20891%20children%3Cbr/%3E%28allocation%20based%20on%20school%29%5C%22%5D%5Cn%20%20allocation_intervention%5B%5C%22Intervention%20allocation%3Cbr/%3EAllocated%3A%20445%3Cbr/%3EReceived%3A%20Not%20reported%5C%22%5D%5Cn%20%20followup_intervention%5B%5C%22Intervention%20follow-up%3Cbr/%3ELost%20for%20primary%20outcome%3A%20Unclear%5C%22%5D%5Cn%20%20analysis_intervention%5B%5C%22Intervention%20analysis%3Cbr/%3EAnalyzed%3A%20445%3B%20excluded%3A%200%5C%22%5D%5Cn%20%20allocation_control%5B%5C%22Control%20allocation%3Cbr/%3EAllocated%3A%20446%3Cbr/%3EReceived%3A%20Not%20reported%5C%22%5D%5Cn%20%20followup_control%5B%5C%22Control%20follow-up%3Cbr/%3ELost%20for%20primary%20outcome%3A%20Unclear%5C%22%5D%5Cn%20%20analysis_control%5B%5C%22Control%20analysis%3Cbr/%3EAnalyzed%3A%20446%3B%20excluded%3A%200%5C%22%5D%5Cn%20%20eligibility%20--%3E%20randomized%5Cn%20%20randomized%20--%3E%20allocation_intervention%20--%3E%20followup_intervention%20--%3E%20analysis_intervention%5Cn%20%20randomized%20--%3E%20allocation_control%20--%3E%20followup_control%20--%3E%20analysis_control%5Cn%20%20click%20eligibility%20href%20%5C%22%23evidence-eligibility%5C%22%5Cn%20%20click%20randomized%20href%20%5C%22%23evidence-randomized%5C%22%5Cn%20%20click%20allocation_intervention%20href%20%5C%22%23evidence-allocation_intervention%5C%22%5Cn%20%20click%20followup_intervention%20href%20%5C%22%23evidence-followup_intervention%5C%22%5Cn%20%20click%20analysis_intervention%20href%20%5C%22%23evidence-analysis_intervention%5C%22%5Cn%20%20click%20allocation_control%20href%20%5C%22%23evidence-allocation_control%5C%22%5Cn%20%20click%20followup_control%20href%20%5C%22%23evidence-followup_control%5C%22%5Cn%20%20click%20analysis_control%20href%20%5C%22%23evidence-analysis_control%5C%22%5Cn%22%2C%0A%20%20%20%20%20%20%22arms%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%22intervention%22%2C%0A%20%20%20%20%20%20%20%20%22control%22%0A%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%22blocks%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22eligibility%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22eligibility%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22eligibility_criteria%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22High-risk%20elementary%20schools%20in%20four%20sites%2C%20selected%20using%20neighborhood%20crime%20and%20poverty%20rates%3B%20high-risk%20kindergarteners%20screened%20in%20two%20stages%20%28teacher%20aggressive-behavior%20score%2C%20then%20parent%20behavior-problem%20measure%20for%20children%20in%20the%20top%2040%25%20within%20cohort%20and%20site%29%2C%20with%20recruitment%20proceeding%20from%20the%20highest%20combined%20risk%20scores%20until%20designated%20sample%20sizes%20were%20reached.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22Reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_assessed_for_eligibility_optional%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%209594%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22Reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22High-risk%20elementary%20schools%20%28n%20%3D%2055%29%20were%20selected%20for%20study%20participation%20based%20on%20neighborhood%20crime%20and%20poverty%20rates%20in%20four%20geographic%20areas%3A%20Durham%2C%20NC%3B%20Nashville%2C%20TN%3B%20rural%20Pennsylvania%3B%20and%20Seattle%2C%20WA.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%205%3B%20printed%20p.%2031751%3B%20Materials%20and%20Methods%2C%20Participants%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Three%20consecutive%20cohorts%20%281991%20to%201993%29%20of%20high-risk%20kindergarten%20children%20were%20identified%20using%20a%20two-step%20screening%20procedure%20%2848%29.%20First%2C%20teachers%20completed%20the%20Authority%20Acceptance%20scale%20of%20the%20Teacher%20Observation%20of%20Classroom%20Adjustment%E2%80%93Revised%20%2849%29%20measure%20on%20all%20kindergarteners%20%28n%20%3D%209%2C594%29%2C%20yielding%20an%20aggressive%20behavior%20sum%20score.%20Then%2C%20parents%20of%20children%20scoring%20in%20the%20top%2040%25%20within%20cohort%20and%20site%20were%20solicited%20to%20complete%20a%2022-item%20instrument%20based%20on%20the%20Child%20Behavior%20Checklist%20%2850%29%20to%20capture%20behavior%20problems%20at%20home.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%205%3B%20printed%20p.%2031751%3B%20Materials%20and%20Methods%2C%20Participants%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Children%20within%20cohort%20and%20site%20were%20rank%20ordered%20based%20on%20this%20screen%20score%2C%20and%20study%20children%20were%20recruited%20starting%20with%20the%20highest%20risk%20until%20designated%20sample%20sizes%20were%20reached%20within%20sites%2C%20cohorts%2C%20and%20conditions.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%205%3B%20printed%20p.%2031751%3B%20Materials%20and%20Methods%2C%20Participants%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22assessment_note%22%3A%20%22Complete.%20The%20assessed%20count%20is%20optional%20and%20does%20not%20affect%20scoring.%22%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20891%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22Reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22units%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22children%3B%20allocation%20was%20based%20on%20school%20%28cluster%20assignment%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22Reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Ninety-one%20percent%20of%20recruited%20families%20consented%2C%20yielding%20a%20sample%20of%20891%20children%2C%20with%20randomization%20based%20on%20their%20school%20%28intervention%20n%20%3D%20445%3B%20control%20n%20%3D%20446%29.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%205%3B%20printed%20p.%2031751%3B%20Materials%20and%20Methods%2C%20Participants%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22assessment_note%22%3A%20%22Complete.%22%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22allocation_intervention%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22intervention%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_allocated%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20445%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22Reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_received_allocated_intervention%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22Not%20reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22An%20exact%20count%20of%20intervention-arm%20children%20who%20received%20the%20allocated%20intervention.%20The%20article%20gives%20only%20attendance%20percentages%20and%20does%20not%20provide%20their%20denominators%20as%20counts%20for%20this%20field.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Ninety-one%20percent%20of%20recruited%20families%20consented%2C%20yielding%20a%20sample%20of%20891%20children%2C%20with%20randomization%20based%20on%20their%20school%20%28intervention%20n%20%3D%20445%3B%20control%20n%20%3D%20446%29.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%205%3B%20printed%20p.%2031751%3B%20Materials%20and%20Methods%2C%20Participants%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Initial%20program%20participation%20was%20extremely%20high%2C%20with%2096%25%20of%20parents%20and%2098%25%20of%20children%20attending%20at%20least%20one%20group%20session%20during%20first%20grade.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%205%3B%20printed%20p.%2031751%3B%20Materials%20and%20Methods%2C%20Participants%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22assessment_note%22%3A%20%22Incomplete%3A%20allocated%20count%20is%20supported%2C%20but%20an%20exact%20received%20count%20is%20not%20reported.%22%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22followup_intervention%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22follow_up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22intervention%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_lost_to_follow_up_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22Unclear%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22The%20number%20of%20intervention-arm%20participants%20lost%20to%20follow-up%20for%20the%20primary%20outcome%20%28any%20behavior%20of%20despair%20across%20ages%2015%E2%80%9325%29.%20General%20participation%20counts%20are%20not%20identified%20as%20primary-outcome%20losses%2C%20and%20their%20arm%20labels%20conflict%20across%20the%20prose%20and%20Figure%201.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22reasons_for_losses%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22Not%20assessable%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Reasons%20would%20be%20required%20if%20a%20positive%20primary-outcome%20loss%20count%20were%20established%3B%20the%20sources%20mention%20deaths%20and%20general%20survey%20participation%20but%20do%20not%20tie%20an%20arm-specific%20loss%20count%20to%20the%20primary%20outcome.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22This%20study%20includes%20seven%20waves%20of%20data%20collection%20as%20youths%20were%20followed%20after%20completing%20the%20intervention%20from%20ages%2015%20to%2020%20and%20age%2025%3B%2078%25%20of%20living%20study%20participants%20completed%20at%20least%2050%25%20of%20the%20surveys%20%28n%20%3D%20693%29.%20By%20age%2025%2C%2012%20intervention%20and%207%20control%20participants%20had%20passed%20away.%20Participation%20did%20not%20vary%20by%20intervention%20status%20%28control%20n%20%3D%20335%3B%20intervention%20n%20%3D%20358%29.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%205%3B%20printed%20p.%2031751%3B%20Materials%20and%20Methods%2C%20Participants%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Intervention%20%28n%3D335%29%20%E2%80%A6%20Control%20%28n%3D358%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%203%3B%20printed%20p.%2031749%3B%20Figure%201%20legend%20entries%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22assessment_note%22%3A%20%22Incomplete.%20General%20participation%20is%20not%20a%20primary-outcome%20loss%20count.%20The%20prose%20arm%20labels%20%28control%20335%3B%20intervention%20358%29%20conflict%20with%20Figure%201%20%28intervention%20335%3B%20control%20358%29%2C%20so%20these%20counts%20cannot%20safely%20be%20assigned%20as%20losses.%22%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22analysis_intervention%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22intervention%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_analyzed_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20445%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22Reported%20by%20linked%20totals%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_excluded_from_analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%200%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22Reported%20by%20linked%20totals%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22reasons_for_exclusions%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22Not%20applicable%20%280%20excluded%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22Not%20applicable%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Ninety-one%20percent%20of%20recruited%20families%20consented%2C%20yielding%20a%20sample%20of%20891%20children%2C%20with%20randomization%20based%20on%20their%20school%20%28intervention%20n%20%3D%20445%3B%20control%20n%20%3D%20446%29.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%205%3B%20printed%20p.%2031751%3B%20Materials%20and%20Methods%2C%20Participants%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22S001%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Table%20S1%3A%20Complete%20Results%20for%20FIML%20Logistic%20Regressions%20Estimating%20Probability%20of%20Behaviors%20of%20Despair%20%28N%3D891%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%202%3B%20printed%20p.%202%3B%20Table%20S1%20title%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22assessment_note%22%3A%20%22Complete.%20The%20primary%20FIML%20analysis%20N%20%28891%29%20equals%20the%20full%20randomized%20sample%20%28891%29%3B%20therefore%20all%20445%20randomized%20intervention%20children%20were%20included%20and%200%20were%20excluded.%20This%20uses%20the%20linked%20totals%20exactly%20as%20permitted%20by%20the%20shared-count%20rule.%22%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22allocation_control%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22control%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_allocated%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20446%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22Reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_received_allocated_intervention%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22Not%20reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22An%20exact%20count%20of%20control-arm%20children%20who%20received%20their%20allocated%20control%20condition.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Ninety-one%20percent%20of%20recruited%20families%20consented%2C%20yielding%20a%20sample%20of%20891%20children%2C%20with%20randomization%20based%20on%20their%20school%20%28intervention%20n%20%3D%20445%3B%20control%20n%20%3D%20446%29.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%205%3B%20printed%20p.%2031751%3B%20Materials%20and%20Methods%2C%20Participants%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22assessment_note%22%3A%20%22Incomplete%3A%20allocated%20count%20is%20supported%2C%20but%20receipt%20of%20the%20allocated%20control%20condition%20is%20not%20quantified.%22%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22followup_control%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22follow_up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22control%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_lost_to_follow_up_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22Unclear%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22The%20number%20of%20control-arm%20participants%20lost%20to%20follow-up%20for%20the%20primary%20outcome%20%28any%20behavior%20of%20despair%20across%20ages%2015%E2%80%9325%29.%20General%20participation%20counts%20are%20not%20identified%20as%20primary-outcome%20losses%2C%20and%20their%20arm%20labels%20conflict%20across%20the%20prose%20and%20Figure%201.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22reasons_for_losses%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22Not%20assessable%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Reasons%20would%20be%20required%20if%20a%20positive%20primary-outcome%20loss%20count%20were%20established%3B%20the%20sources%20mention%20deaths%20and%20general%20survey%20participation%20but%20do%20not%20tie%20an%20arm-specific%20loss%20count%20to%20the%20primary%20outcome.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22This%20study%20includes%20seven%20waves%20of%20data%20collection%20as%20youths%20were%20followed%20after%20completing%20the%20intervention%20from%20ages%2015%20to%2020%20and%20age%2025%3B%2078%25%20of%20living%20study%20participants%20completed%20at%20least%2050%25%20of%20the%20surveys%20%28n%20%3D%20693%29.%20By%20age%2025%2C%2012%20intervention%20and%207%20control%20participants%20had%20passed%20away.%20Participation%20did%20not%20vary%20by%20intervention%20status%20%28control%20n%20%3D%20335%3B%20intervention%20n%20%3D%20358%29.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%205%3B%20printed%20p.%2031751%3B%20Materials%20and%20Methods%2C%20Participants%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Intervention%20%28n%3D335%29%20%E2%80%A6%20Control%20%28n%3D358%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%203%3B%20printed%20p.%2031749%3B%20Figure%201%20legend%20entries%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22assessment_note%22%3A%20%22Incomplete.%20General%20participation%20is%20not%20a%20primary-outcome%20loss%20count.%20The%20prose%20arm%20labels%20%28control%20335%3B%20intervention%20358%29%20conflict%20with%20Figure%201%20%28intervention%20335%3B%20control%20358%29%2C%20so%20these%20counts%20cannot%20safely%20be%20assigned%20as%20losses.%22%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22analysis_control%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22control%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_analyzed_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20446%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22Reported%20by%20linked%20totals%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_excluded_from_analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%200%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22Reported%20by%20linked%20totals%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22reasons_for_exclusions%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22Not%20applicable%20%280%20excluded%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22Not%20applicable%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Ninety-one%20percent%20of%20recruited%20families%20consented%2C%20yielding%20a%20sample%20of%20891%20children%2C%20with%20randomization%20based%20on%20their%20school%20%28intervention%20n%20%3D%20445%3B%20control%20n%20%3D%20446%29.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%205%3B%20printed%20p.%2031751%3B%20Materials%20and%20Methods%2C%20Participants%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22S001%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Table%20S1%3A%20Complete%20Results%20for%20FIML%20Logistic%20Regressions%20Estimating%20Probability%20of%20Behaviors%20of%20Despair%20%28N%3D891%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%202%3B%20printed%20p.%202%3B%20Table%20S1%20title%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22assessment_note%22%3A%20%22Complete.%20The%20primary%20FIML%20analysis%20N%20%28891%29%20equals%20the%20full%20randomized%20sample%20%28891%29%3B%20therefore%20all%20446%20randomized%20control%20children%20were%20included%20and%200%20were%20excluded.%20This%20uses%20the%20linked%20totals%20exactly%20as%20permitted%20by%20the%20shared-count%20rule.%22%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%22completion%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%22numerator%22%3A%204%2C%0A%20%20%20%20%20%20%20%20%22denominator%22%3A%208%2C%0A%20%20%20%20%20%20%20%20%22percentage%22%3A%2050.0%2C%0A%20%20%20%20%20%20%20%20%22missing_fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%22intervention%20allocation%3A%20exact%20number%20who%20received%20the%20allocated%20intervention%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22control%20allocation%3A%20exact%20number%20who%20received%20the%20allocated%20control%20condition%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22intervention%20follow-up%3A%20number%20lost%20to%20follow-up%20for%20the%20primary%20outcome%20%28and%20therefore%20loss%20reasons%20cannot%20be%20assessed%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22control%20follow-up%3A%20number%20lost%20to%20follow-up%20for%20the%20primary%20outcome%20%28and%20therefore%20loss%20reasons%20cannot%20be%20assessed%29%22%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%0A%20%20%5D%0A%7D%0A" download="report.json">Download report.json</a></section>
+  </main>
+  <footer>EXP065 · Offline self-contained report · Generated 2026-12-15</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP065",
+  "paper_title": "The Fast Track intervention’s impact on behaviors of despair in adolescence and young adulthood",
+  "source_scope": "This review uses only the supplied published main article (article.pdf) and supplied supporting information (supplements/S001.pdf). All pages of both documents were reviewed. No preregistration, registry, replication file, code, external reference, website, or prior review was consulted.",
+  "reviewed_sources": [
+    {
+      "source_id": "article",
+      "document": "article.pdf",
+      "role": "published main article",
+      "reviewed_range": "PDF pages 1–7 (all pages); printed pages 31748–31753 where shown, plus cover page",
+      "displays_reviewed": "All prose, Figures 1–3, captions, notes, footnotes, and Materials and Methods"
+    },
+    {
+      "source_id": "S001",
+      "document": "supplements/S001.pdf",
+      "role": "supplied supporting information",
+      "reviewed_range": "PDF pages 1–11 (all pages); printed pages 1–11",
+      "displays_reviewed": "All text and Tables S1–S5, including titles, row/column labels, and notes"
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "EXP065-1",
+      "name": "Fast Track randomized prevention trial",
+      "primary_outcome_for_flow": "Any behavior of despair from adolescence through young adulthood (ages 15–25), analyzed with FIML",
+      "mermaid": "flowchart TB\n  eligibility[\"Eligibility<br/>High-risk schools; two-stage screen of high-risk kindergarteners<br/>Assessed: 9,594 kindergarteners\"]\n  randomized[\"Randomized: 891 children<br/>(allocation based on school)\"]\n  allocation_intervention[\"Intervention allocation<br/>Allocated: 445<br/>Received: Not reported\"]\n  followup_intervention[\"Intervention follow-up<br/>Lost for primary outcome: Unclear\"]\n  analysis_intervention[\"Intervention analysis<br/>Analyzed: 445; excluded: 0\"]\n  allocation_control[\"Control allocation<br/>Allocated: 446<br/>Received: Not reported\"]\n  followup_control[\"Control follow-up<br/>Lost for primary outcome: Unclear\"]\n  analysis_control[\"Control analysis<br/>Analyzed: 446; excluded: 0\"]\n  eligibility --> randomized\n  randomized --> allocation_intervention --> followup_intervention --> analysis_intervention\n  randomized --> allocation_control --> followup_control --> analysis_control\n  click eligibility href \"#evidence-eligibility\"\n  click randomized href \"#evidence-randomized\"\n  click allocation_intervention href \"#evidence-allocation_intervention\"\n  click followup_intervention href \"#evidence-followup_intervention\"\n  click analysis_intervention href \"#evidence-analysis_intervention\"\n  click allocation_control href \"#evidence-allocation_control\"\n  click followup_control href \"#evidence-followup_control\"\n  click analysis_control href \"#evidence-analysis_control\"\n",
+      "arms": [
+        "intervention",
+        "control"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "High-risk elementary schools in four sites, selected using neighborhood crime and poverty rates; high-risk kindergarteners screened in two stages (teacher aggressive-behavior score, then parent behavior-problem measure for children in the top 40% within cohort and site), with recruitment proceeding from the highest combined risk scores until designated sample sizes were reached.",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_assessed_for_eligibility_optional",
+              "value": 9594,
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "High-risk elementary schools (n = 55) were selected for study participation based on neighborhood crime and poverty rates in four geographic areas: Durham, NC; Nashville, TN; rural Pennsylvania; and Seattle, WA.",
+              "locator": "PDF p. 5; printed p. 31751; Materials and Methods, Participants"
+            },
+            {
+              "source_id": "article",
+              "quote": "Three consecutive cohorts (1991 to 1993) of high-risk kindergarten children were identified using a two-step screening procedure (48). First, teachers completed the Authority Acceptance scale of the Teacher Observation of Classroom Adjustment–Revised (49) measure on all kindergarteners (n = 9,594), yielding an aggressive behavior sum score. Then, parents of children scoring in the top 40% within cohort and site were solicited to complete a 22-item instrument based on the Child Behavior Checklist (50) to capture behavior problems at home.",
+              "locator": "PDF p. 5; printed p. 31751; Materials and Methods, Participants"
+            },
+            {
+              "source_id": "article",
+              "quote": "Children within cohort and site were rank ordered based on this screen score, and study children were recruited starting with the highest risk until designated sample sizes were reached within sites, cohorts, and conditions.",
+              "locator": "PDF p. 5; printed p. 31751; Materials and Methods, Participants"
+            }
+          ],
+          "assessment_note": "Complete. The assessed count is optional and does not affect scoring."
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_randomized",
+              "value": 891,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "units",
+              "value": "children; allocation was based on school (cluster assignment)",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Ninety-one percent of recruited families consented, yielding a sample of 891 children, with randomization based on their school (intervention n = 445; control n = 446).",
+              "locator": "PDF p. 5; printed p. 31751; Materials and Methods, Participants"
+            }
+          ],
+          "assessment_note": "Complete."
+        },
+        {
+          "block_id": "allocation_intervention",
+          "type": "allocation",
+          "arm": "intervention",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 445,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "An exact count of intervention-arm children who received the allocated intervention. The article gives only attendance percentages and does not provide their denominators as counts for this field."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Ninety-one percent of recruited families consented, yielding a sample of 891 children, with randomization based on their school (intervention n = 445; control n = 446).",
+              "locator": "PDF p. 5; printed p. 31751; Materials and Methods, Participants"
+            },
+            {
+              "source_id": "article",
+              "quote": "Initial program participation was extremely high, with 96% of parents and 98% of children attending at least one group session during first grade.",
+              "locator": "PDF p. 5; printed p. 31751; Materials and Methods, Participants"
+            }
+          ],
+          "assessment_note": "Incomplete: allocated count is supported, but an exact received count is not reported."
+        },
+        {
+          "block_id": "followup_intervention",
+          "type": "follow_up",
+          "arm": "intervention",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The number of intervention-arm participants lost to follow-up for the primary outcome (any behavior of despair across ages 15–25). General participation counts are not identified as primary-outcome losses, and their arm labels conflict across the prose and Figure 1."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not assessable",
+              "missing_information": "Reasons would be required if a positive primary-outcome loss count were established; the sources mention deaths and general survey participation but do not tie an arm-specific loss count to the primary outcome."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "This study includes seven waves of data collection as youths were followed after completing the intervention from ages 15 to 20 and age 25; 78% of living study participants completed at least 50% of the surveys (n = 693). By age 25, 12 intervention and 7 control participants had passed away. Participation did not vary by intervention status (control n = 335; intervention n = 358).",
+              "locator": "PDF p. 5; printed p. 31751; Materials and Methods, Participants"
+            },
+            {
+              "source_id": "article",
+              "quote": "Intervention (n=335) … Control (n=358)",
+              "locator": "PDF p. 3; printed p. 31749; Figure 1 legend entries"
+            }
+          ],
+          "assessment_note": "Incomplete. General participation is not a primary-outcome loss count. The prose arm labels (control 335; intervention 358) conflict with Figure 1 (intervention 335; control 358), so these counts cannot safely be assigned as losses."
+        },
+        {
+          "block_id": "analysis_intervention",
+          "type": "analysis",
+          "arm": "intervention",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": 445,
+              "status": "Reported by linked totals",
+              "missing_information": null
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 0,
+              "status": "Reported by linked totals",
+              "missing_information": null
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": "Not applicable (0 excluded)",
+              "status": "Not applicable",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Ninety-one percent of recruited families consented, yielding a sample of 891 children, with randomization based on their school (intervention n = 445; control n = 446).",
+              "locator": "PDF p. 5; printed p. 31751; Materials and Methods, Participants"
+            },
+            {
+              "source_id": "S001",
+              "quote": "Table S1: Complete Results for FIML Logistic Regressions Estimating Probability of Behaviors of Despair (N=891)",
+              "locator": "PDF p. 2; printed p. 2; Table S1 title"
+            }
+          ],
+          "assessment_note": "Complete. The primary FIML analysis N (891) equals the full randomized sample (891); therefore all 445 randomized intervention children were included and 0 were excluded. This uses the linked totals exactly as permitted by the shared-count rule."
+        },
+        {
+          "block_id": "allocation_control",
+          "type": "allocation",
+          "arm": "control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 446,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "An exact count of control-arm children who received their allocated control condition."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Ninety-one percent of recruited families consented, yielding a sample of 891 children, with randomization based on their school (intervention n = 445; control n = 446).",
+              "locator": "PDF p. 5; printed p. 31751; Materials and Methods, Participants"
+            }
+          ],
+          "assessment_note": "Incomplete: allocated count is supported, but receipt of the allocated control condition is not quantified."
+        },
+        {
+          "block_id": "followup_control",
+          "type": "follow_up",
+          "arm": "control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The number of control-arm participants lost to follow-up for the primary outcome (any behavior of despair across ages 15–25). General participation counts are not identified as primary-outcome losses, and their arm labels conflict across the prose and Figure 1."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not assessable",
+              "missing_information": "Reasons would be required if a positive primary-outcome loss count were established; the sources mention deaths and general survey participation but do not tie an arm-specific loss count to the primary outcome."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "This study includes seven waves of data collection as youths were followed after completing the intervention from ages 15 to 20 and age 25; 78% of living study participants completed at least 50% of the surveys (n = 693). By age 25, 12 intervention and 7 control participants had passed away. Participation did not vary by intervention status (control n = 335; intervention n = 358).",
+              "locator": "PDF p. 5; printed p. 31751; Materials and Methods, Participants"
+            },
+            {
+              "source_id": "article",
+              "quote": "Intervention (n=335) … Control (n=358)",
+              "locator": "PDF p. 3; printed p. 31749; Figure 1 legend entries"
+            }
+          ],
+          "assessment_note": "Incomplete. General participation is not a primary-outcome loss count. The prose arm labels (control 335; intervention 358) conflict with Figure 1 (intervention 335; control 358), so these counts cannot safely be assigned as losses."
+        },
+        {
+          "block_id": "analysis_control",
+          "type": "analysis",
+          "arm": "control",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": 446,
+              "status": "Reported by linked totals",
+              "missing_information": null
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 0,
+              "status": "Reported by linked totals",
+              "missing_information": null
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": "Not applicable (0 excluded)",
+              "status": "Not applicable",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Ninety-one percent of recruited families consented, yielding a sample of 891 children, with randomization based on their school (intervention n = 445; control n = 446).",
+              "locator": "PDF p. 5; printed p. 31751; Materials and Methods, Participants"
+            },
+            {
+              "source_id": "S001",
+              "quote": "Table S1: Complete Results for FIML Logistic Regressions Estimating Probability of Behaviors of Despair (N=891)",
+              "locator": "PDF p. 2; printed p. 2; Table S1 title"
+            }
+          ],
+          "assessment_note": "Complete. The primary FIML analysis N (891) equals the full randomized sample (891); therefore all 446 randomized control children were included and 0 were excluded. This uses the linked totals exactly as permitted by the shared-count rule."
+        }
+      ],
+      "completion": {
+        "numerator": 4,
+        "denominator": 8,
+        "percentage": 50.0,
+        "missing_fields": [
+          "intervention allocation: exact number who received the allocated intervention",
+          "control allocation: exact number who received the allocated control condition",
+          "intervention follow-up: number lost to follow-up for the primary outcome (and therefore loss reasons cannot be assessed)",
+          "control follow-up: number lost to follow-up for the primary outcome (and therefore loss reasons cannot be assessed)"
+        ]
+      }
+    }
+  ]
+}</script>
+</body>
+</html>

@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP198 participant-flow review</title>
+<style>
+:root{--ink:#17202a;--muted:#596675;--paper:#fff;--wash:#f4f7f9;--navy:#173b57;--green:#19734a;--green-bg:#e9f8ef;--amber:#9b4f00;--amber-bg:#fff4e5;--line:#cfd8df}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:#075d94} .page{max-width:1240px;margin:auto;background:var(--paper);min-height:100vh;box-shadow:0 0 30px #1b2a3814}
+header{padding:2.4rem clamp(1.1rem,4vw,3.4rem) 2rem;background:linear-gradient(135deg,#102f46,#1f5676);color:white} .kicker{margin:0 0 .45rem;text-transform:uppercase;letter-spacing:.12em;font-size:.78rem;opacity:.8} h1{font:700 clamp(1.8rem,4vw,3.15rem)/1.08 ui-serif,Georgia,serif;margin:0;max-width:980px} .paper-id{margin:.9rem 0 0;opacity:.85}
+.notice{margin:0;padding:1rem clamp(1.1rem,4vw,3.4rem);background:#ffdf88;color:#392700;font-weight:800;border-bottom:1px solid #d7ad45}
+nav{position:sticky;top:0;z-index:3;display:flex;gap:.7rem;flex-wrap:wrap;padding:.8rem clamp(1.1rem,4vw,3.4rem);background:#ffffffed;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)} nav a{text-decoration:none;font-weight:700;padding:.35rem .6rem;border-radius:7px} nav a:hover{background:#eaf2f7}
+main{padding:1.5rem clamp(1.1rem,4vw,3.4rem) 4rem} section{scroll-margin-top:5rem;margin:0 0 3rem} h2{font:700 clamp(1.45rem,2.5vw,2rem)/1.2 ui-serif,Georgia,serif;color:var(--navy);margin:0 0 1rem} h3{color:var(--navy);margin:1.8rem 0 .7rem} .scope,.summary-card{border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;background:#fbfcfd} .source-list{margin:.7rem 0 0;padding-left:1.2rem}
+.score{display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:center} .score-big{font:800 2rem/1 ui-serif,Georgia,serif;color:var(--navy);white-space:nowrap} .score p{margin:.15rem 0} .missing-list{margin:.7rem 0 0}
+.diagram-wrap{border:1px solid var(--line);border-radius:14px;padding:.7rem;background:#fbfcfd;overflow:auto} .flow-svg{display:block;width:100%;min-width:760px;height:auto} .node rect{stroke-width:2.4} .node.complete rect{fill:var(--green-bg);stroke:var(--green)} .node.incomplete rect{fill:var(--amber-bg);stroke:var(--amber)} .node:hover rect{filter:drop-shadow(0 4px 5px #0003)} .box-title{font-weight:800;font-size:18px;fill:#17202a} .box-line{font-size:15px;fill:#263746} .svg-note{font-size:14px;fill:#596675}
+details{margin-top:1rem;border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem} summary{cursor:pointer;font-weight:750;color:var(--navy)} pre{white-space:pre-wrap;word-break:break-word;background:#10212e;color:#e8f2f7;padding:1rem;border-radius:8px;overflow:auto;font-size:.78rem}
+.table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px} table{width:100%;border-collapse:collapse;min-width:980px} caption{text-align:left;padding:1rem;background:#eef3f6;font-weight:700} th,td{padding:1rem;vertical-align:top;border-bottom:1px solid var(--line);text-align:left} thead th{background:#173b57;color:#fff} tbody th{width:16%;background:#f6f8f9} tbody td:nth-child(2){width:35%} .block-type,tbody th>span{display:block} .block-type{font-size:1.02rem} tbody th>span:nth-child(2){font-weight:500;color:var(--muted);margin:.25rem 0 .7rem} .completion{display:inline-block!important;width:max-content;border-radius:999px;padding:.2rem .55rem;font-size:.78rem} .completion.complete{color:#0d5f39;background:#d9f2e3} .completion.incomplete{color:#874500;background:#ffe7c5} .back{display:block;margin-top:.7rem;font-size:.78rem}
+.fields{margin:0} .fields dt{font-weight:800;margin-top:.8rem} .fields dt:first-child{margin-top:0} .fields dd{margin:.25rem 0 0} .status{font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;border-radius:4px;padding:.15rem .38rem;margin-right:.35rem} .status.reported{background:#d9f2e3;color:#0d5f39} .status.missing{background:#ffe2bd;color:#7f4000} .quotes{padding-left:1.25rem;margin:0} .quotes li+li{margin-top:1rem} blockquote{margin:0;color:#263746;font-family:ui-serif,Georgia,serif} .quotes p{margin:.35rem 0 0;color:var(--muted);font-size:.86rem} .source{font-weight:800;color:#173b57} .assessment{border-left:4px solid #e89b32;padding-left:.7rem;color:#60400e;font-size:.9rem}
+.download{display:inline-flex;align-items:center;gap:.45rem;background:#0b6b4b;color:#fff;text-decoration:none;font-weight:800;padding:.7rem 1rem;border-radius:8px} footer{padding:1.5rem clamp(1.1rem,4vw,3.4rem);background:#132b3d;color:#d9e6ee}
+@media(max-width:720px){nav{position:static} .score{grid-template-columns:1fr} .score-big{font-size:1.65rem} main{padding-top:1.1rem}}
+@media print{body{background:#fff;font-size:10pt} .page{box-shadow:none;max-width:none} nav,.download,.back{display:none!important} header{background:#fff;color:#000;padding:0 0 1rem} .notice{padding:.6rem 0;background:#fff;border:2px solid #000} main{padding:1rem 0} section{break-before:page;margin:0} #scope{break-before:auto} .diagram-wrap,.table-scroll{border-color:#555;overflow:visible} .flow-svg{min-width:0} table{min-width:0;font-size:8pt} th,td{padding:.45rem} details{display:block} details>summary{display:none} details>pre{display:block;color:#000;background:#fff;border:1px solid #777} tr{break-inside:avoid}}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div><div class="page">
+<header><p class="kicker">Independent experimental-reporting review</p><h1>Double for Nothing? Experimental Evidence on an Unconditional Teacher Salary Increase in Indonesia</h1><p class="paper-id">Paper ID: EXP198 · Review generated 15 December 2026</p></header>
+<p class="notice" role="alert">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION</p>
+<nav aria-label="Report navigation"><a href="#scope">Scope</a><a href="#experiment-1">Experiment</a><a href="#diagram">Diagram</a><a href="#evidence">Evidence</a><a href="#data">JSON</a></nav>
+<main>
+<section id="scope"><h2>Source scope</h2><div class="scope"><p>Restricted to the supplied published main article (article.pdf) and supplied online appendices (supplements/S001.pdf). No web sources, preregistrations, registries, replication files, code, external references, prior reviews, prior conversations, or other project files were used.</p><ul class="source-list"><li><strong>article</strong>: article.pdf, PDF pp. 1–48 (all pages)</li><li><strong>S001</strong>: supplements/S001.pdf, PDF pp. 1–30 (all pages)</li></ul><p>Primary outcome used for flow assessment: student test scores at Y2 and Y3, reported in article Table V. Randomization unit: school. Outcome unit: student-subject-year. Counts are not carried across these units without direct source support.</p></div></section>
+<section id="experiment-1"><h2>Experiment 1 — School-level randomized salary/certification-access experiment</h2><div class="summary-card"><div class="score"><div class="score-big">4 of 8 complete (50%)</div><div><p>Required blocks: eligibility and randomization once, plus allocation, follow-up, and analysis for each of two arms.</p><p>Complete: eligibility, randomized, and both allocation blocks.</p></div></div><h3>Fields preventing full completion</h3><ul class="missing-list"><li>Exact number lost to primary-outcome follow-up and reasons, in each arm.</li><li>Primary-outcome number analyzed and number excluded, in each arm.</li></ul><p>Table A.4 confirms student attrition but supplies rounded retention fractions rather than exact lost counts or reasons. Table V supplies only pooled student-subject-year totals, not per-arm analysis counts.</p></div>
+<h3 id="diagram">Participant-flow diagram</h3><div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1160 980" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant flow for the school-level randomized experiment</title><desc id="flow-desc">Three hundred sixty schools were randomized to 120 treatment and 240 business-as-usual control schools. Per-arm follow-up and analysis counts were not reported.</desc><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#53606e"/></marker></defs><g class="edges" fill="none" stroke="#53606e" stroke-width="2.5" marker-end="url(#arrow)"><path d="M580 125 L580 166"/><path d="M580 256 L580 292 L305 292 L305 330"/><path d="M580 292 L855 292 L855 330"/><path d="M305 465 L305 555"/><path d="M855 465 L855 555"/><path d="M305 690 L305 780"/><path d="M855 690 L855 780"/></g><a href="#evidence-eligibility" aria-label="View evidence for Eligibility"><g class="node complete"><rect x="360" y="20" width="440" height="105" rx="12"/><text x="378" y="50" class="box-title">Eligibility</text><text x="378" y="77" class="box-line">Public primary &amp; junior secondary schools</text><text x="378" y="100" class="box-line">20 sampled districts; size strata applied</text><text x="378" y="123" class="box-line">Study universe: 360 schools</text></g></a><a href="#evidence-randomized" aria-label="View evidence for Randomized"><g class="node complete"><rect x="410" y="166" width="340" height="90" rx="12"/><text x="428" y="196" class="box-title">Randomized</text><text x="428" y="223" class="box-line">360 schools</text></g></a><a href="#evidence-treatment-allocation" aria-label="View evidence for Allocation — Treatment"><g class="node complete"><rect x="45" y="330" width="520" height="135" rx="12"/><text x="63" y="360" class="box-title">Allocation — Treatment</text><text x="63" y="387" class="box-line">Allocated: 120 schools</text><text x="63" y="410" class="box-line">80 primary; 40 junior secondary</text><text x="63" y="433" class="box-line">Received offer/communication: 120 schools</text></g></a><a href="#evidence-control-allocation" aria-label="View evidence for Allocation — Business-as-usual control"><g class="node complete"><rect x="595" y="330" width="520" height="135" rx="12"/><text x="613" y="360" class="box-title">Allocation — Business-as-usual control</text><text x="613" y="387" class="box-line">Allocated: 240 schools</text><text x="613" y="410" class="box-line">160 primary; 80 junior secondary</text><text x="613" y="433" class="box-line">Received condition: 240 schools</text></g></a><a href="#evidence-treatment-follow-up" aria-label="View evidence for Follow-up — Treatment"><g class="node incomplete"><rect x="45" y="555" width="520" height="135" rx="12"/><text x="63" y="585" class="box-title">Follow-up — Treatment</text><text x="63" y="612" class="box-line">Lost for primary outcome: Not reported</text><text x="63" y="635" class="box-line">Reasons: Not reported</text></g></a><a href="#evidence-control-follow-up" aria-label="View evidence for Follow-up — Business-as-usual control"><g class="node incomplete"><rect x="595" y="555" width="520" height="135" rx="12"/><text x="613" y="585" class="box-title">Follow-up — Business-as-usual control</text><text x="613" y="612" class="box-line">Lost for primary outcome: Not reported</text><text x="613" y="635" class="box-line">Reasons: Not reported</text></g></a><a href="#evidence-treatment-analysis" aria-label="View evidence for Analysis — Treatment"><g class="node incomplete"><rect x="45" y="780" width="520" height="135" rx="12"/><text x="63" y="810" class="box-title">Analysis — Treatment</text><text x="63" y="837" class="box-line">Analyzed for primary outcome: Not reported per arm</text><text x="63" y="860" class="box-line">Excluded from analysis: Not reported</text></g></a><a href="#evidence-control-analysis" aria-label="View evidence for Analysis — Business-as-usual control"><g class="node incomplete"><rect x="595" y="780" width="520" height="135" rx="12"/><text x="613" y="810" class="box-title">Analysis — Business-as-usual control</text><text x="613" y="837" class="box-line">Analyzed for primary outcome: Not reported per arm</text><text x="613" y="860" class="box-line">Excluded from analysis: Not reported</text></g></a><text x="580" y="960" text-anchor="middle" class="svg-note">Green = complete required block · Amber = incomplete required block · Select any block to jump to its evidence</text></svg></div>
+<details><summary>Mermaid source (reproducibility)</summary><pre>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;Public primary and junior secondary schools in 20 districts&lt;br/&gt;Study universe: 360 schools&quot;]
+  R[&quot;Randomized&lt;br/&gt;360 schools&quot;]
+  TA[&quot;Allocation — Treatment&lt;br/&gt;Allocated: 120 schools&lt;br/&gt;Received offer/communication: 120 schools&quot;]
+  CA[&quot;Allocation — Business-as-usual control group&lt;br/&gt;Allocated: 240 schools&lt;br/&gt;Received condition: 240 schools&quot;]
+  TF[&quot;Follow-up — Treatment&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  CF[&quot;Follow-up — Business-as-usual control group&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  TAN[&quot;Analysis — Treatment&lt;br/&gt;Analyzed: Not reported per arm&lt;br/&gt;Excluded: Not reported&quot;]
+  CAN[&quot;Analysis — Business-as-usual control group&lt;br/&gt;Analyzed: Not reported per arm&lt;br/&gt;Excluded: Not reported&quot;]
+  E --&gt; R
+  R --&gt; TA
+  R --&gt; CA
+  TA --&gt; TF --&gt; TAN
+  CA --&gt; CF --&gt; CAN
+  click E &quot;#evidence-eligibility&quot; &quot;View eligibility evidence&quot;
+  click R &quot;#evidence-randomized&quot; &quot;View randomization evidence&quot;
+  click TA &quot;#evidence-treatment-allocation&quot; &quot;View treatment allocation evidence&quot;
+  click CA &quot;#evidence-control-allocation&quot; &quot;View control allocation evidence&quot;
+  click TF &quot;#evidence-treatment-follow-up&quot; &quot;View treatment follow-up evidence&quot;
+  click CF &quot;#evidence-control-follow-up&quot; &quot;View control follow-up evidence&quot;
+  click TAN &quot;#evidence-treatment-analysis&quot; &quot;View treatment analysis evidence&quot;
+  click CAN &quot;#evidence-control-analysis&quot; &quot;View control analysis evidence&quot;
+  classDef complete fill:#e9f8ef,stroke:#19734a,color:#102a20,stroke-width:2px;
+  classDef incomplete fill:#fff4e5,stroke:#b65e00,color:#3b260d,stroke-width:2px;
+  class E,R,TA,CA complete;
+  class TF,CF,TAN,CAN incomplete;</pre></details>
+<h3 id="evidence">Block-by-block evidence</h3><div class="table-scroll"><table><caption>Every displayed diagram block, its required fields, and direct supporting evidence</caption><thead><tr><th>Block</th><th>Fields and status</th><th>Exact evidence and locator</th></tr></thead><tbody><tr id="evidence-eligibility"><th scope="row"><span class="block-type">Eligibility</span><span>Shared</span><span class="completion complete">Complete</span><a class="back" href="#diagram">Back to diagram ↑</a></th><td><dl class="fields"><dt>eligibility criteria</dt><dd><span class="status reported">Reported</span> Public primary (grades 1–6) and junior secondary (grades 7–9) schools sampled in 20 districts; schools were stratified by teacher count, with strata containing very large or very small schools excluded.</dd><dt>number assessed for eligibility (optional)</dt><dd><span class="status reported">Reported</span> 360 schools in the study universe</dd></dl></td><td><ol class="quotes"><li><blockquote>“We first identified a nearly representative sample of 360 schools across 20 districts of Indonesia to make up the universe of the study.”</blockquote><p><span class="source">article</span> — PDF p. 14; printed p. 1005; Section III.A, Experiment Design</p></li><li><blockquote>“Within each district, we stratified schools by the number of teachers, and sampled 12 primary and 6 junior secondary schools.”</blockquote><p><span class="source">article</span> — PDF p. 14; printed p. 1005; Section III.A, Experiment Design</p></li><li><blockquote>“We dropped the strata comprising schools with very large and very small numbers of teachers.”</blockquote><p><span class="source">article</span> — PDF p. 14; printed p. 1005; footnote 13</p></li><li><blockquote>“near-representative sample of 240 primary (grades 1–6) and 120 junior secondary (grades 7–9) schools across 20 districts of Indonesia.”</blockquote><p><span class="source">article</span> — PDF p. 15; printed p. 1006; Section III.A, Experiment Design</p></li></ol></td></tr><tr id="evidence-randomized"><th scope="row"><span class="block-type">Randomized</span><span>Shared</span><span class="completion complete">Complete</span><a class="back" href="#diagram">Back to diagram ↑</a></th><td><dl class="fields"><dt>total randomized</dt><dd><span class="status reported">Reported</span> 360 schools</dd></dl></td><td><ol class="quotes"><li><blockquote>“From this sample, 80 primary and 40 junior secondary schools were randomly assigned to treatment status, while the other 160 primary and 80 junior secondary schools were assigned to a business-as-usual control group.”</blockquote><p><span class="source">article</span> — PDF p. 15; printed p. 1006; Section III.A, Experiment Design</p></li></ol></td></tr><tr id="evidence-treatment-allocation"><th scope="row"><span class="block-type">Allocation</span><span>Treatment</span><span class="completion complete">Complete</span><a class="back" href="#diagram">Back to diagram ↑</a></th><td><dl class="fields"><dt>number allocated</dt><dd><span class="status reported">Reported</span> 120 schools (80 primary; 40 junior secondary)</dd><dt>number receiving allocated intervention</dt><dd><span class="status reported">Reported</span> 120 schools received the school-level offer/communication of immediate certification access for eligible teachers</dd></dl></td><td><ol class="quotes"><li><blockquote>“From this sample, 80 primary and 40 junior secondary schools were randomly assigned to treatment status”</blockquote><p><span class="source">article</span> — PDF p. 15; printed p. 1006; Section III.A, Experiment Design</p></li><li><blockquote>“It allowed all eligible teachers in 120 randomly selected public schools to access the certification process and the resulting doubling of pay immediately”</blockquote><p><span class="source">article</span> — PDF p. 4; printed p. 995; Section I, Introduction</p></li><li><blockquote>“To implement the experiment, the Ministry of National Education sent letters to the District Education offices with a copy to the head teachers of treated schools informing them that all eligible teachers in the selected schools had been granted immediate access to the certification process”</blockquote><p><span class="source">article</span> — PDF p. 15; printed p. 1006; Section III.A, Experiment Design</p></li></ol></td></tr><tr id="evidence-control-allocation"><th scope="row"><span class="block-type">Allocation</span><span>Business-as-usual control group</span><span class="completion complete">Complete</span><a class="back" href="#diagram">Back to diagram ↑</a></th><td><dl class="fields"><dt>number allocated</dt><dd><span class="status reported">Reported</span> 240 schools (160 primary; 80 junior secondary)</dd><dt>number receiving allocated condition</dt><dd><span class="status reported">Reported</span> 240 schools continued business as usual</dd></dl></td><td><ol class="quotes"><li><blockquote>“while the other 160 primary and 80 junior secondary schools were assigned to a business-as-usual control group.”</blockquote><p><span class="source">article</span> — PDF p. 15; printed p. 1006; Section III.A, Experiment Design</p></li><li><blockquote>“The teachers in control schools continued business as usual, with those who were eligible but not certified at the start of the study progressing through the certification process at the same rate as the rest of the country.”</blockquote><p><span class="source">article</span> — PDF p. 16; printed p. 1007; Section III.A, Experiment Design</p></li></ol></td></tr><tr id="evidence-treatment-follow-up"><th scope="row"><span class="block-type">Follow Up</span><span>Treatment</span><span class="completion incomplete">Incomplete</span><a class="back" href="#diagram">Back to diagram ↑</a></th><td><dl class="fields"><dt>number lost to follow-up for the primary outcome</dt><dd><span class="status missing">Not reported</span> No exact treatment-arm count of randomized schools or students lost for the primary student-test-score outcome at Y2 or Y3.</dd><dt>reasons for losses</dt><dd><span class="status missing">Not reported</span> The supplement reports student attrition but gives no reasons for the losses.</dd></dl></td><td><ol class="quotes"><li><blockquote>“Fraction staying in the sample        0.87           0.87          -0.01              0.86           0.87          0.01”</blockquote><p><span class="source">S001</span> — PDF p. 5; Table A.4, Panel A: All students; row ‘Fraction staying in the sample’; columns Treatment, Control, Difference for Y2 and Y3</p></li><li><blockquote>“We have attrition, but attrition rates do not differ systematically between treatment and control.”</blockquote><p><span class="source">S001</span> — PDF p. 5; Table A.4 note</p></li></ol><p class="assessment"><strong>Reviewer assessment:</strong> Rounded fractions and observation denominators do not directly report an exact lost count and are not used to manufacture one. No passage reports school-level loss or reasons.</p></td></tr><tr id="evidence-control-follow-up"><th scope="row"><span class="block-type">Follow Up</span><span>Business-as-usual control group</span><span class="completion incomplete">Incomplete</span><a class="back" href="#diagram">Back to diagram ↑</a></th><td><dl class="fields"><dt>number lost to follow-up for the primary outcome</dt><dd><span class="status missing">Not reported</span> No exact control-arm count of randomized schools or students lost for the primary student-test-score outcome at Y2 or Y3.</dd><dt>reasons for losses</dt><dd><span class="status missing">Not reported</span> The supplement reports student attrition but gives no reasons for the losses.</dd></dl></td><td><ol class="quotes"><li><blockquote>“Fraction staying in the sample        0.87           0.87          -0.01              0.86           0.87          0.01”</blockquote><p><span class="source">S001</span> — PDF p. 5; Table A.4, Panel A: All students; row ‘Fraction staying in the sample’; columns Treatment, Control, Difference for Y2 and Y3</p></li><li><blockquote>“We have attrition, but attrition rates do not differ systematically between treatment and control.”</blockquote><p><span class="source">S001</span> — PDF p. 5; Table A.4 note</p></li></ol><p class="assessment"><strong>Reviewer assessment:</strong> Rounded fractions and observation denominators do not directly report an exact lost count and are not used to manufacture one. No passage reports school-level loss or reasons.</p></td></tr><tr id="evidence-treatment-analysis"><th scope="row"><span class="block-type">Analysis</span><span>Treatment</span><span class="completion incomplete">Incomplete</span><a class="back" href="#diagram">Back to diagram ↑</a></th><td><dl class="fields"><dt>number analyzed for the primary outcome</dt><dd><span class="status missing">Not reported</span> Table V reports only pooled student-subject-year observations (Y2: 279,066; Y3: 274,993), not the treatment-arm count or the number of treatment schools represented.</dd><dt>number excluded from analysis</dt><dd><span class="status missing">Not reported</span> No treatment-arm exclusion count for the primary outcome analysis.</dd></dl></td><td><ol class="quotes"><li><blockquote>“Observations                                         279,066                                       274,993”</blockquote><p><span class="source">article</span> — PDF p. 33; printed p. 1024; Table V, row ‘Observations’; columns Y2 and Y3 (pooled across arms)</p></li><li><blockquote>“Test score data are constructed by standardizing by subject-grade-year (so that mean and variance in the control group are 0 and 1, respectively), then stacked so that the unit of observation is student-subject-year.”</blockquote><p><span class="source">article</span> — PDF p. 33; printed p. 1024; Table V note</p></li></ol><p class="assessment"><strong>Reviewer assessment:</strong> The pooled unit-of-observation totals cannot be assigned to an arm from the supplied reports. Article PDF pp. 1–48 and S001 PDF pp. 1–30 were reviewed; no per-arm primary-analysis or exclusion count was found.</p></td></tr><tr id="evidence-control-analysis"><th scope="row"><span class="block-type">Analysis</span><span>Business-as-usual control group</span><span class="completion incomplete">Incomplete</span><a class="back" href="#diagram">Back to diagram ↑</a></th><td><dl class="fields"><dt>number analyzed for the primary outcome</dt><dd><span class="status missing">Not reported</span> Table V reports only pooled student-subject-year observations (Y2: 279,066; Y3: 274,993), not the control-arm count or the number of control schools represented.</dd><dt>number excluded from analysis</dt><dd><span class="status missing">Not reported</span> No control-arm exclusion count for the primary outcome analysis.</dd></dl></td><td><ol class="quotes"><li><blockquote>“Observations                                         279,066                                       274,993”</blockquote><p><span class="source">article</span> — PDF p. 33; printed p. 1024; Table V, row ‘Observations’; columns Y2 and Y3 (pooled across arms)</p></li><li><blockquote>“Test score data are constructed by standardizing by subject-grade-year (so that mean and variance in the control group are 0 and 1, respectively), then stacked so that the unit of observation is student-subject-year.”</blockquote><p><span class="source">article</span> — PDF p. 33; printed p. 1024; Table V note</p></li></ol><p class="assessment"><strong>Reviewer assessment:</strong> The pooled unit-of-observation totals cannot be assigned to an arm from the supplied reports. Article PDF pp. 1–48 and S001 PDF pp. 1–30 were reviewed; no per-arm primary-analysis or exclusion count was found.</p></td></tr></tbody></table></div>
+</section>
+<section id="data"><h2>Structured data</h2><p>The download below and the embedded <code>report-data</code> element contain the same JSON used to generate the diagram, evidence table, and completion summary.</p><a class="download" id="download-json" href="#">Download report.json</a><details><summary>Preview embedded JSON</summary><pre>{
+  &quot;paper_id&quot;: &quot;EXP198&quot;,
+  &quot;paper_title&quot;: &quot;Double for Nothing? Experimental Evidence on an Unconditional Teacher Salary Increase in Indonesia&quot;,
+  &quot;source_scope&quot;: &quot;Restricted to the supplied published main article (article.pdf) and supplied online appendices (supplements/S001.pdf). No web sources, preregistrations, registries, replication files, code, external references, prior reviews, prior conversations, or other project files were used.&quot;,
+  &quot;reviewed_sources&quot;: [
+    {
+      &quot;source_id&quot;: &quot;article&quot;,
+      &quot;path&quot;: &quot;article.pdf&quot;,
+      &quot;role&quot;: &quot;main_article&quot;,
+      &quot;reviewed_pdf_pages&quot;: &quot;1–48 (all pages)&quot;,
+      &quot;reviewed_paragraph_ranges&quot;: &quot;All page text; original displays checked for the allocation/implementation passage on PDF p. 15 and Table V on PDF p. 33.&quot;
+    },
+    {
+      &quot;source_id&quot;: &quot;S001&quot;,
+      &quot;path&quot;: &quot;supplements/S001.pdf&quot;,
+      &quot;role&quot;: &quot;supplement&quot;,
+      &quot;reviewed_pdf_pages&quot;: &quot;1–30 (all pages)&quot;,
+      &quot;reviewed_paragraph_ranges&quot;: &quot;All page text; original displays checked for Table A.2 on PDF p. 3 and Table A.4 on PDF p. 5.&quot;
+    }
+  ],
+  &quot;experiments&quot;: [
+    {
+      &quot;experiment_id&quot;: &quot;EXP198-1&quot;,
+      &quot;name&quot;: &quot;School-level randomized experiment accelerating teacher certification and salary doubling&quot;,
+      &quot;mermaid&quot;: &quot;flowchart TB\n  E[\&quot;Eligibility&lt;br/&gt;Public primary and junior secondary schools in 20 districts&lt;br/&gt;Study universe: 360 schools\&quot;]\n  R[\&quot;Randomized&lt;br/&gt;360 schools\&quot;]\n  TA[\&quot;Allocation — Treatment&lt;br/&gt;Allocated: 120 schools&lt;br/&gt;Received offer/communication: 120 schools\&quot;]\n  CA[\&quot;Allocation — Business-as-usual control group&lt;br/&gt;Allocated: 240 schools&lt;br/&gt;Received condition: 240 schools\&quot;]\n  TF[\&quot;Follow-up — Treatment&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons: Not reported\&quot;]\n  CF[\&quot;Follow-up — Business-as-usual control group&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons: Not reported\&quot;]\n  TAN[\&quot;Analysis — Treatment&lt;br/&gt;Analyzed: Not reported per arm&lt;br/&gt;Excluded: Not reported\&quot;]\n  CAN[\&quot;Analysis — Business-as-usual control group&lt;br/&gt;Analyzed: Not reported per arm&lt;br/&gt;Excluded: Not reported\&quot;]\n  E --&gt; R\n  R --&gt; TA\n  R --&gt; CA\n  TA --&gt; TF --&gt; TAN\n  CA --&gt; CF --&gt; CAN\n  click E \&quot;#evidence-eligibility\&quot; \&quot;View eligibility evidence\&quot;\n  click R \&quot;#evidence-randomized\&quot; \&quot;View randomization evidence\&quot;\n  click TA \&quot;#evidence-treatment-allocation\&quot; \&quot;View treatment allocation evidence\&quot;\n  click CA \&quot;#evidence-control-allocation\&quot; \&quot;View control allocation evidence\&quot;\n  click TF \&quot;#evidence-treatment-follow-up\&quot; \&quot;View treatment follow-up evidence\&quot;\n  click CF \&quot;#evidence-control-follow-up\&quot; \&quot;View control follow-up evidence\&quot;\n  click TAN \&quot;#evidence-treatment-analysis\&quot; \&quot;View treatment analysis evidence\&quot;\n  click CAN \&quot;#evidence-control-analysis\&quot; \&quot;View control analysis evidence\&quot;\n  classDef complete fill:#e9f8ef,stroke:#19734a,color:#102a20,stroke-width:2px;\n  classDef incomplete fill:#fff4e5,stroke:#b65e00,color:#3b260d,stroke-width:2px;\n  class E,R,TA,CA complete;\n  class TF,CF,TAN,CAN incomplete;&quot;,
+      &quot;arms&quot;: [
+        &quot;Treatment&quot;,
+        &quot;Business-as-usual control group&quot;
+      ],
+      &quot;blocks&quot;: [
+        {
+          &quot;block_id&quot;: &quot;eligibility&quot;,
+          &quot;type&quot;: &quot;eligibility&quot;,
+          &quot;arm&quot;: null,
+          &quot;complete&quot;: true,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;eligibility criteria&quot;,
+              &quot;value&quot;: &quot;Public primary (grades 1–6) and junior secondary (grades 7–9) schools sampled in 20 districts; schools were stratified by teacher count, with strata containing very large or very small schools excluded.&quot;,
+              &quot;status&quot;: &quot;reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;number assessed for eligibility (optional)&quot;,
+              &quot;value&quot;: &quot;360 schools in the study universe&quot;,
+              &quot;status&quot;: &quot;reported&quot;,
+              &quot;missing_information&quot;: null
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article&quot;,
+              &quot;quote&quot;: &quot;We first identified a nearly representative sample of 360 schools across 20 districts of Indonesia to make up the universe of the study.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 14; printed p. 1005; Section III.A, Experiment Design&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article&quot;,
+              &quot;quote&quot;: &quot;Within each district, we stratified schools by the number of teachers, and sampled 12 primary and 6 junior secondary schools.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 14; printed p. 1005; Section III.A, Experiment Design&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article&quot;,
+              &quot;quote&quot;: &quot;We dropped the strata comprising schools with very large and very small numbers of teachers.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 14; printed p. 1005; footnote 13&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article&quot;,
+              &quot;quote&quot;: &quot;near-representative sample of 240 primary (grades 1–6) and 120 junior secondary (grades 7–9) schools across 20 districts of Indonesia.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 15; printed p. 1006; Section III.A, Experiment Design&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;randomized&quot;,
+          &quot;type&quot;: &quot;randomized&quot;,
+          &quot;arm&quot;: null,
+          &quot;complete&quot;: true,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;total randomized&quot;,
+              &quot;value&quot;: &quot;360 schools&quot;,
+              &quot;status&quot;: &quot;reported&quot;,
+              &quot;missing_information&quot;: null
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article&quot;,
+              &quot;quote&quot;: &quot;From this sample, 80 primary and 40 junior secondary schools were randomly assigned to treatment status, while the other 160 primary and 80 junior secondary schools were assigned to a business-as-usual control group.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 15; printed p. 1006; Section III.A, Experiment Design&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;treatment-allocation&quot;,
+          &quot;type&quot;: &quot;allocation&quot;,
+          &quot;arm&quot;: &quot;Treatment&quot;,
+          &quot;complete&quot;: true,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number allocated&quot;,
+              &quot;value&quot;: &quot;120 schools (80 primary; 40 junior secondary)&quot;,
+              &quot;status&quot;: &quot;reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;number receiving allocated intervention&quot;,
+              &quot;value&quot;: &quot;120 schools received the school-level offer/communication of immediate certification access for eligible teachers&quot;,
+              &quot;status&quot;: &quot;reported&quot;,
+              &quot;missing_information&quot;: null
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article&quot;,
+              &quot;quote&quot;: &quot;From this sample, 80 primary and 40 junior secondary schools were randomly assigned to treatment status&quot;,
+              &quot;locator&quot;: &quot;PDF p. 15; printed p. 1006; Section III.A, Experiment Design&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article&quot;,
+              &quot;quote&quot;: &quot;It allowed all eligible teachers in 120 randomly selected public schools to access the certification process and the resulting doubling of pay immediately&quot;,
+              &quot;locator&quot;: &quot;PDF p. 4; printed p. 995; Section I, Introduction&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article&quot;,
+              &quot;quote&quot;: &quot;To implement the experiment, the Ministry of National Education sent letters to the District Education offices with a copy to the head teachers of treated schools informing them that all eligible teachers in the selected schools had been granted immediate access to the certification process&quot;,
+              &quot;locator&quot;: &quot;PDF p. 15; printed p. 1006; Section III.A, Experiment Design&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;control-allocation&quot;,
+          &quot;type&quot;: &quot;allocation&quot;,
+          &quot;arm&quot;: &quot;Business-as-usual control group&quot;,
+          &quot;complete&quot;: true,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number allocated&quot;,
+              &quot;value&quot;: &quot;240 schools (160 primary; 80 junior secondary)&quot;,
+              &quot;status&quot;: &quot;reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;number receiving allocated condition&quot;,
+              &quot;value&quot;: &quot;240 schools continued business as usual&quot;,
+              &quot;status&quot;: &quot;reported&quot;,
+              &quot;missing_information&quot;: null
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article&quot;,
+              &quot;quote&quot;: &quot;while the other 160 primary and 80 junior secondary schools were assigned to a business-as-usual control group.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 15; printed p. 1006; Section III.A, Experiment Design&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article&quot;,
+              &quot;quote&quot;: &quot;The teachers in control schools continued business as usual, with those who were eligible but not certified at the start of the study progressing through the certification process at the same rate as the rest of the country.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 16; printed p. 1007; Section III.A, Experiment Design&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;treatment-follow-up&quot;,
+          &quot;type&quot;: &quot;follow_up&quot;,
+          &quot;arm&quot;: &quot;Treatment&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number lost to follow-up for the primary outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No exact treatment-arm count of randomized schools or students lost for the primary student-test-score outcome at Y2 or Y3.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons for losses&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;The supplement reports student attrition but gives no reasons for the losses.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;S001&quot;,
+              &quot;quote&quot;: &quot;Fraction staying in the sample        0.87           0.87          -0.01              0.86           0.87          0.01&quot;,
+              &quot;locator&quot;: &quot;PDF p. 5; Table A.4, Panel A: All students; row ‘Fraction staying in the sample’; columns Treatment, Control, Difference for Y2 and Y3&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;S001&quot;,
+              &quot;quote&quot;: &quot;We have attrition, but attrition rates do not differ systematically between treatment and control.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 5; Table A.4 note&quot;
+            }
+          ],
+          &quot;assessment_note&quot;: &quot;Rounded fractions and observation denominators do not directly report an exact lost count and are not used to manufacture one. No passage reports school-level loss or reasons.&quot;
+        },
+        {
+          &quot;block_id&quot;: &quot;control-follow-up&quot;,
+          &quot;type&quot;: &quot;follow_up&quot;,
+          &quot;arm&quot;: &quot;Business-as-usual control group&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number lost to follow-up for the primary outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No exact control-arm count of randomized schools or students lost for the primary student-test-score outcome at Y2 or Y3.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons for losses&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;The supplement reports student attrition but gives no reasons for the losses.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;S001&quot;,
+              &quot;quote&quot;: &quot;Fraction staying in the sample        0.87           0.87          -0.01              0.86           0.87          0.01&quot;,
+              &quot;locator&quot;: &quot;PDF p. 5; Table A.4, Panel A: All students; row ‘Fraction staying in the sample’; columns Treatment, Control, Difference for Y2 and Y3&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;S001&quot;,
+              &quot;quote&quot;: &quot;We have attrition, but attrition rates do not differ systematically between treatment and control.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 5; Table A.4 note&quot;
+            }
+          ],
+          &quot;assessment_note&quot;: &quot;Rounded fractions and observation denominators do not directly report an exact lost count and are not used to manufacture one. No passage reports school-level loss or reasons.&quot;
+        },
+        {
+          &quot;block_id&quot;: &quot;treatment-analysis&quot;,
+          &quot;type&quot;: &quot;analysis&quot;,
+          &quot;arm&quot;: &quot;Treatment&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number analyzed for the primary outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Table V reports only pooled student-subject-year observations (Y2: 279,066; Y3: 274,993), not the treatment-arm count or the number of treatment schools represented.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number excluded from analysis&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No treatment-arm exclusion count for the primary outcome analysis.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article&quot;,
+              &quot;quote&quot;: &quot;Observations                                         279,066                                       274,993&quot;,
+              &quot;locator&quot;: &quot;PDF p. 33; printed p. 1024; Table V, row ‘Observations’; columns Y2 and Y3 (pooled across arms)&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article&quot;,
+              &quot;quote&quot;: &quot;Test score data are constructed by standardizing by subject-grade-year (so that mean and variance in the control group are 0 and 1, respectively), then stacked so that the unit of observation is student-subject-year.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 33; printed p. 1024; Table V note&quot;
+            }
+          ],
+          &quot;assessment_note&quot;: &quot;The pooled unit-of-observation totals cannot be assigned to an arm from the supplied reports. Article PDF pp. 1–48 and S001 PDF pp. 1–30 were reviewed; no per-arm primary-analysis or exclusion count was found.&quot;
+        },
+        {
+          &quot;block_id&quot;: &quot;control-analysis&quot;,
+          &quot;type&quot;: &quot;analysis&quot;,
+          &quot;arm&quot;: &quot;Business-as-usual control group&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number analyzed for the primary outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Table V reports only pooled student-subject-year observations (Y2: 279,066; Y3: 274,993), not the control-arm count or the number of control schools represented.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number excluded from analysis&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No control-arm exclusion count for the primary outcome analysis.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article&quot;,
+              &quot;quote&quot;: &quot;Observations                                         279,066                                       274,993&quot;,
+              &quot;locator&quot;: &quot;PDF p. 33; printed p. 1024; Table V, row ‘Observations’; columns Y2 and Y3 (pooled across arms)&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article&quot;,
+              &quot;quote&quot;: &quot;Test score data are constructed by standardizing by subject-grade-year (so that mean and variance in the control group are 0 and 1, respectively), then stacked so that the unit of observation is student-subject-year.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 33; printed p. 1024; Table V note&quot;
+            }
+          ],
+          &quot;assessment_note&quot;: &quot;The pooled unit-of-observation totals cannot be assigned to an arm from the supplied reports. Article PDF pp. 1–48 and S001 PDF pp. 1–30 were reviewed; no per-arm primary-analysis or exclusion count was found.&quot;
+        }
+      ],
+      &quot;completion&quot;: {
+        &quot;numerator&quot;: 4,
+        &quot;denominator&quot;: 8,
+        &quot;percentage&quot;: 50.0,
+        &quot;missing_fields&quot;: [
+          &quot;Treatment follow-up: exact number lost for the primary outcome and reasons&quot;,
+          &quot;Business-as-usual control follow-up: exact number lost for the primary outcome and reasons&quot;,
+          &quot;Treatment analysis: number analyzed for the primary outcome and number excluded&quot;,
+          &quot;Business-as-usual control analysis: number analyzed for the primary outcome and number excluded&quot;
+        ]
+      }
+    }
+  ]
+}</pre></details></section>
+</main><footer>Independent review for EXP198 · Source-restricted · Human verification required</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP198",
+  "paper_title": "Double for Nothing? Experimental Evidence on an Unconditional Teacher Salary Increase in Indonesia",
+  "source_scope": "Restricted to the supplied published main article (article.pdf) and supplied online appendices (supplements/S001.pdf). No web sources, preregistrations, registries, replication files, code, external references, prior reviews, prior conversations, or other project files were used.",
+  "reviewed_sources": [
+    {
+      "source_id": "article",
+      "path": "article.pdf",
+      "role": "main_article",
+      "reviewed_pdf_pages": "1–48 (all pages)",
+      "reviewed_paragraph_ranges": "All page text; original displays checked for the allocation/implementation passage on PDF p. 15 and Table V on PDF p. 33."
+    },
+    {
+      "source_id": "S001",
+      "path": "supplements/S001.pdf",
+      "role": "supplement",
+      "reviewed_pdf_pages": "1–30 (all pages)",
+      "reviewed_paragraph_ranges": "All page text; original displays checked for Table A.2 on PDF p. 3 and Table A.4 on PDF p. 5."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "EXP198-1",
+      "name": "School-level randomized experiment accelerating teacher certification and salary doubling",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>Public primary and junior secondary schools in 20 districts<br/>Study universe: 360 schools\"]\n  R[\"Randomized<br/>360 schools\"]\n  TA[\"Allocation — Treatment<br/>Allocated: 120 schools<br/>Received offer/communication: 120 schools\"]\n  CA[\"Allocation — Business-as-usual control group<br/>Allocated: 240 schools<br/>Received condition: 240 schools\"]\n  TF[\"Follow-up — Treatment<br/>Lost for primary outcome: Not reported<br/>Reasons: Not reported\"]\n  CF[\"Follow-up — Business-as-usual control group<br/>Lost for primary outcome: Not reported<br/>Reasons: Not reported\"]\n  TAN[\"Analysis — Treatment<br/>Analyzed: Not reported per arm<br/>Excluded: Not reported\"]\n  CAN[\"Analysis — Business-as-usual control group<br/>Analyzed: Not reported per arm<br/>Excluded: Not reported\"]\n  E --> R\n  R --> TA\n  R --> CA\n  TA --> TF --> TAN\n  CA --> CF --> CAN\n  click E \"#evidence-eligibility\" \"View eligibility evidence\"\n  click R \"#evidence-randomized\" \"View randomization evidence\"\n  click TA \"#evidence-treatment-allocation\" \"View treatment allocation evidence\"\n  click CA \"#evidence-control-allocation\" \"View control allocation evidence\"\n  click TF \"#evidence-treatment-follow-up\" \"View treatment follow-up evidence\"\n  click CF \"#evidence-control-follow-up\" \"View control follow-up evidence\"\n  click TAN \"#evidence-treatment-analysis\" \"View treatment analysis evidence\"\n  click CAN \"#evidence-control-analysis\" \"View control analysis evidence\"\n  classDef complete fill:#e9f8ef,stroke:#19734a,color:#102a20,stroke-width:2px;\n  classDef incomplete fill:#fff4e5,stroke:#b65e00,color:#3b260d,stroke-width:2px;\n  class E,R,TA,CA complete;\n  class TF,CF,TAN,CAN incomplete;",
+      "arms": [
+        "Treatment",
+        "Business-as-usual control group"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility criteria",
+              "value": "Public primary (grades 1–6) and junior secondary (grades 7–9) schools sampled in 20 districts; schools were stratified by teacher count, with strata containing very large or very small schools excluded.",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number assessed for eligibility (optional)",
+              "value": "360 schools in the study universe",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "We first identified a nearly representative sample of 360 schools across 20 districts of Indonesia to make up the universe of the study.",
+              "locator": "PDF p. 14; printed p. 1005; Section III.A, Experiment Design"
+            },
+            {
+              "source_id": "article",
+              "quote": "Within each district, we stratified schools by the number of teachers, and sampled 12 primary and 6 junior secondary schools.",
+              "locator": "PDF p. 14; printed p. 1005; Section III.A, Experiment Design"
+            },
+            {
+              "source_id": "article",
+              "quote": "We dropped the strata comprising schools with very large and very small numbers of teachers.",
+              "locator": "PDF p. 14; printed p. 1005; footnote 13"
+            },
+            {
+              "source_id": "article",
+              "quote": "near-representative sample of 240 primary (grades 1–6) and 120 junior secondary (grades 7–9) schools across 20 districts of Indonesia.",
+              "locator": "PDF p. 15; printed p. 1006; Section III.A, Experiment Design"
+            }
+          ]
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total randomized",
+              "value": "360 schools",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "From this sample, 80 primary and 40 junior secondary schools were randomly assigned to treatment status, while the other 160 primary and 80 junior secondary schools were assigned to a business-as-usual control group.",
+              "locator": "PDF p. 15; printed p. 1006; Section III.A, Experiment Design"
+            }
+          ]
+        },
+        {
+          "block_id": "treatment-allocation",
+          "type": "allocation",
+          "arm": "Treatment",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number allocated",
+              "value": "120 schools (80 primary; 40 junior secondary)",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number receiving allocated intervention",
+              "value": "120 schools received the school-level offer/communication of immediate certification access for eligible teachers",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "From this sample, 80 primary and 40 junior secondary schools were randomly assigned to treatment status",
+              "locator": "PDF p. 15; printed p. 1006; Section III.A, Experiment Design"
+            },
+            {
+              "source_id": "article",
+              "quote": "It allowed all eligible teachers in 120 randomly selected public schools to access the certification process and the resulting doubling of pay immediately",
+              "locator": "PDF p. 4; printed p. 995; Section I, Introduction"
+            },
+            {
+              "source_id": "article",
+              "quote": "To implement the experiment, the Ministry of National Education sent letters to the District Education offices with a copy to the head teachers of treated schools informing them that all eligible teachers in the selected schools had been granted immediate access to the certification process",
+              "locator": "PDF p. 15; printed p. 1006; Section III.A, Experiment Design"
+            }
+          ]
+        },
+        {
+          "block_id": "control-allocation",
+          "type": "allocation",
+          "arm": "Business-as-usual control group",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number allocated",
+              "value": "240 schools (160 primary; 80 junior secondary)",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number receiving allocated condition",
+              "value": "240 schools continued business as usual",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "while the other 160 primary and 80 junior secondary schools were assigned to a business-as-usual control group.",
+              "locator": "PDF p. 15; printed p. 1006; Section III.A, Experiment Design"
+            },
+            {
+              "source_id": "article",
+              "quote": "The teachers in control schools continued business as usual, with those who were eligible but not certified at the start of the study progressing through the certification process at the same rate as the rest of the country.",
+              "locator": "PDF p. 16; printed p. 1007; Section III.A, Experiment Design"
+            }
+          ]
+        },
+        {
+          "block_id": "treatment-follow-up",
+          "type": "follow_up",
+          "arm": "Treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number lost to follow-up for the primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No exact treatment-arm count of randomized schools or students lost for the primary student-test-score outcome at Y2 or Y3."
+            },
+            {
+              "name": "reasons for losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The supplement reports student attrition but gives no reasons for the losses."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Fraction staying in the sample        0.87           0.87          -0.01              0.86           0.87          0.01",
+              "locator": "PDF p. 5; Table A.4, Panel A: All students; row ‘Fraction staying in the sample’; columns Treatment, Control, Difference for Y2 and Y3"
+            },
+            {
+              "source_id": "S001",
+              "quote": "We have attrition, but attrition rates do not differ systematically between treatment and control.",
+              "locator": "PDF p. 5; Table A.4 note"
+            }
+          ],
+          "assessment_note": "Rounded fractions and observation denominators do not directly report an exact lost count and are not used to manufacture one. No passage reports school-level loss or reasons."
+        },
+        {
+          "block_id": "control-follow-up",
+          "type": "follow_up",
+          "arm": "Business-as-usual control group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number lost to follow-up for the primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No exact control-arm count of randomized schools or students lost for the primary student-test-score outcome at Y2 or Y3."
+            },
+            {
+              "name": "reasons for losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The supplement reports student attrition but gives no reasons for the losses."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "S001",
+              "quote": "Fraction staying in the sample        0.87           0.87          -0.01              0.86           0.87          0.01",
+              "locator": "PDF p. 5; Table A.4, Panel A: All students; row ‘Fraction staying in the sample’; columns Treatment, Control, Difference for Y2 and Y3"
+            },
+            {
+              "source_id": "S001",
+              "quote": "We have attrition, but attrition rates do not differ systematically between treatment and control.",
+              "locator": "PDF p. 5; Table A.4 note"
+            }
+          ],
+          "assessment_note": "Rounded fractions and observation denominators do not directly report an exact lost count and are not used to manufacture one. No passage reports school-level loss or reasons."
+        },
+        {
+          "block_id": "treatment-analysis",
+          "type": "analysis",
+          "arm": "Treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number analyzed for the primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Table V reports only pooled student-subject-year observations (Y2: 279,066; Y3: 274,993), not the treatment-arm count or the number of treatment schools represented."
+            },
+            {
+              "name": "number excluded from analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No treatment-arm exclusion count for the primary outcome analysis."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Observations                                         279,066                                       274,993",
+              "locator": "PDF p. 33; printed p. 1024; Table V, row ‘Observations’; columns Y2 and Y3 (pooled across arms)"
+            },
+            {
+              "source_id": "article",
+              "quote": "Test score data are constructed by standardizing by subject-grade-year (so that mean and variance in the control group are 0 and 1, respectively), then stacked so that the unit of observation is student-subject-year.",
+              "locator": "PDF p. 33; printed p. 1024; Table V note"
+            }
+          ],
+          "assessment_note": "The pooled unit-of-observation totals cannot be assigned to an arm from the supplied reports. Article PDF pp. 1–48 and S001 PDF pp. 1–30 were reviewed; no per-arm primary-analysis or exclusion count was found."
+        },
+        {
+          "block_id": "control-analysis",
+          "type": "analysis",
+          "arm": "Business-as-usual control group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number analyzed for the primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Table V reports only pooled student-subject-year observations (Y2: 279,066; Y3: 274,993), not the control-arm count or the number of control schools represented."
+            },
+            {
+              "name": "number excluded from analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No control-arm exclusion count for the primary outcome analysis."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Observations                                         279,066                                       274,993",
+              "locator": "PDF p. 33; printed p. 1024; Table V, row ‘Observations’; columns Y2 and Y3 (pooled across arms)"
+            },
+            {
+              "source_id": "article",
+              "quote": "Test score data are constructed by standardizing by subject-grade-year (so that mean and variance in the control group are 0 and 1, respectively), then stacked so that the unit of observation is student-subject-year.",
+              "locator": "PDF p. 33; printed p. 1024; Table V note"
+            }
+          ],
+          "assessment_note": "The pooled unit-of-observation totals cannot be assigned to an arm from the supplied reports. Article PDF pp. 1–48 and S001 PDF pp. 1–30 were reviewed; no per-arm primary-analysis or exclusion count was found."
+        }
+      ],
+      "completion": {
+        "numerator": 4,
+        "denominator": 8,
+        "percentage": 50.0,
+        "missing_fields": [
+          "Treatment follow-up: exact number lost for the primary outcome and reasons",
+          "Business-as-usual control follow-up: exact number lost for the primary outcome and reasons",
+          "Treatment analysis: number analyzed for the primary outcome and number excluded",
+          "Business-as-usual control analysis: number analyzed for the primary outcome and number excluded"
+        ]
+      }
+    }
+  ]
+}</script>
+<script>(function(){const el=document.getElementById('download-json');const data=document.getElementById('report-data').textContent;const blob=new Blob([data+'
+'],{type:'application/json'});el.href=URL.createObjectURL(blob);el.download='EXP198.json';})();</script>
+</body></html>
