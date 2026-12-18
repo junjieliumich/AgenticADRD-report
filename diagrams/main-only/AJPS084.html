@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AJPS084 participant-flow review</title>
+<style>
+:root{--ink:#17212b;--muted:#52606d;--paper:#fff;--bg:#eef2f5;--line:#ccd5dd;--navy:#123b5d;--teal:#217a4a;--teal-bg:#e8f5ee;--amber:#ad5a00;--amber-bg:#fff3e3;--red:#a73535;--shadow:0 8px 28px rgba(18,59,93,.09)}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif} a{color:#075b91} .shell{max-width:1240px;margin:auto;background:var(--paper);min-height:100vh;box-shadow:var(--shadow)}
+header{padding:2rem clamp(1rem,4vw,3rem) 1.5rem;background:linear-gradient(135deg,#123b5d,#1c6684);color:#fff} .kicker{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;opacity:.85} h1{max-width:1000px;font:700 clamp(1.65rem,3vw,2.55rem)/1.15 Georgia,serif;margin:.35rem 0 .8rem} .meta{max-width:920px;margin:.4rem 0;opacity:.92} .notice{margin-top:1rem;background:#fff3cd;color:#513b00;border-left:5px solid #f1b800;padding:.75rem 1rem;font-weight:750}
+nav{position:sticky;top:0;z-index:3;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;padding:.7rem clamp(1rem,4vw,3rem);background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)} nav a{text-decoration:none;padding:.35rem .65rem;border-radius:999px} nav a:hover,nav a:focus{background:#eaf3f8} nav .download{margin-left:auto;background:var(--navy);color:#fff}
+main{padding:1.5rem clamp(1rem,4vw,3rem) 3rem} section{scroll-margin-top:5rem} h2{font:700 1.65rem/1.2 Georgia,serif;color:var(--navy);margin:1rem 0 .35rem} h3{font-size:1.05rem;margin:1.5rem 0 .5rem;color:var(--navy)} .scope{border-left:4px solid var(--navy);padding:.6rem 1rem;background:#f3f7fa} .summary{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin:1rem 0;padding:1rem;background:var(--teal-bg);border:1px solid #b9dfca;border-radius:10px} .score{font-size:1.35rem;font-weight:800;color:#174d31} .summary p{margin:0;flex:1;min-width:260px}
+.diagram-wrap{border:1px solid var(--line);border-radius:12px;padding:.75rem;background:#fbfcfd;overflow:auto} .flow-svg{display:block;min-width:760px;width:100%;height:auto} .edge{fill:none;stroke:#667785;stroke-width:2} #arrow path{fill:#667785} .node rect{stroke-width:2} .node.complete rect{fill:var(--teal-bg);stroke:var(--teal)} .node.incomplete rect{fill:var(--amber-bg);stroke:var(--amber)} .node-title{font-weight:750;font-size:15px;fill:var(--ink)} .node-text{font-size:13px;fill:#374653} .node:hover rect,.node:focus rect{stroke-width:4} .legend{display:flex;gap:1rem;flex-wrap:wrap;margin:.6rem 0;color:var(--muted);font-size:.88rem} .swatch{display:inline-block;width:.8rem;height:.8rem;border-radius:3px;margin-right:.35rem;vertical-align:-.05rem} .swatch.complete{background:var(--teal-bg);border:2px solid var(--teal)} .swatch.incomplete{background:var(--amber-bg);border:2px solid var(--amber)}
+details{margin-top:.7rem} pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#16232d;color:#e9f2f7;padding:1rem;border-radius:8px;font-size:.78rem} .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px} table{border-collapse:collapse;width:100%;min-width:900px} th,td{text-align:left;vertical-align:top;padding:.8rem;border-bottom:1px solid var(--line)} thead th{background:#edf3f7;color:var(--navy)} tbody th{width:18%;background:#fafbfc} tbody td:nth-child(2){width:26%} .assessment{display:block;width:max-content;margin-top:.35rem;padding:.12rem .5rem;border-radius:999px;font-size:.75rem} .assessment.ok{background:var(--teal-bg);color:#174d31} .assessment.warn{background:var(--amber-bg);color:#6a3600} .field{margin-bottom:.6rem} .field span{display:block;color:var(--muted);font-size:.78rem;text-transform:capitalize} .field strong{font-size:.92rem} .status-not-reported,.status-unclear{color:var(--red)} .missing,.no-support{font-size:.82rem;color:var(--muted);margin-top:.15rem} blockquote{margin:0 0 .8rem;padding-left:.7rem;border-left:3px solid #8fb6ca} cite{display:block;color:var(--muted);font-style:normal;font-size:.8rem;margin-top:.25rem} .back{float:right;text-decoration:none;font-size:1.2rem} .method{color:var(--muted)} footer{padding:1rem clamp(1rem,4vw,3rem) 2rem;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+@media(max-width:650px){nav{position:static}nav .download{margin-left:0}header{padding-top:1.4rem}main{padding-top:1rem}.diagram-wrap{margin-inline:-.5rem}}
+@media print{body{background:#fff;font-size:10pt}.shell{box-shadow:none;max-width:none}nav{display:none}header{background:#fff;color:#000;padding:0 0 1rem;border-bottom:2px solid #000}.notice{border:2px solid #000;background:#fff;color:#000}main{padding:0}section{break-before:page}#source-scope{break-before:auto}.diagram-wrap{overflow:visible;border:none}.flow-svg{min-width:0}details{display:block}details>summary{display:none}details pre{display:block;color:#000;background:#fff;border:1px solid #777}.table-wrap{overflow:visible;border:none}table{min-width:0;font-size:8pt}th,td{padding:.35rem}a{color:#000;text-decoration:none}footer{padding:1rem 0}}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div><div class="shell">
+<header>
+  <div class="kicker">Independent experimental-reporting review · Paper AJPS084</div>
+  <h1>Economic risk perceptions and willingness to learn about globalization: A field experiment with migrants and other underprivileged groups in Vietnam</h1>
+  <p class="meta">Participant-flow reporting assessment based solely on the published main article.</p>
+  <div class="notice" role="alert">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION</div>
+</header>
+<nav aria-label="Report navigation"><a href="#source-scope">Source scope</a><a href="#exp1">Experiment 1</a><a href="#evidence-exp1">Evidence</a><a class="download" id="download-json" href="#">Download JSON</a></nav>
+<main>
+<section id="source-scope"><h2>Source scope</h2><p class="scope">Published main article only (article.pdf), including its tables, figures, notes, and footnotes. Online appendices, verification materials, preregistrations, registries, replication files, code, and external references were excluded; pointers to them were not treated as evidence.</p><p class="method"><strong>Reviewed:</strong> article.pdf, PDF pages 1–19 (printed pages 1435–1453), including all main-text tables, figures, notes, and footnotes. The main article contains one randomized experiment. References to online appendices and verification materials were not followed and do not fill reporting gaps.</p></section>
+<section id="exp1"><h2>Experiment 1: Randomized exposure to economic risk</h2>
+  <div class="summary"><div class="score">1 of 8 required blocks complete (12.5%)</div><p>Only the total-randomized block is complete. Full completion is prevented by unclear explicit eligibility criteria and by missing exact arm-level allocation/receipt, follow-up-loss, and analysis/exclusion counts.</p></div>
+  <h3 id="diagram-exp1">Participant flow</h3>
+  <div class="legend"><span><i class="swatch complete"></i>Complete required block</span><span><i class="swatch incomplete"></i>Incomplete required block</span><span>Select any block to jump to its evidence row.</span></div>
+  <div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1010 590" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant flow for randomized exposure to economic risk</title><desc id="flow-desc">Eligibility leads to 15,833 randomized respondents, then Treatment and Control branches. Exact arm allocation, follow-up loss, and analysis counts are not reported.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><path class="edge" d="M520,94 C520,109.5 520,109.5 520,125" marker-end="url(#arrow)"/><path class="edge" d="M520,187 C520,208.5 240,208.5 240,230" marker-end="url(#arrow)"/><path class="edge" d="M520,187 C520,208.5 770,208.5 770,230" marker-end="url(#arrow)"/><path class="edge" d="M240,314 C240,337 240,337 240,360" marker-end="url(#arrow)"/><path class="edge" d="M770,314 C770,337 770,337 770,360" marker-end="url(#arrow)"/><path class="edge" d="M240,432 C240,456 240,456 240,480" marker-end="url(#arrow)"/><path class="edge" d="M770,432 C770,456 770,456 770,480" marker-end="url(#arrow)"/><a href="#ev-exp1-eligibility" aria-label="Go to evidence for Eligibility"><g class="node incomplete"><rect x="370" y="20" width="300" height="74" rx="10"/><text class="node-title" x="520.0" y="38" text-anchor="middle">Eligibility</text><text class="node-text" x="520.0" y="57" text-anchor="middle">PAPI 2022 respondents sampled across Vietnam</text><text class="node-text" x="520.0" y="76" text-anchor="middle">Explicit inclusion criteria unclear</text></g></a><a href="#ev-exp1-randomized" aria-label="Go to evidence for Randomized"><g class="node complete"><rect x="400" y="125" width="240" height="62" rx="10"/><text class="node-title" x="520.0" y="146.5" text-anchor="middle">Randomized</text><text class="node-text" x="520.0" y="165.5" text-anchor="middle">15,833 respondents</text></g></a><a href="#ev-exp1-allocation-treatment" aria-label="Go to evidence for Allocation — Treatment"><g class="node incomplete"><rect x="75" y="230" width="330" height="84" rx="10"/><text class="node-title" x="240.0" y="253" text-anchor="middle">Allocation — Treatment</text><text class="node-text" x="240.0" y="272" text-anchor="middle">Allocated: Not reported</text><text class="node-text" x="240.0" y="291" text-anchor="middle">Received: Not reported</text></g></a><a href="#ev-exp1-allocation-control" aria-label="Go to evidence for Allocation — Control"><g class="node incomplete"><rect x="605" y="230" width="330" height="84" rx="10"/><text class="node-title" x="770.0" y="253" text-anchor="middle">Allocation — Control</text><text class="node-text" x="770.0" y="272" text-anchor="middle">Allocated: Not reported</text><text class="node-text" x="770.0" y="291" text-anchor="middle">Received: Not reported</text></g></a><a href="#ev-exp1-followup-treatment" aria-label="Go to evidence for Follow-up — Treatment"><g class="node incomplete"><rect x="75" y="360" width="330" height="72" rx="10"/><text class="node-title" x="240.0" y="386.5" text-anchor="middle">Follow-up — Treatment</text><text class="node-text" x="240.0" y="405.5" text-anchor="middle">Lost: Not reported</text></g></a><a href="#ev-exp1-followup-control" aria-label="Go to evidence for Follow-up — Control"><g class="node incomplete"><rect x="605" y="360" width="330" height="72" rx="10"/><text class="node-title" x="770.0" y="386.5" text-anchor="middle">Follow-up — Control</text><text class="node-text" x="770.0" y="405.5" text-anchor="middle">Lost: Not reported</text></g></a><a href="#ev-exp1-analysis-treatment" aria-label="Go to evidence for Analysis — Treatment"><g class="node incomplete"><rect x="75" y="480" width="330" height="84" rx="10"/><text class="node-title" x="240.0" y="503" text-anchor="middle">Analysis — Treatment</text><text class="node-text" x="240.0" y="522" text-anchor="middle">Analyzed: Not reported</text><text class="node-text" x="240.0" y="541" text-anchor="middle">Excluded: Not reported</text></g></a><a href="#ev-exp1-analysis-control" aria-label="Go to evidence for Analysis — Control"><g class="node incomplete"><rect x="605" y="480" width="330" height="84" rx="10"/><text class="node-title" x="770.0" y="503" text-anchor="middle">Analysis — Control</text><text class="node-text" x="770.0" y="522" text-anchor="middle">Analyzed: Not reported</text><text class="node-text" x="770.0" y="541" text-anchor="middle">Excluded: Not reported</text></g></a></svg></div>
+  <details><summary>Mermaid source for reproducibility</summary><pre>flowchart TD
+  E[&quot;Eligibility&lt;br/&gt;PAPI 2022 respondents sampled across Vietnam;&lt;br/&gt;explicit inclusion criteria unclear&quot;]
+  R[&quot;Randomized&lt;br/&gt;15,833 respondents&quot;]
+  AT[&quot;Allocation — Treatment&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  AC[&quot;Allocation — Control&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  FT[&quot;Follow-up — Treatment&lt;br/&gt;Lost: Not reported&quot;]
+  FC[&quot;Follow-up — Control&lt;br/&gt;Lost: Not reported&quot;]
+  XT[&quot;Analysis — Treatment&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  XC[&quot;Analysis — Control&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  E --&gt; R
+  R --&gt; AT --&gt; FT --&gt; XT
+  R --&gt; AC --&gt; FC --&gt; XC
+  click E &quot;#ev-exp1-eligibility&quot;
+  click R &quot;#ev-exp1-randomized&quot;
+  click AT &quot;#ev-exp1-allocation-treatment&quot;
+  click AC &quot;#ev-exp1-allocation-control&quot;
+  click FT &quot;#ev-exp1-followup-treatment&quot;
+  click FC &quot;#ev-exp1-followup-control&quot;
+  click XT &quot;#ev-exp1-analysis-treatment&quot;
+  click XC &quot;#ev-exp1-analysis-control&quot;
+  classDef complete fill:#e8f5ee,stroke:#217a4a,color:#123b29,stroke-width:2px;
+  classDef incomplete fill:#fff3e3,stroke:#ad5a00,color:#4b2b0b,stroke-width:2px;
+  class R complete;
+  class E,AT,AC,FT,FC,XT,XC incomplete;</pre></details>
+  <h3 id="evidence-exp1">Evidence table</h3>
+  <div class="table-wrap"><table><thead><tr><th>Displayed block</th><th>Fields and status</th><th>Exact supporting evidence and locator</th></tr></thead><tbody><tr id="ev-exp1-eligibility">
+      <th scope="row"><a class="back" href="#diagram-exp1" aria-label="Back to diagram">↥</a>Eligibility<span class="assessment warn">Incomplete</span></th>
+      <td><div class="field"><span>eligibility criteria</span><strong class="status-unclear">Unclear</strong><div class="missing">Explicit inclusion criteria (for example, age or citizenship/residency rules and any disqualifying criteria) are not stated in the main article.</div></div></td>
+      <td><blockquote>“Within each village, 20 individuals are selected to complete the survey using simple random sampling (CECODES, VVF, and UNDP, 2022).”<cite>PDF p. 7; printed p. 1441; Research Design—Data, left column.</cite></blockquote><blockquote>“The 2022 wave, conducted between October 2021 and February 2022, included an upgraded sampling strategy to directly capture nonpermanent respondents in the 12 provinces that are net recipients of migrants (i.e., receiving provinces).”<cite>PDF p. 7; printed p. 1441; Research Design—Data, left column.</cite></blockquote><blockquote>“Our final sample yields a total of 812 migrants and 15,021 permanent residents in all of Vietnam’s provinces.”<cite>PDF p. 7; printed p. 1441; Research Design—Data, left column.</cite></blockquote><p class="no-support">No main-article passage directly supplies every required field. Relevant pages/displays reviewed: PDF pp. 6–8 and 12–13 (printed pp. 1440–1442 and 1446–1447), including Tables 1–4, Figure 1, notes, and footnotes; the entire 19-page main article was also reviewed.</p></td>
+    </tr><tr id="ev-exp1-randomized">
+      <th scope="row"><a class="back" href="#diagram-exp1" aria-label="Back to diagram">↥</a>Randomized<span class="assessment ok">Complete</span></th>
+      <td><div class="field"><span>total randomized</span><strong class="status-reported">15,833</strong></div></td>
+      <td><blockquote>“Our final sample yields a total of 812 migrants and 15,021 permanent residents in all of Vietnam’s provinces.”<cite>PDF p. 7; printed p. 1441; Research Design—Data, left column. The two reported categories sum to 15,833.</cite></blockquote><blockquote>“Next, we executed a simple automatic random assignment, exposing 50% of respondents to an initial treatment prompt (Table 1).”<cite>PDF p. 7; printed p. 1441; Experimental design: Randomized exposure to economic risk, left column.</cite></blockquote><blockquote>“Observations 15,833 15,833”<cite>PDF p. 13; printed p. 1447; Table 4, row ‘Observations,’ Full sample columns (1) and (2). Corroborates the reported full experimental sample size.</cite></blockquote></td>
+    </tr><tr id="ev-exp1-allocation-treatment">
+      <th scope="row"><a class="back" href="#diagram-exp1" aria-label="Back to diagram">↥</a>Allocation — Treatment<span class="assessment warn">Incomplete</span></th>
+      <td><div class="field"><span>number allocated</span><strong class="status-not-reported">Not reported</strong><div class="missing">Exact number allocated to Treatment.</div></div><div class="field"><span>number received allocated intervention</span><strong class="status-not-reported">Not reported</strong><div class="missing">Exact number who received the treatment prompt.</div></div></td>
+      <td><blockquote>“Next, we executed a simple automatic random assignment, exposing 50% of respondents to an initial treatment prompt (Table 1).”<cite>PDF p. 7; printed p. 1441; Experimental design: Randomized exposure to economic risk, left column. This identifies the Treatment arm and an approximate proportion, but gives no exact arm count or receipt count.</cite></blockquote><p class="no-support">No main-article passage directly supplies every required field. Relevant pages/displays reviewed: PDF pp. 6–8 and 12–13 (printed pp. 1440–1442 and 1446–1447), including Tables 1–4, Figure 1, notes, and footnotes; the entire 19-page main article was also reviewed.</p></td>
+    </tr><tr id="ev-exp1-allocation-control">
+      <th scope="row"><a class="back" href="#diagram-exp1" aria-label="Back to diagram">↥</a>Allocation — Control<span class="assessment warn">Incomplete</span></th>
+      <td><div class="field"><span>number allocated</span><strong class="status-not-reported">Not reported</strong><div class="missing">Exact number allocated to Control.</div></div><div class="field"><span>number received allocated intervention</span><strong class="status-not-reported">Not reported</strong><div class="missing">Exact number who received the allocated control condition.</div></div></td>
+      <td><blockquote>“Approximately 37% of both groups self-report awareness about EVFTA. Next, we executed a simple automatic random assignment, exposing 50% of respondents to an initial treatment prompt (Table 1).”<cite>PDF p. 7; printed p. 1441; Experimental design: Randomized exposure to economic risk, left column. The article names treatment and control groups, but gives no exact Control allocation or receipt count.</cite></blockquote><p class="no-support">No main-article passage directly supplies every required field. Relevant pages/displays reviewed: PDF pp. 6–8 and 12–13 (printed pp. 1440–1442 and 1446–1447), including Tables 1–4, Figure 1, notes, and footnotes; the entire 19-page main article was also reviewed.</p></td>
+    </tr><tr id="ev-exp1-followup-treatment">
+      <th scope="row"><a class="back" href="#diagram-exp1" aria-label="Back to diagram">↥</a>Follow Up — Treatment<span class="assessment warn">Incomplete</span></th>
+      <td><div class="field"><span>number lost to follow up primary outcome</span><strong class="status-not-reported">Not reported</strong><div class="missing">Treatment-arm loss to follow-up for the primary website-visit outcome.</div></div><div class="field"><span>reasons for losses</span><strong class="status-not-reported">Not reported</strong><div class="missing">Whether any Treatment-arm losses occurred; reasons would be required if the count were positive.</div></div></td>
+      <td><blockquote>“At survey completion, all respondents were handed a card that included a website address and QR code, which directed respondents to a landing page (Figure 1b).”<cite>PDF p. 8; printed p. 1442; Outcome variable: Willingness to learn about the distributional effects of shocks, left column. This reports card delivery, not arm-specific follow-up losses.</cite></blockquote><p class="no-support">No main-article passage directly supplies every required field. Relevant pages/displays reviewed: PDF pp. 6–8 and 12–13 (printed pp. 1440–1442 and 1446–1447), including Tables 1–4, Figure 1, notes, and footnotes; the entire 19-page main article was also reviewed.</p></td>
+    </tr><tr id="ev-exp1-followup-control">
+      <th scope="row"><a class="back" href="#diagram-exp1" aria-label="Back to diagram">↥</a>Follow Up — Control<span class="assessment warn">Incomplete</span></th>
+      <td><div class="field"><span>number lost to follow up primary outcome</span><strong class="status-not-reported">Not reported</strong><div class="missing">Control-arm loss to follow-up for the primary website-visit outcome.</div></div><div class="field"><span>reasons for losses</span><strong class="status-not-reported">Not reported</strong><div class="missing">Whether any Control-arm losses occurred; reasons would be required if the count were positive.</div></div></td>
+      <td><blockquote>“At survey completion, all respondents were handed a card that included a website address and QR code, which directed respondents to a landing page (Figure 1b).”<cite>PDF p. 8; printed p. 1442; Outcome variable: Willingness to learn about the distributional effects of shocks, left column. This reports card delivery, not arm-specific follow-up losses.</cite></blockquote><p class="no-support">No main-article passage directly supplies every required field. Relevant pages/displays reviewed: PDF pp. 6–8 and 12–13 (printed pp. 1440–1442 and 1446–1447), including Tables 1–4, Figure 1, notes, and footnotes; the entire 19-page main article was also reviewed.</p></td>
+    </tr><tr id="ev-exp1-analysis-treatment">
+      <th scope="row"><a class="back" href="#diagram-exp1" aria-label="Back to diagram">↥</a>Analysis — Treatment<span class="assessment warn">Incomplete</span></th>
+      <td><div class="field"><span>number analyzed primary outcome</span><strong class="status-not-reported">Not reported</strong><div class="missing">Treatment-arm number analyzed for the primary website-visit outcome.</div></div><div class="field"><span>number excluded from analysis</span><strong class="status-not-reported">Not reported</strong><div class="missing">Treatment-arm number excluded from the primary analysis.</div></div><div class="field"><span>reasons for exclusions</span><strong class="status-not-reported">Not reported</strong><div class="missing">Whether any Treatment-arm exclusions occurred; reasons would be required if the count were positive.</div></div></td>
+      <td><blockquote>“Observations 15,833 15,833”<cite>PDF p. 13; printed p. 1447; Table 4, row ‘Observations,’ Full sample columns (1) and (2). This is a pooled total and is not separated by randomized arm.</cite></blockquote><blockquote>“The dependent variable equals 1 if the respondent accessed website and 0 otherwise.”<cite>PDF p. 13; printed p. 1447; Table 4 note. Defines the primary outcome but does not report arm-specific analysis or exclusion counts.</cite></blockquote><p class="no-support">No main-article passage directly supplies every required field. Relevant pages/displays reviewed: PDF pp. 6–8 and 12–13 (printed pp. 1440–1442 and 1446–1447), including Tables 1–4, Figure 1, notes, and footnotes; the entire 19-page main article was also reviewed.</p></td>
+    </tr><tr id="ev-exp1-analysis-control">
+      <th scope="row"><a class="back" href="#diagram-exp1" aria-label="Back to diagram">↥</a>Analysis — Control<span class="assessment warn">Incomplete</span></th>
+      <td><div class="field"><span>number analyzed primary outcome</span><strong class="status-not-reported">Not reported</strong><div class="missing">Control-arm number analyzed for the primary website-visit outcome.</div></div><div class="field"><span>number excluded from analysis</span><strong class="status-not-reported">Not reported</strong><div class="missing">Control-arm number excluded from the primary analysis.</div></div><div class="field"><span>reasons for exclusions</span><strong class="status-not-reported">Not reported</strong><div class="missing">Whether any Control-arm exclusions occurred; reasons would be required if the count were positive.</div></div></td>
+      <td><blockquote>“Observations 15,833 15,833”<cite>PDF p. 13; printed p. 1447; Table 4, row ‘Observations,’ Full sample columns (1) and (2). This is a pooled total and is not separated by randomized arm.</cite></blockquote><blockquote>“The dependent variable equals 1 if the respondent accessed website and 0 otherwise.”<cite>PDF p. 13; printed p. 1447; Table 4 note. Defines the primary outcome but does not report arm-specific analysis or exclusion counts.</cite></blockquote><p class="no-support">No main-article passage directly supplies every required field. Relevant pages/displays reviewed: PDF pp. 6–8 and 12–13 (printed pp. 1440–1442 and 1446–1447), including Tables 1–4, Figure 1, notes, and footnotes; the entire 19-page main article was also reviewed.</p></td>
+    </tr></tbody></table></div>
+</section>
+</main>
+<footer>Prepared from the published main article only. Missing-field judgments apply the same direct-support standard to both randomized arms. Human verification is required before use.</footer>
+<script id="report-data" type="application/json">{
+  "paper_id": "AJPS084",
+  "source_scope": "Published main article only (article.pdf), including its tables, figures, notes, and footnotes. Online appendices, verification materials, preregistrations, registries, replication files, code, and external references were excluded; pointers to them were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "article-main",
+      "description": "article.pdf — published main article",
+      "reviewed_page_ranges": "PDF pp. 1–19 (printed pp. 1435–1453), including all main-text paragraphs, Tables 1–7 and their notes, Figures 1–4 and their notes, and footnotes 1–20. Flow-specific evidence concentrated on PDF pp. 6–8 and 12–13 (printed pp. 1440–1442 and 1446–1447). Online-appendix pointers were noted but excluded."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "Randomized exposure to economic risk",
+      "mermaid": "flowchart TD\n  E[\"Eligibility<br/>PAPI 2022 respondents sampled across Vietnam;<br/>explicit inclusion criteria unclear\"]\n  R[\"Randomized<br/>15,833 respondents\"]\n  AT[\"Allocation — Treatment<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  AC[\"Allocation — Control<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  FT[\"Follow-up — Treatment<br/>Lost: Not reported\"]\n  FC[\"Follow-up — Control<br/>Lost: Not reported\"]\n  XT[\"Analysis — Treatment<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  XC[\"Analysis — Control<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  E --> R\n  R --> AT --> FT --> XT\n  R --> AC --> FC --> XC\n  click E \"#ev-exp1-eligibility\"\n  click R \"#ev-exp1-randomized\"\n  click AT \"#ev-exp1-allocation-treatment\"\n  click AC \"#ev-exp1-allocation-control\"\n  click FT \"#ev-exp1-followup-treatment\"\n  click FC \"#ev-exp1-followup-control\"\n  click XT \"#ev-exp1-analysis-treatment\"\n  click XC \"#ev-exp1-analysis-control\"\n  classDef complete fill:#e8f5ee,stroke:#217a4a,color:#123b29,stroke-width:2px;\n  classDef incomplete fill:#fff3e3,stroke:#ad5a00,color:#4b2b0b,stroke-width:2px;\n  class R complete;\n  class E,AT,AC,FT,FC,XT,XC incomplete;",
+      "arms": [
+        "Treatment",
+        "Control"
+      ],
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "PAPI 2022 respondents sampled through multistage clustering/PPS and village-level simple random sampling, with an upgraded strategy for nonpermanent respondents in 12 migrant-receiving provinces; the article does not state a complete set of explicit inclusion/eligibility criteria.",
+              "status": "Unclear",
+              "missing_information": "Explicit inclusion criteria (for example, age or citizenship/residency rules and any disqualifying criteria) are not stated in the main article."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Within each village, 20 individuals are selected to complete the survey using simple random sampling (CECODES, VVF, and UNDP, 2022).",
+              "locator": "PDF p. 7; printed p. 1441; Research Design—Data, left column."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "The 2022 wave, conducted between October 2021 and February 2022, included an upgraded sampling strategy to directly capture nonpermanent respondents in the 12 provinces that are net recipients of migrants (i.e., receiving provinces).",
+              "locator": "PDF p. 7; printed p. 1441; Research Design—Data, left column."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Our final sample yields a total of 812 migrants and 15,021 permanent residents in all of Vietnam’s provinces.",
+              "locator": "PDF p. 7; printed p. 1441; Research Design—Data, left column."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 15833,
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Our final sample yields a total of 812 migrants and 15,021 permanent residents in all of Vietnam’s provinces.",
+              "locator": "PDF p. 7; printed p. 1441; Research Design—Data, left column. The two reported categories sum to 15,833."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Next, we executed a simple automatic random assignment, exposing 50% of respondents to an initial treatment prompt (Table 1).",
+              "locator": "PDF p. 7; printed p. 1441; Experimental design: Randomized exposure to economic risk, left column."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Observations 15,833 15,833",
+              "locator": "PDF p. 13; printed p. 1447; Table 4, row ‘Observations,’ Full sample columns (1) and (2). Corroborates the reported full experimental sample size."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-treatment",
+          "type": "allocation",
+          "arm": "Treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Exact number allocated to Treatment."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Exact number who received the treatment prompt."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Next, we executed a simple automatic random assignment, exposing 50% of respondents to an initial treatment prompt (Table 1).",
+              "locator": "PDF p. 7; printed p. 1441; Experimental design: Randomized exposure to economic risk, left column. This identifies the Treatment arm and an approximate proportion, but gives no exact arm count or receipt count."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-control",
+          "type": "allocation",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Exact number allocated to Control."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Exact number who received the allocated control condition."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Approximately 37% of both groups self-report awareness about EVFTA. Next, we executed a simple automatic random assignment, exposing 50% of respondents to an initial treatment prompt (Table 1).",
+              "locator": "PDF p. 7; printed p. 1441; Experimental design: Randomized exposure to economic risk, left column. The article names treatment and control groups, but gives no exact Control allocation or receipt count."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-followup-treatment",
+          "type": "follow_up",
+          "arm": "Treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Treatment-arm loss to follow-up for the primary website-visit outcome."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any Treatment-arm losses occurred; reasons would be required if the count were positive."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "At survey completion, all respondents were handed a card that included a website address and QR code, which directed respondents to a landing page (Figure 1b).",
+              "locator": "PDF p. 8; printed p. 1442; Outcome variable: Willingness to learn about the distributional effects of shocks, left column. This reports card delivery, not arm-specific follow-up losses."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-followup-control",
+          "type": "follow_up",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Control-arm loss to follow-up for the primary website-visit outcome."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any Control-arm losses occurred; reasons would be required if the count were positive."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "At survey completion, all respondents were handed a card that included a website address and QR code, which directed respondents to a landing page (Figure 1b).",
+              "locator": "PDF p. 8; printed p. 1442; Outcome variable: Willingness to learn about the distributional effects of shocks, left column. This reports card delivery, not arm-specific follow-up losses."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-treatment",
+          "type": "analysis",
+          "arm": "Treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Treatment-arm number analyzed for the primary website-visit outcome."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Treatment-arm number excluded from the primary analysis."
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any Treatment-arm exclusions occurred; reasons would be required if the count were positive."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Observations 15,833 15,833",
+              "locator": "PDF p. 13; printed p. 1447; Table 4, row ‘Observations,’ Full sample columns (1) and (2). This is a pooled total and is not separated by randomized arm."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "The dependent variable equals 1 if the respondent accessed website and 0 otherwise.",
+              "locator": "PDF p. 13; printed p. 1447; Table 4 note. Defines the primary outcome but does not report arm-specific analysis or exclusion counts."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-control",
+          "type": "analysis",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Control-arm number analyzed for the primary website-visit outcome."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Control-arm number excluded from the primary analysis."
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any Control-arm exclusions occurred; reasons would be required if the count were positive."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Observations 15,833 15,833",
+              "locator": "PDF p. 13; printed p. 1447; Table 4, row ‘Observations,’ Full sample columns (1) and (2). This is a pooled total and is not separated by randomized arm."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "The dependent variable equals 1 if the respondent accessed website and 0 otherwise.",
+              "locator": "PDF p. 13; printed p. 1447; Table 4 note. Defines the primary outcome but does not report arm-specific analysis or exclusion counts."
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 1,
+        "denominator": 8,
+        "percentage": 12.5,
+        "missing_fields": [
+          {
+            "block_id": "exp1-eligibility",
+            "arm": null,
+            "field": "eligibility_criteria",
+            "status": "Unclear",
+            "missing_information": "Explicit inclusion criteria (for example, age or citizenship/residency rules and any disqualifying criteria) are not stated in the main article."
+          },
+          {
+            "block_id": "exp1-allocation-treatment",
+            "arm": "Treatment",
+            "field": "number_allocated",
+            "status": "Not reported",
+            "missing_information": "Exact number allocated to Treatment."
+          },
+          {
+            "block_id": "exp1-allocation-treatment",
+            "arm": "Treatment",
+            "field": "number_received_allocated_intervention",
+            "status": "Not reported",
+            "missing_information": "Exact number who received the treatment prompt."
+          },
+          {
+            "block_id": "exp1-allocation-control",
+            "arm": "Control",
+            "field": "number_allocated",
+            "status": "Not reported",
+            "missing_information": "Exact number allocated to Control."
+          },
+          {
+            "block_id": "exp1-allocation-control",
+            "arm": "Control",
+            "field": "number_received_allocated_intervention",
+            "status": "Not reported",
+            "missing_information": "Exact number who received the allocated control condition."
+          },
+          {
+            "block_id": "exp1-followup-treatment",
+            "arm": "Treatment",
+            "field": "number_lost_to_follow_up_primary_outcome",
+            "status": "Not reported",
+            "missing_information": "Treatment-arm loss to follow-up for the primary website-visit outcome."
+          },
+          {
+            "block_id": "exp1-followup-treatment",
+            "arm": "Treatment",
+            "field": "reasons_for_losses",
+            "status": "Not reported",
+            "missing_information": "Whether any Treatment-arm losses occurred; reasons would be required if the count were positive."
+          },
+          {
+            "block_id": "exp1-followup-control",
+            "arm": "Control",
+            "field": "number_lost_to_follow_up_primary_outcome",
+            "status": "Not reported",
+            "missing_information": "Control-arm loss to follow-up for the primary website-visit outcome."
+          },
+          {
+            "block_id": "exp1-followup-control",
+            "arm": "Control",
+            "field": "reasons_for_losses",
+            "status": "Not reported",
+            "missing_information": "Whether any Control-arm losses occurred; reasons would be required if the count were positive."
+          },
+          {
+            "block_id": "exp1-analysis-treatment",
+            "arm": "Treatment",
+            "field": "number_analyzed_primary_outcome",
+            "status": "Not reported",
+            "missing_information": "Treatment-arm number analyzed for the primary website-visit outcome."
+          },
+          {
+            "block_id": "exp1-analysis-treatment",
+            "arm": "Treatment",
+            "field": "number_excluded_from_analysis",
+            "status": "Not reported",
+            "missing_information": "Treatment-arm number excluded from the primary analysis."
+          },
+          {
+            "block_id": "exp1-analysis-treatment",
+            "arm": "Treatment",
+            "field": "reasons_for_exclusions",
+            "status": "Not reported",
+            "missing_information": "Whether any Treatment-arm exclusions occurred; reasons would be required if the count were positive."
+          },
+          {
+            "block_id": "exp1-analysis-control",
+            "arm": "Control",
+            "field": "number_analyzed_primary_outcome",
+            "status": "Not reported",
+            "missing_information": "Control-arm number analyzed for the primary website-visit outcome."
+          },
+          {
+            "block_id": "exp1-analysis-control",
+            "arm": "Control",
+            "field": "number_excluded_from_analysis",
+            "status": "Not reported",
+            "missing_information": "Control-arm number excluded from the primary analysis."
+          },
+          {
+            "block_id": "exp1-analysis-control",
+            "arm": "Control",
+            "field": "reasons_for_exclusions",
+            "status": "Not reported",
+            "missing_information": "Whether any Control-arm exclusions occurred; reasons would be required if the count were positive."
+          }
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+document.getElementById('download-json').addEventListener('click', function(e){
+  e.preventDefault();
+  const text=document.getElementById('report-data').textContent+'\n';
+  const url=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+  const a=document.createElement('a'); a.href=url; a.download='AJPS084.json'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+</script>
+</div></body></html>

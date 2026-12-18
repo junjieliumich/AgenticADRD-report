@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP074 participant-flow review</title>
+<style>
+:root { --ink:#182230; --muted:#52606d; --paper:#f7f8fa; --panel:#fff; --line:#cbd5df; --accent:#165d79; --accent-soft:#e5f4f8; --good:#216e4e; --good-soft:#e6f4ec; --warn:#9a4d00; --warn-soft:#fff0dc; --notice:#7a271a; --notice-soft:#fff1ef; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:var(--paper); font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+a { color:var(--accent); }
+.page { max-width:1240px; margin:0 auto; padding:24px; }
+header { background:linear-gradient(135deg,#123b52,#176783); color:#fff; padding:32px; border-radius:18px; }
+header h1 { margin:0 0 8px; font-size:clamp(1.75rem,4vw,2.65rem); line-height:1.15; }
+header p { margin:8px 0 0; max-width:88ch; }
+.eyebrow { letter-spacing:.08em; text-transform:uppercase; font-weight:750; font-size:.82rem; opacity:.86; }
+.notice { margin:18px 0; padding:16px 18px; border-left:6px solid var(--notice); background:var(--notice-soft); color:var(--notice); font-weight:800; border-radius:8px; }
+.scope, .download-box { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px; margin:18px 0; }
+.scope h2, .download-box h2 { margin:0 0 6px; font-size:1.15rem; }
+.scope p, .download-box p { margin:6px 0; }
+.download { display:inline-block; margin-top:8px; color:#fff; background:var(--accent); padding:9px 14px; border-radius:8px; text-decoration:none; font-weight:750; }
+nav { display:flex; flex-wrap:wrap; gap:9px; margin:20px 0; }
+nav a { background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:8px 12px; text-decoration:none; font-weight:700; }
+.experiment { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:24px; margin:26px 0; scroll-margin-top:16px; }
+.experiment h2 { margin:0 0 16px; font-size:1.55rem; line-height:1.25; }
+.experiment h3 { margin:24px 0 10px; }
+.diagram-panel { border:1px solid var(--line); border-radius:12px; background:#fbfdfe; padding:14px; }
+.diagram-scroll { overflow-x:auto; }
+.flow-svg { display:block; width:100%; min-width:920px; height:auto; }
+.small-flow { max-width:720px; min-width:520px; margin:0 auto; }
+.flow-svg .node rect { fill:#fff; stroke:#7d8b99; stroke-width:2; }
+.flow-svg .node.complete rect { fill:var(--good-soft); stroke:var(--good); }
+.flow-svg .node.incomplete rect { fill:var(--warn-soft); stroke:var(--warn); }
+.flow-svg .node-title { fill:var(--ink); font-size:16px; font-weight:800; }
+.flow-svg .node-detail { fill:#334155; font-size:14px; }
+.flow-svg .edge { fill:none; stroke:#607080; stroke-width:2.2; marker-end:url(#arrow); }
+.flow-svg .edge-small { marker-end:url(#arrow-small); }
+.flow-svg a:focus .node rect, .flow-svg a:hover .node rect { stroke-width:4; }
+.legend text { fill:var(--ink); font-size:15px; }
+.legend-complete { fill:var(--good-soft); stroke:var(--good); }
+.legend-incomplete { fill:var(--warn-soft); stroke:var(--warn); }
+details { margin-top:10px; }
+summary { font-weight:750; color:var(--accent); }
+pre { margin:10px 0 0; padding:14px; overflow:auto; background:#13212c; color:#e7f4f8; border-radius:8px; font-size:.82rem; line-height:1.4; }
+.completion-summary { border-left:5px solid var(--accent); background:var(--accent-soft); padding:16px 18px; margin:18px 0; border-radius:8px; }
+.completion-summary h3 { margin:0 0 5px; }
+.completion-summary p { margin:4px 0; }
+.completion-summary ul { columns:2; margin:8px 0 0; padding-left:20px; }
+.review-note { color:#334155; }
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; min-width:900px; }
+caption { text-align:left; color:var(--muted); padding:0 0 8px; }
+th, td { border-top:1px solid var(--line); padding:13px; vertical-align:top; text-align:left; }
+thead th { background:#edf2f6; border-top:0; }
+tbody th { width:18%; }
+tbody td:nth-child(2) { width:34%; }
+.arm { color:var(--muted); font-weight:600; margin:2px 0 6px; }
+.badge { display:inline-block; padding:2px 7px; border-radius:999px; font-size:.76rem; font-weight:800; }
+.complete-badge { background:var(--good-soft); color:var(--good); }
+.incomplete-badge { background:var(--warn-soft); color:var(--warn); }
+.fields { margin:0; }
+.fields dt { font-weight:780; }
+.fields dd { margin:0 0 9px; }
+.status { font-weight:800; }
+.not_reported, .unclear, .missing { color:var(--warn); }
+.missing-detail { margin-top:2px; color:var(--muted); font-size:.92rem; }
+blockquote { margin:0 0 4px; padding-left:12px; border-left:3px solid #8db8c8; }
+.locator { color:var(--muted); font-size:.88rem; margin:0 0 14px; }
+.row-anchor { text-decoration:none; color:inherit; }
+footer { color:var(--muted); padding:8px 0 30px; }
+@media (max-width:700px) { .page { padding:12px; } header,.experiment { padding:18px; } .completion-summary ul { columns:1; } nav { display:block; } nav a { display:block; margin:7px 0; border-radius:8px; } }
+@media print { body { background:#fff; font-size:10pt; } .page { max-width:none; padding:0; } header { background:none; color:#000; border:2px solid #000; } nav,.download-box { display:none; } .experiment { border:0; padding:0; break-before:page; } .experiment:first-of-type { break-before:auto; } .diagram-panel,.completion-summary { break-inside:avoid; } .flow-svg { min-width:0; } details { display:block; } details summary { display:none; } details pre { white-space:pre-wrap; background:#f2f2f2; color:#000; } table { min-width:0; font-size:8pt; } tr { break-inside:avoid; } a { color:#000; text-decoration:none; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<main class="page">
+  <header><div class="eyebrow">Independent experimental-reporting review · EXP074</div><h1>Poverty-related bandwidth constraints reduce the value of consumption</h1><p>Participant-flow assessment using a uniform direct-evidence standard for every experiment described in the published main article.</p></header>
+  <div class="notice" role="alert">AI-generated review — awaits human verification before use.</div>
+  <section class="scope"><h2>Source scope</h2><p>Published main article only, including its tables, figures, notes, and footnotes. SI Appendix, supplements, registry, data/code, external references, and web sources were excluded. Statements in the main article that merely point to excluded material were not treated as supplying the missing information.</p><p><strong>Reviewed:</strong> One-based PDF pp. 1–6 (printed pp. 1–6 of 6), all main-article text, Figs. 1–4 and their notes, and footnotes on those pages. No appendix pages were present in the six-page PDF; all SI Appendix content cited by the article was excluded.</p></section>
+  <section class="download-box"><h2>Structured data</h2><p>The JSON download and this report’s diagrams, evidence tables, and completion summaries were generated from the same underlying records.</p><a class="download" id="download-json" download="report.json" href="data:application/json;charset=utf-8,%7B%0A%20%20%22paper_id%22%3A%20%22EXP074%22%2C%0A%20%20%22paper_title%22%3A%20%22Poverty-related%20bandwidth%20constraints%20reduce%20the%20value%20of%20consumption%22%2C%0A%20%20%22source_scope%22%3A%20%22Published%20main%20article%20only%2C%20including%20its%20tables%2C%20figures%2C%20notes%2C%20and%20footnotes.%20SI%20Appendix%2C%20supplements%2C%20registry%2C%20data/code%2C%20external%20references%2C%20and%20web%20sources%20were%20excluded.%20Statements%20in%20the%20main%20article%20that%20merely%20point%20to%20excluded%20material%20were%20not%20treated%20as%20supplying%20the%20missing%20information.%22%2C%0A%20%20%22reviewed_sources%22%3A%20%5B%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%22description%22%3A%20%22Published%20main%20article%20in%20article.pdf%22%2C%0A%20%20%20%20%20%20%22reviewed_ranges%22%3A%20%22One-based%20PDF%20pp.%201%E2%80%936%20%28printed%20pp.%201%E2%80%936%20of%206%29%2C%20all%20main-article%20text%2C%20Figs.%201%E2%80%934%20and%20their%20notes%2C%20and%20footnotes%20on%20those%20pages.%20No%20appendix%20pages%20were%20present%20in%20the%20six-page%20PDF%3B%20all%20SI%20Appendix%20content%20cited%20by%20the%20article%20was%20excluded.%22%0A%20%20%20%20%7D%0A%20%20%5D%2C%0A%20%20%22experiments%22%3A%20%5B%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22experiment_id%22%3A%20%22primary-rct%22%2C%0A%20%20%20%20%20%20%22name%22%3A%20%22Primary%20randomized%20controlled%20trial%3A%20bandwidth%20constraints%20and%20consumption%20enjoyment%22%2C%0A%20%20%20%20%20%20%22mermaid%22%3A%20%22flowchart%20TB%5Cn%20%20EL%5B%5C%22Eligibility%3Cbr/%3EChennai%3B%20low-/middle-income%3B%20US%241%E2%80%93%245%20per%20capita/day%3B%3Cbr/%3Einformal%20labor%20market%3B%20consent%5C%22%5D%5Cn%20%20R%5B%5C%22Randomized%3Cbr/%3En%20%3D%20526%20participants%5C%22%5D%5Cn%20%20EL%20--%3E%20R%5Cn%20%20R%20--%3E%20A_memorization%5B%5C%22Allocation%20%E2%80%94%20Memorization%3Cbr/%3EAllocated%3A%20Not%20reported%3Cbr/%3EReceived%3A%20Not%20reported%5C%22%5D%5Cn%20%20A_memorization%20--%3E%20F_memorization%5B%5C%22Follow-up%20%E2%80%94%20Memorization%3Cbr/%3ELost%3A%20Not%20reported%3Cbr/%3EReasons%3A%20Unclear%20%28aggregate%20only%29%5C%22%5D%5Cn%20%20F_memorization%20--%3E%20N_memorization%5B%5C%22Analysis%20%E2%80%94%20Memorization%3Cbr/%3EAnalyzed%3A%20Not%20reported%3Cbr/%3EExcluded%3A%20Not%20reported%3Cbr/%3EReasons%3A%20Unclear%20%28aggregate%20only%29%5C%22%5D%5Cn%20%20click%20A_memorization%20%5C%22%23ev-p-memorization-allocation%5C%22%5Cn%20%20click%20F_memorization%20%5C%22%23ev-p-memorization-follow-up%5C%22%5Cn%20%20click%20N_memorization%20%5C%22%23ev-p-memorization-analysis%5C%22%5Cn%20%20R%20--%3E%20A_financial_stress%5B%5C%22Allocation%20%E2%80%94%20Financial%20Stress%3Cbr/%3EAllocated%3A%20Not%20reported%3Cbr/%3EReceived%3A%20Not%20reported%5C%22%5D%5Cn%20%20A_financial_stress%20--%3E%20F_financial_stress%5B%5C%22Follow-up%20%E2%80%94%20Financial%20Stress%3Cbr/%3ELost%3A%20Not%20reported%3Cbr/%3EReasons%3A%20Unclear%20%28aggregate%20only%29%5C%22%5D%5Cn%20%20F_financial_stress%20--%3E%20N_financial_stress%5B%5C%22Analysis%20%E2%80%94%20Financial%20Stress%3Cbr/%3EAnalyzed%3A%20Not%20reported%3Cbr/%3EExcluded%3A%20Not%20reported%3Cbr/%3EReasons%3A%20Unclear%20%28aggregate%20only%29%5C%22%5D%5Cn%20%20click%20A_financial_stress%20%5C%22%23ev-p-financial-stress-allocation%5C%22%5Cn%20%20click%20F_financial_stress%20%5C%22%23ev-p-financial-stress-follow-up%5C%22%5Cn%20%20click%20N_financial_stress%20%5C%22%23ev-p-financial-stress-analysis%5C%22%5Cn%20%20R%20--%3E%20A_thirst%5B%5C%22Allocation%20%E2%80%94%20Thirst%3Cbr/%3EAllocated%3A%20Not%20reported%3Cbr/%3EReceived%3A%20Not%20reported%5C%22%5D%5Cn%20%20A_thirst%20--%3E%20F_thirst%5B%5C%22Follow-up%20%E2%80%94%20Thirst%3Cbr/%3ELost%3A%20Not%20reported%3Cbr/%3EReasons%3A%20Unclear%20%28aggregate%20only%29%5C%22%5D%5Cn%20%20F_thirst%20--%3E%20N_thirst%5B%5C%22Analysis%20%E2%80%94%20Thirst%3Cbr/%3EAnalyzed%3A%20Not%20reported%3Cbr/%3EExcluded%3A%20Not%20reported%3Cbr/%3EReasons%3A%20Unclear%20%28aggregate%20only%29%5C%22%5D%5Cn%20%20click%20A_thirst%20%5C%22%23ev-p-thirst-allocation%5C%22%5Cn%20%20click%20F_thirst%20%5C%22%23ev-p-thirst-follow-up%5C%22%5Cn%20%20click%20N_thirst%20%5C%22%23ev-p-thirst-analysis%5C%22%5Cn%20%20R%20--%3E%20A_control%5B%5C%22Allocation%20%E2%80%94%20Control%3Cbr/%3EAllocated%3A%20Not%20reported%3Cbr/%3EReceived%3A%20Not%20reported%5C%22%5D%5Cn%20%20A_control%20--%3E%20F_control%5B%5C%22Follow-up%20%E2%80%94%20Control%3Cbr/%3ELost%3A%20Not%20reported%3Cbr/%3EReasons%3A%20Unclear%20%28aggregate%20only%29%5C%22%5D%5Cn%20%20F_control%20--%3E%20N_control%5B%5C%22Analysis%20%E2%80%94%20Control%3Cbr/%3EAnalyzed%3A%20Not%20reported%3Cbr/%3EExcluded%3A%20Not%20reported%3Cbr/%3EReasons%3A%20Unclear%20%28aggregate%20only%29%5C%22%5D%5Cn%20%20click%20A_control%20%5C%22%23ev-p-control-allocation%5C%22%5Cn%20%20click%20F_control%20%5C%22%23ev-p-control-follow-up%5C%22%5Cn%20%20click%20N_control%20%5C%22%23ev-p-control-analysis%5C%22%5Cn%20%20click%20EL%20%5C%22%23ev-p-eligibility%5C%22%5Cn%20%20click%20R%20%5C%22%23ev-p-randomized%5C%22%22%2C%0A%20%20%20%20%20%20%22arms%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%22Memorization%22%2C%0A%20%20%20%20%20%20%20%20%22Financial%20Stress%22%2C%0A%20%20%20%20%20%20%20%20%22Thirst%22%2C%0A%20%20%20%20%20%20%20%20%22Control%22%0A%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%22blocks%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22p-eligibility%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22eligibility%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22eligibility_criteria%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22Recruited%20in%20Chennai%3B%20low-%20and%20middle-income%20individuals%20%28US%241%E2%80%93%245%20per-capita%20income/day%29%20working%20in%20the%20informal%20labor%20market%3B%20informed%20consent%20completed%20before%20enrollment%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22All%20participants%20completed%20a%20thorough%20informed%20consent%20protocol%20with%20detailed%20comprehension%20questions%20prior%20to%20enrolling%20in%20the%20study.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%202%3B%20printed%20p.%202%20of%206%3B%20Materials%20and%20Methods%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Participants%20were%20recruited%20in%20Chennai%2C%20India%E2%80%99s%20fourth%20largest%20city.%20We%20specifically%20recruited%20low-%20and%20middle-income%20individuals%20%28US%20dollars%20%241%20to%20%245%20per%20capita%20income%20per%20day%29%20working%20in%20the%20informal%20labor%20market.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%202%3B%20printed%20p.%202%20of%206%3B%20Materials%20and%20Methods%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22p-randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22total_number_randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20526%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Specifically%2C%20we%20randomized%20participants%20into%20the%20following%20groups%3A%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%202%3B%20printed%20p.%202%20of%206%3B%20Materials%20and%20Methods%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22We%20enrolled%20a%20total%20of%20526%20participants%20who%20were%20evenly%20distributed%20across%20the%20three%20treatments%20and%20control%20group.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%203%3B%20printed%20p.%203%20of%206%3B%20Results%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22p-memorization-allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Memorization%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_allocated%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Exact%20number%20allocated%20to%20Memorization%20is%20not%20reported%3B%20only%20overall%20even%20distribution%20is%20stated.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_received_allocated_intervention%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Exact%20number%20who%20received%20the%20Memorization%20intervention%20is%20not%20reported.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22We%20enrolled%20a%20total%20of%20526%20participants%20who%20were%20evenly%20distributed%20across%20the%20three%20treatments%20and%20control%20group.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%203%3B%20printed%20p.%203%20of%206%3B%20Results%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%221%29%20Memorization.%20Participants%20memorized%20a%20sequence%20of%20visual%20stimuli%2C%20which%20imposes%20a%20cognitive%20burden%20that%20reduces%20bandwidth%20%287%29.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%202%3B%20printed%20p.%202%20of%206%3B%20Materials%20and%20Methods%3B%20numbered%20treatment%20list%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22p-memorization-follow-up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22follow_up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Memorization%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_lost_to_follow_up_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22The%20article%20reports%20five%20dropouts%20overall%20but%20not%20the%20number%20in%20Memorization.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22reasons_for_losses%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22unclear%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Only%20an%20aggregate%20description%20%28%E2%80%98primarily%E2%80%99%20unrelated%20reasons%20such%20as%20childcare%20emergencies%29%20is%20given%2C%20with%20no%20Memorization-specific%20attribution.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Five%20participants%20dropped%20out%20of%20the%20study%20before%20completing%20it%2C%20primarily%20for%20unrelated%20reasons%20such%20as%20childcare%20emergencies.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%203%3B%20printed%20p.%203%20of%206%3B%20Results%20footnote%20%2A%2A%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22p-memorization-analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Memorization%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_analyzed_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22The%20main%20article%20reports%20521%20analyzed%20overall%20but%20not%20the%20number%20analyzed%20in%20Memorization.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_excluded_from_analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Five%20participants%20were%20omitted%20overall%2C%20but%20the%20number%20excluded%20from%20Memorization%20is%20not%20reported.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22reasons_for_analysis_exclusions%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22unclear%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22The%20article%20gives%20only%20aggregate%2C%20non-exhaustive%20reasons%20and%20does%20not%20attribute%20exclusions%20to%20Memorization.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22For%20both%20A%20and%20B%2C%20n%20%3D%202%2C084%3A%20521%20participants%20scored%20four%20different%20consumption%20activities.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%203%3B%20printed%20p.%203%20of%206%3B%20Fig.%202%20note%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Five%20participants%20dropped%20out%20of%20the%20study%20before%20completing%20it%2C%20primarily%20for%20unrelated%20reasons%20such%20as%20childcare%20emergencies.%20These%20individuals%20are%20omitted%20from%20the%20analysis.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%203%3B%20printed%20p.%203%20of%206%3B%20Results%20footnote%20%2A%2A%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22p-financial-stress-allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Financial%20Stress%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_allocated%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Exact%20number%20allocated%20to%20Financial%20Stress%20is%20not%20reported%3B%20only%20overall%20even%20distribution%20is%20stated.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_received_allocated_intervention%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Exact%20number%20who%20received%20the%20Financial%20Stress%20intervention%20is%20not%20reported.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22We%20enrolled%20a%20total%20of%20526%20participants%20who%20were%20evenly%20distributed%20across%20the%20three%20treatments%20and%20control%20group.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%203%3B%20printed%20p.%203%20of%206%3B%20Results%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%222%29%20Financial%20Stress.%20Surveyors%20read%20participants%20a%20story%20narrating%20common%20financial%20concerns%20and%20then%20discussed%20participants%E2%80%99%20own%20financial%20concerns%20with%20them%20%283%2C%205%29.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%202%3B%20printed%20p.%202%20of%206%3B%20Materials%20and%20Methods%3B%20numbered%20treatment%20list%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22p-financial-stress-follow-up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22follow_up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Financial%20Stress%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_lost_to_follow_up_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22The%20article%20reports%20five%20dropouts%20overall%20but%20not%20the%20number%20in%20Financial%20Stress.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22reasons_for_losses%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22unclear%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Only%20an%20aggregate%20description%20%28%E2%80%98primarily%E2%80%99%20unrelated%20reasons%20such%20as%20childcare%20emergencies%29%20is%20given%2C%20with%20no%20Financial%20Stress-specific%20attribution.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Five%20participants%20dropped%20out%20of%20the%20study%20before%20completing%20it%2C%20primarily%20for%20unrelated%20reasons%20such%20as%20childcare%20emergencies.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%203%3B%20printed%20p.%203%20of%206%3B%20Results%20footnote%20%2A%2A%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22p-financial-stress-analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Financial%20Stress%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_analyzed_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22The%20main%20article%20reports%20521%20analyzed%20overall%20but%20not%20the%20number%20analyzed%20in%20Financial%20Stress.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_excluded_from_analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Five%20participants%20were%20omitted%20overall%2C%20but%20the%20number%20excluded%20from%20Financial%20Stress%20is%20not%20reported.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22reasons_for_analysis_exclusions%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22unclear%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22The%20article%20gives%20only%20aggregate%2C%20non-exhaustive%20reasons%20and%20does%20not%20attribute%20exclusions%20to%20Financial%20Stress.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22For%20both%20A%20and%20B%2C%20n%20%3D%202%2C084%3A%20521%20participants%20scored%20four%20different%20consumption%20activities.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%203%3B%20printed%20p.%203%20of%206%3B%20Fig.%202%20note%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Five%20participants%20dropped%20out%20of%20the%20study%20before%20completing%20it%2C%20primarily%20for%20unrelated%20reasons%20such%20as%20childcare%20emergencies.%20These%20individuals%20are%20omitted%20from%20the%20analysis.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%203%3B%20printed%20p.%203%20of%206%3B%20Results%20footnote%20%2A%2A%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22p-thirst-allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Thirst%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_allocated%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Exact%20number%20allocated%20to%20Thirst%20is%20not%20reported%3B%20only%20overall%20even%20distribution%20is%20stated.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_received_allocated_intervention%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Exact%20number%20who%20received%20the%20Thirst%20intervention%20is%20not%20reported.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22We%20enrolled%20a%20total%20of%20526%20participants%20who%20were%20evenly%20distributed%20across%20the%20three%20treatments%20and%20control%20group.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%203%3B%20printed%20p.%203%20of%206%3B%20Results%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%223%29%20Thirst.%20Participants%20ate%20dry%20salty%20crackers.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%202%3B%20printed%20p.%202%20of%206%3B%20Materials%20and%20Methods%3B%20numbered%20treatment%20list%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22p-thirst-follow-up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22follow_up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Thirst%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_lost_to_follow_up_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22The%20article%20reports%20five%20dropouts%20overall%20but%20not%20the%20number%20in%20Thirst.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22reasons_for_losses%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22unclear%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Only%20an%20aggregate%20description%20%28%E2%80%98primarily%E2%80%99%20unrelated%20reasons%20such%20as%20childcare%20emergencies%29%20is%20given%2C%20with%20no%20Thirst-specific%20attribution.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Five%20participants%20dropped%20out%20of%20the%20study%20before%20completing%20it%2C%20primarily%20for%20unrelated%20reasons%20such%20as%20childcare%20emergencies.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%203%3B%20printed%20p.%203%20of%206%3B%20Results%20footnote%20%2A%2A%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22p-thirst-analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Thirst%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_analyzed_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22The%20main%20article%20reports%20521%20analyzed%20overall%20but%20not%20the%20number%20analyzed%20in%20Thirst.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_excluded_from_analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Five%20participants%20were%20omitted%20overall%2C%20but%20the%20number%20excluded%20from%20Thirst%20is%20not%20reported.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22reasons_for_analysis_exclusions%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22unclear%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22The%20article%20gives%20only%20aggregate%2C%20non-exhaustive%20reasons%20and%20does%20not%20attribute%20exclusions%20to%20Thirst.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22For%20both%20A%20and%20B%2C%20n%20%3D%202%2C084%3A%20521%20participants%20scored%20four%20different%20consumption%20activities.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%203%3B%20printed%20p.%203%20of%206%3B%20Fig.%202%20note%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Five%20participants%20dropped%20out%20of%20the%20study%20before%20completing%20it%2C%20primarily%20for%20unrelated%20reasons%20such%20as%20childcare%20emergencies.%20These%20individuals%20are%20omitted%20from%20the%20analysis.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%203%3B%20printed%20p.%203%20of%206%3B%20Results%20footnote%20%2A%2A%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22p-control-allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Control%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_allocated%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Exact%20number%20allocated%20to%20Control%20is%20not%20reported%3B%20only%20overall%20even%20distribution%20is%20stated.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_received_allocated_intervention%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Exact%20number%20who%20received%20the%20Control%20intervention%20is%20not%20reported.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22We%20enrolled%20a%20total%20of%20526%20participants%20who%20were%20evenly%20distributed%20across%20the%20three%20treatments%20and%20control%20group.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%203%3B%20printed%20p.%203%20of%206%3B%20Results%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%224%29%20Control.%20Participants%20listened%20to%20a%20series%20of%20stories%20and%20engaged%20in%20a%20brief%20discussion%20about%20them.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%202%3B%20printed%20p.%202%20of%206%3B%20Materials%20and%20Methods%3B%20numbered%20treatment%20list%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22p-control-follow-up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22follow_up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Control%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_lost_to_follow_up_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22The%20article%20reports%20five%20dropouts%20overall%20but%20not%20the%20number%20in%20Control.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22reasons_for_losses%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22unclear%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Only%20an%20aggregate%20description%20%28%E2%80%98primarily%E2%80%99%20unrelated%20reasons%20such%20as%20childcare%20emergencies%29%20is%20given%2C%20with%20no%20Control-specific%20attribution.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Five%20participants%20dropped%20out%20of%20the%20study%20before%20completing%20it%2C%20primarily%20for%20unrelated%20reasons%20such%20as%20childcare%20emergencies.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%203%3B%20printed%20p.%203%20of%206%3B%20Results%20footnote%20%2A%2A%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22p-control-analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Control%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_analyzed_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22The%20main%20article%20reports%20521%20analyzed%20overall%20but%20not%20the%20number%20analyzed%20in%20Control.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_excluded_from_analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Five%20participants%20were%20omitted%20overall%2C%20but%20the%20number%20excluded%20from%20Control%20is%20not%20reported.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22reasons_for_analysis_exclusions%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22unclear%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22The%20article%20gives%20only%20aggregate%2C%20non-exhaustive%20reasons%20and%20does%20not%20attribute%20exclusions%20to%20Control.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22For%20both%20A%20and%20B%2C%20n%20%3D%202%2C084%3A%20521%20participants%20scored%20four%20different%20consumption%20activities.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%203%3B%20printed%20p.%203%20of%206%3B%20Fig.%202%20note%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Five%20participants%20dropped%20out%20of%20the%20study%20before%20completing%20it%2C%20primarily%20for%20unrelated%20reasons%20such%20as%20childcare%20emergencies.%20These%20individuals%20are%20omitted%20from%20the%20analysis.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%203%3B%20printed%20p.%203%20of%206%3B%20Results%20footnote%20%2A%2A%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%22completion%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%22numerator%22%3A%202%2C%0A%20%20%20%20%20%20%20%20%22denominator%22%3A%2014%2C%0A%20%20%20%20%20%20%20%20%22percentage%22%3A%2014.3%2C%0A%20%20%20%20%20%20%20%20%22missing_fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%22Memorization%3A%20exact%20number%20allocated%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Memorization%3A%20exact%20number%20receiving%20allocated%20intervention%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Memorization%3A%20number%20lost%20to%20follow-up%20for%20the%20primary%20outcome%20and%20arm-specific%20reasons%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Memorization%3A%20number%20analyzed%2C%20number%20excluded%2C%20and%20arm-specific%20reasons%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Financial%20Stress%3A%20exact%20number%20allocated%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Financial%20Stress%3A%20exact%20number%20receiving%20allocated%20intervention%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Financial%20Stress%3A%20number%20lost%20to%20follow-up%20for%20the%20primary%20outcome%20and%20arm-specific%20reasons%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Financial%20Stress%3A%20number%20analyzed%2C%20number%20excluded%2C%20and%20arm-specific%20reasons%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Thirst%3A%20exact%20number%20allocated%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Thirst%3A%20exact%20number%20receiving%20allocated%20intervention%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Thirst%3A%20number%20lost%20to%20follow-up%20for%20the%20primary%20outcome%20and%20arm-specific%20reasons%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Thirst%3A%20number%20analyzed%2C%20number%20excluded%2C%20and%20arm-specific%20reasons%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Control%3A%20exact%20number%20allocated%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Control%3A%20exact%20number%20receiving%20allocated%20intervention%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Control%3A%20number%20lost%20to%20follow-up%20for%20the%20primary%20outcome%20and%20arm-specific%20reasons%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Control%3A%20number%20analyzed%2C%20number%20excluded%2C%20and%20arm-specific%20reasons%22%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%2C%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22experiment_id%22%3A%20%22supplemental-study-1%22%2C%0A%20%20%20%20%20%20%22name%22%3A%20%22Supplemental%20Study%201%3A%20willingness-to-pay%20anchoring%20comparison%22%2C%0A%20%20%20%20%20%20%22mermaid%22%3A%20%22flowchart%20TB%5Cn%20%20EL%5B%5C%22Eligibility%3Cbr/%3EPrimary-study%20participants%20%2B%20convenience%20sample%3Cbr/%3EConvenience-sample%20criteria%3A%20Not%20reported%5C%22%5D%5Cn%20%20R%5B%5C%22Randomized%3Cbr/%3ENot%20reported%3B%20no%20randomized%20arms%20described%5C%22%5D%5Cn%20%20EL%20--%3E%20R%5Cn%20%20click%20EL%20%5C%22%23ev-s1-eligibility%5C%22%5Cn%20%20click%20R%20%5C%22%23ev-s1-randomized%5C%22%22%2C%0A%20%20%20%20%20%20%22arms%22%3A%20null%2C%0A%20%20%20%20%20%20%22blocks%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22s1-eligibility%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22eligibility%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22eligibility_criteria%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Primary-study%20participants%20are%20identified%2C%20but%20eligibility%20criteria%20for%20the%20additional%20independent%20convenience%20sample%20of%2071%20are%20not%20reported.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22We%20conducted%20two%20additional%20supplemental%20studies%20with%20the%20same%20participants%20on%20the%20same%20day%20%28paired%20with%20an%20additional%20convenience%20sample%29%20to%20examine%20these%20possibilities.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%203%3B%20printed%20p.%203%20of%206%3B%20Materials%20and%20Methods%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22s1-randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22total_number_randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22The%20article%20describes%20a%20comparison%20with%20an%20independent%20convenience%20sample%2C%20not%20random%20assignment%20in%20Supplemental%20Study%201%3B%20randomized%20arms%20and%20a%20randomized%20total%20cannot%20be%20enumerated.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22To%20undertake%20this%20study%2C%20the%20primary%20study%20participants%E2%80%99%20willingness%20to%20pay%20values%20were%20compared%20to%20the%20market%20prices%20reported%20by%20an%20independent%20convenience%20sample%20of%2071%20individuals.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%203%3B%20printed%20p.%203%20of%206%3B%20Materials%20and%20Methods%3B%20Supplemental%20Study%201%20description%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%22completion%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%22numerator%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%22denominator%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%22percentage%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%22missing_fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%22Eligibility%20criteria%20for%20the%20independent%20convenience%20sample%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Randomized%20total%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Randomized-arm%20enumeration%22%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%2C%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22experiment_id%22%3A%20%22supplemental-study-2%22%2C%0A%20%20%20%20%20%20%22name%22%3A%20%22Supplemental%20Study%202%3A%20simultaneous%20versus%20sequential%20willingness-to-pay%20elicitation%22%2C%0A%20%20%20%20%20%20%22mermaid%22%3A%20%22flowchart%20TB%5Cn%20%20EL%5B%5C%22Eligibility%3Cbr/%3ESame%20participants%20as%20primary%20RCT%5C%22%5D%5Cn%20%20R%5B%5C%22Randomized%20order%20of%20elicitation%3Cbr/%3ETotal%3A%20Not%20reported%3Cbr/%3EOrder%20arms%3A%20not%20named/enumerated%5C%22%5D%5Cn%20%20EL%20--%3E%20R%5Cn%20%20click%20EL%20%5C%22%23ev-s2-eligibility%5C%22%5Cn%20%20click%20R%20%5C%22%23ev-s2-randomized%5C%22%22%2C%0A%20%20%20%20%20%20%22arms%22%3A%20null%2C%0A%20%20%20%20%20%20%22blocks%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22s2-eligibility%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22eligibility%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22eligibility_criteria%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22Same%20participants%20as%20the%20primary%20RCT%3B%20therefore%20the%20primary-study%20recruitment%20and%20consent%20criteria%20apply%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22In%20SI%20Appendix%2C%20Supplemental%20Study%202%2C%20the%20same%20participants%20in%20the%20primary%20RCT%20study%20were%20also%20asked%20to%20report%20their%20willingness%20to%20pay%20for%20two%20sets%20of%20experiences%20of%20equal%20length%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%203%3B%20printed%20p.%203%20of%206%3B%20Materials%20and%20Methods%3B%20Supplemental%20Study%202%20description%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Participants%20were%20recruited%20in%20Chennai%2C%20India%E2%80%99s%20fourth%20largest%20city.%20We%20specifically%20recruited%20low-%20and%20middle-income%20individuals%20%28US%20dollars%20%241%20to%20%245%20per%20capita%20income%20per%20day%29%20working%20in%20the%20informal%20labor%20market.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%202%3B%20printed%20p.%202%20of%206%3B%20Materials%20and%20Methods%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22s2-randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22total_number_randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22The%20article%20says%20order%20of%20elicitation%20was%20randomized%20but%20does%20not%20state%20the%20randomized%20total%20or%20name/enumerate%20the%20order%20arms.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22playing%20an%20enjoyable%20game%20for%205%20min%20while%20listening%20to%20a%20high-pitched%20noise%2C%20followed%20by%20sitting%20quietly%20for%205%20min%2C%20versus%20playing%20an%20enjoyable%20game%20for%205%20min%20absent%20any%20noise%2C%20followed%20by%20listening%20to%20a%20high-pitched%20noise%20for%205%20min%20%28with%20order%20of%20elicitation%20randomized%29.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%203%3B%20printed%20p.%203%20of%206%3B%20Materials%20and%20Methods%3B%20Supplemental%20Study%202%20description%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%22completion%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%22numerator%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%22denominator%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%22percentage%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%22missing_fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%22Randomized%20total%20for%20the%20order%20randomization%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Names/enumeration%20of%20randomized%20order%20arms%22%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%0A%20%20%5D%0A%7D">Download report.json</a></section>
+  <nav aria-label="Experiment navigation"><a href="#primary-rct">Primary randomized controlled trial: bandwidth constraints and consumption enjoyment</a><a href="#supplemental-study-1">Supplemental Study 1: willingness-to-pay anchoring comparison</a><a href="#supplemental-study-2">Supplemental Study 2: simultaneous versus sequential willingness-to-pay elicitation</a></nav>
+  <section class="experiment" id="primary-rct">
+      <h2>Primary randomized controlled trial: bandwidth constraints and consumption enjoyment</h2>
+      <div class="diagram-panel">
+        <div class="diagram-scroll"><svg class="flow-svg" viewBox="0 0 1180 1010" role="img" aria-labelledby="primary-svg-title primary-svg-desc"><title id="primary-svg-title">Participant flow for the primary randomized trial</title><desc id="primary-svg-desc">Eligibility and 526 randomized participants branch to four arms. Exact arm-specific allocation, follow-up, and analysis counts are not reported.</desc><defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 Z"/></marker></defs><a href="#ev-p-eligibility" aria-label="Open evidence for Eligibility"><g class="node complete"><rect x="390" y="20" width="400" height="110" rx="10"/><text x="590.0" y="48" text-anchor="middle" class="node-title">Eligibility</text><text x="590.0" y="68" text-anchor="middle" class="node-detail">Chennai; low-/middle-income</text><text x="590.0" y="88" text-anchor="middle" class="node-detail">US$1–$5 per capita/day</text><text x="590.0" y="108" text-anchor="middle" class="node-detail">Informal labor market; consent</text></g></a><path class="edge" d="M590 130 L590 175"/><a href="#ev-p-randomized" aria-label="Open evidence for Randomized"><g class="node complete"><rect x="440" y="175" width="300" height="80" rx="10"/><text x="590.0" y="203" text-anchor="middle" class="node-title">Randomized</text><text x="590.0" y="223" text-anchor="middle" class="node-detail">n = 526 participants</text></g></a><path class="edge" d="M590 255 L590 300 L155 300 L155 345"/><path class="edge" d="M590 255 L590 300 L445 300 L445 345"/><path class="edge" d="M590 255 L590 300 L735 300 L735 345"/><path class="edge" d="M590 255 L590 300 L1025 300 L1025 345"/><a href="#ev-p-memorization-allocation" aria-label="Open evidence for Allocation — Memorization"><g class="node incomplete"><rect x="30" y="345" width="250" height="120" rx="10"/><text x="155.0" y="373" text-anchor="middle" class="node-title">Allocation — Memorization</text><text x="155.0" y="393" text-anchor="middle" class="node-detail">Allocated: Not reported</text><text x="155.0" y="413" text-anchor="middle" class="node-detail">Received: Not reported</text></g></a><path class="edge" d="M155 465 L155 525"/><a href="#ev-p-memorization-follow-up" aria-label="Open evidence for Follow-up — Memorization"><g class="node incomplete"><rect x="30" y="525" width="250" height="135" rx="10"/><text x="155.0" y="553" text-anchor="middle" class="node-title">Follow-up — Memorization</text><text x="155.0" y="573" text-anchor="middle" class="node-detail">Lost: Not reported</text><text x="155.0" y="593" text-anchor="middle" class="node-detail">Reasons: Unclear</text><text x="155.0" y="613" text-anchor="middle" class="node-detail">(aggregate only)</text></g></a><path class="edge" d="M155 660 L155 720"/><a href="#ev-p-memorization-analysis" aria-label="Open evidence for Analysis — Memorization"><g class="node incomplete"><rect x="30" y="720" width="250" height="155" rx="10"/><text x="155.0" y="748" text-anchor="middle" class="node-title">Analysis — Memorization</text><text x="155.0" y="768" text-anchor="middle" class="node-detail">Analyzed: Not reported</text><text x="155.0" y="788" text-anchor="middle" class="node-detail">Excluded: Not reported</text><text x="155.0" y="808" text-anchor="middle" class="node-detail">Reasons: Unclear</text><text x="155.0" y="828" text-anchor="middle" class="node-detail">(aggregate only)</text></g></a><a href="#ev-p-financial-stress-allocation" aria-label="Open evidence for Allocation — Financial Stress"><g class="node incomplete"><rect x="320" y="345" width="250" height="120" rx="10"/><text x="445.0" y="373" text-anchor="middle" class="node-title">Allocation — Financial Stress</text><text x="445.0" y="393" text-anchor="middle" class="node-detail">Allocated: Not reported</text><text x="445.0" y="413" text-anchor="middle" class="node-detail">Received: Not reported</text></g></a><path class="edge" d="M445 465 L445 525"/><a href="#ev-p-financial-stress-follow-up" aria-label="Open evidence for Follow-up — Financial Stress"><g class="node incomplete"><rect x="320" y="525" width="250" height="135" rx="10"/><text x="445.0" y="553" text-anchor="middle" class="node-title">Follow-up — Financial Stress</text><text x="445.0" y="573" text-anchor="middle" class="node-detail">Lost: Not reported</text><text x="445.0" y="593" text-anchor="middle" class="node-detail">Reasons: Unclear</text><text x="445.0" y="613" text-anchor="middle" class="node-detail">(aggregate only)</text></g></a><path class="edge" d="M445 660 L445 720"/><a href="#ev-p-financial-stress-analysis" aria-label="Open evidence for Analysis — Financial Stress"><g class="node incomplete"><rect x="320" y="720" width="250" height="155" rx="10"/><text x="445.0" y="748" text-anchor="middle" class="node-title">Analysis — Financial Stress</text><text x="445.0" y="768" text-anchor="middle" class="node-detail">Analyzed: Not reported</text><text x="445.0" y="788" text-anchor="middle" class="node-detail">Excluded: Not reported</text><text x="445.0" y="808" text-anchor="middle" class="node-detail">Reasons: Unclear</text><text x="445.0" y="828" text-anchor="middle" class="node-detail">(aggregate only)</text></g></a><a href="#ev-p-thirst-allocation" aria-label="Open evidence for Allocation — Thirst"><g class="node incomplete"><rect x="610" y="345" width="250" height="120" rx="10"/><text x="735.0" y="373" text-anchor="middle" class="node-title">Allocation — Thirst</text><text x="735.0" y="393" text-anchor="middle" class="node-detail">Allocated: Not reported</text><text x="735.0" y="413" text-anchor="middle" class="node-detail">Received: Not reported</text></g></a><path class="edge" d="M735 465 L735 525"/><a href="#ev-p-thirst-follow-up" aria-label="Open evidence for Follow-up — Thirst"><g class="node incomplete"><rect x="610" y="525" width="250" height="135" rx="10"/><text x="735.0" y="553" text-anchor="middle" class="node-title">Follow-up — Thirst</text><text x="735.0" y="573" text-anchor="middle" class="node-detail">Lost: Not reported</text><text x="735.0" y="593" text-anchor="middle" class="node-detail">Reasons: Unclear</text><text x="735.0" y="613" text-anchor="middle" class="node-detail">(aggregate only)</text></g></a><path class="edge" d="M735 660 L735 720"/><a href="#ev-p-thirst-analysis" aria-label="Open evidence for Analysis — Thirst"><g class="node incomplete"><rect x="610" y="720" width="250" height="155" rx="10"/><text x="735.0" y="748" text-anchor="middle" class="node-title">Analysis — Thirst</text><text x="735.0" y="768" text-anchor="middle" class="node-detail">Analyzed: Not reported</text><text x="735.0" y="788" text-anchor="middle" class="node-detail">Excluded: Not reported</text><text x="735.0" y="808" text-anchor="middle" class="node-detail">Reasons: Unclear</text><text x="735.0" y="828" text-anchor="middle" class="node-detail">(aggregate only)</text></g></a><a href="#ev-p-control-allocation" aria-label="Open evidence for Allocation — Control"><g class="node incomplete"><rect x="900" y="345" width="250" height="120" rx="10"/><text x="1025.0" y="373" text-anchor="middle" class="node-title">Allocation — Control</text><text x="1025.0" y="393" text-anchor="middle" class="node-detail">Allocated: Not reported</text><text x="1025.0" y="413" text-anchor="middle" class="node-detail">Received: Not reported</text></g></a><path class="edge" d="M1025 465 L1025 525"/><a href="#ev-p-control-follow-up" aria-label="Open evidence for Follow-up — Control"><g class="node incomplete"><rect x="900" y="525" width="250" height="135" rx="10"/><text x="1025.0" y="553" text-anchor="middle" class="node-title">Follow-up — Control</text><text x="1025.0" y="573" text-anchor="middle" class="node-detail">Lost: Not reported</text><text x="1025.0" y="593" text-anchor="middle" class="node-detail">Reasons: Unclear</text><text x="1025.0" y="613" text-anchor="middle" class="node-detail">(aggregate only)</text></g></a><path class="edge" d="M1025 660 L1025 720"/><a href="#ev-p-control-analysis" aria-label="Open evidence for Analysis — Control"><g class="node incomplete"><rect x="900" y="720" width="250" height="155" rx="10"/><text x="1025.0" y="748" text-anchor="middle" class="node-title">Analysis — Control</text><text x="1025.0" y="768" text-anchor="middle" class="node-detail">Analyzed: Not reported</text><text x="1025.0" y="788" text-anchor="middle" class="node-detail">Excluded: Not reported</text><text x="1025.0" y="808" text-anchor="middle" class="node-detail">Reasons: Unclear</text><text x="1025.0" y="828" text-anchor="middle" class="node-detail">(aggregate only)</text></g></a><g class="legend"><rect x="365" y="925" width="18" height="18" rx="3" class="legend-complete"/><text x="393" y="940">Complete required block</text><rect x="640" y="925" width="18" height="18" rx="3" class="legend-incomplete"/><text x="668" y="940">Incomplete required block</text></g></svg></div>
+        <details><summary>Mermaid source</summary><pre><code>flowchart TB
+  EL[&quot;Eligibility&lt;br/&gt;Chennai; low-/middle-income; US$1–$5 per capita/day;&lt;br/&gt;informal labor market; consent&quot;]
+  R[&quot;Randomized&lt;br/&gt;n = 526 participants&quot;]
+  EL --&gt; R
+  R --&gt; A_memorization[&quot;Allocation — Memorization&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A_memorization --&gt; F_memorization[&quot;Follow-up — Memorization&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Unclear (aggregate only)&quot;]
+  F_memorization --&gt; N_memorization[&quot;Analysis — Memorization&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Unclear (aggregate only)&quot;]
+  click A_memorization &quot;#ev-p-memorization-allocation&quot;
+  click F_memorization &quot;#ev-p-memorization-follow-up&quot;
+  click N_memorization &quot;#ev-p-memorization-analysis&quot;
+  R --&gt; A_financial_stress[&quot;Allocation — Financial Stress&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A_financial_stress --&gt; F_financial_stress[&quot;Follow-up — Financial Stress&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Unclear (aggregate only)&quot;]
+  F_financial_stress --&gt; N_financial_stress[&quot;Analysis — Financial Stress&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Unclear (aggregate only)&quot;]
+  click A_financial_stress &quot;#ev-p-financial-stress-allocation&quot;
+  click F_financial_stress &quot;#ev-p-financial-stress-follow-up&quot;
+  click N_financial_stress &quot;#ev-p-financial-stress-analysis&quot;
+  R --&gt; A_thirst[&quot;Allocation — Thirst&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A_thirst --&gt; F_thirst[&quot;Follow-up — Thirst&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Unclear (aggregate only)&quot;]
+  F_thirst --&gt; N_thirst[&quot;Analysis — Thirst&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Unclear (aggregate only)&quot;]
+  click A_thirst &quot;#ev-p-thirst-allocation&quot;
+  click F_thirst &quot;#ev-p-thirst-follow-up&quot;
+  click N_thirst &quot;#ev-p-thirst-analysis&quot;
+  R --&gt; A_control[&quot;Allocation — Control&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A_control --&gt; F_control[&quot;Follow-up — Control&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Unclear (aggregate only)&quot;]
+  F_control --&gt; N_control[&quot;Analysis — Control&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Unclear (aggregate only)&quot;]
+  click A_control &quot;#ev-p-control-allocation&quot;
+  click F_control &quot;#ev-p-control-follow-up&quot;
+  click N_control &quot;#ev-p-control-analysis&quot;
+  click EL &quot;#ev-p-eligibility&quot;
+  click R &quot;#ev-p-randomized&quot;</code></pre></details>
+      </div>
+      <div class="completion-summary"><h3>Completion summary</h3><p><strong>2 of 14 required blocks complete (14.3%).</strong></p><p class="review-note">A block is complete only when every required field has direct support. Fields preventing full completion:</p><ul><li>Memorization: exact number allocated</li><li>Memorization: exact number receiving allocated intervention</li><li>Memorization: number lost to follow-up for the primary outcome and arm-specific reasons</li><li>Memorization: number analyzed, number excluded, and arm-specific reasons</li><li>Financial Stress: exact number allocated</li><li>Financial Stress: exact number receiving allocated intervention</li><li>Financial Stress: number lost to follow-up for the primary outcome and arm-specific reasons</li><li>Financial Stress: number analyzed, number excluded, and arm-specific reasons</li><li>Thirst: exact number allocated</li><li>Thirst: exact number receiving allocated intervention</li><li>Thirst: number lost to follow-up for the primary outcome and arm-specific reasons</li><li>Thirst: number analyzed, number excluded, and arm-specific reasons</li><li>Control: exact number allocated</li><li>Control: exact number receiving allocated intervention</li><li>Control: number lost to follow-up for the primary outcome and arm-specific reasons</li><li>Control: number analyzed, number excluded, and arm-specific reasons</li></ul></div>
+      <h3>Evidence table</h3>
+      <div class="table-wrap"><table><caption>One row per displayed participant-flow block. PDF pages are one-based.</caption><thead><tr><th>Block</th><th>Fields and assessment</th><th>Direct main-article evidence</th></tr></thead><tbody><tr id="ev-p-eligibility">
+          <th scope="row"><a class="row-anchor" href="#ev-p-eligibility">Eligibility</a><div class="arm">Shared</div><span class="badge complete-badge">Complete</span></th>
+          <td><dl class="fields"><dt>Eligibility criteria</dt><dd>Recruited in Chennai; low- and middle-income individuals (US$1–$5 per-capita income/day) working in the informal labor market; informed consent completed before enrollment</dd></dl></td>
+          <td><blockquote>“All participants completed a thorough informed consent protocol with detailed comprehension questions prior to enrolling in the study.”</blockquote><div class="locator"><strong>article-main:</strong> PDF p. 2; printed p. 2 of 6; Materials and Methods</div><blockquote>“Participants were recruited in Chennai, India’s fourth largest city. We specifically recruited low- and middle-income individuals (US dollars $1 to $5 per capita income per day) working in the informal labor market.”</blockquote><div class="locator"><strong>article-main:</strong> PDF p. 2; printed p. 2 of 6; Materials and Methods</div></td>
+        </tr><tr id="ev-p-randomized">
+          <th scope="row"><a class="row-anchor" href="#ev-p-randomized">Randomized</a><div class="arm">Shared</div><span class="badge complete-badge">Complete</span></th>
+          <td><dl class="fields"><dt>Total number randomized</dt><dd>526</dd></dl></td>
+          <td><blockquote>“Specifically, we randomized participants into the following groups:”</blockquote><div class="locator"><strong>article-main:</strong> PDF p. 2; printed p. 2 of 6; Materials and Methods</div><blockquote>“We enrolled a total of 526 participants who were evenly distributed across the three treatments and control group.”</blockquote><div class="locator"><strong>article-main:</strong> PDF p. 3; printed p. 3 of 6; Results</div></td>
+        </tr><tr id="ev-p-memorization-allocation">
+          <th scope="row"><a class="row-anchor" href="#ev-p-memorization-allocation">Allocation</a><div class="arm">Memorization</div><span class="badge incomplete-badge">Incomplete</span></th>
+          <td><dl class="fields"><dt>Number allocated</dt><dd><span class="status not_reported">Not reported</span><div class="missing-detail">Exact number allocated to Memorization is not reported; only overall even distribution is stated.</div></dd><dt>Number received allocated intervention</dt><dd><span class="status not_reported">Not reported</span><div class="missing-detail">Exact number who received the Memorization intervention is not reported.</div></dd></dl></td>
+          <td><blockquote>“We enrolled a total of 526 participants who were evenly distributed across the three treatments and control group.”</blockquote><div class="locator"><strong>article-main:</strong> PDF p. 3; printed p. 3 of 6; Results</div><blockquote>“1) Memorization. Participants memorized a sequence of visual stimuli, which imposes a cognitive burden that reduces bandwidth (7).”</blockquote><div class="locator"><strong>article-main:</strong> PDF p. 2; printed p. 2 of 6; Materials and Methods; numbered treatment list</div></td>
+        </tr><tr id="ev-p-memorization-follow-up">
+          <th scope="row"><a class="row-anchor" href="#ev-p-memorization-follow-up">Follow Up</a><div class="arm">Memorization</div><span class="badge incomplete-badge">Incomplete</span></th>
+          <td><dl class="fields"><dt>Number lost to follow up for primary outcome</dt><dd><span class="status not_reported">Not reported</span><div class="missing-detail">The article reports five dropouts overall but not the number in Memorization.</div></dd><dt>Reasons for losses</dt><dd><span class="status unclear">Unclear</span><div class="missing-detail">Only an aggregate description (‘primarily’ unrelated reasons such as childcare emergencies) is given, with no Memorization-specific attribution.</div></dd></dl></td>
+          <td><blockquote>“Five participants dropped out of the study before completing it, primarily for unrelated reasons such as childcare emergencies.”</blockquote><div class="locator"><strong>article-main:</strong> PDF p. 3; printed p. 3 of 6; Results footnote **</div></td>
+        </tr><tr id="ev-p-memorization-analysis">
+          <th scope="row"><a class="row-anchor" href="#ev-p-memorization-analysis">Analysis</a><div class="arm">Memorization</div><span class="badge incomplete-badge">Incomplete</span></th>
+          <td><dl class="fields"><dt>Number analyzed for primary outcome</dt><dd><span class="status not_reported">Not reported</span><div class="missing-detail">The main article reports 521 analyzed overall but not the number analyzed in Memorization.</div></dd><dt>Number excluded from analysis</dt><dd><span class="status not_reported">Not reported</span><div class="missing-detail">Five participants were omitted overall, but the number excluded from Memorization is not reported.</div></dd><dt>Reasons for analysis exclusions</dt><dd><span class="status unclear">Unclear</span><div class="missing-detail">The article gives only aggregate, non-exhaustive reasons and does not attribute exclusions to Memorization.</div></dd></dl></td>
+          <td><blockquote>“For both A and B, n = 2,084: 521 participants scored four different consumption activities.”</blockquote><div class="locator"><strong>article-main:</strong> PDF p. 3; printed p. 3 of 6; Fig. 2 note</div><blockquote>“Five participants dropped out of the study before completing it, primarily for unrelated reasons such as childcare emergencies. These individuals are omitted from the analysis.”</blockquote><div class="locator"><strong>article-main:</strong> PDF p. 3; printed p. 3 of 6; Results footnote **</div></td>
+        </tr><tr id="ev-p-financial-stress-allocation">
+          <th scope="row"><a class="row-anchor" href="#ev-p-financial-stress-allocation">Allocation</a><div class="arm">Financial Stress</div><span class="badge incomplete-badge">Incomplete</span></th>
+          <td><dl class="fields"><dt>Number allocated</dt><dd><span class="status not_reported">Not reported</span><div class="missing-detail">Exact number allocated to Financial Stress is not reported; only overall even distribution is stated.</div></dd><dt>Number received allocated intervention</dt><dd><span class="status not_reported">Not reported</span><div class="missing-detail">Exact number who received the Financial Stress intervention is not reported.</div></dd></dl></td>
+          <td><blockquote>“We enrolled a total of 526 participants who were evenly distributed across the three treatments and control group.”</blockquote><div class="locator"><strong>article-main:</strong> PDF p. 3; printed p. 3 of 6; Results</div><blockquote>“2) Financial Stress. Surveyors read participants a story narrating common financial concerns and then discussed participants’ own financial concerns with them (3, 5).”</blockquote><div class="locator"><strong>article-main:</strong> PDF p. 2; printed p. 2 of 6; Materials and Methods; numbered treatment list</div></td>
+        </tr><tr id="ev-p-financial-stress-follow-up">
+          <th scope="row"><a class="row-anchor" href="#ev-p-financial-stress-follow-up">Follow Up</a><div class="arm">Financial Stress</div><span class="badge incomplete-badge">Incomplete</span></th>
+          <td><dl class="fields"><dt>Number lost to follow up for primary outcome</dt><dd><span class="status not_reported">Not reported</span><div class="missing-detail">The article reports five dropouts overall but not the number in Financial Stress.</div></dd><dt>Reasons for losses</dt><dd><span class="status unclear">Unclear</span><div class="missing-detail">Only an aggregate description (‘primarily’ unrelated reasons such as childcare emergencies) is given, with no Financial Stress-specific attribution.</div></dd></dl></td>
+          <td><blockquote>“Five participants dropped out of the study before completing it, primarily for unrelated reasons such as childcare emergencies.”</blockquote><div class="locator"><strong>article-main:</strong> PDF p. 3; printed p. 3 of 6; Results footnote **</div></td>
+        </tr><tr id="ev-p-financial-stress-analysis">
+          <th scope="row"><a class="row-anchor" href="#ev-p-financial-stress-analysis">Analysis</a><div class="arm">Financial Stress</div><span class="badge incomplete-badge">Incomplete</span></th>
+          <td><dl class="fields"><dt>Number analyzed for primary outcome</dt><dd><span class="status not_reported">Not reported</span><div class="missing-detail">The main article reports 521 analyzed overall but not the number analyzed in Financial Stress.</div></dd><dt>Number excluded from analysis</dt><dd><span class="status not_reported">Not reported</span><div class="missing-detail">Five participants were omitted overall, but the number excluded from Financial Stress is not reported.</div></dd><dt>Reasons for analysis exclusions</dt><dd><span class="status unclear">Unclear</span><div class="missing-detail">The article gives only aggregate, non-exhaustive reasons and does not attribute exclusions to Financial Stress.</div></dd></dl></td>
+          <td><blockquote>“For both A and B, n = 2,084: 521 participants scored four different consumption activities.”</blockquote><div class="locator"><strong>article-main:</strong> PDF p. 3; printed p. 3 of 6; Fig. 2 note</div><blockquote>“Five participants dropped out of the study before completing it, primarily for unrelated reasons such as childcare emergencies. These individuals are omitted from the analysis.”</blockquote><div class="locator"><strong>article-main:</strong> PDF p. 3; printed p. 3 of 6; Results footnote **</div></td>
+        </tr><tr id="ev-p-thirst-allocation">
+          <th scope="row"><a class="row-anchor" href="#ev-p-thirst-allocation">Allocation</a><div class="arm">Thirst</div><span class="badge incomplete-badge">Incomplete</span></th>
+          <td><dl class="fields"><dt>Number allocated</dt><dd><span class="status not_reported">Not reported</span><div class="missing-detail">Exact number allocated to Thirst is not reported; only overall even distribution is stated.</div></dd><dt>Number received allocated intervention</dt><dd><span class="status not_reported">Not reported</span><div class="missing-detail">Exact number who received the Thirst intervention is not reported.</div></dd></dl></td>
+          <td><blockquote>“We enrolled a total of 526 participants who were evenly distributed across the three treatments and control group.”</blockquote><div class="locator"><strong>article-main:</strong> PDF p. 3; printed p. 3 of 6; Results</div><blockquote>“3) Thirst. Participants ate dry salty crackers.”</blockquote><div class="locator"><strong>article-main:</strong> PDF p. 2; printed p. 2 of 6; Materials and Methods; numbered treatment list</div></td>
+        </tr><tr id="ev-p-thirst-follow-up">
+          <th scope="row"><a class="row-anchor" href="#ev-p-thirst-follow-up">Follow Up</a><div class="arm">Thirst</div><span class="badge incomplete-badge">Incomplete</span></th>
+          <td><dl class="fields"><dt>Number lost to follow up for primary outcome</dt><dd><span class="status not_reported">Not reported</span><div class="missing-detail">The article reports five dropouts overall but not the number in Thirst.</div></dd><dt>Reasons for losses</dt><dd><span class="status unclear">Unclear</span><div class="missing-detail">Only an aggregate description (‘primarily’ unrelated reasons such as childcare emergencies) is given, with no Thirst-specific attribution.</div></dd></dl></td>
+          <td><blockquote>“Five participants dropped out of the study before completing it, primarily for unrelated reasons such as childcare emergencies.”</blockquote><div class="locator"><strong>article-main:</strong> PDF p. 3; printed p. 3 of 6; Results footnote **</div></td>
+        </tr><tr id="ev-p-thirst-analysis">
+          <th scope="row"><a class="row-anchor" href="#ev-p-thirst-analysis">Analysis</a><div class="arm">Thirst</div><span class="badge incomplete-badge">Incomplete</span></th>
+          <td><dl class="fields"><dt>Number analyzed for primary outcome</dt><dd><span class="status not_reported">Not reported</span><div class="missing-detail">The main article reports 521 analyzed overall but not the number analyzed in Thirst.</div></dd><dt>Number excluded from analysis</dt><dd><span class="status not_reported">Not reported</span><div class="missing-detail">Five participants were omitted overall, but the number excluded from Thirst is not reported.</div></dd><dt>Reasons for analysis exclusions</dt><dd><span class="status unclear">Unclear</span><div class="missing-detail">The article gives only aggregate, non-exhaustive reasons and does not attribute exclusions to Thirst.</div></dd></dl></td>
+          <td><blockquote>“For both A and B, n = 2,084: 521 participants scored four different consumption activities.”</blockquote><div class="locator"><strong>article-main:</strong> PDF p. 3; printed p. 3 of 6; Fig. 2 note</div><blockquote>“Five participants dropped out of the study before completing it, primarily for unrelated reasons such as childcare emergencies. These individuals are omitted from the analysis.”</blockquote><div class="locator"><strong>article-main:</strong> PDF p. 3; printed p. 3 of 6; Results footnote **</div></td>
+        </tr><tr id="ev-p-control-allocation">
+          <th scope="row"><a class="row-anchor" href="#ev-p-control-allocation">Allocation</a><div class="arm">Control</div><span class="badge incomplete-badge">Incomplete</span></th>
+          <td><dl class="fields"><dt>Number allocated</dt><dd><span class="status not_reported">Not reported</span><div class="missing-detail">Exact number allocated to Control is not reported; only overall even distribution is stated.</div></dd><dt>Number received allocated intervention</dt><dd><span class="status not_reported">Not reported</span><div class="missing-detail">Exact number who received the Control intervention is not reported.</div></dd></dl></td>
+          <td><blockquote>“We enrolled a total of 526 participants who were evenly distributed across the three treatments and control group.”</blockquote><div class="locator"><strong>article-main:</strong> PDF p. 3; printed p. 3 of 6; Results</div><blockquote>“4) Control. Participants listened to a series of stories and engaged in a brief discussion about them.”</blockquote><div class="locator"><strong>article-main:</strong> PDF p. 2; printed p. 2 of 6; Materials and Methods; numbered treatment list</div></td>
+        </tr><tr id="ev-p-control-follow-up">
+          <th scope="row"><a class="row-anchor" href="#ev-p-control-follow-up">Follow Up</a><div class="arm">Control</div><span class="badge incomplete-badge">Incomplete</span></th>
+          <td><dl class="fields"><dt>Number lost to follow up for primary outcome</dt><dd><span class="status not_reported">Not reported</span><div class="missing-detail">The article reports five dropouts overall but not the number in Control.</div></dd><dt>Reasons for losses</dt><dd><span class="status unclear">Unclear</span><div class="missing-detail">Only an aggregate description (‘primarily’ unrelated reasons such as childcare emergencies) is given, with no Control-specific attribution.</div></dd></dl></td>
+          <td><blockquote>“Five participants dropped out of the study before completing it, primarily for unrelated reasons such as childcare emergencies.”</blockquote><div class="locator"><strong>article-main:</strong> PDF p. 3; printed p. 3 of 6; Results footnote **</div></td>
+        </tr><tr id="ev-p-control-analysis">
+          <th scope="row"><a class="row-anchor" href="#ev-p-control-analysis">Analysis</a><div class="arm">Control</div><span class="badge incomplete-badge">Incomplete</span></th>
+          <td><dl class="fields"><dt>Number analyzed for primary outcome</dt><dd><span class="status not_reported">Not reported</span><div class="missing-detail">The main article reports 521 analyzed overall but not the number analyzed in Control.</div></dd><dt>Number excluded from analysis</dt><dd><span class="status not_reported">Not reported</span><div class="missing-detail">Five participants were omitted overall, but the number excluded from Control is not reported.</div></dd><dt>Reasons for analysis exclusions</dt><dd><span class="status unclear">Unclear</span><div class="missing-detail">The article gives only aggregate, non-exhaustive reasons and does not attribute exclusions to Control.</div></dd></dl></td>
+          <td><blockquote>“For both A and B, n = 2,084: 521 participants scored four different consumption activities.”</blockquote><div class="locator"><strong>article-main:</strong> PDF p. 3; printed p. 3 of 6; Fig. 2 note</div><blockquote>“Five participants dropped out of the study before completing it, primarily for unrelated reasons such as childcare emergencies. These individuals are omitted from the analysis.”</blockquote><div class="locator"><strong>article-main:</strong> PDF p. 3; printed p. 3 of 6; Results footnote **</div></td>
+        </tr></tbody></table></div>
+    </section><section class="experiment" id="supplemental-study-1">
+      <h2>Supplemental Study 1: willingness-to-pay anchoring comparison</h2>
+      <div class="diagram-panel">
+        <div class="diagram-scroll"><svg class="flow-svg small-flow" viewBox="0 0 720 390" role="img" aria-label="Supplemental Study 1 participant flow"><defs><marker id="arrow-small" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 Z"/></marker></defs><a href="#ev-s1-eligibility" aria-label="Open evidence for Eligibility"><g class="node incomplete"><rect x="160" y="25" width="400" height="120" rx="10"/><text x="360.0" y="53" text-anchor="middle" class="node-title">Eligibility</text><text x="360.0" y="73" text-anchor="middle" class="node-detail">Primary-study participants +</text><text x="360.0" y="93" text-anchor="middle" class="node-detail">independent convenience sample</text><text x="360.0" y="113" text-anchor="middle" class="node-detail">Convenience criteria: Not reported</text></g></a><path class="edge edge-small" d="M360 145 L360 205"/><a href="#ev-s1-randomized" aria-label="Open evidence for Randomized"><g class="node incomplete"><rect x="160" y="205" width="400" height="130" rx="10"/><text x="360.0" y="233" text-anchor="middle" class="node-title">Randomized</text><text x="360.0" y="253" text-anchor="middle" class="node-detail">No randomized arms described</text><text x="360.0" y="273" text-anchor="middle" class="node-detail">Total: Not reported</text></g></a></svg></div>
+        <details><summary>Mermaid source</summary><pre><code>flowchart TB
+  EL[&quot;Eligibility&lt;br/&gt;Primary-study participants + convenience sample&lt;br/&gt;Convenience-sample criteria: Not reported&quot;]
+  R[&quot;Randomized&lt;br/&gt;Not reported; no randomized arms described&quot;]
+  EL --&gt; R
+  click EL &quot;#ev-s1-eligibility&quot;
+  click R &quot;#ev-s1-randomized&quot;</code></pre></details>
+      </div>
+      <div class="completion-summary"><h3>Completion summary</h3><p><strong>Completion percentage cannot be calculated.</strong> The main article does not support enumeration of randomized arms, so the denominator is undefined under the specified rule.</p><p class="review-note">A block is complete only when every required field has direct support. Fields preventing full completion:</p><ul><li>Eligibility criteria for the independent convenience sample</li><li>Randomized total</li><li>Randomized-arm enumeration</li></ul></div>
+      <h3>Evidence table</h3>
+      <div class="table-wrap"><table><caption>One row per displayed participant-flow block. PDF pages are one-based.</caption><thead><tr><th>Block</th><th>Fields and assessment</th><th>Direct main-article evidence</th></tr></thead><tbody><tr id="ev-s1-eligibility">
+          <th scope="row"><a class="row-anchor" href="#ev-s1-eligibility">Eligibility</a><div class="arm">Shared</div><span class="badge incomplete-badge">Incomplete</span></th>
+          <td><dl class="fields"><dt>Eligibility criteria</dt><dd><span class="status not_reported">Not reported</span><div class="missing-detail">Primary-study participants are identified, but eligibility criteria for the additional independent convenience sample of 71 are not reported.</div></dd></dl></td>
+          <td><blockquote>“We conducted two additional supplemental studies with the same participants on the same day (paired with an additional convenience sample) to examine these possibilities.”</blockquote><div class="locator"><strong>article-main:</strong> PDF p. 3; printed p. 3 of 6; Materials and Methods</div></td>
+        </tr><tr id="ev-s1-randomized">
+          <th scope="row"><a class="row-anchor" href="#ev-s1-randomized">Randomized</a><div class="arm">Shared</div><span class="badge incomplete-badge">Incomplete</span></th>
+          <td><dl class="fields"><dt>Total number randomized</dt><dd><span class="status not_reported">Not reported</span><div class="missing-detail">The article describes a comparison with an independent convenience sample, not random assignment in Supplemental Study 1; randomized arms and a randomized total cannot be enumerated.</div></dd></dl></td>
+          <td><blockquote>“To undertake this study, the primary study participants’ willingness to pay values were compared to the market prices reported by an independent convenience sample of 71 individuals.”</blockquote><div class="locator"><strong>article-main:</strong> PDF p. 3; printed p. 3 of 6; Materials and Methods; Supplemental Study 1 description</div></td>
+        </tr></tbody></table></div>
+    </section><section class="experiment" id="supplemental-study-2">
+      <h2>Supplemental Study 2: simultaneous versus sequential willingness-to-pay elicitation</h2>
+      <div class="diagram-panel">
+        <div class="diagram-scroll"><svg class="flow-svg small-flow" viewBox="0 0 720 390" role="img" aria-label="Supplemental Study 2 participant flow"><defs><marker id="arrow-small" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 Z"/></marker></defs><a href="#ev-s2-eligibility" aria-label="Open evidence for Eligibility"><g class="node complete"><rect x="160" y="25" width="400" height="120" rx="10"/><text x="360.0" y="53" text-anchor="middle" class="node-title">Eligibility</text><text x="360.0" y="73" text-anchor="middle" class="node-detail">Same participants as primary RCT</text><text x="360.0" y="93" text-anchor="middle" class="node-detail">Primary eligibility applies</text></g></a><path class="edge edge-small" d="M360 145 L360 205"/><a href="#ev-s2-randomized" aria-label="Open evidence for Randomized"><g class="node incomplete"><rect x="160" y="205" width="400" height="130" rx="10"/><text x="360.0" y="233" text-anchor="middle" class="node-title">Randomized</text><text x="360.0" y="253" text-anchor="middle" class="node-detail">Order of elicitation randomized</text><text x="360.0" y="273" text-anchor="middle" class="node-detail">Total: Not reported</text><text x="360.0" y="293" text-anchor="middle" class="node-detail">Order arms not enumerated</text></g></a></svg></div>
+        <details><summary>Mermaid source</summary><pre><code>flowchart TB
+  EL[&quot;Eligibility&lt;br/&gt;Same participants as primary RCT&quot;]
+  R[&quot;Randomized order of elicitation&lt;br/&gt;Total: Not reported&lt;br/&gt;Order arms: not named/enumerated&quot;]
+  EL --&gt; R
+  click EL &quot;#ev-s2-eligibility&quot;
+  click R &quot;#ev-s2-randomized&quot;</code></pre></details>
+      </div>
+      <div class="completion-summary"><h3>Completion summary</h3><p><strong>Completion percentage cannot be calculated.</strong> The main article does not support enumeration of randomized arms, so the denominator is undefined under the specified rule.</p><p class="review-note">A block is complete only when every required field has direct support. Fields preventing full completion:</p><ul><li>Randomized total for the order randomization</li><li>Names/enumeration of randomized order arms</li></ul></div>
+      <h3>Evidence table</h3>
+      <div class="table-wrap"><table><caption>One row per displayed participant-flow block. PDF pages are one-based.</caption><thead><tr><th>Block</th><th>Fields and assessment</th><th>Direct main-article evidence</th></tr></thead><tbody><tr id="ev-s2-eligibility">
+          <th scope="row"><a class="row-anchor" href="#ev-s2-eligibility">Eligibility</a><div class="arm">Shared</div><span class="badge complete-badge">Complete</span></th>
+          <td><dl class="fields"><dt>Eligibility criteria</dt><dd>Same participants as the primary RCT; therefore the primary-study recruitment and consent criteria apply</dd></dl></td>
+          <td><blockquote>“In SI Appendix, Supplemental Study 2, the same participants in the primary RCT study were also asked to report their willingness to pay for two sets of experiences of equal length”</blockquote><div class="locator"><strong>article-main:</strong> PDF p. 3; printed p. 3 of 6; Materials and Methods; Supplemental Study 2 description</div><blockquote>“Participants were recruited in Chennai, India’s fourth largest city. We specifically recruited low- and middle-income individuals (US dollars $1 to $5 per capita income per day) working in the informal labor market.”</blockquote><div class="locator"><strong>article-main:</strong> PDF p. 2; printed p. 2 of 6; Materials and Methods</div></td>
+        </tr><tr id="ev-s2-randomized">
+          <th scope="row"><a class="row-anchor" href="#ev-s2-randomized">Randomized</a><div class="arm">Shared</div><span class="badge incomplete-badge">Incomplete</span></th>
+          <td><dl class="fields"><dt>Total number randomized</dt><dd><span class="status not_reported">Not reported</span><div class="missing-detail">The article says order of elicitation was randomized but does not state the randomized total or name/enumerate the order arms.</div></dd></dl></td>
+          <td><blockquote>“playing an enjoyable game for 5 min while listening to a high-pitched noise, followed by sitting quietly for 5 min, versus playing an enjoyable game for 5 min absent any noise, followed by listening to a high-pitched noise for 5 min (with order of elicitation randomized).”</blockquote><div class="locator"><strong>article-main:</strong> PDF p. 3; printed p. 3 of 6; Materials and Methods; Supplemental Study 2 description</div></td>
+        </tr></tbody></table></div>
+    </section>
+  <footer>Prepared from EXP074 article.pdf under the source restriction stated above. Human verification is required.</footer>
+</main>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP074",
+  "paper_title": "Poverty-related bandwidth constraints reduce the value of consumption",
+  "source_scope": "Published main article only, including its tables, figures, notes, and footnotes. SI Appendix, supplements, registry, data/code, external references, and web sources were excluded. Statements in the main article that merely point to excluded material were not treated as supplying the missing information.",
+  "reviewed_sources": [
+    {
+      "source_id": "article-main",
+      "description": "Published main article in article.pdf",
+      "reviewed_ranges": "One-based PDF pp. 1–6 (printed pp. 1–6 of 6), all main-article text, Figs. 1–4 and their notes, and footnotes on those pages. No appendix pages were present in the six-page PDF; all SI Appendix content cited by the article was excluded."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "primary-rct",
+      "name": "Primary randomized controlled trial: bandwidth constraints and consumption enjoyment",
+      "mermaid": "flowchart TB\n  EL[\"Eligibility<br/>Chennai; low-/middle-income; US$1–$5 per capita/day;<br/>informal labor market; consent\"]\n  R[\"Randomized<br/>n = 526 participants\"]\n  EL --> R\n  R --> A_memorization[\"Allocation — Memorization<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A_memorization --> F_memorization[\"Follow-up — Memorization<br/>Lost: Not reported<br/>Reasons: Unclear (aggregate only)\"]\n  F_memorization --> N_memorization[\"Analysis — Memorization<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Unclear (aggregate only)\"]\n  click A_memorization \"#ev-p-memorization-allocation\"\n  click F_memorization \"#ev-p-memorization-follow-up\"\n  click N_memorization \"#ev-p-memorization-analysis\"\n  R --> A_financial_stress[\"Allocation — Financial Stress<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A_financial_stress --> F_financial_stress[\"Follow-up — Financial Stress<br/>Lost: Not reported<br/>Reasons: Unclear (aggregate only)\"]\n  F_financial_stress --> N_financial_stress[\"Analysis — Financial Stress<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Unclear (aggregate only)\"]\n  click A_financial_stress \"#ev-p-financial-stress-allocation\"\n  click F_financial_stress \"#ev-p-financial-stress-follow-up\"\n  click N_financial_stress \"#ev-p-financial-stress-analysis\"\n  R --> A_thirst[\"Allocation — Thirst<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A_thirst --> F_thirst[\"Follow-up — Thirst<br/>Lost: Not reported<br/>Reasons: Unclear (aggregate only)\"]\n  F_thirst --> N_thirst[\"Analysis — Thirst<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Unclear (aggregate only)\"]\n  click A_thirst \"#ev-p-thirst-allocation\"\n  click F_thirst \"#ev-p-thirst-follow-up\"\n  click N_thirst \"#ev-p-thirst-analysis\"\n  R --> A_control[\"Allocation — Control<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A_control --> F_control[\"Follow-up — Control<br/>Lost: Not reported<br/>Reasons: Unclear (aggregate only)\"]\n  F_control --> N_control[\"Analysis — Control<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Unclear (aggregate only)\"]\n  click A_control \"#ev-p-control-allocation\"\n  click F_control \"#ev-p-control-follow-up\"\n  click N_control \"#ev-p-control-analysis\"\n  click EL \"#ev-p-eligibility\"\n  click R \"#ev-p-randomized\"",
+      "arms": [
+        "Memorization",
+        "Financial Stress",
+        "Thirst",
+        "Control"
+      ],
+      "blocks": [
+        {
+          "block_id": "p-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Recruited in Chennai; low- and middle-income individuals (US$1–$5 per-capita income/day) working in the informal labor market; informed consent completed before enrollment",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "All participants completed a thorough informed consent protocol with detailed comprehension questions prior to enrolling in the study.",
+              "locator": "PDF p. 2; printed p. 2 of 6; Materials and Methods"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Participants were recruited in Chennai, India’s fourth largest city. We specifically recruited low- and middle-income individuals (US dollars $1 to $5 per capita income per day) working in the informal labor market.",
+              "locator": "PDF p. 2; printed p. 2 of 6; Materials and Methods"
+            }
+          ]
+        },
+        {
+          "block_id": "p-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_number_randomized",
+              "value": 526,
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Specifically, we randomized participants into the following groups:",
+              "locator": "PDF p. 2; printed p. 2 of 6; Materials and Methods"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "We enrolled a total of 526 participants who were evenly distributed across the three treatments and control group.",
+              "locator": "PDF p. 3; printed p. 3 of 6; Results"
+            }
+          ]
+        },
+        {
+          "block_id": "p-memorization-allocation",
+          "type": "allocation",
+          "arm": "Memorization",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact number allocated to Memorization is not reported; only overall even distribution is stated."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact number who received the Memorization intervention is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "We enrolled a total of 526 participants who were evenly distributed across the three treatments and control group.",
+              "locator": "PDF p. 3; printed p. 3 of 6; Results"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "1) Memorization. Participants memorized a sequence of visual stimuli, which imposes a cognitive burden that reduces bandwidth (7).",
+              "locator": "PDF p. 2; printed p. 2 of 6; Materials and Methods; numbered treatment list"
+            }
+          ]
+        },
+        {
+          "block_id": "p-memorization-follow-up",
+          "type": "follow_up",
+          "arm": "Memorization",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The article reports five dropouts overall but not the number in Memorization."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "Only an aggregate description (‘primarily’ unrelated reasons such as childcare emergencies) is given, with no Memorization-specific attribution."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Five participants dropped out of the study before completing it, primarily for unrelated reasons such as childcare emergencies.",
+              "locator": "PDF p. 3; printed p. 3 of 6; Results footnote **"
+            }
+          ]
+        },
+        {
+          "block_id": "p-memorization-analysis",
+          "type": "analysis",
+          "arm": "Memorization",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The main article reports 521 analyzed overall but not the number analyzed in Memorization."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Five participants were omitted overall, but the number excluded from Memorization is not reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The article gives only aggregate, non-exhaustive reasons and does not attribute exclusions to Memorization."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "For both A and B, n = 2,084: 521 participants scored four different consumption activities.",
+              "locator": "PDF p. 3; printed p. 3 of 6; Fig. 2 note"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Five participants dropped out of the study before completing it, primarily for unrelated reasons such as childcare emergencies. These individuals are omitted from the analysis.",
+              "locator": "PDF p. 3; printed p. 3 of 6; Results footnote **"
+            }
+          ]
+        },
+        {
+          "block_id": "p-financial-stress-allocation",
+          "type": "allocation",
+          "arm": "Financial Stress",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact number allocated to Financial Stress is not reported; only overall even distribution is stated."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact number who received the Financial Stress intervention is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "We enrolled a total of 526 participants who were evenly distributed across the three treatments and control group.",
+              "locator": "PDF p. 3; printed p. 3 of 6; Results"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "2) Financial Stress. Surveyors read participants a story narrating common financial concerns and then discussed participants’ own financial concerns with them (3, 5).",
+              "locator": "PDF p. 2; printed p. 2 of 6; Materials and Methods; numbered treatment list"
+            }
+          ]
+        },
+        {
+          "block_id": "p-financial-stress-follow-up",
+          "type": "follow_up",
+          "arm": "Financial Stress",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The article reports five dropouts overall but not the number in Financial Stress."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "Only an aggregate description (‘primarily’ unrelated reasons such as childcare emergencies) is given, with no Financial Stress-specific attribution."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Five participants dropped out of the study before completing it, primarily for unrelated reasons such as childcare emergencies.",
+              "locator": "PDF p. 3; printed p. 3 of 6; Results footnote **"
+            }
+          ]
+        },
+        {
+          "block_id": "p-financial-stress-analysis",
+          "type": "analysis",
+          "arm": "Financial Stress",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The main article reports 521 analyzed overall but not the number analyzed in Financial Stress."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Five participants were omitted overall, but the number excluded from Financial Stress is not reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The article gives only aggregate, non-exhaustive reasons and does not attribute exclusions to Financial Stress."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "For both A and B, n = 2,084: 521 participants scored four different consumption activities.",
+              "locator": "PDF p. 3; printed p. 3 of 6; Fig. 2 note"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Five participants dropped out of the study before completing it, primarily for unrelated reasons such as childcare emergencies. These individuals are omitted from the analysis.",
+              "locator": "PDF p. 3; printed p. 3 of 6; Results footnote **"
+            }
+          ]
+        },
+        {
+          "block_id": "p-thirst-allocation",
+          "type": "allocation",
+          "arm": "Thirst",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact number allocated to Thirst is not reported; only overall even distribution is stated."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact number who received the Thirst intervention is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "We enrolled a total of 526 participants who were evenly distributed across the three treatments and control group.",
+              "locator": "PDF p. 3; printed p. 3 of 6; Results"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "3) Thirst. Participants ate dry salty crackers.",
+              "locator": "PDF p. 2; printed p. 2 of 6; Materials and Methods; numbered treatment list"
+            }
+          ]
+        },
+        {
+          "block_id": "p-thirst-follow-up",
+          "type": "follow_up",
+          "arm": "Thirst",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The article reports five dropouts overall but not the number in Thirst."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "Only an aggregate description (‘primarily’ unrelated reasons such as childcare emergencies) is given, with no Thirst-specific attribution."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Five participants dropped out of the study before completing it, primarily for unrelated reasons such as childcare emergencies.",
+              "locator": "PDF p. 3; printed p. 3 of 6; Results footnote **"
+            }
+          ]
+        },
+        {
+          "block_id": "p-thirst-analysis",
+          "type": "analysis",
+          "arm": "Thirst",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The main article reports 521 analyzed overall but not the number analyzed in Thirst."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Five participants were omitted overall, but the number excluded from Thirst is not reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The article gives only aggregate, non-exhaustive reasons and does not attribute exclusions to Thirst."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "For both A and B, n = 2,084: 521 participants scored four different consumption activities.",
+              "locator": "PDF p. 3; printed p. 3 of 6; Fig. 2 note"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Five participants dropped out of the study before completing it, primarily for unrelated reasons such as childcare emergencies. These individuals are omitted from the analysis.",
+              "locator": "PDF p. 3; printed p. 3 of 6; Results footnote **"
+            }
+          ]
+        },
+        {
+          "block_id": "p-control-allocation",
+          "type": "allocation",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact number allocated to Control is not reported; only overall even distribution is stated."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact number who received the Control intervention is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "We enrolled a total of 526 participants who were evenly distributed across the three treatments and control group.",
+              "locator": "PDF p. 3; printed p. 3 of 6; Results"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "4) Control. Participants listened to a series of stories and engaged in a brief discussion about them.",
+              "locator": "PDF p. 2; printed p. 2 of 6; Materials and Methods; numbered treatment list"
+            }
+          ]
+        },
+        {
+          "block_id": "p-control-follow-up",
+          "type": "follow_up",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The article reports five dropouts overall but not the number in Control."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "Only an aggregate description (‘primarily’ unrelated reasons such as childcare emergencies) is given, with no Control-specific attribution."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Five participants dropped out of the study before completing it, primarily for unrelated reasons such as childcare emergencies.",
+              "locator": "PDF p. 3; printed p. 3 of 6; Results footnote **"
+            }
+          ]
+        },
+        {
+          "block_id": "p-control-analysis",
+          "type": "analysis",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The main article reports 521 analyzed overall but not the number analyzed in Control."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Five participants were omitted overall, but the number excluded from Control is not reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The article gives only aggregate, non-exhaustive reasons and does not attribute exclusions to Control."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "For both A and B, n = 2,084: 521 participants scored four different consumption activities.",
+              "locator": "PDF p. 3; printed p. 3 of 6; Fig. 2 note"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Five participants dropped out of the study before completing it, primarily for unrelated reasons such as childcare emergencies. These individuals are omitted from the analysis.",
+              "locator": "PDF p. 3; printed p. 3 of 6; Results footnote **"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 2,
+        "denominator": 14,
+        "percentage": 14.3,
+        "missing_fields": [
+          "Memorization: exact number allocated",
+          "Memorization: exact number receiving allocated intervention",
+          "Memorization: number lost to follow-up for the primary outcome and arm-specific reasons",
+          "Memorization: number analyzed, number excluded, and arm-specific reasons",
+          "Financial Stress: exact number allocated",
+          "Financial Stress: exact number receiving allocated intervention",
+          "Financial Stress: number lost to follow-up for the primary outcome and arm-specific reasons",
+          "Financial Stress: number analyzed, number excluded, and arm-specific reasons",
+          "Thirst: exact number allocated",
+          "Thirst: exact number receiving allocated intervention",
+          "Thirst: number lost to follow-up for the primary outcome and arm-specific reasons",
+          "Thirst: number analyzed, number excluded, and arm-specific reasons",
+          "Control: exact number allocated",
+          "Control: exact number receiving allocated intervention",
+          "Control: number lost to follow-up for the primary outcome and arm-specific reasons",
+          "Control: number analyzed, number excluded, and arm-specific reasons"
+        ]
+      }
+    },
+    {
+      "experiment_id": "supplemental-study-1",
+      "name": "Supplemental Study 1: willingness-to-pay anchoring comparison",
+      "mermaid": "flowchart TB\n  EL[\"Eligibility<br/>Primary-study participants + convenience sample<br/>Convenience-sample criteria: Not reported\"]\n  R[\"Randomized<br/>Not reported; no randomized arms described\"]\n  EL --> R\n  click EL \"#ev-s1-eligibility\"\n  click R \"#ev-s1-randomized\"",
+      "arms": null,
+      "blocks": [
+        {
+          "block_id": "s1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Primary-study participants are identified, but eligibility criteria for the additional independent convenience sample of 71 are not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "We conducted two additional supplemental studies with the same participants on the same day (paired with an additional convenience sample) to examine these possibilities.",
+              "locator": "PDF p. 3; printed p. 3 of 6; Materials and Methods"
+            }
+          ]
+        },
+        {
+          "block_id": "s1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_number_randomized",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The article describes a comparison with an independent convenience sample, not random assignment in Supplemental Study 1; randomized arms and a randomized total cannot be enumerated."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "To undertake this study, the primary study participants’ willingness to pay values were compared to the market prices reported by an independent convenience sample of 71 individuals.",
+              "locator": "PDF p. 3; printed p. 3 of 6; Materials and Methods; Supplemental Study 1 description"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": null,
+        "denominator": null,
+        "percentage": null,
+        "missing_fields": [
+          "Eligibility criteria for the independent convenience sample",
+          "Randomized total",
+          "Randomized-arm enumeration"
+        ]
+      }
+    },
+    {
+      "experiment_id": "supplemental-study-2",
+      "name": "Supplemental Study 2: simultaneous versus sequential willingness-to-pay elicitation",
+      "mermaid": "flowchart TB\n  EL[\"Eligibility<br/>Same participants as primary RCT\"]\n  R[\"Randomized order of elicitation<br/>Total: Not reported<br/>Order arms: not named/enumerated\"]\n  EL --> R\n  click EL \"#ev-s2-eligibility\"\n  click R \"#ev-s2-randomized\"",
+      "arms": null,
+      "blocks": [
+        {
+          "block_id": "s2-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Same participants as the primary RCT; therefore the primary-study recruitment and consent criteria apply",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "In SI Appendix, Supplemental Study 2, the same participants in the primary RCT study were also asked to report their willingness to pay for two sets of experiences of equal length",
+              "locator": "PDF p. 3; printed p. 3 of 6; Materials and Methods; Supplemental Study 2 description"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Participants were recruited in Chennai, India’s fourth largest city. We specifically recruited low- and middle-income individuals (US dollars $1 to $5 per capita income per day) working in the informal labor market.",
+              "locator": "PDF p. 2; printed p. 2 of 6; Materials and Methods"
+            }
+          ]
+        },
+        {
+          "block_id": "s2-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_number_randomized",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The article says order of elicitation was randomized but does not state the randomized total or name/enumerate the order arms."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "playing an enjoyable game for 5 min while listening to a high-pitched noise, followed by sitting quietly for 5 min, versus playing an enjoyable game for 5 min absent any noise, followed by listening to a high-pitched noise for 5 min (with order of elicitation randomized).",
+              "locator": "PDF p. 3; printed p. 3 of 6; Materials and Methods; Supplemental Study 2 description"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": null,
+        "denominator": null,
+        "percentage": null,
+        "missing_fields": [
+          "Randomized total for the order randomization",
+          "Names/enumeration of randomized order arms"
+        ]
+      }
+    }
+  ]
+}</script>
+</body>
+</html>

@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P018 Participant-flow review</title>
+<style>
+:root { --ink:#17202a; --muted:#52606d; --line:#ccd5df; --paper:#ffffff; --wash:#f4f7fa; --nav:#17324d; --complete:#166534; --complete-bg:#dcfce7; --incomplete:#9a3412; --incomplete-bg:#fff7ed; --link:#075985; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:var(--wash); font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+a { color:var(--link); }
+.shell { max-width:1200px; margin:0 auto; background:var(--paper); min-height:100vh; box-shadow:0 0 24px rgba(23,50,77,.08); }
+header { padding:2.25rem clamp(1rem,4vw,3.5rem) 1.5rem; border-bottom:1px solid var(--line); }
+.eyebrow { color:var(--muted); letter-spacing:.08em; text-transform:uppercase; font-weight:700; font-size:.78rem; }
+h1 { margin:.35rem 0 .5rem; font:700 clamp(1.8rem,4vw,3rem)/1.12 Georgia,serif; }
+.paper-id { color:var(--muted); margin:0; }
+.notice { margin:1.25rem 0 0; padding:1rem 1.1rem; border-left:6px solid #b45309; background:#fffbeb; color:#78350f; font-weight:750; font-size:1.05rem; }
+nav { position:sticky; top:0; z-index:3; display:flex; flex-wrap:wrap; gap:.35rem 1.1rem; padding:.7rem clamp(1rem,4vw,3.5rem); background:var(--nav); }
+nav a { color:#fff; text-decoration:none; font-weight:650; }
+main { padding:1.5rem clamp(1rem,4vw,3.5rem) 3rem; }
+section { scroll-margin-top:4rem; }
+h2 { margin:2.2rem 0 .7rem; font:700 1.7rem/1.2 Georgia,serif; }
+h3 { margin:1.6rem 0 .55rem; font-size:1.18rem; }
+.scope { background:#eef5fb; border:1px solid #b9d2e7; padding:1rem 1.15rem; border-radius:10px; }
+.actions { display:flex; flex-wrap:wrap; gap:.65rem; margin:1rem 0; }
+.button { display:inline-block; padding:.6rem .9rem; background:var(--nav); color:#fff; border-radius:7px; text-decoration:none; font-weight:700; }
+.summary { display:grid; grid-template-columns:minmax(180px,.35fr) 1fr; gap:1rem; align-items:start; margin:1rem 0 1.5rem; }
+.score { background:var(--complete-bg); border-left:6px solid var(--complete); padding:1rem; border-radius:8px; }
+.score strong { display:block; font-size:1.35rem; }
+.missing-list { margin:.2rem 0; padding-left:1.3rem; }
+.diagram-wrap { border:1px solid var(--line); border-radius:12px; padding:.7rem; background:#fbfdff; overflow:hidden; }
+.flow-svg { display:block; width:100%; height:auto; }
+.flow-svg .edges path { fill:none; stroke:#64748b; stroke-width:3; marker-end:url(#arrow); }
+.flow-svg marker path { fill:#64748b; }
+.flow-svg .node rect { stroke-width:2; }
+.flow-svg .node.complete rect,.complete-swatch { fill:var(--complete-bg); stroke:var(--complete); }
+.flow-svg .node.incomplete rect,.incomplete-swatch { fill:var(--incomplete-bg); stroke:var(--incomplete); }
+.flow-svg text { fill:var(--ink); font-size:15px; }
+.flow-svg .node-title { font-weight:750; font-size:17px; }
+.flow-svg a:hover rect,.flow-svg a:focus rect { stroke-width:5; }
+.legend rect { stroke-width:2; }
+details { margin-top:.8rem; }
+summary { font-weight:700; color:var(--link); cursor:pointer; }
+pre { white-space:pre-wrap; word-break:break-word; background:#0f172a; color:#e2e8f0; padding:1rem; border-radius:8px; overflow:auto; font-size:.8rem; }
+.table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:10px; }
+table { width:100%; border-collapse:collapse; min-width:900px; }
+th,td { padding:.8rem; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+thead th { background:#e8eef4; color:#243b53; }
+tbody th { width:12rem; background:#f8fafc; }
+tr:target { outline:4px solid #f59e0b; outline-offset:-4px; }
+.row-state { display:block; width:max-content; margin-top:.35rem; padding:.12rem .45rem; border-radius:999px; font-size:.75rem; }
+.row-state.complete { color:var(--complete); background:var(--complete-bg); }
+.row-state.incomplete { color:var(--incomplete); background:var(--incomplete-bg); }
+.field + .field { margin-top:.65rem; }
+.field-name { font-weight:700; }
+.status { font-weight:750; }
+.status.not-reported,.status.unclear { color:var(--incomplete); }
+.missing,.interpretation { color:var(--muted); font-size:.9rem; margin-top:.15rem; }
+blockquote { margin:0 0 .75rem; padding:.75rem .9rem; background:#f8fafc; border-left:4px solid #7c9ab8; }
+blockquote cite { display:block; margin-top:.4rem; color:var(--muted); font-style:normal; font-size:.88rem; }
+.back-link { font-weight:750; }
+footer { padding:1rem clamp(1rem,4vw,3.5rem) 2rem; border-top:1px solid var(--line); color:var(--muted); }
+@media (max-width:700px) { .summary { grid-template-columns:1fr; } nav { position:static; } .diagram-wrap { overflow-x:auto; } .flow-svg { min-width:700px; } }
+@media print { body { background:#fff; font-size:10.5pt; } .shell { box-shadow:none; max-width:none; } nav,.actions { display:none; } header,main,footer { padding-left:0; padding-right:0; } section { break-before:page; } #scope { break-before:auto; } .diagram-wrap { break-inside:avoid; } .table-wrap { overflow:visible; border:0; } table { min-width:0; font-size:8pt; } th,td { padding:.35rem; } a { color:inherit; text-decoration:none; } details { display:block; } details > summary { display:none; } details:not([open]) > pre { display:block; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="shell">
+<header>
+  <div class="eyebrow">Independent experimental-reporting review · Paper P018</div>
+  <h1>White Americans’ Reactions to Racial Disparities in COVID-19</h1>
+  <p class="paper-id">American Political Science Review (2023), 117(2), 773–780</p>
+  <div class="notice" role="alert">AI-generated review — awaits human verification before use or citation.</div>
+</header>
+<nav aria-label="Report navigation"><a href="#scope">Scope</a><a href="#experiment-1">Experiment 1</a><a href="#diagram-experiment-1">Diagram</a><a href="#evidence-experiment-1">Evidence</a><a href="#data">Data</a></nav>
+<main>
+<section id="scope">
+  <h2>Source scope</h2>
+  <div class="scope"><p>Published main article only, including its tables, figures, notes, and footnotes. Appendix, supplementary materials, preregistration, data, code, registries, replication files, external references, and web sources were excluded. Pointers to excluded material were not treated as evidence.</p><p><strong>Reviewed:</strong></p><ul><li>PDF pp. 1–8 in full; printed pp. 773–780</li><li>Data and Methods (PDF pp. 2–3; printed pp. 774–775)</li><li>Table 1 and note (PDF p. 3; printed p. 775)</li><li>Figures 1–3 and notes (PDF pp. 4–6; printed pp. 776–778)</li><li>Footnotes 1–13 appearing in the main article</li></ul><p><strong>Experiment enumeration:</strong> One main survey experiment is reported. The article states that a prior pilot’s results are in the Appendix; that pilot is excluded because the Appendix is outside the permitted source scope.</p></div>
+</section>
+<section id="experiment-1">
+  <h2>Experiment 1: Racial disparities information survey experiment</h2>
+  <div class="summary"><div class="score"><strong>2 of 8 required blocks complete (25%)</strong><span>Eligibility and randomization are complete.</span></div><div><strong>Fields preventing full completion</strong><ul class="missing-list"><li>control condition: number allocated and number receiving the allocated intervention</li><li>treatment condition: number allocated and number receiving the allocated intervention</li><li>control condition: number lost to follow-up for the primary outcome</li><li>treatment condition: number lost to follow-up for the primary outcome</li><li>both arms: a designated primary outcome and arm-level numbers analyzed</li><li>both arms: numbers excluded from analysis and any applicable reasons</li></ul></div></div>
+  <h3 id="diagram-experiment-1">Participant flow</h3>
+  <p>Units are respondents throughout. Select any diagram block to jump to its evidence row.</p>
+  <div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1000 760" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant flow for the racial disparities information survey experiment</title><desc id="flow-desc">Eligibility and randomization are complete. Allocation, follow-up, and analysis information is incomplete for both arms. Each block links to its evidence table row.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><g class="edges"><path d="M500 100 L500 135"/><path d="M500 225 L500 250 L255 250 L255 285"/><path d="M500 225 L500 250 L745 250 L745 285"/><path d="M255 390 L255 430"/><path d="M255 535 L255 575"/><path d="M745 390 L745 430"/><path d="M745 535 L745 575"/></g><a href="#ev-exp1-eligibility" aria-label="Eligibility: view evidence"><g class="node complete"><rect x="310" y="20" width="380" height="80" rx="12"/><text x="500.0" y="47" text-anchor="middle" class="node-title">Eligibility</text><text x="500.0" y="71" text-anchor="middle">Adults who were white</text></g></a><a href="#ev-exp1-randomized" aria-label="Randomized: view evidence"><g class="node complete"><rect x="310" y="135" width="380" height="90" rx="12"/><text x="500.0" y="162" text-anchor="middle" class="node-title">Randomized</text><text x="500.0" y="186" text-anchor="middle">591 respondents</text><text x="500.0" y="204" text-anchor="middle">Two conditions</text></g></a><a href="#ev-exp1-control-allocation" aria-label="control condition — Allocation: view evidence"><g class="node incomplete"><rect x="55" y="285" width="400" height="105" rx="12"/><text x="255.0" y="312" text-anchor="middle" class="node-title">control condition — Allocation</text><text x="255.0" y="336" text-anchor="middle">Allocated: Not reported</text><text x="255.0" y="354" text-anchor="middle">Received: Not reported</text></g></a><a href="#ev-exp1-treatment-allocation" aria-label="treatment condition — Allocation: view evidence"><g class="node incomplete"><rect x="545" y="285" width="400" height="105" rx="12"/><text x="745.0" y="312" text-anchor="middle" class="node-title">treatment condition — Allocation</text><text x="745.0" y="336" text-anchor="middle">Allocated: Not reported</text><text x="745.0" y="354" text-anchor="middle">Received: Not reported</text></g></a><a href="#ev-exp1-control-follow-up" aria-label="control condition — Follow-up: view evidence"><g class="node incomplete"><rect x="55" y="430" width="400" height="105" rx="12"/><text x="255.0" y="457" text-anchor="middle" class="node-title">control condition — Follow-up</text><text x="255.0" y="481" text-anchor="middle">Lost for primary outcome: Not reported</text><text x="255.0" y="499" text-anchor="middle">Reasons: Not reported</text></g></a><a href="#ev-exp1-treatment-follow-up" aria-label="treatment condition — Follow-up: view evidence"><g class="node incomplete"><rect x="545" y="430" width="400" height="105" rx="12"/><text x="745.0" y="457" text-anchor="middle" class="node-title">treatment condition — Follow-up</text><text x="745.0" y="481" text-anchor="middle">Lost for primary outcome: Not reported</text><text x="745.0" y="499" text-anchor="middle">Reasons: Not reported</text></g></a><a href="#ev-exp1-control-analysis" aria-label="control condition — Analysis: view evidence"><g class="node incomplete"><rect x="55" y="575" width="400" height="125" rx="12"/><text x="255.0" y="602" text-anchor="middle" class="node-title">control condition — Analysis</text><text x="255.0" y="626" text-anchor="middle">Analyzed: Unclear</text><text x="255.0" y="644" text-anchor="middle">Excluded: Not reported</text><text x="255.0" y="662" text-anchor="middle">Reasons: Not reported</text></g></a><a href="#ev-exp1-treatment-analysis" aria-label="treatment condition — Analysis: view evidence"><g class="node incomplete"><rect x="545" y="575" width="400" height="125" rx="12"/><text x="745.0" y="602" text-anchor="middle" class="node-title">treatment condition — Analysis</text><text x="745.0" y="626" text-anchor="middle">Analyzed: Unclear</text><text x="745.0" y="644" text-anchor="middle">Excluded: Not reported</text><text x="745.0" y="662" text-anchor="middle">Reasons: Not reported</text></g></a><g class="legend"><rect x="310" y="725" width="16" height="16" rx="3" class="complete-swatch"/><text x="334" y="738">Complete</text><rect x="445" y="725" width="16" height="16" rx="3" class="incomplete-swatch"/><text x="469" y="738">Incomplete / unclear</text></g></svg></div>
+  <details><summary>Mermaid source for reproducibility</summary><pre>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;Adults who were white&quot;]:::complete
+  R[&quot;Randomized&lt;br/&gt;591 respondents&quot;]:::complete
+  CA[&quot;control condition — Allocation&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]:::incomplete
+  CF[&quot;control condition — Follow-up&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons: Not reported&quot;]:::incomplete
+  CN[&quot;control condition — Analysis&lt;br/&gt;Analyzed: Unclear&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]:::incomplete
+  TA[&quot;treatment condition — Allocation&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]:::incomplete
+  TF[&quot;treatment condition — Follow-up&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons: Not reported&quot;]:::incomplete
+  TN[&quot;treatment condition — Analysis&lt;br/&gt;Analyzed: Unclear&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]:::incomplete
+  E --&gt; R
+  R --&gt; CA --&gt; CF --&gt; CN
+  R --&gt; TA --&gt; TF --&gt; TN
+  click E &quot;#ev-exp1-eligibility&quot; &quot;View evidence&quot;
+  click R &quot;#ev-exp1-randomized&quot; &quot;View evidence&quot;
+  click CA &quot;#ev-exp1-control-allocation&quot; &quot;View evidence&quot;
+  click CF &quot;#ev-exp1-control-follow-up&quot; &quot;View evidence&quot;
+  click CN &quot;#ev-exp1-control-analysis&quot; &quot;View evidence&quot;
+  click TA &quot;#ev-exp1-treatment-allocation&quot; &quot;View evidence&quot;
+  click TF &quot;#ev-exp1-treatment-follow-up&quot; &quot;View evidence&quot;
+  click TN &quot;#ev-exp1-treatment-analysis&quot; &quot;View evidence&quot;
+  classDef complete fill:#dcfce7,stroke:#166534,color:#052e16,stroke-width:2px
+  classDef incomplete fill:#fff7ed,stroke:#c2410c,color:#431407,stroke-width:2px</pre></details>
+  <h3 id="evidence-experiment-1">Evidence table</h3>
+  <p>Exact quotations and verbatim table entries are from the published main article. “Not reported” is not interpreted as zero. Optional eligibility counts do not affect completion.</p>
+  <div class="table-wrap"><table><thead><tr><th scope="col">Block</th><th scope="col">Arm</th><th scope="col">Fields and assessment</th><th scope="col">Direct evidence and locator</th></tr></thead><tbody><tr id="ev-exp1-eligibility"><th scope="row"><a class="back-link" href="#diagram-experiment-1">Eligibility</a><span class="row-state complete">Complete</span></th><td>—</td><td><div class="field"><span class="field-name">eligibility criteria:</span> <span class="status reported">Adults who were white</span></div><div class="field"><span class="field-name">number assessed for eligibility:</span> <span class="status not-reported">Not reported</span><div class="missing">Optional field; the number assessed for eligibility is not stated in the main article.</div></div></td><td><blockquote>“I fielded a survey experiment on an online nationally representative sample of 591 whites between May 21 and May 26, 2020.”<cite>PDF p. 2; printed p. 774; Data and Methods · P018-main-article</cite></blockquote><blockquote>“AmeriSpeak is a probability-based panel designed to be representative of the U.S. household population. Only adult whites were eligible for this study.”<cite>PDF p. 2; printed p. 774; footnote 6 · P018-main-article</cite></blockquote></td></tr><tr id="ev-exp1-randomized"><th scope="row"><a class="back-link" href="#diagram-experiment-1">Randomized</a><span class="row-state complete">Complete</span></th><td>—</td><td><div class="field"><span class="field-name">total number randomized:</span> <span class="status reported">591</span></div></td><td><blockquote>“I fielded a survey experiment on an online nationally representative sample of 591 whites between May 21 and May 26, 2020.”<cite>PDF p. 2; printed p. 774; Data and Methods · P018-main-article</cite></blockquote><blockquote>“Subsequently, I randomly assigned subjects to one of two conditions.”<cite>PDF p. 3; printed p. 775; Data and Methods · P018-main-article</cite></blockquote></td></tr><tr id="ev-exp1-control-allocation"><th scope="row"><a class="back-link" href="#diagram-experiment-1">Allocation</a><span class="row-state incomplete">Incomplete</span></th><td>control condition</td><td><div class="field"><span class="field-name">number allocated:</span> <span class="status not-reported">Not reported</span><div class="missing">No number allocated to the control condition is given on main-article PDF pp. 1–8 (printed pp. 773–780), including Table 1 and Figures 1–3.</div></div><div class="field"><span class="field-name">number received allocated intervention:</span> <span class="status not-reported">Not reported</span><div class="missing">No number receiving the control condition is given; the prose describes what respondents were given but supplies no arm-specific count.</div></div></td><td><blockquote>“In the control condition, respondents were given information about the number of COVID-19 cases and deaths in several states without any mention of race.”<cite>PDF p. 3; printed p. 775; Data and Methods · P018-main-article</cite></blockquote><p class="interpretation">The passage identifies and describes the arm but contains no allocation or receipt count.</p></td></tr><tr id="ev-exp1-control-follow-up"><th scope="row"><a class="back-link" href="#diagram-experiment-1">Follow-up</a><span class="row-state incomplete">Incomplete</span></th><td>control condition</td><td><div class="field"><span class="field-name">number lost to follow up for primary outcome:</span> <span class="status not-reported">Not reported</span><div class="missing">The main article does not report a follow-up loss count for the control condition and does not identify one primary outcome.</div></div><div class="field"><span class="field-name">reasons for losses:</span> <span class="status not-reported">Not reported</span><div class="missing">No loss reasons are reported. A zero cannot be inferred from the statement that respondents answered post-exposure questions.</div></div></td><td><blockquote>“After exposure to either the control condition or treatment condition, respondents answered questions about their coronavirus opinions, including their attitudes about the importance of wearing facemasks, their perception of whether shelter-in-place orders were a threat to their individual rights, whether parks should be reopened without any restrictions, and whether they thought African Americans followed social distancing guidelines.”<cite>PDF p. 3; printed p. 775; Data and Methods · P018-main-article</cite></blockquote><p class="interpretation">The passage establishes post-exposure measurement but does not state losses, a zero-loss count, or reasons.</p></td></tr><tr id="ev-exp1-control-analysis"><th scope="row"><a class="back-link" href="#diagram-experiment-1">Analysis</a><span class="row-state incomplete">Incomplete</span></th><td>control condition</td><td><div class="field"><span class="field-name">number analyzed for primary outcome:</span> <span class="status unclear">Unclear</span><div class="missing">No single primary outcome is designated and no arm-level analysis count is reported. Table 1 gives pooled Ns of 590, 587, 589, and 586 for four separately analyzed outcomes.</div></div><div class="field"><span class="field-name">number excluded from analysis:</span> <span class="status not-reported">Not reported</span><div class="missing">No analysis-exclusion count is reported for the control condition. Differences between 591 and the pooled outcome-specific Ns do not identify exclusions or their arm.</div></div><div class="field"><span class="field-name">reasons for analysis exclusions:</span> <span class="status not-reported">Not reported</span><div class="missing">No reasons for the lower outcome-specific analysis Ns are reported in the main article.</div></div></td><td><blockquote>“I estimated several logistic regression models where the dependent variables were the importance of wearing a face mask, the perception that shelter-in-place orders are a threat to individual rights, support for visiting parks without any restrictions, and the perception that African Americans follow social distancing guidelines.”<cite>PDF p. 3; printed p. 775; Results · P018-main-article</cite></blockquote><blockquote>“N | 590 | 587 | 589 | 586”<cite>PDF p. 3; printed p. 775; Table 1, row ‘N’; columns ‘Wearing facemasks is not important,’ ‘Individual rights and freedom threatened,’ ‘Visit parks without any restrictions,’ and ‘Black people rarely follow social distancing guidelines,’ respectively · P018-main-article</cite></blockquote><blockquote>“I treated these items separately rather than as a scale because the Cronbach’s alpha for these four items was below the standard of .70.”<cite>PDF p. 3; printed p. 775; footnote 8 · P018-main-article</cite></blockquote><p class="interpretation">The entries are pooled across arms and outcome-specific; they do not supply an arm-level primary-outcome analysis count or exclusions.</p></td></tr><tr id="ev-exp1-treatment-allocation"><th scope="row"><a class="back-link" href="#diagram-experiment-1">Allocation</a><span class="row-state incomplete">Incomplete</span></th><td>treatment condition</td><td><div class="field"><span class="field-name">number allocated:</span> <span class="status not-reported">Not reported</span><div class="missing">No number allocated to the treatment condition is given on main-article PDF pp. 1–8 (printed pp. 773–780), including Table 1 and Figures 1–3.</div></div><div class="field"><span class="field-name">number received allocated intervention:</span> <span class="status not-reported">Not reported</span><div class="missing">No number receiving the treatment condition is given; the prose describes what respondents were given but supplies no arm-specific count.</div></div></td><td><blockquote>“In the treatment condition, respondents were given the same information as respondents in the control group, with additional information about racial disparities in COVID-19 deaths, including the most recent racial death estimates (see Appendix).”<cite>PDF p. 3; printed p. 775; Data and Methods · P018-main-article</cite></blockquote><p class="interpretation">The passage identifies and describes the arm but contains no allocation or receipt count.</p></td></tr><tr id="ev-exp1-treatment-follow-up"><th scope="row"><a class="back-link" href="#diagram-experiment-1">Follow-up</a><span class="row-state incomplete">Incomplete</span></th><td>treatment condition</td><td><div class="field"><span class="field-name">number lost to follow up for primary outcome:</span> <span class="status not-reported">Not reported</span><div class="missing">The main article does not report a follow-up loss count for the treatment condition and does not identify one primary outcome.</div></div><div class="field"><span class="field-name">reasons for losses:</span> <span class="status not-reported">Not reported</span><div class="missing">No loss reasons are reported. A zero cannot be inferred from the statement that respondents answered post-exposure questions.</div></div></td><td><blockquote>“After exposure to either the control condition or treatment condition, respondents answered questions about their coronavirus opinions, including their attitudes about the importance of wearing facemasks, their perception of whether shelter-in-place orders were a threat to their individual rights, whether parks should be reopened without any restrictions, and whether they thought African Americans followed social distancing guidelines.”<cite>PDF p. 3; printed p. 775; Data and Methods · P018-main-article</cite></blockquote><p class="interpretation">The passage establishes post-exposure measurement but does not state losses, a zero-loss count, or reasons.</p></td></tr><tr id="ev-exp1-treatment-analysis"><th scope="row"><a class="back-link" href="#diagram-experiment-1">Analysis</a><span class="row-state incomplete">Incomplete</span></th><td>treatment condition</td><td><div class="field"><span class="field-name">number analyzed for primary outcome:</span> <span class="status unclear">Unclear</span><div class="missing">No single primary outcome is designated and no arm-level analysis count is reported. Table 1 gives pooled Ns of 590, 587, 589, and 586 for four separately analyzed outcomes.</div></div><div class="field"><span class="field-name">number excluded from analysis:</span> <span class="status not-reported">Not reported</span><div class="missing">No analysis-exclusion count is reported for the treatment condition. Differences between 591 and the pooled outcome-specific Ns do not identify exclusions or their arm.</div></div><div class="field"><span class="field-name">reasons for analysis exclusions:</span> <span class="status not-reported">Not reported</span><div class="missing">No reasons for the lower outcome-specific analysis Ns are reported in the main article.</div></div></td><td><blockquote>“I estimated several logistic regression models where the dependent variables were the importance of wearing a face mask, the perception that shelter-in-place orders are a threat to individual rights, support for visiting parks without any restrictions, and the perception that African Americans follow social distancing guidelines.”<cite>PDF p. 3; printed p. 775; Results · P018-main-article</cite></blockquote><blockquote>“N | 590 | 587 | 589 | 586”<cite>PDF p. 3; printed p. 775; Table 1, row ‘N’; columns ‘Wearing facemasks is not important,’ ‘Individual rights and freedom threatened,’ ‘Visit parks without any restrictions,’ and ‘Black people rarely follow social distancing guidelines,’ respectively · P018-main-article</cite></blockquote><blockquote>“I treated these items separately rather than as a scale because the Cronbach’s alpha for these four items was below the standard of .70.”<cite>PDF p. 3; printed p. 775; footnote 8 · P018-main-article</cite></blockquote><p class="interpretation">The entries are pooled across arms and outcome-specific; they do not supply an arm-level primary-outcome analysis count or exclusions.</p></td></tr></tbody></table></div>
+</section>
+<section id="data">
+  <h2>Structured data</h2>
+  <p>The downloadable JSON and this report are generated from the same underlying records. The full JSON is also embedded below in the document.</p>
+  <div class="actions"><a id="download-json" class="button" href="P018.json" download="P018-participant-flow-review.json">Download report JSON</a></div>
+</section>
+</main>
+<footer>Prepared from article.pdf only. Human verification is required.</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "P018",
+  "paper_title": "White Americans’ Reactions to Racial Disparities in COVID-19",
+  "source_scope": "Published main article only, including its tables, figures, notes, and footnotes. Appendix, supplementary materials, preregistration, data, code, registries, replication files, external references, and web sources were excluded. Pointers to excluded material were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "P018-main-article",
+      "file": "article.pdf",
+      "description": "Published main article",
+      "reviewed_ranges": [
+        "PDF pp. 1–8 in full; printed pp. 773–780",
+        "Data and Methods (PDF pp. 2–3; printed pp. 774–775)",
+        "Table 1 and note (PDF p. 3; printed p. 775)",
+        "Figures 1–3 and notes (PDF pp. 4–6; printed pp. 776–778)",
+        "Footnotes 1–13 appearing in the main article"
+      ],
+      "excluded": "Appendix and supplementary materials referenced by the article were not consulted."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "experiment-1",
+      "name": "Racial disparities information survey experiment",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>Adults who were white\"]:::complete\n  R[\"Randomized<br/>591 respondents\"]:::complete\n  CA[\"control condition — Allocation<br/>Allocated: Not reported<br/>Received: Not reported\"]:::incomplete\n  CF[\"control condition — Follow-up<br/>Lost for primary outcome: Not reported<br/>Reasons: Not reported\"]:::incomplete\n  CN[\"control condition — Analysis<br/>Analyzed: Unclear<br/>Excluded: Not reported<br/>Reasons: Not reported\"]:::incomplete\n  TA[\"treatment condition — Allocation<br/>Allocated: Not reported<br/>Received: Not reported\"]:::incomplete\n  TF[\"treatment condition — Follow-up<br/>Lost for primary outcome: Not reported<br/>Reasons: Not reported\"]:::incomplete\n  TN[\"treatment condition — Analysis<br/>Analyzed: Unclear<br/>Excluded: Not reported<br/>Reasons: Not reported\"]:::incomplete\n  E --> R\n  R --> CA --> CF --> CN\n  R --> TA --> TF --> TN\n  click E \"#ev-exp1-eligibility\" \"View evidence\"\n  click R \"#ev-exp1-randomized\" \"View evidence\"\n  click CA \"#ev-exp1-control-allocation\" \"View evidence\"\n  click CF \"#ev-exp1-control-follow-up\" \"View evidence\"\n  click CN \"#ev-exp1-control-analysis\" \"View evidence\"\n  click TA \"#ev-exp1-treatment-allocation\" \"View evidence\"\n  click TF \"#ev-exp1-treatment-follow-up\" \"View evidence\"\n  click TN \"#ev-exp1-treatment-analysis\" \"View evidence\"\n  classDef complete fill:#dcfce7,stroke:#166534,color:#052e16,stroke-width:2px\n  classDef incomplete fill:#fff7ed,stroke:#c2410c,color:#431407,stroke-width:2px",
+      "arms": [
+        "control condition",
+        "treatment condition"
+      ],
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Adults who were white",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_assessed_for_eligibility",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Optional field; the number assessed for eligibility is not stated in the main article."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P018-main-article",
+              "quote": "I fielded a survey experiment on an online nationally representative sample of 591 whites between May 21 and May 26, 2020.",
+              "locator": "PDF p. 2; printed p. 774; Data and Methods"
+            },
+            {
+              "source_id": "P018-main-article",
+              "quote": "AmeriSpeak is a probability-based panel designed to be representative of the U.S. household population. Only adult whites were eligible for this study.",
+              "locator": "PDF p. 2; printed p. 774; footnote 6"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_number_randomized",
+              "value": 591,
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P018-main-article",
+              "quote": "I fielded a survey experiment on an online nationally representative sample of 591 whites between May 21 and May 26, 2020.",
+              "locator": "PDF p. 2; printed p. 774; Data and Methods"
+            },
+            {
+              "source_id": "P018-main-article",
+              "quote": "Subsequently, I randomly assigned subjects to one of two conditions.",
+              "locator": "PDF p. 3; printed p. 775; Data and Methods"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-control-allocation",
+          "type": "allocation",
+          "arm": "control condition",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No number allocated to the control condition is given on main-article PDF pp. 1–8 (printed pp. 773–780), including Table 1 and Figures 1–3."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No number receiving the control condition is given; the prose describes what respondents were given but supplies no arm-specific count."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P018-main-article",
+              "quote": "In the control condition, respondents were given information about the number of COVID-19 cases and deaths in several states without any mention of race.",
+              "locator": "PDF p. 3; printed p. 775; Data and Methods"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-control-follow-up",
+          "type": "follow_up",
+          "arm": "control condition",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The main article does not report a follow-up loss count for the control condition and does not identify one primary outcome."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No loss reasons are reported. A zero cannot be inferred from the statement that respondents answered post-exposure questions."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P018-main-article",
+              "quote": "After exposure to either the control condition or treatment condition, respondents answered questions about their coronavirus opinions, including their attitudes about the importance of wearing facemasks, their perception of whether shelter-in-place orders were a threat to their individual rights, whether parks should be reopened without any restrictions, and whether they thought African Americans followed social distancing guidelines.",
+              "locator": "PDF p. 3; printed p. 775; Data and Methods"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-control-analysis",
+          "type": "analysis",
+          "arm": "control condition",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "No single primary outcome is designated and no arm-level analysis count is reported. Table 1 gives pooled Ns of 590, 587, 589, and 586 for four separately analyzed outcomes."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No analysis-exclusion count is reported for the control condition. Differences between 591 and the pooled outcome-specific Ns do not identify exclusions or their arm."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No reasons for the lower outcome-specific analysis Ns are reported in the main article."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P018-main-article",
+              "quote": "I estimated several logistic regression models where the dependent variables were the importance of wearing a face mask, the perception that shelter-in-place orders are a threat to individual rights, support for visiting parks without any restrictions, and the perception that African Americans follow social distancing guidelines.",
+              "locator": "PDF p. 3; printed p. 775; Results"
+            },
+            {
+              "source_id": "P018-main-article",
+              "quote": "N | 590 | 587 | 589 | 586",
+              "locator": "PDF p. 3; printed p. 775; Table 1, row ‘N’; columns ‘Wearing facemasks is not important,’ ‘Individual rights and freedom threatened,’ ‘Visit parks without any restrictions,’ and ‘Black people rarely follow social distancing guidelines,’ respectively"
+            },
+            {
+              "source_id": "P018-main-article",
+              "quote": "I treated these items separately rather than as a scale because the Cronbach’s alpha for these four items was below the standard of .70.",
+              "locator": "PDF p. 3; printed p. 775; footnote 8"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-treatment-allocation",
+          "type": "allocation",
+          "arm": "treatment condition",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No number allocated to the treatment condition is given on main-article PDF pp. 1–8 (printed pp. 773–780), including Table 1 and Figures 1–3."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No number receiving the treatment condition is given; the prose describes what respondents were given but supplies no arm-specific count."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P018-main-article",
+              "quote": "In the treatment condition, respondents were given the same information as respondents in the control group, with additional information about racial disparities in COVID-19 deaths, including the most recent racial death estimates (see Appendix).",
+              "locator": "PDF p. 3; printed p. 775; Data and Methods"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-treatment-follow-up",
+          "type": "follow_up",
+          "arm": "treatment condition",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The main article does not report a follow-up loss count for the treatment condition and does not identify one primary outcome."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No loss reasons are reported. A zero cannot be inferred from the statement that respondents answered post-exposure questions."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P018-main-article",
+              "quote": "After exposure to either the control condition or treatment condition, respondents answered questions about their coronavirus opinions, including their attitudes about the importance of wearing facemasks, their perception of whether shelter-in-place orders were a threat to their individual rights, whether parks should be reopened without any restrictions, and whether they thought African Americans followed social distancing guidelines.",
+              "locator": "PDF p. 3; printed p. 775; Data and Methods"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-treatment-analysis",
+          "type": "analysis",
+          "arm": "treatment condition",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "No single primary outcome is designated and no arm-level analysis count is reported. Table 1 gives pooled Ns of 590, 587, 589, and 586 for four separately analyzed outcomes."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No analysis-exclusion count is reported for the treatment condition. Differences between 591 and the pooled outcome-specific Ns do not identify exclusions or their arm."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No reasons for the lower outcome-specific analysis Ns are reported in the main article."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P018-main-article",
+              "quote": "I estimated several logistic regression models where the dependent variables were the importance of wearing a face mask, the perception that shelter-in-place orders are a threat to individual rights, support for visiting parks without any restrictions, and the perception that African Americans follow social distancing guidelines.",
+              "locator": "PDF p. 3; printed p. 775; Results"
+            },
+            {
+              "source_id": "P018-main-article",
+              "quote": "N | 590 | 587 | 589 | 586",
+              "locator": "PDF p. 3; printed p. 775; Table 1, row ‘N’; columns ‘Wearing facemasks is not important,’ ‘Individual rights and freedom threatened,’ ‘Visit parks without any restrictions,’ and ‘Black people rarely follow social distancing guidelines,’ respectively"
+            },
+            {
+              "source_id": "P018-main-article",
+              "quote": "I treated these items separately rather than as a scale because the Cronbach’s alpha for these four items was below the standard of .70.",
+              "locator": "PDF p. 3; printed p. 775; footnote 8"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 2,
+        "denominator": 8,
+        "percentage": 25,
+        "missing_fields": [
+          "control condition: number allocated and number receiving the allocated intervention",
+          "treatment condition: number allocated and number receiving the allocated intervention",
+          "control condition: number lost to follow-up for the primary outcome",
+          "treatment condition: number lost to follow-up for the primary outcome",
+          "both arms: a designated primary outcome and arm-level numbers analyzed",
+          "both arms: numbers excluded from analysis and any applicable reasons"
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function () {
+  var source = document.getElementById('report-data').textContent;
+  var link = document.getElementById('download-json');
+  try {
+    var blob = new Blob([source + '\n'], {type:'application/json'});
+    link.href = URL.createObjectURL(blob);
+  } catch (e) {
+    link.href = 'P018.json';
+  }
+}());
+</script>
+</body>
+</html>

@@ -1,0 +1,1153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP322 participant-flow review</title>
+<style>
+:root { --ink:#17212b; --muted:#55616e; --paper:#f7f5ef; --panel:#ffffff; --line:#c9c5ba; --navy:#1f4b6e; --blue:#dcecf7; --green:#dcefe4; --amber:#fff1c7; --amber-ink:#6b4b00; --red:#9c2f2f; --shadow:0 6px 24px rgba(23,33,43,.08); }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.55 ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+a { color:var(--navy); }
+.page { max-width:1240px; margin:auto; padding:32px 24px 80px; }
+.hero { background:var(--ink); color:#fff; padding:36px; border-radius:18px; box-shadow:var(--shadow); }
+.hero h1 { max-width:900px; margin:.15em 0 .35em; font:700 clamp(2rem,5vw,3.7rem)/1.06 Georgia,serif; }
+.hero p { max-width:920px; margin:.5rem 0; }
+.notice { margin:20px 0 0; padding:14px 16px; border-left:6px solid #f2c14e; background:#fff4ce; color:#382b07; font-weight:750; }
+.eyebrow { margin:0; text-transform:uppercase; letter-spacing:.12em; font-size:.78rem; font-weight:800; color:#77b8df; }
+.scope { margin:24px 0; padding:20px 24px; background:var(--panel); border:1px solid var(--line); border-radius:14px; }
+.scope h2 { margin:0 0 .4rem; font-size:1.2rem; }
+.toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:22px 0 34px; }
+.toolbar a,.toolbar button { appearance:none; border:1px solid var(--navy); background:var(--panel); color:var(--navy); border-radius:999px; padding:9px 14px; font:inherit; font-weight:700; text-decoration:none; cursor:pointer; }
+.toolbar button { background:var(--navy); color:#fff; }
+.experiment { margin:0 0 48px; padding:28px; background:var(--panel); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow); break-before:page; }
+.experiment:first-of-type { break-before:auto; }
+.experiment-head { border-bottom:1px solid var(--line); margin-bottom:24px; padding-bottom:18px; }
+.experiment-head .eyebrow { color:var(--navy); }
+h2 { margin:.1rem 0; font:700 2rem/1.15 Georgia,serif; }
+h3 { margin:28px 0 6px; font-size:1.25rem; }
+.hint { margin:0 0 10px; color:var(--muted); }
+.diagram { max-width:1040px; margin:12px auto; padding:10px; border:1px solid var(--line); border-radius:14px; background:#fbfcfd; }
+.flow-svg { display:block; width:100%; height:auto; }
+.flow-svg text { fill:var(--ink); font-family:ui-sans-serif,system-ui,sans-serif; pointer-events:none; }
+.flow-svg .node rect { stroke-width:2.5; transition:filter .15s,stroke-width .15s; }
+.flow-svg .node.shared rect { fill:var(--amber); stroke:#b68412; }
+.flow-svg .node.near rect { fill:var(--blue); stroke:#347aa5; }
+.flow-svg .node.inkind rect { fill:var(--green); stroke:#2f8054; }
+.flow-svg a:focus .node rect,.flow-svg a:hover .node rect { stroke-width:5; filter:brightness(.97); }
+.flow-svg .edges path { fill:none; stroke:#66717c; stroke-width:3; }
+.flow-svg marker path { fill:#66717c; }
+.mermaid-source { margin:12px 0 28px; }
+details summary { cursor:pointer; font-weight:750; color:var(--navy); }
+pre { overflow:auto; padding:16px; border-radius:10px; background:#111b24; color:#eaf3f8; font-size:.82rem; line-height:1.4; }
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; min-width:880px; font-size:.91rem; }
+th,td { border-bottom:1px solid var(--line); padding:14px 12px; text-align:left; vertical-align:top; }
+thead th { background:#eef1f3; position:sticky; top:0; }
+tbody th { width:150px; }
+tbody th span { display:block; color:var(--muted); font-weight:500; }
+tr:target { background:#fff8dc; outline:3px solid #e5b93f; outline-offset:-3px; }
+.backlink { text-decoration:none; }
+dl { margin:0; } dt { font-weight:750; } dd { margin:0 0 10px; }
+.status,.incomplete { display:inline-block; padding:2px 7px; border-radius:999px; background:var(--amber); color:var(--amber-ink); font-weight:800; font-size:.8rem; }
+.missing { color:var(--red); }
+blockquote { margin:0 0 12px; padding:0 0 0 12px; border-left:3px solid #7e9caf; }
+blockquote q { display:block; } blockquote cite { display:block; margin-top:4px; color:var(--muted); font-size:.85rem; font-style:normal; }
+.review-note { margin:10px 0 0; font-weight:650; }
+.completion { padding:20px; background:#f3f6f8; border-radius:12px; }
+.completion h3 { margin-top:0; } .score { font-size:1.25rem; }
+.footer { color:var(--muted); font-size:.9rem; }
+@media (max-width:700px) { .page { padding:16px 10px 48px; } .hero,.experiment { padding:20px 16px; border-radius:12px; } .flow-svg { min-width:680px; } .diagram { overflow-x:auto; } h2 { font-size:1.6rem; } }
+@media print { body { background:#fff; font-size:10.5pt; } .page { max-width:none; padding:0; } .hero { color:#000; background:#fff; box-shadow:none; border-bottom:2px solid #000; border-radius:0; padding:0 0 14px; } .hero .eyebrow { color:#000; } .notice { border:2px solid #000; } .toolbar { display:none; } .experiment { box-shadow:none; border:0; padding:0; } .diagram { border:0; } details { display:block; } .mermaid-source { display:none; } table { min-width:0; font-size:8.5pt; } thead th { position:static; } a { color:#000; text-decoration:none; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<main class="page">
+  <header class="hero">
+    <p class="eyebrow">Independent experimental-reporting review · EXP322</p>
+    <h1>Targeting with In-Kind Transfers: Evidence from Medicaid Home Care</h1>
+    <p>Lieber and Lockwood, <em>American Economic Review</em> 109(4), 2019, 1461–1485.</p>
+    <div class="notice" role="alert">AI-generated review — awaits human verification before use.</div>
+  </header>
+  <section class="scope">
+    <h2>Source scope</h2>
+    <p>Published main article only (article.pdf, one-based PDF pages 2–26; printed pages 1461–1485), including its tables, figures, notes, and footnotes. The JSTOR cover page and all appendices, online supplements, preregistrations, registries, replication files, code, external references, and linked materials were excluded.</p>
+    <p><strong>Review coverage:</strong> one-based PDF pages 2–26 (printed pages 1461–1485), including all main-article prose, Tables 1–4, Figures 1–7, their notes, and footnotes. References to online appendices were treated only as pointers, not evidence.</p>
+    <p><strong>Experiment enumeration:</strong> the article explicitly calls the Arkansas, Florida, and New Jersey Cash and Counseling studies “experiments”; each is therefore assessed separately using the same rule.</p>
+  </section>
+  <nav class="toolbar" aria-label="Report navigation"><a href="#arkansas">Arkansas</a><a href="#florida">Florida</a><a href="#new_jersey">New Jersey</a><button type="button" id="download-json">Download report.json</button></nav>
+  
+    <section class="experiment" id="arkansas">
+      <header class="experiment-head">
+        <p class="eyebrow">Experiment</p>
+        <h2>Cash and Counseling — Arkansas</h2>
+        <p>Randomized arms: <strong>Near-cash</strong> and <strong>In-kind</strong>. Unit throughout: participants.</p>
+      </header>
+      <section aria-labelledby="diagram-title-arkansas">
+        <h3 id="diagram-title-arkansas">Participant-flow diagram</h3>
+        <p class="hint">Select any diagram block to jump to its evidence row.</p>
+        <div class="diagram" id="diagram-arkansas"><svg class="flow-svg" viewBox="0 0 1000 930" role="img" aria-labelledby="svg-title-arkansas svg-desc-arkansas" xmlns="http://www.w3.org/2000/svg"><title id="svg-title-arkansas">Cash and Counseling — Arkansas participant flow</title><desc id="svg-desc-arkansas">Eligibility and randomization followed by Near-cash and In-kind allocation, follow-up, and analysis blocks. Every block links to its evidence row.</desc><defs><marker id="arrow-arkansas" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z"/></marker></defs><g class="edges"><path d="M500 125 L500 175" marker-end="url(#arrow-arkansas)"/><path d="M500 275 L500 305 L260 305 L260 345" marker-end="url(#arrow-arkansas)"/><path d="M500 275 L500 305 L740 305 L740 345" marker-end="url(#arrow-arkansas)"/><path d="M260 465 L260 535" marker-end="url(#arrow-arkansas)"/><path d="M260 655 L260 725" marker-end="url(#arrow-arkansas)"/><path d="M740 465 L740 535" marker-end="url(#arrow-arkansas)"/><path d="M740 655 L740 725" marker-end="url(#arrow-arkansas)"/></g><a href="#evidence-arkansas-eligibility" aria-label="View evidence for Eligibility · participants"><g class="node shared"><rect x="300" y="25" width="400" height="100" rx="12"/><text x="500.0" y="70.0" text-anchor="middle" font-size="15" font-weight="400"><tspan x="500.0" dy="0">Eligibility · participants</tspan><tspan x="500.0" dy="20">Criteria: Unclear</tspan></text></g></a><a href="#evidence-arkansas-randomized" aria-label="View evidence for Randomized · participants"><g class="node shared"><rect x="300" y="175" width="400" height="100" rx="12"/><text x="500.0" y="220.0" text-anchor="middle" font-size="15" font-weight="400"><tspan x="500.0" dy="0">Randomized · participants</tspan><tspan x="500.0" dy="20">Total: Not reported</tspan></text></g></a><a href="#evidence-arkansas-allocation-near-cash" aria-label="View evidence for Near-cash — Allocation · participants"><g class="node near"><rect x="40" y="345" width="440" height="120" rx="12"/><text x="260.0" y="390.0" text-anchor="middle" font-size="15" font-weight="400"><tspan x="260.0" dy="0">Near-cash — Allocation · participants</tspan><tspan x="260.0" dy="20">Allocated: Not reported</tspan><tspan x="260.0" dy="20">Received: Not reported</tspan></text></g></a><a href="#evidence-arkansas-follow-up-near-cash" aria-label="View evidence for Near-cash — Follow-up · participants"><g class="node near"><rect x="40" y="535" width="440" height="120" rx="12"/><text x="260.0" y="580.0" text-anchor="middle" font-size="15" font-weight="400"><tspan x="260.0" dy="0">Near-cash — Follow-up · participants</tspan><tspan x="260.0" dy="20">Lost: Not reported</tspan><tspan x="260.0" dy="20">Reasons: Undetermined</tspan></text></g></a><a href="#evidence-arkansas-analysis-near-cash" aria-label="View evidence for Near-cash — Analysis · participants"><g class="node near"><rect x="40" y="725" width="440" height="145" rx="12"/><text x="260.0" y="772.5" text-anchor="middle" font-size="15" font-weight="400"><tspan x="260.0" dy="0">Near-cash — Analysis · participants</tspan><tspan x="260.0" dy="20">Analyzed: Not reported</tspan><tspan x="260.0" dy="20">Excluded: Not reported</tspan><tspan x="260.0" dy="20">Reasons: Undetermined</tspan></text></g></a><a href="#evidence-arkansas-allocation-in-kind" aria-label="View evidence for In-kind — Allocation · participants"><g class="node inkind"><rect x="520" y="345" width="440" height="120" rx="12"/><text x="740.0" y="390.0" text-anchor="middle" font-size="15" font-weight="400"><tspan x="740.0" dy="0">In-kind — Allocation · participants</tspan><tspan x="740.0" dy="20">Allocated: Not reported</tspan><tspan x="740.0" dy="20">Received: Not reported</tspan></text></g></a><a href="#evidence-arkansas-follow-up-in-kind" aria-label="View evidence for In-kind — Follow-up · participants"><g class="node inkind"><rect x="520" y="535" width="440" height="120" rx="12"/><text x="740.0" y="580.0" text-anchor="middle" font-size="15" font-weight="400"><tspan x="740.0" dy="0">In-kind — Follow-up · participants</tspan><tspan x="740.0" dy="20">Lost: Not reported</tspan><tspan x="740.0" dy="20">Reasons: Undetermined</tspan></text></g></a><a href="#evidence-arkansas-analysis-in-kind" aria-label="View evidence for In-kind — Analysis · participants"><g class="node inkind"><rect x="520" y="725" width="440" height="145" rx="12"/><text x="740.0" y="772.5" text-anchor="middle" font-size="15" font-weight="400"><tspan x="740.0" dy="0">In-kind — Analysis · participants</tspan><tspan x="740.0" dy="20">Analyzed: Not reported</tspan><tspan x="740.0" dy="20">Excluded: Not reported</tspan><tspan x="740.0" dy="20">Reasons: Undetermined</tspan></text></g></a></svg></div>
+        <details class="mermaid-source"><summary>Mermaid source</summary><pre><code>flowchart TB
+  E[&quot;Eligibility · participants&lt;br/&gt;Criteria: Unclear&quot;]
+  R[&quot;Randomized · participants&lt;br/&gt;Total: Not reported&quot;]
+  NCA[&quot;Near-cash — Allocation · participants&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  NCF[&quot;Near-cash — Follow-up · participants&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Undetermined&quot;]
+  NCX[&quot;Near-cash — Analysis · participants&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  IKA[&quot;In-kind — Allocation · participants&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  IKF[&quot;In-kind — Follow-up · participants&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Undetermined&quot;]
+  IKX[&quot;In-kind — Analysis · participants&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  E --&gt; R
+  R --&gt; NCA --&gt; NCF --&gt; NCX
+  R --&gt; IKA --&gt; IKF --&gt; IKX
+  click E href &quot;#evidence-arkansas-eligibility&quot; &quot;View evidence&quot;
+  click R href &quot;#evidence-arkansas-randomized&quot; &quot;View evidence&quot;
+  click NCA href &quot;#evidence-arkansas-allocation-near-cash&quot; &quot;View evidence&quot;
+  click NCF href &quot;#evidence-arkansas-follow-up-near-cash&quot; &quot;View evidence&quot;
+  click NCX href &quot;#evidence-arkansas-analysis-near-cash&quot; &quot;View evidence&quot;
+  click IKA href &quot;#evidence-arkansas-allocation-in-kind&quot; &quot;View evidence&quot;
+  click IKF href &quot;#evidence-arkansas-follow-up-in-kind&quot; &quot;View evidence&quot;
+  click IKX href &quot;#evidence-arkansas-analysis-in-kind&quot; &quot;View evidence&quot;
+</code></pre></details>
+      </section>
+      <section aria-labelledby="evidence-title-arkansas">
+        <h3 id="evidence-title-arkansas">Evidence table</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Block / arm</th><th>Fields</th><th>Direct evidence and review finding</th><th>Complete?</th></tr></thead>
+          <tbody><tr id="evidence-arkansas-eligibility"><th scope="row"><a class="backlink" href="#diagram-arkansas" aria-label="Back to diagram">↩</a> Eligibility<span>Shared</span></th><td><dl><dt>eligibility criteria</dt><dd>Medicaid home-care eligibility: sufficiently low income and assets; at least two ADL limitations expected to last at least 90 days. Participants were drawn primarily from Medicaid home-care recipients. The analyzed pooled sample was restricted to age 65+.<br><span class="status status-unclear">Unclear</span><br><span class="missing">Missing: The complete Arkansas-experiment enrollment criteria are not stated. “Primarily” does not establish that every participant was a Medicaid home-care recipient, and the article does not enumerate any other state-specific inclusion or exclusion criteria.</span></dd></dl></td><td><blockquote><q>Eligibility for Medicaid home care is determined by financial- and health-related criteria. An individual must have sufficiently low income and assets and must have at least two ADL limitations that are expected to last at least 90 days.</q><cite>PDF p. 8; printed p. 1467; Section II, paragraph 1 · source: main_article</cite></blockquote><blockquote><q>Participants were drawn primarily from the population of Medicaid home care recipients and were randomized to either the traditional in-kind home care benefit or a near-cash benefit, each with 50 percent probability.</q><cite>PDF p. 9; printed p. 1468; Section II, paragraph beginning “An important milestone” · source: main_article</cite></blockquote><blockquote><q>Our analysis uses data on the 2,470 participants age 65 or older.</q><cite>PDF p. 9; printed p. 1468; footnote 9 · source: main_article</cite></blockquote><p class="review-note">Incomplete: the article gives Medicaid home-care criteria and a pooled analysis age restriction, but not a complete experiment-specific eligibility rule.</p></td><td><span class="incomplete">Incomplete</span></td></tr><tr id="evidence-arkansas-randomized"><th scope="row"><a class="backlink" href="#diagram-arkansas" aria-label="Back to diagram">↩</a> Randomized<span>Shared</span></th><td><dl><dt>total randomized</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Total number randomized in the Arkansas experiment.</span></dd></dl></td><td><blockquote><q>Participants were drawn primarily from the population of Medicaid home care recipients and were randomized to either the traditional in-kind home care benefit or a near-cash benefit, each with 50 percent probability.</q><cite>PDF p. 9; printed p. 1468; Section II, paragraph beginning “An important milestone” · source: main_article</cite></blockquote><p class="review-note">Incomplete: the passage establishes two arms and 50/50 assignment, but gives no state-specific randomized total.</p></td><td><span class="incomplete">Incomplete</span></td></tr><tr id="evidence-arkansas-allocation-near-cash"><th scope="row"><a class="backlink" href="#diagram-arkansas" aria-label="Back to diagram">↩</a> Allocation<span>Near-cash</span></th><td><dl><dt>number allocated</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number allocated to Near-cash in Arkansas.</span></dd><dt>number received allocated intervention</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number who received Near-cash as allocated in Arkansas.</span></dd></dl></td><td><blockquote><q>Participants randomized to the near-cash benefit could revert to the standard in-kind benefit at any time; those randomized to the in-kind benefit could not switch to the near-cash benefit.</q><cite>PDF p. 9; printed p. 1468; Section II, paragraph beginning “An important milestone” · source: main_article</cite></blockquote><blockquote><q>We account for imperfect compliance (some people assigned to the near-cash benefit reverted to the traditional in-kind benefit and some left Medicaid home care altogether) by using the randomized assignment as an instrument for the price each participant faced.</q><cite>PDF p. 10; printed p. 1469; Section III, paragraph 2 · source: main_article</cite></blockquote><p class="review-note">Incomplete: switching and departure are acknowledged, but neither allocation nor receipt counts are reported for this state and arm.</p></td><td><span class="incomplete">Incomplete</span></td></tr><tr id="evidence-arkansas-follow-up-near-cash"><th scope="row"><a class="backlink" href="#diagram-arkansas" aria-label="Back to diagram">↩</a> Follow Up<span>Near-cash</span></th><td><dl><dt>number lost to follow up primary outcome</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number lost to follow-up for the primary outcome in Arkansas, Near-cash arm.</span></dd><dt>reasons for losses</dt><dd><span class="status status-unclear">Unclear</span><br><span class="missing">Missing: Whether reasons are required cannot be determined because the loss count is unreported.</span></dd></dl></td><td><blockquote><q>Formal care consumption, in hours per week, among participants randomly assigned to the in-kind versus near-cash benefit. Data from Cash and Counseling follow-up survey.</q><cite>PDF p. 11; printed p. 1470; Figure 2 note · source: main_article</cite></blockquote><p class="review-note">Incomplete: Figure 2 identifies follow-up-survey data but reports no attrition count or reasons, either pooled or by state and arm.</p></td><td><span class="incomplete">Incomplete</span></td></tr><tr id="evidence-arkansas-analysis-near-cash"><th scope="row"><a class="backlink" href="#diagram-arkansas" aria-label="Back to diagram">↩</a> Analysis<span>Near-cash</span></th><td><dl><dt>number analyzed primary outcome</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number analyzed for the primary outcome in Arkansas, Near-cash arm.</span></dd><dt>number excluded from analysis</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number excluded from analysis in Arkansas, Near-cash arm.</span></dd><dt>reasons for analysis exclusions</dt><dd><span class="status status-unclear">Unclear</span><br><span class="missing">Missing: Whether reasons are required cannot be determined because the exclusion count is unreported.</span></dd><dt>primary outcome designation</dt><dd><span class="status status-unclear">Unclear</span><br><span class="missing">Missing: The article does not explicitly designate a primary outcome; formal-care consumption is the focal experimental outcome in Table 1 and Figure 2.</span></dd></dl></td><td><blockquote><q>Arkansas | Near-cash | 6.29</q><cite>PDF p. 11; printed p. 1470; Table 1, row “Arkansas”, column “Near-cash” (mean formal-care hours/week) · source: main_article</cite></blockquote><blockquote><q>Our analysis uses data on the 2,470 participants age 65 or older.</q><cite>PDF p. 9; printed p. 1468; footnote 9 · source: main_article</cite></blockquote><p class="review-note">Incomplete: Table 1 reports a mean but no N; the pooled 2,470-person analysis count is neither state-specific nor arm-specific and is not linked to all randomized participants.</p></td><td><span class="incomplete">Incomplete</span></td></tr><tr id="evidence-arkansas-allocation-in-kind"><th scope="row"><a class="backlink" href="#diagram-arkansas" aria-label="Back to diagram">↩</a> Allocation<span>In-kind</span></th><td><dl><dt>number allocated</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number allocated to In-kind in Arkansas.</span></dd><dt>number received allocated intervention</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number who received In-kind as allocated in Arkansas.</span></dd></dl></td><td><blockquote><q>Participants randomized to the near-cash benefit could revert to the standard in-kind benefit at any time; those randomized to the in-kind benefit could not switch to the near-cash benefit.</q><cite>PDF p. 9; printed p. 1468; Section II, paragraph beginning “An important milestone” · source: main_article</cite></blockquote><blockquote><q>We account for imperfect compliance (some people assigned to the near-cash benefit reverted to the traditional in-kind benefit and some left Medicaid home care altogether) by using the randomized assignment as an instrument for the price each participant faced.</q><cite>PDF p. 10; printed p. 1469; Section III, paragraph 2 · source: main_article</cite></blockquote><p class="review-note">Incomplete: switching and departure are acknowledged, but neither allocation nor receipt counts are reported for this state and arm.</p></td><td><span class="incomplete">Incomplete</span></td></tr><tr id="evidence-arkansas-follow-up-in-kind"><th scope="row"><a class="backlink" href="#diagram-arkansas" aria-label="Back to diagram">↩</a> Follow Up<span>In-kind</span></th><td><dl><dt>number lost to follow up primary outcome</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number lost to follow-up for the primary outcome in Arkansas, In-kind arm.</span></dd><dt>reasons for losses</dt><dd><span class="status status-unclear">Unclear</span><br><span class="missing">Missing: Whether reasons are required cannot be determined because the loss count is unreported.</span></dd></dl></td><td><blockquote><q>Formal care consumption, in hours per week, among participants randomly assigned to the in-kind versus near-cash benefit. Data from Cash and Counseling follow-up survey.</q><cite>PDF p. 11; printed p. 1470; Figure 2 note · source: main_article</cite></blockquote><p class="review-note">Incomplete: Figure 2 identifies follow-up-survey data but reports no attrition count or reasons, either pooled or by state and arm.</p></td><td><span class="incomplete">Incomplete</span></td></tr><tr id="evidence-arkansas-analysis-in-kind"><th scope="row"><a class="backlink" href="#diagram-arkansas" aria-label="Back to diagram">↩</a> Analysis<span>In-kind</span></th><td><dl><dt>number analyzed primary outcome</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number analyzed for the primary outcome in Arkansas, In-kind arm.</span></dd><dt>number excluded from analysis</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number excluded from analysis in Arkansas, In-kind arm.</span></dd><dt>reasons for analysis exclusions</dt><dd><span class="status status-unclear">Unclear</span><br><span class="missing">Missing: Whether reasons are required cannot be determined because the exclusion count is unreported.</span></dd><dt>primary outcome designation</dt><dd><span class="status status-unclear">Unclear</span><br><span class="missing">Missing: The article does not explicitly designate a primary outcome; formal-care consumption is the focal experimental outcome in Table 1 and Figure 2.</span></dd></dl></td><td><blockquote><q>Arkansas | In-kind | 10.76</q><cite>PDF p. 11; printed p. 1470; Table 1, row “Arkansas”, column “In-kind” (mean formal-care hours/week) · source: main_article</cite></blockquote><blockquote><q>Our analysis uses data on the 2,470 participants age 65 or older.</q><cite>PDF p. 9; printed p. 1468; footnote 9 · source: main_article</cite></blockquote><p class="review-note">Incomplete: Table 1 reports a mean but no N; the pooled 2,470-person analysis count is neither state-specific nor arm-specific and is not linked to all randomized participants.</p></td><td><span class="incomplete">Incomplete</span></td></tr></tbody>
+        </table></div>
+      </section>
+      <section class="completion" aria-labelledby="completion-title-arkansas">
+        <h3 id="completion-title-arkansas">Completion summary</h3>
+        <p class="score"><strong>0 of 8 required blocks complete (0%)</strong></p>
+        <p>The denominator is 2 shared blocks + 3 blocks × 2 arms. The optional pre-randomization exclusions branch was not displayed and does not affect scoring.</p>
+        <details><summary>Fields preventing full completion</summary><ul><li>eligibility: eligibility_criteria — Unclear</li><li>randomized: total_randomized — Not reported</li><li>allocation-near-cash: number_allocated — Not reported</li><li>allocation-near-cash: number_received_allocated_intervention — Not reported</li><li>follow-up-near-cash: number_lost_to_follow_up_primary_outcome — Not reported</li><li>follow-up-near-cash: reasons_for_losses — Unclear</li><li>analysis-near-cash: number_analyzed_primary_outcome — Not reported</li><li>analysis-near-cash: number_excluded_from_analysis — Not reported</li><li>analysis-near-cash: reasons_for_analysis_exclusions — Unclear</li><li>analysis-near-cash: primary_outcome_designation — Unclear</li><li>allocation-in-kind: number_allocated — Not reported</li><li>allocation-in-kind: number_received_allocated_intervention — Not reported</li><li>follow-up-in-kind: number_lost_to_follow_up_primary_outcome — Not reported</li><li>follow-up-in-kind: reasons_for_losses — Unclear</li><li>analysis-in-kind: number_analyzed_primary_outcome — Not reported</li><li>analysis-in-kind: number_excluded_from_analysis — Not reported</li><li>analysis-in-kind: reasons_for_analysis_exclusions — Unclear</li><li>analysis-in-kind: primary_outcome_designation — Unclear</li></ul></details>
+      </section>
+    </section>
+    <section class="experiment" id="florida">
+      <header class="experiment-head">
+        <p class="eyebrow">Experiment</p>
+        <h2>Cash and Counseling — Florida</h2>
+        <p>Randomized arms: <strong>Near-cash</strong> and <strong>In-kind</strong>. Unit throughout: participants.</p>
+      </header>
+      <section aria-labelledby="diagram-title-florida">
+        <h3 id="diagram-title-florida">Participant-flow diagram</h3>
+        <p class="hint">Select any diagram block to jump to its evidence row.</p>
+        <div class="diagram" id="diagram-florida"><svg class="flow-svg" viewBox="0 0 1000 930" role="img" aria-labelledby="svg-title-florida svg-desc-florida" xmlns="http://www.w3.org/2000/svg"><title id="svg-title-florida">Cash and Counseling — Florida participant flow</title><desc id="svg-desc-florida">Eligibility and randomization followed by Near-cash and In-kind allocation, follow-up, and analysis blocks. Every block links to its evidence row.</desc><defs><marker id="arrow-florida" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z"/></marker></defs><g class="edges"><path d="M500 125 L500 175" marker-end="url(#arrow-florida)"/><path d="M500 275 L500 305 L260 305 L260 345" marker-end="url(#arrow-florida)"/><path d="M500 275 L500 305 L740 305 L740 345" marker-end="url(#arrow-florida)"/><path d="M260 465 L260 535" marker-end="url(#arrow-florida)"/><path d="M260 655 L260 725" marker-end="url(#arrow-florida)"/><path d="M740 465 L740 535" marker-end="url(#arrow-florida)"/><path d="M740 655 L740 725" marker-end="url(#arrow-florida)"/></g><a href="#evidence-florida-eligibility" aria-label="View evidence for Eligibility · participants"><g class="node shared"><rect x="300" y="25" width="400" height="100" rx="12"/><text x="500.0" y="70.0" text-anchor="middle" font-size="15" font-weight="400"><tspan x="500.0" dy="0">Eligibility · participants</tspan><tspan x="500.0" dy="20">Criteria: Unclear</tspan></text></g></a><a href="#evidence-florida-randomized" aria-label="View evidence for Randomized · participants"><g class="node shared"><rect x="300" y="175" width="400" height="100" rx="12"/><text x="500.0" y="220.0" text-anchor="middle" font-size="15" font-weight="400"><tspan x="500.0" dy="0">Randomized · participants</tspan><tspan x="500.0" dy="20">Total: Not reported</tspan></text></g></a><a href="#evidence-florida-allocation-near-cash" aria-label="View evidence for Near-cash — Allocation · participants"><g class="node near"><rect x="40" y="345" width="440" height="120" rx="12"/><text x="260.0" y="390.0" text-anchor="middle" font-size="15" font-weight="400"><tspan x="260.0" dy="0">Near-cash — Allocation · participants</tspan><tspan x="260.0" dy="20">Allocated: Not reported</tspan><tspan x="260.0" dy="20">Received: Not reported</tspan></text></g></a><a href="#evidence-florida-follow-up-near-cash" aria-label="View evidence for Near-cash — Follow-up · participants"><g class="node near"><rect x="40" y="535" width="440" height="120" rx="12"/><text x="260.0" y="580.0" text-anchor="middle" font-size="15" font-weight="400"><tspan x="260.0" dy="0">Near-cash — Follow-up · participants</tspan><tspan x="260.0" dy="20">Lost: Not reported</tspan><tspan x="260.0" dy="20">Reasons: Undetermined</tspan></text></g></a><a href="#evidence-florida-analysis-near-cash" aria-label="View evidence for Near-cash — Analysis · participants"><g class="node near"><rect x="40" y="725" width="440" height="145" rx="12"/><text x="260.0" y="772.5" text-anchor="middle" font-size="15" font-weight="400"><tspan x="260.0" dy="0">Near-cash — Analysis · participants</tspan><tspan x="260.0" dy="20">Analyzed: Not reported</tspan><tspan x="260.0" dy="20">Excluded: Not reported</tspan><tspan x="260.0" dy="20">Reasons: Undetermined</tspan></text></g></a><a href="#evidence-florida-allocation-in-kind" aria-label="View evidence for In-kind — Allocation · participants"><g class="node inkind"><rect x="520" y="345" width="440" height="120" rx="12"/><text x="740.0" y="390.0" text-anchor="middle" font-size="15" font-weight="400"><tspan x="740.0" dy="0">In-kind — Allocation · participants</tspan><tspan x="740.0" dy="20">Allocated: Not reported</tspan><tspan x="740.0" dy="20">Received: Not reported</tspan></text></g></a><a href="#evidence-florida-follow-up-in-kind" aria-label="View evidence for In-kind — Follow-up · participants"><g class="node inkind"><rect x="520" y="535" width="440" height="120" rx="12"/><text x="740.0" y="580.0" text-anchor="middle" font-size="15" font-weight="400"><tspan x="740.0" dy="0">In-kind — Follow-up · participants</tspan><tspan x="740.0" dy="20">Lost: Not reported</tspan><tspan x="740.0" dy="20">Reasons: Undetermined</tspan></text></g></a><a href="#evidence-florida-analysis-in-kind" aria-label="View evidence for In-kind — Analysis · participants"><g class="node inkind"><rect x="520" y="725" width="440" height="145" rx="12"/><text x="740.0" y="772.5" text-anchor="middle" font-size="15" font-weight="400"><tspan x="740.0" dy="0">In-kind — Analysis · participants</tspan><tspan x="740.0" dy="20">Analyzed: Not reported</tspan><tspan x="740.0" dy="20">Excluded: Not reported</tspan><tspan x="740.0" dy="20">Reasons: Undetermined</tspan></text></g></a></svg></div>
+        <details class="mermaid-source"><summary>Mermaid source</summary><pre><code>flowchart TB
+  E[&quot;Eligibility · participants&lt;br/&gt;Criteria: Unclear&quot;]
+  R[&quot;Randomized · participants&lt;br/&gt;Total: Not reported&quot;]
+  NCA[&quot;Near-cash — Allocation · participants&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  NCF[&quot;Near-cash — Follow-up · participants&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Undetermined&quot;]
+  NCX[&quot;Near-cash — Analysis · participants&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  IKA[&quot;In-kind — Allocation · participants&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  IKF[&quot;In-kind — Follow-up · participants&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Undetermined&quot;]
+  IKX[&quot;In-kind — Analysis · participants&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  E --&gt; R
+  R --&gt; NCA --&gt; NCF --&gt; NCX
+  R --&gt; IKA --&gt; IKF --&gt; IKX
+  click E href &quot;#evidence-florida-eligibility&quot; &quot;View evidence&quot;
+  click R href &quot;#evidence-florida-randomized&quot; &quot;View evidence&quot;
+  click NCA href &quot;#evidence-florida-allocation-near-cash&quot; &quot;View evidence&quot;
+  click NCF href &quot;#evidence-florida-follow-up-near-cash&quot; &quot;View evidence&quot;
+  click NCX href &quot;#evidence-florida-analysis-near-cash&quot; &quot;View evidence&quot;
+  click IKA href &quot;#evidence-florida-allocation-in-kind&quot; &quot;View evidence&quot;
+  click IKF href &quot;#evidence-florida-follow-up-in-kind&quot; &quot;View evidence&quot;
+  click IKX href &quot;#evidence-florida-analysis-in-kind&quot; &quot;View evidence&quot;
+</code></pre></details>
+      </section>
+      <section aria-labelledby="evidence-title-florida">
+        <h3 id="evidence-title-florida">Evidence table</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Block / arm</th><th>Fields</th><th>Direct evidence and review finding</th><th>Complete?</th></tr></thead>
+          <tbody><tr id="evidence-florida-eligibility"><th scope="row"><a class="backlink" href="#diagram-florida" aria-label="Back to diagram">↩</a> Eligibility<span>Shared</span></th><td><dl><dt>eligibility criteria</dt><dd>Medicaid home-care eligibility: sufficiently low income and assets; at least two ADL limitations expected to last at least 90 days. Participants were drawn primarily from Medicaid home-care recipients. The analyzed pooled sample was restricted to age 65+.<br><span class="status status-unclear">Unclear</span><br><span class="missing">Missing: The complete Florida-experiment enrollment criteria are not stated. “Primarily” does not establish that every participant was a Medicaid home-care recipient, and the article does not enumerate any other state-specific inclusion or exclusion criteria.</span></dd></dl></td><td><blockquote><q>Eligibility for Medicaid home care is determined by financial- and health-related criteria. An individual must have sufficiently low income and assets and must have at least two ADL limitations that are expected to last at least 90 days.</q><cite>PDF p. 8; printed p. 1467; Section II, paragraph 1 · source: main_article</cite></blockquote><blockquote><q>Participants were drawn primarily from the population of Medicaid home care recipients and were randomized to either the traditional in-kind home care benefit or a near-cash benefit, each with 50 percent probability.</q><cite>PDF p. 9; printed p. 1468; Section II, paragraph beginning “An important milestone” · source: main_article</cite></blockquote><blockquote><q>Our analysis uses data on the 2,470 participants age 65 or older.</q><cite>PDF p. 9; printed p. 1468; footnote 9 · source: main_article</cite></blockquote><p class="review-note">Incomplete: the article gives Medicaid home-care criteria and a pooled analysis age restriction, but not a complete experiment-specific eligibility rule.</p></td><td><span class="incomplete">Incomplete</span></td></tr><tr id="evidence-florida-randomized"><th scope="row"><a class="backlink" href="#diagram-florida" aria-label="Back to diagram">↩</a> Randomized<span>Shared</span></th><td><dl><dt>total randomized</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Total number randomized in the Florida experiment.</span></dd></dl></td><td><blockquote><q>Participants were drawn primarily from the population of Medicaid home care recipients and were randomized to either the traditional in-kind home care benefit or a near-cash benefit, each with 50 percent probability.</q><cite>PDF p. 9; printed p. 1468; Section II, paragraph beginning “An important milestone” · source: main_article</cite></blockquote><p class="review-note">Incomplete: the passage establishes two arms and 50/50 assignment, but gives no state-specific randomized total.</p></td><td><span class="incomplete">Incomplete</span></td></tr><tr id="evidence-florida-allocation-near-cash"><th scope="row"><a class="backlink" href="#diagram-florida" aria-label="Back to diagram">↩</a> Allocation<span>Near-cash</span></th><td><dl><dt>number allocated</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number allocated to Near-cash in Florida.</span></dd><dt>number received allocated intervention</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number who received Near-cash as allocated in Florida.</span></dd></dl></td><td><blockquote><q>Participants randomized to the near-cash benefit could revert to the standard in-kind benefit at any time; those randomized to the in-kind benefit could not switch to the near-cash benefit.</q><cite>PDF p. 9; printed p. 1468; Section II, paragraph beginning “An important milestone” · source: main_article</cite></blockquote><blockquote><q>We account for imperfect compliance (some people assigned to the near-cash benefit reverted to the traditional in-kind benefit and some left Medicaid home care altogether) by using the randomized assignment as an instrument for the price each participant faced.</q><cite>PDF p. 10; printed p. 1469; Section III, paragraph 2 · source: main_article</cite></blockquote><p class="review-note">Incomplete: switching and departure are acknowledged, but neither allocation nor receipt counts are reported for this state and arm.</p></td><td><span class="incomplete">Incomplete</span></td></tr><tr id="evidence-florida-follow-up-near-cash"><th scope="row"><a class="backlink" href="#diagram-florida" aria-label="Back to diagram">↩</a> Follow Up<span>Near-cash</span></th><td><dl><dt>number lost to follow up primary outcome</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number lost to follow-up for the primary outcome in Florida, Near-cash arm.</span></dd><dt>reasons for losses</dt><dd><span class="status status-unclear">Unclear</span><br><span class="missing">Missing: Whether reasons are required cannot be determined because the loss count is unreported.</span></dd></dl></td><td><blockquote><q>Formal care consumption, in hours per week, among participants randomly assigned to the in-kind versus near-cash benefit. Data from Cash and Counseling follow-up survey.</q><cite>PDF p. 11; printed p. 1470; Figure 2 note · source: main_article</cite></blockquote><p class="review-note">Incomplete: Figure 2 identifies follow-up-survey data but reports no attrition count or reasons, either pooled or by state and arm.</p></td><td><span class="incomplete">Incomplete</span></td></tr><tr id="evidence-florida-analysis-near-cash"><th scope="row"><a class="backlink" href="#diagram-florida" aria-label="Back to diagram">↩</a> Analysis<span>Near-cash</span></th><td><dl><dt>number analyzed primary outcome</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number analyzed for the primary outcome in Florida, Near-cash arm.</span></dd><dt>number excluded from analysis</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number excluded from analysis in Florida, Near-cash arm.</span></dd><dt>reasons for analysis exclusions</dt><dd><span class="status status-unclear">Unclear</span><br><span class="missing">Missing: Whether reasons are required cannot be determined because the exclusion count is unreported.</span></dd><dt>primary outcome designation</dt><dd><span class="status status-unclear">Unclear</span><br><span class="missing">Missing: The article does not explicitly designate a primary outcome; formal-care consumption is the focal experimental outcome in Table 1 and Figure 2.</span></dd></dl></td><td><blockquote><q>Florida | Near-cash | 7.69</q><cite>PDF p. 11; printed p. 1470; Table 1, row “Florida”, column “Near-cash” (mean formal-care hours/week) · source: main_article</cite></blockquote><blockquote><q>Our analysis uses data on the 2,470 participants age 65 or older.</q><cite>PDF p. 9; printed p. 1468; footnote 9 · source: main_article</cite></blockquote><p class="review-note">Incomplete: Table 1 reports a mean but no N; the pooled 2,470-person analysis count is neither state-specific nor arm-specific and is not linked to all randomized participants.</p></td><td><span class="incomplete">Incomplete</span></td></tr><tr id="evidence-florida-allocation-in-kind"><th scope="row"><a class="backlink" href="#diagram-florida" aria-label="Back to diagram">↩</a> Allocation<span>In-kind</span></th><td><dl><dt>number allocated</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number allocated to In-kind in Florida.</span></dd><dt>number received allocated intervention</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number who received In-kind as allocated in Florida.</span></dd></dl></td><td><blockquote><q>Participants randomized to the near-cash benefit could revert to the standard in-kind benefit at any time; those randomized to the in-kind benefit could not switch to the near-cash benefit.</q><cite>PDF p. 9; printed p. 1468; Section II, paragraph beginning “An important milestone” · source: main_article</cite></blockquote><blockquote><q>We account for imperfect compliance (some people assigned to the near-cash benefit reverted to the traditional in-kind benefit and some left Medicaid home care altogether) by using the randomized assignment as an instrument for the price each participant faced.</q><cite>PDF p. 10; printed p. 1469; Section III, paragraph 2 · source: main_article</cite></blockquote><p class="review-note">Incomplete: switching and departure are acknowledged, but neither allocation nor receipt counts are reported for this state and arm.</p></td><td><span class="incomplete">Incomplete</span></td></tr><tr id="evidence-florida-follow-up-in-kind"><th scope="row"><a class="backlink" href="#diagram-florida" aria-label="Back to diagram">↩</a> Follow Up<span>In-kind</span></th><td><dl><dt>number lost to follow up primary outcome</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number lost to follow-up for the primary outcome in Florida, In-kind arm.</span></dd><dt>reasons for losses</dt><dd><span class="status status-unclear">Unclear</span><br><span class="missing">Missing: Whether reasons are required cannot be determined because the loss count is unreported.</span></dd></dl></td><td><blockquote><q>Formal care consumption, in hours per week, among participants randomly assigned to the in-kind versus near-cash benefit. Data from Cash and Counseling follow-up survey.</q><cite>PDF p. 11; printed p. 1470; Figure 2 note · source: main_article</cite></blockquote><p class="review-note">Incomplete: Figure 2 identifies follow-up-survey data but reports no attrition count or reasons, either pooled or by state and arm.</p></td><td><span class="incomplete">Incomplete</span></td></tr><tr id="evidence-florida-analysis-in-kind"><th scope="row"><a class="backlink" href="#diagram-florida" aria-label="Back to diagram">↩</a> Analysis<span>In-kind</span></th><td><dl><dt>number analyzed primary outcome</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number analyzed for the primary outcome in Florida, In-kind arm.</span></dd><dt>number excluded from analysis</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number excluded from analysis in Florida, In-kind arm.</span></dd><dt>reasons for analysis exclusions</dt><dd><span class="status status-unclear">Unclear</span><br><span class="missing">Missing: Whether reasons are required cannot be determined because the exclusion count is unreported.</span></dd><dt>primary outcome designation</dt><dd><span class="status status-unclear">Unclear</span><br><span class="missing">Missing: The article does not explicitly designate a primary outcome; formal-care consumption is the focal experimental outcome in Table 1 and Figure 2.</span></dd></dl></td><td><blockquote><q>Florida | In-kind | 18.60</q><cite>PDF p. 11; printed p. 1470; Table 1, row “Florida”, column “In-kind” (mean formal-care hours/week) · source: main_article</cite></blockquote><blockquote><q>Our analysis uses data on the 2,470 participants age 65 or older.</q><cite>PDF p. 9; printed p. 1468; footnote 9 · source: main_article</cite></blockquote><p class="review-note">Incomplete: Table 1 reports a mean but no N; the pooled 2,470-person analysis count is neither state-specific nor arm-specific and is not linked to all randomized participants.</p></td><td><span class="incomplete">Incomplete</span></td></tr></tbody>
+        </table></div>
+      </section>
+      <section class="completion" aria-labelledby="completion-title-florida">
+        <h3 id="completion-title-florida">Completion summary</h3>
+        <p class="score"><strong>0 of 8 required blocks complete (0%)</strong></p>
+        <p>The denominator is 2 shared blocks + 3 blocks × 2 arms. The optional pre-randomization exclusions branch was not displayed and does not affect scoring.</p>
+        <details><summary>Fields preventing full completion</summary><ul><li>eligibility: eligibility_criteria — Unclear</li><li>randomized: total_randomized — Not reported</li><li>allocation-near-cash: number_allocated — Not reported</li><li>allocation-near-cash: number_received_allocated_intervention — Not reported</li><li>follow-up-near-cash: number_lost_to_follow_up_primary_outcome — Not reported</li><li>follow-up-near-cash: reasons_for_losses — Unclear</li><li>analysis-near-cash: number_analyzed_primary_outcome — Not reported</li><li>analysis-near-cash: number_excluded_from_analysis — Not reported</li><li>analysis-near-cash: reasons_for_analysis_exclusions — Unclear</li><li>analysis-near-cash: primary_outcome_designation — Unclear</li><li>allocation-in-kind: number_allocated — Not reported</li><li>allocation-in-kind: number_received_allocated_intervention — Not reported</li><li>follow-up-in-kind: number_lost_to_follow_up_primary_outcome — Not reported</li><li>follow-up-in-kind: reasons_for_losses — Unclear</li><li>analysis-in-kind: number_analyzed_primary_outcome — Not reported</li><li>analysis-in-kind: number_excluded_from_analysis — Not reported</li><li>analysis-in-kind: reasons_for_analysis_exclusions — Unclear</li><li>analysis-in-kind: primary_outcome_designation — Unclear</li></ul></details>
+      </section>
+    </section>
+    <section class="experiment" id="new_jersey">
+      <header class="experiment-head">
+        <p class="eyebrow">Experiment</p>
+        <h2>Cash and Counseling — New Jersey</h2>
+        <p>Randomized arms: <strong>Near-cash</strong> and <strong>In-kind</strong>. Unit throughout: participants.</p>
+      </header>
+      <section aria-labelledby="diagram-title-new_jersey">
+        <h3 id="diagram-title-new_jersey">Participant-flow diagram</h3>
+        <p class="hint">Select any diagram block to jump to its evidence row.</p>
+        <div class="diagram" id="diagram-new_jersey"><svg class="flow-svg" viewBox="0 0 1000 930" role="img" aria-labelledby="svg-title-new_jersey svg-desc-new_jersey" xmlns="http://www.w3.org/2000/svg"><title id="svg-title-new_jersey">Cash and Counseling — New Jersey participant flow</title><desc id="svg-desc-new_jersey">Eligibility and randomization followed by Near-cash and In-kind allocation, follow-up, and analysis blocks. Every block links to its evidence row.</desc><defs><marker id="arrow-new_jersey" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z"/></marker></defs><g class="edges"><path d="M500 125 L500 175" marker-end="url(#arrow-new_jersey)"/><path d="M500 275 L500 305 L260 305 L260 345" marker-end="url(#arrow-new_jersey)"/><path d="M500 275 L500 305 L740 305 L740 345" marker-end="url(#arrow-new_jersey)"/><path d="M260 465 L260 535" marker-end="url(#arrow-new_jersey)"/><path d="M260 655 L260 725" marker-end="url(#arrow-new_jersey)"/><path d="M740 465 L740 535" marker-end="url(#arrow-new_jersey)"/><path d="M740 655 L740 725" marker-end="url(#arrow-new_jersey)"/></g><a href="#evidence-new_jersey-eligibility" aria-label="View evidence for Eligibility · participants"><g class="node shared"><rect x="300" y="25" width="400" height="100" rx="12"/><text x="500.0" y="70.0" text-anchor="middle" font-size="15" font-weight="400"><tspan x="500.0" dy="0">Eligibility · participants</tspan><tspan x="500.0" dy="20">Criteria: Unclear</tspan></text></g></a><a href="#evidence-new_jersey-randomized" aria-label="View evidence for Randomized · participants"><g class="node shared"><rect x="300" y="175" width="400" height="100" rx="12"/><text x="500.0" y="220.0" text-anchor="middle" font-size="15" font-weight="400"><tspan x="500.0" dy="0">Randomized · participants</tspan><tspan x="500.0" dy="20">Total: Not reported</tspan></text></g></a><a href="#evidence-new_jersey-allocation-near-cash" aria-label="View evidence for Near-cash — Allocation · participants"><g class="node near"><rect x="40" y="345" width="440" height="120" rx="12"/><text x="260.0" y="390.0" text-anchor="middle" font-size="15" font-weight="400"><tspan x="260.0" dy="0">Near-cash — Allocation · participants</tspan><tspan x="260.0" dy="20">Allocated: Not reported</tspan><tspan x="260.0" dy="20">Received: Not reported</tspan></text></g></a><a href="#evidence-new_jersey-follow-up-near-cash" aria-label="View evidence for Near-cash — Follow-up · participants"><g class="node near"><rect x="40" y="535" width="440" height="120" rx="12"/><text x="260.0" y="580.0" text-anchor="middle" font-size="15" font-weight="400"><tspan x="260.0" dy="0">Near-cash — Follow-up · participants</tspan><tspan x="260.0" dy="20">Lost: Not reported</tspan><tspan x="260.0" dy="20">Reasons: Undetermined</tspan></text></g></a><a href="#evidence-new_jersey-analysis-near-cash" aria-label="View evidence for Near-cash — Analysis · participants"><g class="node near"><rect x="40" y="725" width="440" height="145" rx="12"/><text x="260.0" y="772.5" text-anchor="middle" font-size="15" font-weight="400"><tspan x="260.0" dy="0">Near-cash — Analysis · participants</tspan><tspan x="260.0" dy="20">Analyzed: Not reported</tspan><tspan x="260.0" dy="20">Excluded: Not reported</tspan><tspan x="260.0" dy="20">Reasons: Undetermined</tspan></text></g></a><a href="#evidence-new_jersey-allocation-in-kind" aria-label="View evidence for In-kind — Allocation · participants"><g class="node inkind"><rect x="520" y="345" width="440" height="120" rx="12"/><text x="740.0" y="390.0" text-anchor="middle" font-size="15" font-weight="400"><tspan x="740.0" dy="0">In-kind — Allocation · participants</tspan><tspan x="740.0" dy="20">Allocated: Not reported</tspan><tspan x="740.0" dy="20">Received: Not reported</tspan></text></g></a><a href="#evidence-new_jersey-follow-up-in-kind" aria-label="View evidence for In-kind — Follow-up · participants"><g class="node inkind"><rect x="520" y="535" width="440" height="120" rx="12"/><text x="740.0" y="580.0" text-anchor="middle" font-size="15" font-weight="400"><tspan x="740.0" dy="0">In-kind — Follow-up · participants</tspan><tspan x="740.0" dy="20">Lost: Not reported</tspan><tspan x="740.0" dy="20">Reasons: Undetermined</tspan></text></g></a><a href="#evidence-new_jersey-analysis-in-kind" aria-label="View evidence for In-kind — Analysis · participants"><g class="node inkind"><rect x="520" y="725" width="440" height="145" rx="12"/><text x="740.0" y="772.5" text-anchor="middle" font-size="15" font-weight="400"><tspan x="740.0" dy="0">In-kind — Analysis · participants</tspan><tspan x="740.0" dy="20">Analyzed: Not reported</tspan><tspan x="740.0" dy="20">Excluded: Not reported</tspan><tspan x="740.0" dy="20">Reasons: Undetermined</tspan></text></g></a></svg></div>
+        <details class="mermaid-source"><summary>Mermaid source</summary><pre><code>flowchart TB
+  E[&quot;Eligibility · participants&lt;br/&gt;Criteria: Unclear&quot;]
+  R[&quot;Randomized · participants&lt;br/&gt;Total: Not reported&quot;]
+  NCA[&quot;Near-cash — Allocation · participants&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  NCF[&quot;Near-cash — Follow-up · participants&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Undetermined&quot;]
+  NCX[&quot;Near-cash — Analysis · participants&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  IKA[&quot;In-kind — Allocation · participants&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  IKF[&quot;In-kind — Follow-up · participants&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Undetermined&quot;]
+  IKX[&quot;In-kind — Analysis · participants&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  E --&gt; R
+  R --&gt; NCA --&gt; NCF --&gt; NCX
+  R --&gt; IKA --&gt; IKF --&gt; IKX
+  click E href &quot;#evidence-new_jersey-eligibility&quot; &quot;View evidence&quot;
+  click R href &quot;#evidence-new_jersey-randomized&quot; &quot;View evidence&quot;
+  click NCA href &quot;#evidence-new_jersey-allocation-near-cash&quot; &quot;View evidence&quot;
+  click NCF href &quot;#evidence-new_jersey-follow-up-near-cash&quot; &quot;View evidence&quot;
+  click NCX href &quot;#evidence-new_jersey-analysis-near-cash&quot; &quot;View evidence&quot;
+  click IKA href &quot;#evidence-new_jersey-allocation-in-kind&quot; &quot;View evidence&quot;
+  click IKF href &quot;#evidence-new_jersey-follow-up-in-kind&quot; &quot;View evidence&quot;
+  click IKX href &quot;#evidence-new_jersey-analysis-in-kind&quot; &quot;View evidence&quot;
+</code></pre></details>
+      </section>
+      <section aria-labelledby="evidence-title-new_jersey">
+        <h3 id="evidence-title-new_jersey">Evidence table</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Block / arm</th><th>Fields</th><th>Direct evidence and review finding</th><th>Complete?</th></tr></thead>
+          <tbody><tr id="evidence-new_jersey-eligibility"><th scope="row"><a class="backlink" href="#diagram-new_jersey" aria-label="Back to diagram">↩</a> Eligibility<span>Shared</span></th><td><dl><dt>eligibility criteria</dt><dd>Medicaid home-care eligibility: sufficiently low income and assets; at least two ADL limitations expected to last at least 90 days. Participants were drawn primarily from Medicaid home-care recipients. The analyzed pooled sample was restricted to age 65+.<br><span class="status status-unclear">Unclear</span><br><span class="missing">Missing: The complete New Jersey-experiment enrollment criteria are not stated. “Primarily” does not establish that every participant was a Medicaid home-care recipient, and the article does not enumerate any other state-specific inclusion or exclusion criteria.</span></dd></dl></td><td><blockquote><q>Eligibility for Medicaid home care is determined by financial- and health-related criteria. An individual must have sufficiently low income and assets and must have at least two ADL limitations that are expected to last at least 90 days.</q><cite>PDF p. 8; printed p. 1467; Section II, paragraph 1 · source: main_article</cite></blockquote><blockquote><q>Participants were drawn primarily from the population of Medicaid home care recipients and were randomized to either the traditional in-kind home care benefit or a near-cash benefit, each with 50 percent probability.</q><cite>PDF p. 9; printed p. 1468; Section II, paragraph beginning “An important milestone” · source: main_article</cite></blockquote><blockquote><q>Our analysis uses data on the 2,470 participants age 65 or older.</q><cite>PDF p. 9; printed p. 1468; footnote 9 · source: main_article</cite></blockquote><p class="review-note">Incomplete: the article gives Medicaid home-care criteria and a pooled analysis age restriction, but not a complete experiment-specific eligibility rule.</p></td><td><span class="incomplete">Incomplete</span></td></tr><tr id="evidence-new_jersey-randomized"><th scope="row"><a class="backlink" href="#diagram-new_jersey" aria-label="Back to diagram">↩</a> Randomized<span>Shared</span></th><td><dl><dt>total randomized</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Total number randomized in the New Jersey experiment.</span></dd></dl></td><td><blockquote><q>Participants were drawn primarily from the population of Medicaid home care recipients and were randomized to either the traditional in-kind home care benefit or a near-cash benefit, each with 50 percent probability.</q><cite>PDF p. 9; printed p. 1468; Section II, paragraph beginning “An important milestone” · source: main_article</cite></blockquote><p class="review-note">Incomplete: the passage establishes two arms and 50/50 assignment, but gives no state-specific randomized total.</p></td><td><span class="incomplete">Incomplete</span></td></tr><tr id="evidence-new_jersey-allocation-near-cash"><th scope="row"><a class="backlink" href="#diagram-new_jersey" aria-label="Back to diagram">↩</a> Allocation<span>Near-cash</span></th><td><dl><dt>number allocated</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number allocated to Near-cash in New Jersey.</span></dd><dt>number received allocated intervention</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number who received Near-cash as allocated in New Jersey.</span></dd></dl></td><td><blockquote><q>Participants randomized to the near-cash benefit could revert to the standard in-kind benefit at any time; those randomized to the in-kind benefit could not switch to the near-cash benefit.</q><cite>PDF p. 9; printed p. 1468; Section II, paragraph beginning “An important milestone” · source: main_article</cite></blockquote><blockquote><q>We account for imperfect compliance (some people assigned to the near-cash benefit reverted to the traditional in-kind benefit and some left Medicaid home care altogether) by using the randomized assignment as an instrument for the price each participant faced.</q><cite>PDF p. 10; printed p. 1469; Section III, paragraph 2 · source: main_article</cite></blockquote><p class="review-note">Incomplete: switching and departure are acknowledged, but neither allocation nor receipt counts are reported for this state and arm.</p></td><td><span class="incomplete">Incomplete</span></td></tr><tr id="evidence-new_jersey-follow-up-near-cash"><th scope="row"><a class="backlink" href="#diagram-new_jersey" aria-label="Back to diagram">↩</a> Follow Up<span>Near-cash</span></th><td><dl><dt>number lost to follow up primary outcome</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number lost to follow-up for the primary outcome in New Jersey, Near-cash arm.</span></dd><dt>reasons for losses</dt><dd><span class="status status-unclear">Unclear</span><br><span class="missing">Missing: Whether reasons are required cannot be determined because the loss count is unreported.</span></dd></dl></td><td><blockquote><q>Formal care consumption, in hours per week, among participants randomly assigned to the in-kind versus near-cash benefit. Data from Cash and Counseling follow-up survey.</q><cite>PDF p. 11; printed p. 1470; Figure 2 note · source: main_article</cite></blockquote><p class="review-note">Incomplete: Figure 2 identifies follow-up-survey data but reports no attrition count or reasons, either pooled or by state and arm.</p></td><td><span class="incomplete">Incomplete</span></td></tr><tr id="evidence-new_jersey-analysis-near-cash"><th scope="row"><a class="backlink" href="#diagram-new_jersey" aria-label="Back to diagram">↩</a> Analysis<span>Near-cash</span></th><td><dl><dt>number analyzed primary outcome</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number analyzed for the primary outcome in New Jersey, Near-cash arm.</span></dd><dt>number excluded from analysis</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number excluded from analysis in New Jersey, Near-cash arm.</span></dd><dt>reasons for analysis exclusions</dt><dd><span class="status status-unclear">Unclear</span><br><span class="missing">Missing: Whether reasons are required cannot be determined because the exclusion count is unreported.</span></dd><dt>primary outcome designation</dt><dd><span class="status status-unclear">Unclear</span><br><span class="missing">Missing: The article does not explicitly designate a primary outcome; formal-care consumption is the focal experimental outcome in Table 1 and Figure 2.</span></dd></dl></td><td><blockquote><q>New Jersey | Near-cash | 7.01</q><cite>PDF p. 11; printed p. 1470; Table 1, row “New Jersey”, column “Near-cash” (mean formal-care hours/week) · source: main_article</cite></blockquote><blockquote><q>Our analysis uses data on the 2,470 participants age 65 or older.</q><cite>PDF p. 9; printed p. 1468; footnote 9 · source: main_article</cite></blockquote><p class="review-note">Incomplete: Table 1 reports a mean but no N; the pooled 2,470-person analysis count is neither state-specific nor arm-specific and is not linked to all randomized participants.</p></td><td><span class="incomplete">Incomplete</span></td></tr><tr id="evidence-new_jersey-allocation-in-kind"><th scope="row"><a class="backlink" href="#diagram-new_jersey" aria-label="Back to diagram">↩</a> Allocation<span>In-kind</span></th><td><dl><dt>number allocated</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number allocated to In-kind in New Jersey.</span></dd><dt>number received allocated intervention</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number who received In-kind as allocated in New Jersey.</span></dd></dl></td><td><blockquote><q>Participants randomized to the near-cash benefit could revert to the standard in-kind benefit at any time; those randomized to the in-kind benefit could not switch to the near-cash benefit.</q><cite>PDF p. 9; printed p. 1468; Section II, paragraph beginning “An important milestone” · source: main_article</cite></blockquote><blockquote><q>We account for imperfect compliance (some people assigned to the near-cash benefit reverted to the traditional in-kind benefit and some left Medicaid home care altogether) by using the randomized assignment as an instrument for the price each participant faced.</q><cite>PDF p. 10; printed p. 1469; Section III, paragraph 2 · source: main_article</cite></blockquote><p class="review-note">Incomplete: switching and departure are acknowledged, but neither allocation nor receipt counts are reported for this state and arm.</p></td><td><span class="incomplete">Incomplete</span></td></tr><tr id="evidence-new_jersey-follow-up-in-kind"><th scope="row"><a class="backlink" href="#diagram-new_jersey" aria-label="Back to diagram">↩</a> Follow Up<span>In-kind</span></th><td><dl><dt>number lost to follow up primary outcome</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number lost to follow-up for the primary outcome in New Jersey, In-kind arm.</span></dd><dt>reasons for losses</dt><dd><span class="status status-unclear">Unclear</span><br><span class="missing">Missing: Whether reasons are required cannot be determined because the loss count is unreported.</span></dd></dl></td><td><blockquote><q>Formal care consumption, in hours per week, among participants randomly assigned to the in-kind versus near-cash benefit. Data from Cash and Counseling follow-up survey.</q><cite>PDF p. 11; printed p. 1470; Figure 2 note · source: main_article</cite></blockquote><p class="review-note">Incomplete: Figure 2 identifies follow-up-survey data but reports no attrition count or reasons, either pooled or by state and arm.</p></td><td><span class="incomplete">Incomplete</span></td></tr><tr id="evidence-new_jersey-analysis-in-kind"><th scope="row"><a class="backlink" href="#diagram-new_jersey" aria-label="Back to diagram">↩</a> Analysis<span>In-kind</span></th><td><dl><dt>number analyzed primary outcome</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number analyzed for the primary outcome in New Jersey, In-kind arm.</span></dd><dt>number excluded from analysis</dt><dd><span class="status status-not-reported">Not reported</span><br><span class="missing">Missing: Number excluded from analysis in New Jersey, In-kind arm.</span></dd><dt>reasons for analysis exclusions</dt><dd><span class="status status-unclear">Unclear</span><br><span class="missing">Missing: Whether reasons are required cannot be determined because the exclusion count is unreported.</span></dd><dt>primary outcome designation</dt><dd><span class="status status-unclear">Unclear</span><br><span class="missing">Missing: The article does not explicitly designate a primary outcome; formal-care consumption is the focal experimental outcome in Table 1 and Figure 2.</span></dd></dl></td><td><blockquote><q>New Jersey | In-kind | 16.10</q><cite>PDF p. 11; printed p. 1470; Table 1, row “New Jersey”, column “In-kind” (mean formal-care hours/week) · source: main_article</cite></blockquote><blockquote><q>Our analysis uses data on the 2,470 participants age 65 or older.</q><cite>PDF p. 9; printed p. 1468; footnote 9 · source: main_article</cite></blockquote><p class="review-note">Incomplete: Table 1 reports a mean but no N; the pooled 2,470-person analysis count is neither state-specific nor arm-specific and is not linked to all randomized participants.</p></td><td><span class="incomplete">Incomplete</span></td></tr></tbody>
+        </table></div>
+      </section>
+      <section class="completion" aria-labelledby="completion-title-new_jersey">
+        <h3 id="completion-title-new_jersey">Completion summary</h3>
+        <p class="score"><strong>0 of 8 required blocks complete (0%)</strong></p>
+        <p>The denominator is 2 shared blocks + 3 blocks × 2 arms. The optional pre-randomization exclusions branch was not displayed and does not affect scoring.</p>
+        <details><summary>Fields preventing full completion</summary><ul><li>eligibility: eligibility_criteria — Unclear</li><li>randomized: total_randomized — Not reported</li><li>allocation-near-cash: number_allocated — Not reported</li><li>allocation-near-cash: number_received_allocated_intervention — Not reported</li><li>follow-up-near-cash: number_lost_to_follow_up_primary_outcome — Not reported</li><li>follow-up-near-cash: reasons_for_losses — Unclear</li><li>analysis-near-cash: number_analyzed_primary_outcome — Not reported</li><li>analysis-near-cash: number_excluded_from_analysis — Not reported</li><li>analysis-near-cash: reasons_for_analysis_exclusions — Unclear</li><li>analysis-near-cash: primary_outcome_designation — Unclear</li><li>allocation-in-kind: number_allocated — Not reported</li><li>allocation-in-kind: number_received_allocated_intervention — Not reported</li><li>follow-up-in-kind: number_lost_to_follow_up_primary_outcome — Not reported</li><li>follow-up-in-kind: reasons_for_losses — Unclear</li><li>analysis-in-kind: number_analyzed_primary_outcome — Not reported</li><li>analysis-in-kind: number_excluded_from_analysis — Not reported</li><li>analysis-in-kind: reasons_for_analysis_exclusions — Unclear</li><li>analysis-in-kind: primary_outcome_designation — Unclear</li></ul></details>
+      </section>
+    </section>
+  <p class="footer">Generated from the structured record embedded below. No external scripts, styles, fonts, or network resources are used.</p>
+</main>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP322",
+  "paper_title": "Targeting with In-Kind Transfers: Evidence from Medicaid Home Care",
+  "source_scope": "Published main article only (article.pdf, one-based PDF pages 2–26; printed pages 1461–1485), including its tables, figures, notes, and footnotes. The JSTOR cover page and all appendices, online supplements, preregistrations, registries, replication files, code, external references, and linked materials were excluded.",
+  "reviewed_sources": [
+    {
+      "source_id": "main_article",
+      "file": "article.pdf",
+      "reviewed_ranges": "One-based PDF pp. 2–26 (printed pp. 1461–1485), entire published article: body text, Tables 1–4 and notes, Figures 1–7 and notes, and footnotes 1–23. PDF p. 1 is a JSTOR bibliographic cover and was not treated as article evidence."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "arkansas",
+      "name": "Cash and Counseling — Arkansas",
+      "mermaid": "flowchart TB\n  E[\"Eligibility · participants<br/>Criteria: Unclear\"]\n  R[\"Randomized · participants<br/>Total: Not reported\"]\n  NCA[\"Near-cash — Allocation · participants<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  NCF[\"Near-cash — Follow-up · participants<br/>Lost: Not reported<br/>Reasons: Undetermined\"]\n  NCX[\"Near-cash — Analysis · participants<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  IKA[\"In-kind — Allocation · participants<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  IKF[\"In-kind — Follow-up · participants<br/>Lost: Not reported<br/>Reasons: Undetermined\"]\n  IKX[\"In-kind — Analysis · participants<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  E --> R\n  R --> NCA --> NCF --> NCX\n  R --> IKA --> IKF --> IKX\n  click E href \"#evidence-arkansas-eligibility\" \"View evidence\"\n  click R href \"#evidence-arkansas-randomized\" \"View evidence\"\n  click NCA href \"#evidence-arkansas-allocation-near-cash\" \"View evidence\"\n  click NCF href \"#evidence-arkansas-follow-up-near-cash\" \"View evidence\"\n  click NCX href \"#evidence-arkansas-analysis-near-cash\" \"View evidence\"\n  click IKA href \"#evidence-arkansas-allocation-in-kind\" \"View evidence\"\n  click IKF href \"#evidence-arkansas-follow-up-in-kind\" \"View evidence\"\n  click IKX href \"#evidence-arkansas-analysis-in-kind\" \"View evidence\"\n",
+      "arms": [
+        "Near-cash",
+        "In-kind"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Medicaid home-care eligibility: sufficiently low income and assets; at least two ADL limitations expected to last at least 90 days. Participants were drawn primarily from Medicaid home-care recipients. The analyzed pooled sample was restricted to age 65+.",
+              "status": "Unclear",
+              "missing_information": "The complete Arkansas-experiment enrollment criteria are not stated. “Primarily” does not establish that every participant was a Medicaid home-care recipient, and the article does not enumerate any other state-specific inclusion or exclusion criteria."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Eligibility for Medicaid home care is determined by financial- and health-related criteria. An individual must have sufficiently low income and assets and must have at least two ADL limitations that are expected to last at least 90 days.",
+              "locator": "PDF p. 8; printed p. 1467; Section II, paragraph 1"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Participants were drawn primarily from the population of Medicaid home care recipients and were randomized to either the traditional in-kind home care benefit or a near-cash benefit, each with 50 percent probability.",
+              "locator": "PDF p. 9; printed p. 1468; Section II, paragraph beginning “An important milestone”"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Our analysis uses data on the 2,470 participants age 65 or older.",
+              "locator": "PDF p. 9; printed p. 1468; footnote 9"
+            }
+          ],
+          "review_note": "Incomplete: the article gives Medicaid home-care criteria and a pooled analysis age restriction, but not a complete experiment-specific eligibility rule."
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Total number randomized in the Arkansas experiment."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Participants were drawn primarily from the population of Medicaid home care recipients and were randomized to either the traditional in-kind home care benefit or a near-cash benefit, each with 50 percent probability.",
+              "locator": "PDF p. 9; printed p. 1468; Section II, paragraph beginning “An important milestone”"
+            }
+          ],
+          "review_note": "Incomplete: the passage establishes two arms and 50/50 assignment, but gives no state-specific randomized total."
+        },
+        {
+          "block_id": "allocation-near-cash",
+          "type": "allocation",
+          "arm": "Near-cash",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number allocated to Near-cash in Arkansas."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number who received Near-cash as allocated in Arkansas."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Participants randomized to the near-cash benefit could revert to the standard in-kind benefit at any time; those randomized to the in-kind benefit could not switch to the near-cash benefit.",
+              "locator": "PDF p. 9; printed p. 1468; Section II, paragraph beginning “An important milestone”"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "We account for imperfect compliance (some people assigned to the near-cash benefit reverted to the traditional in-kind benefit and some left Medicaid home care altogether) by using the randomized assignment as an instrument for the price each participant faced.",
+              "locator": "PDF p. 10; printed p. 1469; Section III, paragraph 2"
+            }
+          ],
+          "review_note": "Incomplete: switching and departure are acknowledged, but neither allocation nor receipt counts are reported for this state and arm."
+        },
+        {
+          "block_id": "follow-up-near-cash",
+          "type": "follow_up",
+          "arm": "Near-cash",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number lost to follow-up for the primary outcome in Arkansas, Near-cash arm."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Whether reasons are required cannot be determined because the loss count is unreported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Formal care consumption, in hours per week, among participants randomly assigned to the in-kind versus near-cash benefit. Data from Cash and Counseling follow-up survey.",
+              "locator": "PDF p. 11; printed p. 1470; Figure 2 note"
+            }
+          ],
+          "review_note": "Incomplete: Figure 2 identifies follow-up-survey data but reports no attrition count or reasons, either pooled or by state and arm."
+        },
+        {
+          "block_id": "analysis-near-cash",
+          "type": "analysis",
+          "arm": "Near-cash",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number analyzed for the primary outcome in Arkansas, Near-cash arm."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number excluded from analysis in Arkansas, Near-cash arm."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Whether reasons are required cannot be determined because the exclusion count is unreported."
+            },
+            {
+              "name": "primary_outcome_designation",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article does not explicitly designate a primary outcome; formal-care consumption is the focal experimental outcome in Table 1 and Figure 2."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Arkansas | Near-cash | 6.29",
+              "locator": "PDF p. 11; printed p. 1470; Table 1, row “Arkansas”, column “Near-cash” (mean formal-care hours/week)"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Our analysis uses data on the 2,470 participants age 65 or older.",
+              "locator": "PDF p. 9; printed p. 1468; footnote 9"
+            }
+          ],
+          "review_note": "Incomplete: Table 1 reports a mean but no N; the pooled 2,470-person analysis count is neither state-specific nor arm-specific and is not linked to all randomized participants."
+        },
+        {
+          "block_id": "allocation-in-kind",
+          "type": "allocation",
+          "arm": "In-kind",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number allocated to In-kind in Arkansas."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number who received In-kind as allocated in Arkansas."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Participants randomized to the near-cash benefit could revert to the standard in-kind benefit at any time; those randomized to the in-kind benefit could not switch to the near-cash benefit.",
+              "locator": "PDF p. 9; printed p. 1468; Section II, paragraph beginning “An important milestone”"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "We account for imperfect compliance (some people assigned to the near-cash benefit reverted to the traditional in-kind benefit and some left Medicaid home care altogether) by using the randomized assignment as an instrument for the price each participant faced.",
+              "locator": "PDF p. 10; printed p. 1469; Section III, paragraph 2"
+            }
+          ],
+          "review_note": "Incomplete: switching and departure are acknowledged, but neither allocation nor receipt counts are reported for this state and arm."
+        },
+        {
+          "block_id": "follow-up-in-kind",
+          "type": "follow_up",
+          "arm": "In-kind",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number lost to follow-up for the primary outcome in Arkansas, In-kind arm."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Whether reasons are required cannot be determined because the loss count is unreported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Formal care consumption, in hours per week, among participants randomly assigned to the in-kind versus near-cash benefit. Data from Cash and Counseling follow-up survey.",
+              "locator": "PDF p. 11; printed p. 1470; Figure 2 note"
+            }
+          ],
+          "review_note": "Incomplete: Figure 2 identifies follow-up-survey data but reports no attrition count or reasons, either pooled or by state and arm."
+        },
+        {
+          "block_id": "analysis-in-kind",
+          "type": "analysis",
+          "arm": "In-kind",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number analyzed for the primary outcome in Arkansas, In-kind arm."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number excluded from analysis in Arkansas, In-kind arm."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Whether reasons are required cannot be determined because the exclusion count is unreported."
+            },
+            {
+              "name": "primary_outcome_designation",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article does not explicitly designate a primary outcome; formal-care consumption is the focal experimental outcome in Table 1 and Figure 2."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Arkansas | In-kind | 10.76",
+              "locator": "PDF p. 11; printed p. 1470; Table 1, row “Arkansas”, column “In-kind” (mean formal-care hours/week)"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Our analysis uses data on the 2,470 participants age 65 or older.",
+              "locator": "PDF p. 9; printed p. 1468; footnote 9"
+            }
+          ],
+          "review_note": "Incomplete: Table 1 reports a mean but no N; the pooled 2,470-person analysis count is neither state-specific nor arm-specific and is not linked to all randomized participants."
+        }
+      ],
+      "completion": {
+        "numerator": 0,
+        "denominator": 8,
+        "percentage": 0.0,
+        "missing_fields": [
+          "eligibility: eligibility_criteria — Unclear",
+          "randomized: total_randomized — Not reported",
+          "allocation-near-cash: number_allocated — Not reported",
+          "allocation-near-cash: number_received_allocated_intervention — Not reported",
+          "follow-up-near-cash: number_lost_to_follow_up_primary_outcome — Not reported",
+          "follow-up-near-cash: reasons_for_losses — Unclear",
+          "analysis-near-cash: number_analyzed_primary_outcome — Not reported",
+          "analysis-near-cash: number_excluded_from_analysis — Not reported",
+          "analysis-near-cash: reasons_for_analysis_exclusions — Unclear",
+          "analysis-near-cash: primary_outcome_designation — Unclear",
+          "allocation-in-kind: number_allocated — Not reported",
+          "allocation-in-kind: number_received_allocated_intervention — Not reported",
+          "follow-up-in-kind: number_lost_to_follow_up_primary_outcome — Not reported",
+          "follow-up-in-kind: reasons_for_losses — Unclear",
+          "analysis-in-kind: number_analyzed_primary_outcome — Not reported",
+          "analysis-in-kind: number_excluded_from_analysis — Not reported",
+          "analysis-in-kind: reasons_for_analysis_exclusions — Unclear",
+          "analysis-in-kind: primary_outcome_designation — Unclear"
+        ]
+      }
+    },
+    {
+      "experiment_id": "florida",
+      "name": "Cash and Counseling — Florida",
+      "mermaid": "flowchart TB\n  E[\"Eligibility · participants<br/>Criteria: Unclear\"]\n  R[\"Randomized · participants<br/>Total: Not reported\"]\n  NCA[\"Near-cash — Allocation · participants<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  NCF[\"Near-cash — Follow-up · participants<br/>Lost: Not reported<br/>Reasons: Undetermined\"]\n  NCX[\"Near-cash — Analysis · participants<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  IKA[\"In-kind — Allocation · participants<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  IKF[\"In-kind — Follow-up · participants<br/>Lost: Not reported<br/>Reasons: Undetermined\"]\n  IKX[\"In-kind — Analysis · participants<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  E --> R\n  R --> NCA --> NCF --> NCX\n  R --> IKA --> IKF --> IKX\n  click E href \"#evidence-florida-eligibility\" \"View evidence\"\n  click R href \"#evidence-florida-randomized\" \"View evidence\"\n  click NCA href \"#evidence-florida-allocation-near-cash\" \"View evidence\"\n  click NCF href \"#evidence-florida-follow-up-near-cash\" \"View evidence\"\n  click NCX href \"#evidence-florida-analysis-near-cash\" \"View evidence\"\n  click IKA href \"#evidence-florida-allocation-in-kind\" \"View evidence\"\n  click IKF href \"#evidence-florida-follow-up-in-kind\" \"View evidence\"\n  click IKX href \"#evidence-florida-analysis-in-kind\" \"View evidence\"\n",
+      "arms": [
+        "Near-cash",
+        "In-kind"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Medicaid home-care eligibility: sufficiently low income and assets; at least two ADL limitations expected to last at least 90 days. Participants were drawn primarily from Medicaid home-care recipients. The analyzed pooled sample was restricted to age 65+.",
+              "status": "Unclear",
+              "missing_information": "The complete Florida-experiment enrollment criteria are not stated. “Primarily” does not establish that every participant was a Medicaid home-care recipient, and the article does not enumerate any other state-specific inclusion or exclusion criteria."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Eligibility for Medicaid home care is determined by financial- and health-related criteria. An individual must have sufficiently low income and assets and must have at least two ADL limitations that are expected to last at least 90 days.",
+              "locator": "PDF p. 8; printed p. 1467; Section II, paragraph 1"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Participants were drawn primarily from the population of Medicaid home care recipients and were randomized to either the traditional in-kind home care benefit or a near-cash benefit, each with 50 percent probability.",
+              "locator": "PDF p. 9; printed p. 1468; Section II, paragraph beginning “An important milestone”"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Our analysis uses data on the 2,470 participants age 65 or older.",
+              "locator": "PDF p. 9; printed p. 1468; footnote 9"
+            }
+          ],
+          "review_note": "Incomplete: the article gives Medicaid home-care criteria and a pooled analysis age restriction, but not a complete experiment-specific eligibility rule."
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Total number randomized in the Florida experiment."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Participants were drawn primarily from the population of Medicaid home care recipients and were randomized to either the traditional in-kind home care benefit or a near-cash benefit, each with 50 percent probability.",
+              "locator": "PDF p. 9; printed p. 1468; Section II, paragraph beginning “An important milestone”"
+            }
+          ],
+          "review_note": "Incomplete: the passage establishes two arms and 50/50 assignment, but gives no state-specific randomized total."
+        },
+        {
+          "block_id": "allocation-near-cash",
+          "type": "allocation",
+          "arm": "Near-cash",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number allocated to Near-cash in Florida."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number who received Near-cash as allocated in Florida."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Participants randomized to the near-cash benefit could revert to the standard in-kind benefit at any time; those randomized to the in-kind benefit could not switch to the near-cash benefit.",
+              "locator": "PDF p. 9; printed p. 1468; Section II, paragraph beginning “An important milestone”"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "We account for imperfect compliance (some people assigned to the near-cash benefit reverted to the traditional in-kind benefit and some left Medicaid home care altogether) by using the randomized assignment as an instrument for the price each participant faced.",
+              "locator": "PDF p. 10; printed p. 1469; Section III, paragraph 2"
+            }
+          ],
+          "review_note": "Incomplete: switching and departure are acknowledged, but neither allocation nor receipt counts are reported for this state and arm."
+        },
+        {
+          "block_id": "follow-up-near-cash",
+          "type": "follow_up",
+          "arm": "Near-cash",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number lost to follow-up for the primary outcome in Florida, Near-cash arm."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Whether reasons are required cannot be determined because the loss count is unreported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Formal care consumption, in hours per week, among participants randomly assigned to the in-kind versus near-cash benefit. Data from Cash and Counseling follow-up survey.",
+              "locator": "PDF p. 11; printed p. 1470; Figure 2 note"
+            }
+          ],
+          "review_note": "Incomplete: Figure 2 identifies follow-up-survey data but reports no attrition count or reasons, either pooled or by state and arm."
+        },
+        {
+          "block_id": "analysis-near-cash",
+          "type": "analysis",
+          "arm": "Near-cash",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number analyzed for the primary outcome in Florida, Near-cash arm."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number excluded from analysis in Florida, Near-cash arm."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Whether reasons are required cannot be determined because the exclusion count is unreported."
+            },
+            {
+              "name": "primary_outcome_designation",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article does not explicitly designate a primary outcome; formal-care consumption is the focal experimental outcome in Table 1 and Figure 2."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Florida | Near-cash | 7.69",
+              "locator": "PDF p. 11; printed p. 1470; Table 1, row “Florida”, column “Near-cash” (mean formal-care hours/week)"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Our analysis uses data on the 2,470 participants age 65 or older.",
+              "locator": "PDF p. 9; printed p. 1468; footnote 9"
+            }
+          ],
+          "review_note": "Incomplete: Table 1 reports a mean but no N; the pooled 2,470-person analysis count is neither state-specific nor arm-specific and is not linked to all randomized participants."
+        },
+        {
+          "block_id": "allocation-in-kind",
+          "type": "allocation",
+          "arm": "In-kind",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number allocated to In-kind in Florida."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number who received In-kind as allocated in Florida."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Participants randomized to the near-cash benefit could revert to the standard in-kind benefit at any time; those randomized to the in-kind benefit could not switch to the near-cash benefit.",
+              "locator": "PDF p. 9; printed p. 1468; Section II, paragraph beginning “An important milestone”"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "We account for imperfect compliance (some people assigned to the near-cash benefit reverted to the traditional in-kind benefit and some left Medicaid home care altogether) by using the randomized assignment as an instrument for the price each participant faced.",
+              "locator": "PDF p. 10; printed p. 1469; Section III, paragraph 2"
+            }
+          ],
+          "review_note": "Incomplete: switching and departure are acknowledged, but neither allocation nor receipt counts are reported for this state and arm."
+        },
+        {
+          "block_id": "follow-up-in-kind",
+          "type": "follow_up",
+          "arm": "In-kind",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number lost to follow-up for the primary outcome in Florida, In-kind arm."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Whether reasons are required cannot be determined because the loss count is unreported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Formal care consumption, in hours per week, among participants randomly assigned to the in-kind versus near-cash benefit. Data from Cash and Counseling follow-up survey.",
+              "locator": "PDF p. 11; printed p. 1470; Figure 2 note"
+            }
+          ],
+          "review_note": "Incomplete: Figure 2 identifies follow-up-survey data but reports no attrition count or reasons, either pooled or by state and arm."
+        },
+        {
+          "block_id": "analysis-in-kind",
+          "type": "analysis",
+          "arm": "In-kind",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number analyzed for the primary outcome in Florida, In-kind arm."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number excluded from analysis in Florida, In-kind arm."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Whether reasons are required cannot be determined because the exclusion count is unreported."
+            },
+            {
+              "name": "primary_outcome_designation",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article does not explicitly designate a primary outcome; formal-care consumption is the focal experimental outcome in Table 1 and Figure 2."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Florida | In-kind | 18.60",
+              "locator": "PDF p. 11; printed p. 1470; Table 1, row “Florida”, column “In-kind” (mean formal-care hours/week)"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Our analysis uses data on the 2,470 participants age 65 or older.",
+              "locator": "PDF p. 9; printed p. 1468; footnote 9"
+            }
+          ],
+          "review_note": "Incomplete: Table 1 reports a mean but no N; the pooled 2,470-person analysis count is neither state-specific nor arm-specific and is not linked to all randomized participants."
+        }
+      ],
+      "completion": {
+        "numerator": 0,
+        "denominator": 8,
+        "percentage": 0.0,
+        "missing_fields": [
+          "eligibility: eligibility_criteria — Unclear",
+          "randomized: total_randomized — Not reported",
+          "allocation-near-cash: number_allocated — Not reported",
+          "allocation-near-cash: number_received_allocated_intervention — Not reported",
+          "follow-up-near-cash: number_lost_to_follow_up_primary_outcome — Not reported",
+          "follow-up-near-cash: reasons_for_losses — Unclear",
+          "analysis-near-cash: number_analyzed_primary_outcome — Not reported",
+          "analysis-near-cash: number_excluded_from_analysis — Not reported",
+          "analysis-near-cash: reasons_for_analysis_exclusions — Unclear",
+          "analysis-near-cash: primary_outcome_designation — Unclear",
+          "allocation-in-kind: number_allocated — Not reported",
+          "allocation-in-kind: number_received_allocated_intervention — Not reported",
+          "follow-up-in-kind: number_lost_to_follow_up_primary_outcome — Not reported",
+          "follow-up-in-kind: reasons_for_losses — Unclear",
+          "analysis-in-kind: number_analyzed_primary_outcome — Not reported",
+          "analysis-in-kind: number_excluded_from_analysis — Not reported",
+          "analysis-in-kind: reasons_for_analysis_exclusions — Unclear",
+          "analysis-in-kind: primary_outcome_designation — Unclear"
+        ]
+      }
+    },
+    {
+      "experiment_id": "new_jersey",
+      "name": "Cash and Counseling — New Jersey",
+      "mermaid": "flowchart TB\n  E[\"Eligibility · participants<br/>Criteria: Unclear\"]\n  R[\"Randomized · participants<br/>Total: Not reported\"]\n  NCA[\"Near-cash — Allocation · participants<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  NCF[\"Near-cash — Follow-up · participants<br/>Lost: Not reported<br/>Reasons: Undetermined\"]\n  NCX[\"Near-cash — Analysis · participants<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  IKA[\"In-kind — Allocation · participants<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  IKF[\"In-kind — Follow-up · participants<br/>Lost: Not reported<br/>Reasons: Undetermined\"]\n  IKX[\"In-kind — Analysis · participants<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  E --> R\n  R --> NCA --> NCF --> NCX\n  R --> IKA --> IKF --> IKX\n  click E href \"#evidence-new_jersey-eligibility\" \"View evidence\"\n  click R href \"#evidence-new_jersey-randomized\" \"View evidence\"\n  click NCA href \"#evidence-new_jersey-allocation-near-cash\" \"View evidence\"\n  click NCF href \"#evidence-new_jersey-follow-up-near-cash\" \"View evidence\"\n  click NCX href \"#evidence-new_jersey-analysis-near-cash\" \"View evidence\"\n  click IKA href \"#evidence-new_jersey-allocation-in-kind\" \"View evidence\"\n  click IKF href \"#evidence-new_jersey-follow-up-in-kind\" \"View evidence\"\n  click IKX href \"#evidence-new_jersey-analysis-in-kind\" \"View evidence\"\n",
+      "arms": [
+        "Near-cash",
+        "In-kind"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Medicaid home-care eligibility: sufficiently low income and assets; at least two ADL limitations expected to last at least 90 days. Participants were drawn primarily from Medicaid home-care recipients. The analyzed pooled sample was restricted to age 65+.",
+              "status": "Unclear",
+              "missing_information": "The complete New Jersey-experiment enrollment criteria are not stated. “Primarily” does not establish that every participant was a Medicaid home-care recipient, and the article does not enumerate any other state-specific inclusion or exclusion criteria."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Eligibility for Medicaid home care is determined by financial- and health-related criteria. An individual must have sufficiently low income and assets and must have at least two ADL limitations that are expected to last at least 90 days.",
+              "locator": "PDF p. 8; printed p. 1467; Section II, paragraph 1"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Participants were drawn primarily from the population of Medicaid home care recipients and were randomized to either the traditional in-kind home care benefit or a near-cash benefit, each with 50 percent probability.",
+              "locator": "PDF p. 9; printed p. 1468; Section II, paragraph beginning “An important milestone”"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Our analysis uses data on the 2,470 participants age 65 or older.",
+              "locator": "PDF p. 9; printed p. 1468; footnote 9"
+            }
+          ],
+          "review_note": "Incomplete: the article gives Medicaid home-care criteria and a pooled analysis age restriction, but not a complete experiment-specific eligibility rule."
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Total number randomized in the New Jersey experiment."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Participants were drawn primarily from the population of Medicaid home care recipients and were randomized to either the traditional in-kind home care benefit or a near-cash benefit, each with 50 percent probability.",
+              "locator": "PDF p. 9; printed p. 1468; Section II, paragraph beginning “An important milestone”"
+            }
+          ],
+          "review_note": "Incomplete: the passage establishes two arms and 50/50 assignment, but gives no state-specific randomized total."
+        },
+        {
+          "block_id": "allocation-near-cash",
+          "type": "allocation",
+          "arm": "Near-cash",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number allocated to Near-cash in New Jersey."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number who received Near-cash as allocated in New Jersey."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Participants randomized to the near-cash benefit could revert to the standard in-kind benefit at any time; those randomized to the in-kind benefit could not switch to the near-cash benefit.",
+              "locator": "PDF p. 9; printed p. 1468; Section II, paragraph beginning “An important milestone”"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "We account for imperfect compliance (some people assigned to the near-cash benefit reverted to the traditional in-kind benefit and some left Medicaid home care altogether) by using the randomized assignment as an instrument for the price each participant faced.",
+              "locator": "PDF p. 10; printed p. 1469; Section III, paragraph 2"
+            }
+          ],
+          "review_note": "Incomplete: switching and departure are acknowledged, but neither allocation nor receipt counts are reported for this state and arm."
+        },
+        {
+          "block_id": "follow-up-near-cash",
+          "type": "follow_up",
+          "arm": "Near-cash",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number lost to follow-up for the primary outcome in New Jersey, Near-cash arm."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Whether reasons are required cannot be determined because the loss count is unreported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Formal care consumption, in hours per week, among participants randomly assigned to the in-kind versus near-cash benefit. Data from Cash and Counseling follow-up survey.",
+              "locator": "PDF p. 11; printed p. 1470; Figure 2 note"
+            }
+          ],
+          "review_note": "Incomplete: Figure 2 identifies follow-up-survey data but reports no attrition count or reasons, either pooled or by state and arm."
+        },
+        {
+          "block_id": "analysis-near-cash",
+          "type": "analysis",
+          "arm": "Near-cash",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number analyzed for the primary outcome in New Jersey, Near-cash arm."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number excluded from analysis in New Jersey, Near-cash arm."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Whether reasons are required cannot be determined because the exclusion count is unreported."
+            },
+            {
+              "name": "primary_outcome_designation",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article does not explicitly designate a primary outcome; formal-care consumption is the focal experimental outcome in Table 1 and Figure 2."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "New Jersey | Near-cash | 7.01",
+              "locator": "PDF p. 11; printed p. 1470; Table 1, row “New Jersey”, column “Near-cash” (mean formal-care hours/week)"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Our analysis uses data on the 2,470 participants age 65 or older.",
+              "locator": "PDF p. 9; printed p. 1468; footnote 9"
+            }
+          ],
+          "review_note": "Incomplete: Table 1 reports a mean but no N; the pooled 2,470-person analysis count is neither state-specific nor arm-specific and is not linked to all randomized participants."
+        },
+        {
+          "block_id": "allocation-in-kind",
+          "type": "allocation",
+          "arm": "In-kind",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number allocated to In-kind in New Jersey."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number who received In-kind as allocated in New Jersey."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Participants randomized to the near-cash benefit could revert to the standard in-kind benefit at any time; those randomized to the in-kind benefit could not switch to the near-cash benefit.",
+              "locator": "PDF p. 9; printed p. 1468; Section II, paragraph beginning “An important milestone”"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "We account for imperfect compliance (some people assigned to the near-cash benefit reverted to the traditional in-kind benefit and some left Medicaid home care altogether) by using the randomized assignment as an instrument for the price each participant faced.",
+              "locator": "PDF p. 10; printed p. 1469; Section III, paragraph 2"
+            }
+          ],
+          "review_note": "Incomplete: switching and departure are acknowledged, but neither allocation nor receipt counts are reported for this state and arm."
+        },
+        {
+          "block_id": "follow-up-in-kind",
+          "type": "follow_up",
+          "arm": "In-kind",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number lost to follow-up for the primary outcome in New Jersey, In-kind arm."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Whether reasons are required cannot be determined because the loss count is unreported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Formal care consumption, in hours per week, among participants randomly assigned to the in-kind versus near-cash benefit. Data from Cash and Counseling follow-up survey.",
+              "locator": "PDF p. 11; printed p. 1470; Figure 2 note"
+            }
+          ],
+          "review_note": "Incomplete: Figure 2 identifies follow-up-survey data but reports no attrition count or reasons, either pooled or by state and arm."
+        },
+        {
+          "block_id": "analysis-in-kind",
+          "type": "analysis",
+          "arm": "In-kind",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number analyzed for the primary outcome in New Jersey, In-kind arm."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number excluded from analysis in New Jersey, In-kind arm."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Whether reasons are required cannot be determined because the exclusion count is unreported."
+            },
+            {
+              "name": "primary_outcome_designation",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article does not explicitly designate a primary outcome; formal-care consumption is the focal experimental outcome in Table 1 and Figure 2."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "New Jersey | In-kind | 16.10",
+              "locator": "PDF p. 11; printed p. 1470; Table 1, row “New Jersey”, column “In-kind” (mean formal-care hours/week)"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Our analysis uses data on the 2,470 participants age 65 or older.",
+              "locator": "PDF p. 9; printed p. 1468; footnote 9"
+            }
+          ],
+          "review_note": "Incomplete: Table 1 reports a mean but no N; the pooled 2,470-person analysis count is neither state-specific nor arm-specific and is not linked to all randomized participants."
+        }
+      ],
+      "completion": {
+        "numerator": 0,
+        "denominator": 8,
+        "percentage": 0.0,
+        "missing_fields": [
+          "eligibility: eligibility_criteria — Unclear",
+          "randomized: total_randomized — Not reported",
+          "allocation-near-cash: number_allocated — Not reported",
+          "allocation-near-cash: number_received_allocated_intervention — Not reported",
+          "follow-up-near-cash: number_lost_to_follow_up_primary_outcome — Not reported",
+          "follow-up-near-cash: reasons_for_losses — Unclear",
+          "analysis-near-cash: number_analyzed_primary_outcome — Not reported",
+          "analysis-near-cash: number_excluded_from_analysis — Not reported",
+          "analysis-near-cash: reasons_for_analysis_exclusions — Unclear",
+          "analysis-near-cash: primary_outcome_designation — Unclear",
+          "allocation-in-kind: number_allocated — Not reported",
+          "allocation-in-kind: number_received_allocated_intervention — Not reported",
+          "follow-up-in-kind: number_lost_to_follow_up_primary_outcome — Not reported",
+          "follow-up-in-kind: reasons_for_losses — Unclear",
+          "analysis-in-kind: number_analyzed_primary_outcome — Not reported",
+          "analysis-in-kind: number_excluded_from_analysis — Not reported",
+          "analysis-in-kind: reasons_for_analysis_exclusions — Unclear",
+          "analysis-in-kind: primary_outcome_designation — Unclear"
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+document.getElementById('download-json').addEventListener('click', function () {
+  const data = document.getElementById('report-data').textContent;
+  const blob = new Blob([data + '
+'], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'EXP322.json'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P059 participant-flow review</title>
+<style>
+:root{--ink:#17212b;--muted:#536273;--line:#ccd5de;--paper:#fff;--wash:#f3f6f8;--nav:#12344d;--good:#18794e;--good-bg:#e8f7ed;--warn:#a33a12;--warn-bg:#fff4e5;--unclear:#765c00;--unclear-bg:#fff8cc;}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:#075985}a:focus-visible{outline:3px solid #0ea5e9;outline-offset:3px}header{background:var(--nav);color:#fff;padding:2rem max(1.25rem,calc((100% - 1500px)/2)) 1.5rem}header h1{font-size:clamp(1.55rem,3vw,2.5rem);line-height:1.15;margin:.25rem 0 .65rem;max-width:1150px}header p{margin:.25rem 0;max-width:1100px}.eyebrow{font-weight:750;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem;color:#bfe5ff}.notice{background:#fff1a8;color:#342900;border:3px solid #8a6d00;padding:1rem 1.15rem;margin:1.25rem auto 0;max-width:1500px;font-weight:800;font-size:1.05rem}nav{background:#e5edf3;border-bottom:1px solid var(--line);padding:.7rem max(1.25rem,calc((100% - 1500px)/2));display:flex;gap:1rem;flex-wrap:wrap}nav a{font-weight:700}main{max-width:1500px;margin:0 auto;padding:1.25rem}section{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:clamp(1rem,2vw,1.6rem);margin-bottom:1.25rem}h2{font-size:clamp(1.35rem,2.2vw,1.85rem);margin:0 0 .8rem}h3{font-size:1.2rem;margin:1.5rem 0 .65rem}.scope{max-width:1100px}.meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.85rem;margin-top:1rem}.meta-grid div{background:var(--wash);padding:.8rem;border-left:4px solid #7b93a6}.completion{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:1rem;background:var(--warn-bg);border-left:6px solid var(--warn)}.completion .big{font-size:1.65rem;font-weight:850}.completion p{margin:0}.diagram-wrap{overflow-x:auto;border:1px solid var(--line);background:#fbfcfd;border-radius:8px;padding:.5rem}.flow-svg{display:block;min-width:1100px;width:100%;height:auto}.legend{display:flex;gap:1rem;flex-wrap:wrap;margin:.65rem 0 0;color:var(--muted);font-size:.92rem}.swatch{display:inline-block;width:.9rem;height:.9rem;border-radius:2px;vertical-align:-.1rem;margin-right:.25rem}.swatch.good{background:var(--good-bg);border:2px solid var(--good)}.swatch.bad{background:var(--warn-bg);border:2px solid var(--warn)}details{margin-top:1rem;border:1px solid var(--line);border-radius:6px;padding:.7rem}summary{font-weight:750;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#13222e;color:#e9f4fb;padding:1rem;border-radius:6px;font-size:.78rem;line-height:1.4}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:.75rem}th{background:#e8eef3;position:sticky;top:0;z-index:1}td:first-child{width:17%}td:nth-child(2){width:30%}td ul{margin:0;padding-left:1.15rem}td li+li{margin-top:.65rem}.arm-label{font-weight:700;margin:.25rem 0}.status,.tag{display:inline-block;border-radius:999px;padding:.1rem .5rem;font-size:.78rem;font-weight:800}.status.complete,.tag.reported{color:#0f5b38;background:var(--good-bg)}.status.incomplete,.tag.missing{color:#84300f;background:var(--warn-bg)}.tag.unclear{color:var(--unclear);background:var(--unclear-bg)}.field-note,.locator,.interpretation,.no-evidence{font-size:.85rem;color:var(--muted);margin:.25rem 0}blockquote{margin:.1rem 0 .25rem;padding:.5rem .7rem;border-left:3px solid #7893a7;background:#f6f8fa;font-size:.88rem}.interpretation{border-left:3px solid #c77b28;padding-left:.55rem}.no-evidence{color:#7c2d12}.row-anchor{font-weight:800}.missing-summary li+li{margin-top:.3rem}.download{display:inline-block;background:#075985;color:#fff;text-decoration:none;font-weight:800;border-radius:6px;padding:.65rem .9rem}footer{max-width:1500px;margin:0 auto;padding:0 1.25rem 2rem;color:var(--muted)}
+@media(max-width:700px){main{padding:.7rem}section{border-radius:0}table,tbody,tr,td{display:block;width:100%!important}thead{position:absolute;clip:rect(0 0 0 0);clip-path:inset(50%);height:1px;width:1px;overflow:hidden}tr{border:1px solid var(--line);margin:.75rem 0}td{border-bottom:1px dashed var(--line);padding:.7rem}td::before{content:attr(data-label);display:block;text-transform:uppercase;letter-spacing:.06em;font-size:.72rem;font-weight:850;color:var(--muted);margin-bottom:.25rem}td:last-child{border-bottom:0}.flow-svg{min-width:980px}}
+@media print{@page{size:landscape;margin:9mm}body{background:#fff;font-size:10pt}header{background:#fff;color:#000;padding:0 0 8mm}.eyebrow{color:#000}.notice{margin:0 0 6mm}nav,.download{display:none}main{max-width:none;padding:0}section{border:0;padding:0;margin:0 0 8mm;break-inside:auto}.diagram-wrap{overflow:visible;border:0}.flow-svg{min-width:0;width:100%;max-height:165mm}table{font-size:7.8pt}th{position:static}tr{break-inside:avoid}details{display:none}a{color:#000;text-decoration:none}footer{display:none}}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<header id="top"><div class="eyebrow">Independent experimental-reporting review · P059</div><h1>Greed, Envy, and Admiration: The Distinct Nature of Public Opinion about Redistribution from the Rich</h1><p>Participant-flow assessment of the randomized experiment reported as Sample 3.</p></header>
+<div class="notice" role="alert">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION. Counts, arm interpretation, evidence quotations, and completeness judgments should be checked against the published article.</div>
+<nav aria-label="Report navigation"><a href="#scope">Source scope</a><a href="#sample-3">Sample 3 experiment</a><a href="#diagram">Flow diagram</a><a href="#evidence">Evidence table</a><a href="#data">JSON data</a></nav>
+<main>
+<section id="scope"><h2>Source scope</h2><p class="scope">Published main article only, including its prose, tables, figures, notes, and footnotes. Appendices, online supplementary materials, preregistrations, registries, replication files, code, and external references were excluded; pointers to them were not treated as evidence.</p><div class="meta-grid"><div><strong>Reviewed source</strong><br>Greed, Envy, and Admiration: The Distinct Nature of Public Opinion about Redistribution from the Rich</div><div><strong>Full main-article review</strong><br>PDF pp. 1–18; printed pp. 217–234</div><div><strong>Experiment-specific material</strong><br>PDF pp. 6–12; printed pp. 222–228; Tables 1–2, Figure 2, Tables 5–6, notes and footnote 6</div></div></section>
+<section id="sample-3"><h2>Sample 3 vignette survey experiment</h2><p>The article identifies an eight-condition 2 × 2 × 2 factorial design: Rich/Poor × Effort/No effort × Prosocial/antisocial.</p><div class="completion"><div class="big">1 of 26 required blocks complete (3.8%)</div><p>Only the randomized block is complete. Eligibility criteria and every arm-level allocation, follow-up, and analysis block lack at least one required directly supported field.</p></div>
+<h3 id="diagram">Participant-flow diagram</h3><p>Select any block to jump to its evidence row. Counts refer to respondents throughout; the article does not report a change of unit.</p><div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1660 1090" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant flow for the Sample 3 vignette survey experiment</title><desc id="flow-desc">Eligibility criteria were not reported. The article reports 1,420 respondents randomized among eight factorial conditions. Per-arm allocation, follow-up, and analysis counts were not reported.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#536273"/></marker></defs><g fill="none" stroke="#536273" stroke-width="2" marker-end="url(#arrow)"><path d="M830 120 L830 165"/><path d="M830 255 L830 285 L240.0 285 L240.0 320"/><path d="M830 255 L830 725 L240.0 725 L240.0 750"/><path d="M830 255 L830 285 L650.0 285 L650.0 320"/><path d="M830 255 L830 725 L650.0 725 L650.0 750"/><path d="M830 255 L830 285 L1060.0 285 L1060.0 320"/><path d="M830 255 L830 725 L1060.0 725 L1060.0 750"/><path d="M830 255 L830 285 L1470.0 285 L1470.0 320"/><path d="M830 255 L830 725 L1470.0 725 L1470.0 750"/><path d="M240.0 420 L240.0 440"/><path d="M240.0 525 L240.0 545"/><path d="M650.0 420 L650.0 440"/><path d="M650.0 525 L650.0 545"/><path d="M1060.0 420 L1060.0 440"/><path d="M1060.0 525 L1060.0 545"/><path d="M1470.0 420 L1470.0 440"/><path d="M1470.0 525 L1470.0 545"/><path d="M240.0 850 L240.0 870"/><path d="M240.0 955 L240.0 975"/><path d="M650.0 850 L650.0 870"/><path d="M650.0 955 L650.0 975"/><path d="M1060.0 850 L1060.0 870"/><path d="M1060.0 955 L1060.0 975"/><path d="M1470.0 850 L1470.0 870"/><path d="M1470.0 955 L1470.0 975"/></g><a href="#evidence-eligibility" aria-label="Eligibility — Incomplete; view evidence"><rect x="630" y="25" width="400" height="95" rx="10" fill="#fff4e5" stroke="#a33a12" stroke-width="2"/><text x="830.0" y="52" text-anchor="middle" font-size="15" font-weight="700" fill="#17212b">Eligibility</text><text x="830.0" y="74" text-anchor="middle" font-size="12.5" fill="#344250">Criteria: Not reported</text></a><a href="#evidence-randomized" aria-label="Randomized — Complete; view evidence"><rect x="630" y="165" width="400" height="90" rx="10" fill="#e8f7ed" stroke="#18794e" stroke-width="2"/><text x="830.0" y="192" text-anchor="middle" font-size="15" font-weight="700" fill="#17212b">Randomized</text><text x="830.0" y="214" text-anchor="middle" font-size="12.5" fill="#344250">Respondents: n = 1,420</text></a><a href="#evidence-allocation-arm-1" aria-label="Rich × Effort × Prosocial — Incomplete; view evidence"><rect x="55" y="320" width="370" height="100" rx="10" fill="#fff4e5" stroke="#a33a12" stroke-width="2"/><text x="240.0" y="347" text-anchor="middle" font-size="15" font-weight="700" fill="#17212b">Rich × Effort × Prosocial</text><text x="240.0" y="369" text-anchor="middle" font-size="12.5" fill="#344250">Allocated: Not reported</text><text x="240.0" y="387" text-anchor="middle" font-size="12.5" fill="#344250">Received: Not reported</text></a><a href="#evidence-follow-up-arm-1" aria-label="Follow-up — Incomplete; view evidence"><rect x="55" y="440" width="370" height="85" rx="10" fill="#fff4e5" stroke="#a33a12" stroke-width="2"/><text x="240.0" y="467" text-anchor="middle" font-size="15" font-weight="700" fill="#17212b">Follow-up</text><text x="240.0" y="489" text-anchor="middle" font-size="12.5" fill="#344250">Lost for primary outcome: Not reported</text></a><a href="#evidence-analysis-arm-1" aria-label="Analysis — Incomplete; view evidence"><rect x="55" y="545" width="370" height="100" rx="10" fill="#fff4e5" stroke="#a33a12" stroke-width="2"/><text x="240.0" y="572" text-anchor="middle" font-size="15" font-weight="700" fill="#17212b">Analysis</text><text x="240.0" y="594" text-anchor="middle" font-size="12.5" fill="#344250">Analyzed: Not reported</text><text x="240.0" y="612" text-anchor="middle" font-size="12.5" fill="#344250">Excluded: Not reported</text></a><a href="#evidence-allocation-arm-2" aria-label="Rich × Effort × Antisocial — Incomplete; view evidence"><rect x="465" y="320" width="370" height="100" rx="10" fill="#fff4e5" stroke="#a33a12" stroke-width="2"/><text x="650.0" y="347" text-anchor="middle" font-size="15" font-weight="700" fill="#17212b">Rich × Effort × Antisocial</text><text x="650.0" y="369" text-anchor="middle" font-size="12.5" fill="#344250">Allocated: Not reported</text><text x="650.0" y="387" text-anchor="middle" font-size="12.5" fill="#344250">Received: Not reported</text></a><a href="#evidence-follow-up-arm-2" aria-label="Follow-up — Incomplete; view evidence"><rect x="465" y="440" width="370" height="85" rx="10" fill="#fff4e5" stroke="#a33a12" stroke-width="2"/><text x="650.0" y="467" text-anchor="middle" font-size="15" font-weight="700" fill="#17212b">Follow-up</text><text x="650.0" y="489" text-anchor="middle" font-size="12.5" fill="#344250">Lost for primary outcome: Not reported</text></a><a href="#evidence-analysis-arm-2" aria-label="Analysis — Incomplete; view evidence"><rect x="465" y="545" width="370" height="100" rx="10" fill="#fff4e5" stroke="#a33a12" stroke-width="2"/><text x="650.0" y="572" text-anchor="middle" font-size="15" font-weight="700" fill="#17212b">Analysis</text><text x="650.0" y="594" text-anchor="middle" font-size="12.5" fill="#344250">Analyzed: Not reported</text><text x="650.0" y="612" text-anchor="middle" font-size="12.5" fill="#344250">Excluded: Not reported</text></a><a href="#evidence-allocation-arm-3" aria-label="Rich × No effort × Prosocial — Incomplete; view evidence"><rect x="875" y="320" width="370" height="100" rx="10" fill="#fff4e5" stroke="#a33a12" stroke-width="2"/><text x="1060.0" y="347" text-anchor="middle" font-size="15" font-weight="700" fill="#17212b">Rich × No effort × Prosocial</text><text x="1060.0" y="369" text-anchor="middle" font-size="12.5" fill="#344250">Allocated: Not reported</text><text x="1060.0" y="387" text-anchor="middle" font-size="12.5" fill="#344250">Received: Not reported</text></a><a href="#evidence-follow-up-arm-3" aria-label="Follow-up — Incomplete; view evidence"><rect x="875" y="440" width="370" height="85" rx="10" fill="#fff4e5" stroke="#a33a12" stroke-width="2"/><text x="1060.0" y="467" text-anchor="middle" font-size="15" font-weight="700" fill="#17212b">Follow-up</text><text x="1060.0" y="489" text-anchor="middle" font-size="12.5" fill="#344250">Lost for primary outcome: Not reported</text></a><a href="#evidence-analysis-arm-3" aria-label="Analysis — Incomplete; view evidence"><rect x="875" y="545" width="370" height="100" rx="10" fill="#fff4e5" stroke="#a33a12" stroke-width="2"/><text x="1060.0" y="572" text-anchor="middle" font-size="15" font-weight="700" fill="#17212b">Analysis</text><text x="1060.0" y="594" text-anchor="middle" font-size="12.5" fill="#344250">Analyzed: Not reported</text><text x="1060.0" y="612" text-anchor="middle" font-size="12.5" fill="#344250">Excluded: Not reported</text></a><a href="#evidence-allocation-arm-4" aria-label="Rich × No effort × Antisocial — Incomplete; view evidence"><rect x="1285" y="320" width="370" height="100" rx="10" fill="#fff4e5" stroke="#a33a12" stroke-width="2"/><text x="1470.0" y="347" text-anchor="middle" font-size="15" font-weight="700" fill="#17212b">Rich × No effort × Antisocial</text><text x="1470.0" y="369" text-anchor="middle" font-size="12.5" fill="#344250">Allocated: Not reported</text><text x="1470.0" y="387" text-anchor="middle" font-size="12.5" fill="#344250">Received: Not reported</text></a><a href="#evidence-follow-up-arm-4" aria-label="Follow-up — Incomplete; view evidence"><rect x="1285" y="440" width="370" height="85" rx="10" fill="#fff4e5" stroke="#a33a12" stroke-width="2"/><text x="1470.0" y="467" text-anchor="middle" font-size="15" font-weight="700" fill="#17212b">Follow-up</text><text x="1470.0" y="489" text-anchor="middle" font-size="12.5" fill="#344250">Lost for primary outcome: Not reported</text></a><a href="#evidence-analysis-arm-4" aria-label="Analysis — Incomplete; view evidence"><rect x="1285" y="545" width="370" height="100" rx="10" fill="#fff4e5" stroke="#a33a12" stroke-width="2"/><text x="1470.0" y="572" text-anchor="middle" font-size="15" font-weight="700" fill="#17212b">Analysis</text><text x="1470.0" y="594" text-anchor="middle" font-size="12.5" fill="#344250">Analyzed: Not reported</text><text x="1470.0" y="612" text-anchor="middle" font-size="12.5" fill="#344250">Excluded: Not reported</text></a><a href="#evidence-allocation-arm-5" aria-label="Poor × Effort × Prosocial — Incomplete; view evidence"><rect x="55" y="750" width="370" height="100" rx="10" fill="#fff4e5" stroke="#a33a12" stroke-width="2"/><text x="240.0" y="777" text-anchor="middle" font-size="15" font-weight="700" fill="#17212b">Poor × Effort × Prosocial</text><text x="240.0" y="799" text-anchor="middle" font-size="12.5" fill="#344250">Allocated: Not reported</text><text x="240.0" y="817" text-anchor="middle" font-size="12.5" fill="#344250">Received: Not reported</text></a><a href="#evidence-follow-up-arm-5" aria-label="Follow-up — Incomplete; view evidence"><rect x="55" y="870" width="370" height="85" rx="10" fill="#fff4e5" stroke="#a33a12" stroke-width="2"/><text x="240.0" y="897" text-anchor="middle" font-size="15" font-weight="700" fill="#17212b">Follow-up</text><text x="240.0" y="919" text-anchor="middle" font-size="12.5" fill="#344250">Lost for primary outcome: Not reported</text></a><a href="#evidence-analysis-arm-5" aria-label="Analysis — Incomplete; view evidence"><rect x="55" y="975" width="370" height="100" rx="10" fill="#fff4e5" stroke="#a33a12" stroke-width="2"/><text x="240.0" y="1002" text-anchor="middle" font-size="15" font-weight="700" fill="#17212b">Analysis</text><text x="240.0" y="1024" text-anchor="middle" font-size="12.5" fill="#344250">Analyzed: Not reported</text><text x="240.0" y="1042" text-anchor="middle" font-size="12.5" fill="#344250">Excluded: Not reported</text></a><a href="#evidence-allocation-arm-6" aria-label="Poor × Effort × Antisocial — Incomplete; view evidence"><rect x="465" y="750" width="370" height="100" rx="10" fill="#fff4e5" stroke="#a33a12" stroke-width="2"/><text x="650.0" y="777" text-anchor="middle" font-size="15" font-weight="700" fill="#17212b">Poor × Effort × Antisocial</text><text x="650.0" y="799" text-anchor="middle" font-size="12.5" fill="#344250">Allocated: Not reported</text><text x="650.0" y="817" text-anchor="middle" font-size="12.5" fill="#344250">Received: Not reported</text></a><a href="#evidence-follow-up-arm-6" aria-label="Follow-up — Incomplete; view evidence"><rect x="465" y="870" width="370" height="85" rx="10" fill="#fff4e5" stroke="#a33a12" stroke-width="2"/><text x="650.0" y="897" text-anchor="middle" font-size="15" font-weight="700" fill="#17212b">Follow-up</text><text x="650.0" y="919" text-anchor="middle" font-size="12.5" fill="#344250">Lost for primary outcome: Not reported</text></a><a href="#evidence-analysis-arm-6" aria-label="Analysis — Incomplete; view evidence"><rect x="465" y="975" width="370" height="100" rx="10" fill="#fff4e5" stroke="#a33a12" stroke-width="2"/><text x="650.0" y="1002" text-anchor="middle" font-size="15" font-weight="700" fill="#17212b">Analysis</text><text x="650.0" y="1024" text-anchor="middle" font-size="12.5" fill="#344250">Analyzed: Not reported</text><text x="650.0" y="1042" text-anchor="middle" font-size="12.5" fill="#344250">Excluded: Not reported</text></a><a href="#evidence-allocation-arm-7" aria-label="Poor × No effort × Prosocial — Incomplete; view evidence"><rect x="875" y="750" width="370" height="100" rx="10" fill="#fff4e5" stroke="#a33a12" stroke-width="2"/><text x="1060.0" y="777" text-anchor="middle" font-size="15" font-weight="700" fill="#17212b">Poor × No effort × Prosocial</text><text x="1060.0" y="799" text-anchor="middle" font-size="12.5" fill="#344250">Allocated: Not reported</text><text x="1060.0" y="817" text-anchor="middle" font-size="12.5" fill="#344250">Received: Not reported</text></a><a href="#evidence-follow-up-arm-7" aria-label="Follow-up — Incomplete; view evidence"><rect x="875" y="870" width="370" height="85" rx="10" fill="#fff4e5" stroke="#a33a12" stroke-width="2"/><text x="1060.0" y="897" text-anchor="middle" font-size="15" font-weight="700" fill="#17212b">Follow-up</text><text x="1060.0" y="919" text-anchor="middle" font-size="12.5" fill="#344250">Lost for primary outcome: Not reported</text></a><a href="#evidence-analysis-arm-7" aria-label="Analysis — Incomplete; view evidence"><rect x="875" y="975" width="370" height="100" rx="10" fill="#fff4e5" stroke="#a33a12" stroke-width="2"/><text x="1060.0" y="1002" text-anchor="middle" font-size="15" font-weight="700" fill="#17212b">Analysis</text><text x="1060.0" y="1024" text-anchor="middle" font-size="12.5" fill="#344250">Analyzed: Not reported</text><text x="1060.0" y="1042" text-anchor="middle" font-size="12.5" fill="#344250">Excluded: Not reported</text></a><a href="#evidence-allocation-arm-8" aria-label="Poor × No effort × Antisocial — Incomplete; view evidence"><rect x="1285" y="750" width="370" height="100" rx="10" fill="#fff4e5" stroke="#a33a12" stroke-width="2"/><text x="1470.0" y="777" text-anchor="middle" font-size="15" font-weight="700" fill="#17212b">Poor × No effort × Antisocial</text><text x="1470.0" y="799" text-anchor="middle" font-size="12.5" fill="#344250">Allocated: Not reported</text><text x="1470.0" y="817" text-anchor="middle" font-size="12.5" fill="#344250">Received: Not reported</text></a><a href="#evidence-follow-up-arm-8" aria-label="Follow-up — Incomplete; view evidence"><rect x="1285" y="870" width="370" height="85" rx="10" fill="#fff4e5" stroke="#a33a12" stroke-width="2"/><text x="1470.0" y="897" text-anchor="middle" font-size="15" font-weight="700" fill="#17212b">Follow-up</text><text x="1470.0" y="919" text-anchor="middle" font-size="12.5" fill="#344250">Lost for primary outcome: Not reported</text></a><a href="#evidence-analysis-arm-8" aria-label="Analysis — Incomplete; view evidence"><rect x="1285" y="975" width="370" height="100" rx="10" fill="#fff4e5" stroke="#a33a12" stroke-width="2"/><text x="1470.0" y="1002" text-anchor="middle" font-size="15" font-weight="700" fill="#17212b">Analysis</text><text x="1470.0" y="1024" text-anchor="middle" font-size="12.5" fill="#344250">Analyzed: Not reported</text><text x="1470.0" y="1042" text-anchor="middle" font-size="12.5" fill="#344250">Excluded: Not reported</text></a></svg></div><div class="legend" aria-label="Diagram legend"><span><i class="swatch good"></i>Complete required block</span><span><i class="swatch bad"></i>Incomplete required block</span></div>
+<details><summary>Mermaid source (reproducibility)</summary><pre>flowchart TB
+  eligibility[&quot;Eligibility criteria&lt;br/&gt;Not reported&quot;]:::incomplete
+  randomized[&quot;Randomized&lt;br/&gt;n = 1,420&quot;]:::complete
+  eligibility --&gt; randomized
+  allocation_arm_1[&quot;Rich × Effort × Prosocial&lt;br/&gt;Allocation: allocated Not reported&lt;br/&gt;Received Not reported&quot;]:::incomplete
+  follow_up_arm_1[&quot;Follow-up&lt;br/&gt;Lost: Not reported&quot;]:::incomplete
+  analysis_arm_1[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]:::incomplete
+  randomized --&gt; allocation_arm_1
+  allocation_arm_1 --&gt; follow_up_arm_1 --&gt; analysis_arm_1
+  click allocation_arm_1 &quot;#evidence-allocation-arm-1&quot; &quot;View evidence&quot;
+  click follow_up_arm_1 &quot;#evidence-follow-up-arm-1&quot; &quot;View evidence&quot;
+  click analysis_arm_1 &quot;#evidence-analysis-arm-1&quot; &quot;View evidence&quot;
+  allocation_arm_2[&quot;Rich × Effort × Antisocial&lt;br/&gt;Allocation: allocated Not reported&lt;br/&gt;Received Not reported&quot;]:::incomplete
+  follow_up_arm_2[&quot;Follow-up&lt;br/&gt;Lost: Not reported&quot;]:::incomplete
+  analysis_arm_2[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]:::incomplete
+  randomized --&gt; allocation_arm_2
+  allocation_arm_2 --&gt; follow_up_arm_2 --&gt; analysis_arm_2
+  click allocation_arm_2 &quot;#evidence-allocation-arm-2&quot; &quot;View evidence&quot;
+  click follow_up_arm_2 &quot;#evidence-follow-up-arm-2&quot; &quot;View evidence&quot;
+  click analysis_arm_2 &quot;#evidence-analysis-arm-2&quot; &quot;View evidence&quot;
+  allocation_arm_3[&quot;Rich × No effort × Prosocial&lt;br/&gt;Allocation: allocated Not reported&lt;br/&gt;Received Not reported&quot;]:::incomplete
+  follow_up_arm_3[&quot;Follow-up&lt;br/&gt;Lost: Not reported&quot;]:::incomplete
+  analysis_arm_3[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]:::incomplete
+  randomized --&gt; allocation_arm_3
+  allocation_arm_3 --&gt; follow_up_arm_3 --&gt; analysis_arm_3
+  click allocation_arm_3 &quot;#evidence-allocation-arm-3&quot; &quot;View evidence&quot;
+  click follow_up_arm_3 &quot;#evidence-follow-up-arm-3&quot; &quot;View evidence&quot;
+  click analysis_arm_3 &quot;#evidence-analysis-arm-3&quot; &quot;View evidence&quot;
+  allocation_arm_4[&quot;Rich × No effort × Antisocial&lt;br/&gt;Allocation: allocated Not reported&lt;br/&gt;Received Not reported&quot;]:::incomplete
+  follow_up_arm_4[&quot;Follow-up&lt;br/&gt;Lost: Not reported&quot;]:::incomplete
+  analysis_arm_4[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]:::incomplete
+  randomized --&gt; allocation_arm_4
+  allocation_arm_4 --&gt; follow_up_arm_4 --&gt; analysis_arm_4
+  click allocation_arm_4 &quot;#evidence-allocation-arm-4&quot; &quot;View evidence&quot;
+  click follow_up_arm_4 &quot;#evidence-follow-up-arm-4&quot; &quot;View evidence&quot;
+  click analysis_arm_4 &quot;#evidence-analysis-arm-4&quot; &quot;View evidence&quot;
+  allocation_arm_5[&quot;Poor × Effort × Prosocial&lt;br/&gt;Allocation: allocated Not reported&lt;br/&gt;Received Not reported&quot;]:::incomplete
+  follow_up_arm_5[&quot;Follow-up&lt;br/&gt;Lost: Not reported&quot;]:::incomplete
+  analysis_arm_5[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]:::incomplete
+  randomized --&gt; allocation_arm_5
+  allocation_arm_5 --&gt; follow_up_arm_5 --&gt; analysis_arm_5
+  click allocation_arm_5 &quot;#evidence-allocation-arm-5&quot; &quot;View evidence&quot;
+  click follow_up_arm_5 &quot;#evidence-follow-up-arm-5&quot; &quot;View evidence&quot;
+  click analysis_arm_5 &quot;#evidence-analysis-arm-5&quot; &quot;View evidence&quot;
+  allocation_arm_6[&quot;Poor × Effort × Antisocial&lt;br/&gt;Allocation: allocated Not reported&lt;br/&gt;Received Not reported&quot;]:::incomplete
+  follow_up_arm_6[&quot;Follow-up&lt;br/&gt;Lost: Not reported&quot;]:::incomplete
+  analysis_arm_6[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]:::incomplete
+  randomized --&gt; allocation_arm_6
+  allocation_arm_6 --&gt; follow_up_arm_6 --&gt; analysis_arm_6
+  click allocation_arm_6 &quot;#evidence-allocation-arm-6&quot; &quot;View evidence&quot;
+  click follow_up_arm_6 &quot;#evidence-follow-up-arm-6&quot; &quot;View evidence&quot;
+  click analysis_arm_6 &quot;#evidence-analysis-arm-6&quot; &quot;View evidence&quot;
+  allocation_arm_7[&quot;Poor × No effort × Prosocial&lt;br/&gt;Allocation: allocated Not reported&lt;br/&gt;Received Not reported&quot;]:::incomplete
+  follow_up_arm_7[&quot;Follow-up&lt;br/&gt;Lost: Not reported&quot;]:::incomplete
+  analysis_arm_7[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]:::incomplete
+  randomized --&gt; allocation_arm_7
+  allocation_arm_7 --&gt; follow_up_arm_7 --&gt; analysis_arm_7
+  click allocation_arm_7 &quot;#evidence-allocation-arm-7&quot; &quot;View evidence&quot;
+  click follow_up_arm_7 &quot;#evidence-follow-up-arm-7&quot; &quot;View evidence&quot;
+  click analysis_arm_7 &quot;#evidence-analysis-arm-7&quot; &quot;View evidence&quot;
+  allocation_arm_8[&quot;Poor × No effort × Antisocial&lt;br/&gt;Allocation: allocated Not reported&lt;br/&gt;Received Not reported&quot;]:::incomplete
+  follow_up_arm_8[&quot;Follow-up&lt;br/&gt;Lost: Not reported&quot;]:::incomplete
+  analysis_arm_8[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]:::incomplete
+  randomized --&gt; allocation_arm_8
+  allocation_arm_8 --&gt; follow_up_arm_8 --&gt; analysis_arm_8
+  click allocation_arm_8 &quot;#evidence-allocation-arm-8&quot; &quot;View evidence&quot;
+  click follow_up_arm_8 &quot;#evidence-follow-up-arm-8&quot; &quot;View evidence&quot;
+  click analysis_arm_8 &quot;#evidence-analysis-arm-8&quot; &quot;View evidence&quot;
+  click eligibility &quot;#evidence-eligibility&quot; &quot;View evidence&quot;
+  click randomized &quot;#evidence-randomized&quot; &quot;View evidence&quot;
+  classDef complete fill:#dcfce7,stroke:#166534,color:#14532d,stroke-width:2px
+  classDef incomplete fill:#fff7ed,stroke:#9a3412,color:#7c2d12,stroke-width:2px</pre></details>
+<h3 id="evidence">Evidence table</h3><p>“Not reported” means the reviewed main article supplied no direct support for the required count or criterion. “Unclear” is used where the need for a reason depends on an unreported positive count. Pooled analysis Ns are contextual evidence only and are not reassigned to individual arms.</p><div class="table-wrap"><table><thead><tr><th>Block and arm</th><th>Required fields</th><th>Exact evidence and assessment</th></tr></thead><tbody><tr id="evidence-eligibility"><td data-label="Block"><a class="row-anchor" href="#diagram">Eligibility</a><div class="arm-label">Shared</div><span class="status incomplete">Incomplete</span></td><td data-label="Fields"><ul><li><strong>Eligibility Criteria:</strong> <span class="tag missing">Not reported</span><div class="field-note">No explicit inclusion or exclusion criteria are stated. The article reports nationality, sample character, and MTurk recruitment, but does not identify these as eligibility criteria.</div></li></ul></td><td data-label="Evidence"><blockquote>“American | Socially diverse convenience sample via MTurk.”</blockquote><p class="locator"><strong>P059-main-article</strong> — PDF p. 6; printed p. 222; Table 1, Sample 3 column; rows ‘Nationality’ and ‘Sample character’</p><blockquote>“In 2019, survey 3 was fielded to a socially diverse nonrepresentative sample of respondents recruited through Amazon Mechanical Turk’s online labor market.”</blockquote><p class="locator"><strong>P059-main-article</strong> — PDF p. 6; printed p. 222; prose immediately below Table 1</p><p class="interpretation">These passages describe the achieved sample and recruitment source, not explicit eligibility criteria.</p></td></tr><tr id="evidence-randomized"><td data-label="Block"><a class="row-anchor" href="#diagram">Randomized</a><div class="arm-label">Shared</div><span class="status complete">Complete</span></td><td data-label="Fields"><ul><li><strong>Total Randomized:</strong> 1,420 <span class="tag reported">Reported</span></li></ul></td><td data-label="Evidence"><blockquote>“Sample size | Sample 3 | n = 1,420”</blockquote><p class="locator"><strong>P059-main-article</strong> — PDF p. 6; printed p. 222; Table 1, ‘Sample size’ row, Sample 3 column</p><blockquote>“The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.”</blockquote><p class="locator"><strong>P059-main-article</strong> — PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)</p></td></tr><tr id="evidence-allocation-arm-1"><td data-label="Block"><a class="row-anchor" href="#diagram">Allocation</a><div class="arm-label">Rich × Effort × Prosocial</div><span class="status incomplete">Incomplete</span></td><td data-label="Fields"><ul><li><strong>Number Allocated:</strong> <span class="tag missing">Not reported</span><div class="field-note">No allocation count is reported for this randomized condition.</div></li><li><strong>Number Received Allocated Intervention:</strong> <span class="tag missing">Not reported</span><div class="field-note">No count receiving the assigned vignette is reported for this randomized condition.</div></li></ul></td><td data-label="Evidence"><blockquote>“The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.”</blockquote><p class="locator"><strong>P059-main-article</strong> — PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)</p><p class="interpretation">This establishes the arm and random assignment, but supplies neither required arm-level allocation count.</p></td></tr><tr id="evidence-follow-up-arm-1"><td data-label="Block"><a class="row-anchor" href="#diagram">Follow Up</a><div class="arm-label">Rich × Effort × Prosocial</div><span class="status incomplete">Incomplete</span></td><td data-label="Fields"><ul><li><strong>Number Lost To Follow Up For Primary Outcome:</strong> <span class="tag missing">Not reported</span><div class="field-note">No arm-level follow-up loss count is reported, and the article does not designate a primary outcome.</div></li><li><strong>Reasons For Losses:</strong> <span class="tag unclear">Unclear</span><div class="field-note">Whether reasons are required cannot be determined because the loss count is not reported.</div></li></ul></td><td data-label="Evidence"><p class="no-evidence"><strong>No supporting passage in the main article.</strong> Reviewed PDF pp. 1–18 (printed pp. 217–234), including all displays and notes; no follow-up accounting was found.</p></td></tr><tr id="evidence-analysis-arm-1"><td data-label="Block"><a class="row-anchor" href="#diagram">Analysis</a><div class="arm-label">Rich × Effort × Prosocial</div><span class="status incomplete">Incomplete</span></td><td data-label="Fields"><ul><li><strong>Number Analyzed For Primary Outcome:</strong> <span class="tag missing">Not reported</span><div class="field-note">Table 5 reports n = 719 pooled across the four Rich conditions, not for this arm; no primary outcome is designated.</div></li><li><strong>Number Excluded From Analysis:</strong> <span class="tag missing">Not reported</span><div class="field-note">No arm-level analysis-exclusion count is reported.</div></li><li><strong>Reasons For Analysis Exclusions:</strong> <span class="tag unclear">Unclear</span><div class="field-note">Whether reasons are required cannot be determined because the arm-level exclusion count is not reported.</div></li></ul></td><td data-label="Evidence"><blockquote>“n | 719 | 719 | 719”</blockquote><p class="locator"><strong>P059-main-article</strong> — PDF p. 12; printed p. 228; Table 5, ‘n’ row across the three dependent-variable columns (pooled Rich conditions)</p><blockquote>“The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.”</blockquote><p class="locator"><strong>P059-main-article</strong> — PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)</p><p class="interpretation">The displayed n is pooled across four factorial arms. It cannot support a count for this individual arm, and the article does not designate a primary outcome or report arm-level exclusions.</p></td></tr><tr id="evidence-allocation-arm-2"><td data-label="Block"><a class="row-anchor" href="#diagram">Allocation</a><div class="arm-label">Rich × Effort × Antisocial</div><span class="status incomplete">Incomplete</span></td><td data-label="Fields"><ul><li><strong>Number Allocated:</strong> <span class="tag missing">Not reported</span><div class="field-note">No allocation count is reported for this randomized condition.</div></li><li><strong>Number Received Allocated Intervention:</strong> <span class="tag missing">Not reported</span><div class="field-note">No count receiving the assigned vignette is reported for this randomized condition.</div></li></ul></td><td data-label="Evidence"><blockquote>“The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.”</blockquote><p class="locator"><strong>P059-main-article</strong> — PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)</p><p class="interpretation">This establishes the arm and random assignment, but supplies neither required arm-level allocation count.</p></td></tr><tr id="evidence-follow-up-arm-2"><td data-label="Block"><a class="row-anchor" href="#diagram">Follow Up</a><div class="arm-label">Rich × Effort × Antisocial</div><span class="status incomplete">Incomplete</span></td><td data-label="Fields"><ul><li><strong>Number Lost To Follow Up For Primary Outcome:</strong> <span class="tag missing">Not reported</span><div class="field-note">No arm-level follow-up loss count is reported, and the article does not designate a primary outcome.</div></li><li><strong>Reasons For Losses:</strong> <span class="tag unclear">Unclear</span><div class="field-note">Whether reasons are required cannot be determined because the loss count is not reported.</div></li></ul></td><td data-label="Evidence"><p class="no-evidence"><strong>No supporting passage in the main article.</strong> Reviewed PDF pp. 1–18 (printed pp. 217–234), including all displays and notes; no follow-up accounting was found.</p></td></tr><tr id="evidence-analysis-arm-2"><td data-label="Block"><a class="row-anchor" href="#diagram">Analysis</a><div class="arm-label">Rich × Effort × Antisocial</div><span class="status incomplete">Incomplete</span></td><td data-label="Fields"><ul><li><strong>Number Analyzed For Primary Outcome:</strong> <span class="tag missing">Not reported</span><div class="field-note">Table 5 reports n = 719 pooled across the four Rich conditions, not for this arm; no primary outcome is designated.</div></li><li><strong>Number Excluded From Analysis:</strong> <span class="tag missing">Not reported</span><div class="field-note">No arm-level analysis-exclusion count is reported.</div></li><li><strong>Reasons For Analysis Exclusions:</strong> <span class="tag unclear">Unclear</span><div class="field-note">Whether reasons are required cannot be determined because the arm-level exclusion count is not reported.</div></li></ul></td><td data-label="Evidence"><blockquote>“n | 719 | 719 | 719”</blockquote><p class="locator"><strong>P059-main-article</strong> — PDF p. 12; printed p. 228; Table 5, ‘n’ row across the three dependent-variable columns (pooled Rich conditions)</p><blockquote>“The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.”</blockquote><p class="locator"><strong>P059-main-article</strong> — PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)</p><p class="interpretation">The displayed n is pooled across four factorial arms. It cannot support a count for this individual arm, and the article does not designate a primary outcome or report arm-level exclusions.</p></td></tr><tr id="evidence-allocation-arm-3"><td data-label="Block"><a class="row-anchor" href="#diagram">Allocation</a><div class="arm-label">Rich × No effort × Prosocial</div><span class="status incomplete">Incomplete</span></td><td data-label="Fields"><ul><li><strong>Number Allocated:</strong> <span class="tag missing">Not reported</span><div class="field-note">No allocation count is reported for this randomized condition.</div></li><li><strong>Number Received Allocated Intervention:</strong> <span class="tag missing">Not reported</span><div class="field-note">No count receiving the assigned vignette is reported for this randomized condition.</div></li></ul></td><td data-label="Evidence"><blockquote>“The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.”</blockquote><p class="locator"><strong>P059-main-article</strong> — PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)</p><p class="interpretation">This establishes the arm and random assignment, but supplies neither required arm-level allocation count.</p></td></tr><tr id="evidence-follow-up-arm-3"><td data-label="Block"><a class="row-anchor" href="#diagram">Follow Up</a><div class="arm-label">Rich × No effort × Prosocial</div><span class="status incomplete">Incomplete</span></td><td data-label="Fields"><ul><li><strong>Number Lost To Follow Up For Primary Outcome:</strong> <span class="tag missing">Not reported</span><div class="field-note">No arm-level follow-up loss count is reported, and the article does not designate a primary outcome.</div></li><li><strong>Reasons For Losses:</strong> <span class="tag unclear">Unclear</span><div class="field-note">Whether reasons are required cannot be determined because the loss count is not reported.</div></li></ul></td><td data-label="Evidence"><p class="no-evidence"><strong>No supporting passage in the main article.</strong> Reviewed PDF pp. 1–18 (printed pp. 217–234), including all displays and notes; no follow-up accounting was found.</p></td></tr><tr id="evidence-analysis-arm-3"><td data-label="Block"><a class="row-anchor" href="#diagram">Analysis</a><div class="arm-label">Rich × No effort × Prosocial</div><span class="status incomplete">Incomplete</span></td><td data-label="Fields"><ul><li><strong>Number Analyzed For Primary Outcome:</strong> <span class="tag missing">Not reported</span><div class="field-note">Table 5 reports n = 719 pooled across the four Rich conditions, not for this arm; no primary outcome is designated.</div></li><li><strong>Number Excluded From Analysis:</strong> <span class="tag missing">Not reported</span><div class="field-note">No arm-level analysis-exclusion count is reported.</div></li><li><strong>Reasons For Analysis Exclusions:</strong> <span class="tag unclear">Unclear</span><div class="field-note">Whether reasons are required cannot be determined because the arm-level exclusion count is not reported.</div></li></ul></td><td data-label="Evidence"><blockquote>“n | 719 | 719 | 719”</blockquote><p class="locator"><strong>P059-main-article</strong> — PDF p. 12; printed p. 228; Table 5, ‘n’ row across the three dependent-variable columns (pooled Rich conditions)</p><blockquote>“The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.”</blockquote><p class="locator"><strong>P059-main-article</strong> — PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)</p><p class="interpretation">The displayed n is pooled across four factorial arms. It cannot support a count for this individual arm, and the article does not designate a primary outcome or report arm-level exclusions.</p></td></tr><tr id="evidence-allocation-arm-4"><td data-label="Block"><a class="row-anchor" href="#diagram">Allocation</a><div class="arm-label">Rich × No effort × Antisocial</div><span class="status incomplete">Incomplete</span></td><td data-label="Fields"><ul><li><strong>Number Allocated:</strong> <span class="tag missing">Not reported</span><div class="field-note">No allocation count is reported for this randomized condition.</div></li><li><strong>Number Received Allocated Intervention:</strong> <span class="tag missing">Not reported</span><div class="field-note">No count receiving the assigned vignette is reported for this randomized condition.</div></li></ul></td><td data-label="Evidence"><blockquote>“The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.”</blockquote><p class="locator"><strong>P059-main-article</strong> — PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)</p><p class="interpretation">This establishes the arm and random assignment, but supplies neither required arm-level allocation count.</p></td></tr><tr id="evidence-follow-up-arm-4"><td data-label="Block"><a class="row-anchor" href="#diagram">Follow Up</a><div class="arm-label">Rich × No effort × Antisocial</div><span class="status incomplete">Incomplete</span></td><td data-label="Fields"><ul><li><strong>Number Lost To Follow Up For Primary Outcome:</strong> <span class="tag missing">Not reported</span><div class="field-note">No arm-level follow-up loss count is reported, and the article does not designate a primary outcome.</div></li><li><strong>Reasons For Losses:</strong> <span class="tag unclear">Unclear</span><div class="field-note">Whether reasons are required cannot be determined because the loss count is not reported.</div></li></ul></td><td data-label="Evidence"><p class="no-evidence"><strong>No supporting passage in the main article.</strong> Reviewed PDF pp. 1–18 (printed pp. 217–234), including all displays and notes; no follow-up accounting was found.</p></td></tr><tr id="evidence-analysis-arm-4"><td data-label="Block"><a class="row-anchor" href="#diagram">Analysis</a><div class="arm-label">Rich × No effort × Antisocial</div><span class="status incomplete">Incomplete</span></td><td data-label="Fields"><ul><li><strong>Number Analyzed For Primary Outcome:</strong> <span class="tag missing">Not reported</span><div class="field-note">Table 5 reports n = 719 pooled across the four Rich conditions, not for this arm; no primary outcome is designated.</div></li><li><strong>Number Excluded From Analysis:</strong> <span class="tag missing">Not reported</span><div class="field-note">No arm-level analysis-exclusion count is reported.</div></li><li><strong>Reasons For Analysis Exclusions:</strong> <span class="tag unclear">Unclear</span><div class="field-note">Whether reasons are required cannot be determined because the arm-level exclusion count is not reported.</div></li></ul></td><td data-label="Evidence"><blockquote>“n | 719 | 719 | 719”</blockquote><p class="locator"><strong>P059-main-article</strong> — PDF p. 12; printed p. 228; Table 5, ‘n’ row across the three dependent-variable columns (pooled Rich conditions)</p><blockquote>“The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.”</blockquote><p class="locator"><strong>P059-main-article</strong> — PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)</p><p class="interpretation">The displayed n is pooled across four factorial arms. It cannot support a count for this individual arm, and the article does not designate a primary outcome or report arm-level exclusions.</p></td></tr><tr id="evidence-allocation-arm-5"><td data-label="Block"><a class="row-anchor" href="#diagram">Allocation</a><div class="arm-label">Poor × Effort × Prosocial</div><span class="status incomplete">Incomplete</span></td><td data-label="Fields"><ul><li><strong>Number Allocated:</strong> <span class="tag missing">Not reported</span><div class="field-note">No allocation count is reported for this randomized condition.</div></li><li><strong>Number Received Allocated Intervention:</strong> <span class="tag missing">Not reported</span><div class="field-note">No count receiving the assigned vignette is reported for this randomized condition.</div></li></ul></td><td data-label="Evidence"><blockquote>“The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.”</blockquote><p class="locator"><strong>P059-main-article</strong> — PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)</p><p class="interpretation">This establishes the arm and random assignment, but supplies neither required arm-level allocation count.</p></td></tr><tr id="evidence-follow-up-arm-5"><td data-label="Block"><a class="row-anchor" href="#diagram">Follow Up</a><div class="arm-label">Poor × Effort × Prosocial</div><span class="status incomplete">Incomplete</span></td><td data-label="Fields"><ul><li><strong>Number Lost To Follow Up For Primary Outcome:</strong> <span class="tag missing">Not reported</span><div class="field-note">No arm-level follow-up loss count is reported, and the article does not designate a primary outcome.</div></li><li><strong>Reasons For Losses:</strong> <span class="tag unclear">Unclear</span><div class="field-note">Whether reasons are required cannot be determined because the loss count is not reported.</div></li></ul></td><td data-label="Evidence"><p class="no-evidence"><strong>No supporting passage in the main article.</strong> Reviewed PDF pp. 1–18 (printed pp. 217–234), including all displays and notes; no follow-up accounting was found.</p></td></tr><tr id="evidence-analysis-arm-5"><td data-label="Block"><a class="row-anchor" href="#diagram">Analysis</a><div class="arm-label">Poor × Effort × Prosocial</div><span class="status incomplete">Incomplete</span></td><td data-label="Fields"><ul><li><strong>Number Analyzed For Primary Outcome:</strong> <span class="tag missing">Not reported</span><div class="field-note">Table 6 reports n = 692 pooled across the four Poor conditions, not for this arm; no primary outcome is designated.</div></li><li><strong>Number Excluded From Analysis:</strong> <span class="tag missing">Not reported</span><div class="field-note">No arm-level analysis-exclusion count is reported.</div></li><li><strong>Reasons For Analysis Exclusions:</strong> <span class="tag unclear">Unclear</span><div class="field-note">Whether reasons are required cannot be determined because the arm-level exclusion count is not reported.</div></li></ul></td><td data-label="Evidence"><blockquote>“n | 692 | 692 | 692”</blockquote><p class="locator"><strong>P059-main-article</strong> — PDF p. 12; printed p. 228; Table 6, ‘n’ row across the three dependent-variable columns (pooled Poor conditions)</p><blockquote>“The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.”</blockquote><p class="locator"><strong>P059-main-article</strong> — PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)</p><p class="interpretation">The displayed n is pooled across four factorial arms. It cannot support a count for this individual arm, and the article does not designate a primary outcome or report arm-level exclusions.</p></td></tr><tr id="evidence-allocation-arm-6"><td data-label="Block"><a class="row-anchor" href="#diagram">Allocation</a><div class="arm-label">Poor × Effort × Antisocial</div><span class="status incomplete">Incomplete</span></td><td data-label="Fields"><ul><li><strong>Number Allocated:</strong> <span class="tag missing">Not reported</span><div class="field-note">No allocation count is reported for this randomized condition.</div></li><li><strong>Number Received Allocated Intervention:</strong> <span class="tag missing">Not reported</span><div class="field-note">No count receiving the assigned vignette is reported for this randomized condition.</div></li></ul></td><td data-label="Evidence"><blockquote>“The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.”</blockquote><p class="locator"><strong>P059-main-article</strong> — PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)</p><p class="interpretation">This establishes the arm and random assignment, but supplies neither required arm-level allocation count.</p></td></tr><tr id="evidence-follow-up-arm-6"><td data-label="Block"><a class="row-anchor" href="#diagram">Follow Up</a><div class="arm-label">Poor × Effort × Antisocial</div><span class="status incomplete">Incomplete</span></td><td data-label="Fields"><ul><li><strong>Number Lost To Follow Up For Primary Outcome:</strong> <span class="tag missing">Not reported</span><div class="field-note">No arm-level follow-up loss count is reported, and the article does not designate a primary outcome.</div></li><li><strong>Reasons For Losses:</strong> <span class="tag unclear">Unclear</span><div class="field-note">Whether reasons are required cannot be determined because the loss count is not reported.</div></li></ul></td><td data-label="Evidence"><p class="no-evidence"><strong>No supporting passage in the main article.</strong> Reviewed PDF pp. 1–18 (printed pp. 217–234), including all displays and notes; no follow-up accounting was found.</p></td></tr><tr id="evidence-analysis-arm-6"><td data-label="Block"><a class="row-anchor" href="#diagram">Analysis</a><div class="arm-label">Poor × Effort × Antisocial</div><span class="status incomplete">Incomplete</span></td><td data-label="Fields"><ul><li><strong>Number Analyzed For Primary Outcome:</strong> <span class="tag missing">Not reported</span><div class="field-note">Table 6 reports n = 692 pooled across the four Poor conditions, not for this arm; no primary outcome is designated.</div></li><li><strong>Number Excluded From Analysis:</strong> <span class="tag missing">Not reported</span><div class="field-note">No arm-level analysis-exclusion count is reported.</div></li><li><strong>Reasons For Analysis Exclusions:</strong> <span class="tag unclear">Unclear</span><div class="field-note">Whether reasons are required cannot be determined because the arm-level exclusion count is not reported.</div></li></ul></td><td data-label="Evidence"><blockquote>“n | 692 | 692 | 692”</blockquote><p class="locator"><strong>P059-main-article</strong> — PDF p. 12; printed p. 228; Table 6, ‘n’ row across the three dependent-variable columns (pooled Poor conditions)</p><blockquote>“The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.”</blockquote><p class="locator"><strong>P059-main-article</strong> — PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)</p><p class="interpretation">The displayed n is pooled across four factorial arms. It cannot support a count for this individual arm, and the article does not designate a primary outcome or report arm-level exclusions.</p></td></tr><tr id="evidence-allocation-arm-7"><td data-label="Block"><a class="row-anchor" href="#diagram">Allocation</a><div class="arm-label">Poor × No effort × Prosocial</div><span class="status incomplete">Incomplete</span></td><td data-label="Fields"><ul><li><strong>Number Allocated:</strong> <span class="tag missing">Not reported</span><div class="field-note">No allocation count is reported for this randomized condition.</div></li><li><strong>Number Received Allocated Intervention:</strong> <span class="tag missing">Not reported</span><div class="field-note">No count receiving the assigned vignette is reported for this randomized condition.</div></li></ul></td><td data-label="Evidence"><blockquote>“The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.”</blockquote><p class="locator"><strong>P059-main-article</strong> — PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)</p><p class="interpretation">This establishes the arm and random assignment, but supplies neither required arm-level allocation count.</p></td></tr><tr id="evidence-follow-up-arm-7"><td data-label="Block"><a class="row-anchor" href="#diagram">Follow Up</a><div class="arm-label">Poor × No effort × Prosocial</div><span class="status incomplete">Incomplete</span></td><td data-label="Fields"><ul><li><strong>Number Lost To Follow Up For Primary Outcome:</strong> <span class="tag missing">Not reported</span><div class="field-note">No arm-level follow-up loss count is reported, and the article does not designate a primary outcome.</div></li><li><strong>Reasons For Losses:</strong> <span class="tag unclear">Unclear</span><div class="field-note">Whether reasons are required cannot be determined because the loss count is not reported.</div></li></ul></td><td data-label="Evidence"><p class="no-evidence"><strong>No supporting passage in the main article.</strong> Reviewed PDF pp. 1–18 (printed pp. 217–234), including all displays and notes; no follow-up accounting was found.</p></td></tr><tr id="evidence-analysis-arm-7"><td data-label="Block"><a class="row-anchor" href="#diagram">Analysis</a><div class="arm-label">Poor × No effort × Prosocial</div><span class="status incomplete">Incomplete</span></td><td data-label="Fields"><ul><li><strong>Number Analyzed For Primary Outcome:</strong> <span class="tag missing">Not reported</span><div class="field-note">Table 6 reports n = 692 pooled across the four Poor conditions, not for this arm; no primary outcome is designated.</div></li><li><strong>Number Excluded From Analysis:</strong> <span class="tag missing">Not reported</span><div class="field-note">No arm-level analysis-exclusion count is reported.</div></li><li><strong>Reasons For Analysis Exclusions:</strong> <span class="tag unclear">Unclear</span><div class="field-note">Whether reasons are required cannot be determined because the arm-level exclusion count is not reported.</div></li></ul></td><td data-label="Evidence"><blockquote>“n | 692 | 692 | 692”</blockquote><p class="locator"><strong>P059-main-article</strong> — PDF p. 12; printed p. 228; Table 6, ‘n’ row across the three dependent-variable columns (pooled Poor conditions)</p><blockquote>“The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.”</blockquote><p class="locator"><strong>P059-main-article</strong> — PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)</p><p class="interpretation">The displayed n is pooled across four factorial arms. It cannot support a count for this individual arm, and the article does not designate a primary outcome or report arm-level exclusions.</p></td></tr><tr id="evidence-allocation-arm-8"><td data-label="Block"><a class="row-anchor" href="#diagram">Allocation</a><div class="arm-label">Poor × No effort × Antisocial</div><span class="status incomplete">Incomplete</span></td><td data-label="Fields"><ul><li><strong>Number Allocated:</strong> <span class="tag missing">Not reported</span><div class="field-note">No allocation count is reported for this randomized condition.</div></li><li><strong>Number Received Allocated Intervention:</strong> <span class="tag missing">Not reported</span><div class="field-note">No count receiving the assigned vignette is reported for this randomized condition.</div></li></ul></td><td data-label="Evidence"><blockquote>“The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.”</blockquote><p class="locator"><strong>P059-main-article</strong> — PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)</p><p class="interpretation">This establishes the arm and random assignment, but supplies neither required arm-level allocation count.</p></td></tr><tr id="evidence-follow-up-arm-8"><td data-label="Block"><a class="row-anchor" href="#diagram">Follow Up</a><div class="arm-label">Poor × No effort × Antisocial</div><span class="status incomplete">Incomplete</span></td><td data-label="Fields"><ul><li><strong>Number Lost To Follow Up For Primary Outcome:</strong> <span class="tag missing">Not reported</span><div class="field-note">No arm-level follow-up loss count is reported, and the article does not designate a primary outcome.</div></li><li><strong>Reasons For Losses:</strong> <span class="tag unclear">Unclear</span><div class="field-note">Whether reasons are required cannot be determined because the loss count is not reported.</div></li></ul></td><td data-label="Evidence"><p class="no-evidence"><strong>No supporting passage in the main article.</strong> Reviewed PDF pp. 1–18 (printed pp. 217–234), including all displays and notes; no follow-up accounting was found.</p></td></tr><tr id="evidence-analysis-arm-8"><td data-label="Block"><a class="row-anchor" href="#diagram">Analysis</a><div class="arm-label">Poor × No effort × Antisocial</div><span class="status incomplete">Incomplete</span></td><td data-label="Fields"><ul><li><strong>Number Analyzed For Primary Outcome:</strong> <span class="tag missing">Not reported</span><div class="field-note">Table 6 reports n = 692 pooled across the four Poor conditions, not for this arm; no primary outcome is designated.</div></li><li><strong>Number Excluded From Analysis:</strong> <span class="tag missing">Not reported</span><div class="field-note">No arm-level analysis-exclusion count is reported.</div></li><li><strong>Reasons For Analysis Exclusions:</strong> <span class="tag unclear">Unclear</span><div class="field-note">Whether reasons are required cannot be determined because the arm-level exclusion count is not reported.</div></li></ul></td><td data-label="Evidence"><blockquote>“n | 692 | 692 | 692”</blockquote><p class="locator"><strong>P059-main-article</strong> — PDF p. 12; printed p. 228; Table 6, ‘n’ row across the three dependent-variable columns (pooled Poor conditions)</p><blockquote>“The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.”</blockquote><p class="locator"><strong>P059-main-article</strong> — PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)</p><p class="interpretation">The displayed n is pooled across four factorial arms. It cannot support a count for this individual arm, and the article does not designate a primary outcome or report arm-level exclusions.</p></td></tr></tbody></table></div>
+<h3>Completion details</h3><p>The denominator is 2 + (3 × 8 arms) = 26. The optional assessed-for-eligibility count and optional pre-randomization exclusions branch were neither reported nor scored.</p><ul class="missing-summary"><li><strong>Eligibility:</strong> no explicit inclusion or exclusion criteria.</li><li><strong>Allocation (all eight arms):</strong> no number allocated and no number receiving the assigned vignette.</li><li><strong>Follow-up (all eight arms):</strong> no primary-outcome loss count; the article designates no primary outcome.</li><li><strong>Analysis (all eight arms):</strong> no per-arm number analyzed for a designated primary outcome and no per-arm exclusions. Tables 5 and 6 report pooled Ns of 719 (four Rich arms) and 692 (four Poor arms), respectively; 719 + 692 = 1,411, but the article does not allocate the nine-person difference from 1,420 to individual arms or explain it as exclusions.</li></ul>
+</section>
+<section id="data"><h2>Downloadable review data</h2><p>The HTML diagram, evidence table, completion summary, and downloadable file are generated from the same record embedded below.</p><p><a class="download" id="download-json" download="report.json" href="#">Download report.json</a></p><details><summary>View embedded JSON</summary><pre id="json-preview"></pre></details></section>
+<script id="report-data" type="application/json">{
+  "paper_id": "P059",
+  "source_scope": "Published main article only, including its prose, tables, figures, notes, and footnotes. Appendices, online supplementary materials, preregistrations, registries, replication files, code, and external references were excluded; pointers to them were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "P059-main-article",
+      "title": "Greed, Envy, and Admiration: The Distinct Nature of Public Opinion about Redistribution from the Rich",
+      "reviewed_ranges": "PDF pp. 1–18; printed pp. 217–234; all main-article prose, Tables 1–6, Figures 1–4, table/figure notes, and footnotes 1–8.",
+      "experiment_specific_ranges": "PDF pp. 6–12; printed pp. 222–228; Table 1, Table 2, Experimental Manipulations and Measurements, footnote 6, Figure 2 and note, Tables 5–6 and notes."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "sample-3",
+      "name": "Sample 3 vignette survey experiment",
+      "mermaid": "flowchart TB\n  eligibility[\"Eligibility criteria<br/>Not reported\"]:::incomplete\n  randomized[\"Randomized<br/>n = 1,420\"]:::complete\n  eligibility --> randomized\n  allocation_arm_1[\"Rich × Effort × Prosocial<br/>Allocation: allocated Not reported<br/>Received Not reported\"]:::incomplete\n  follow_up_arm_1[\"Follow-up<br/>Lost: Not reported\"]:::incomplete\n  analysis_arm_1[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]:::incomplete\n  randomized --> allocation_arm_1\n  allocation_arm_1 --> follow_up_arm_1 --> analysis_arm_1\n  click allocation_arm_1 \"#evidence-allocation-arm-1\" \"View evidence\"\n  click follow_up_arm_1 \"#evidence-follow-up-arm-1\" \"View evidence\"\n  click analysis_arm_1 \"#evidence-analysis-arm-1\" \"View evidence\"\n  allocation_arm_2[\"Rich × Effort × Antisocial<br/>Allocation: allocated Not reported<br/>Received Not reported\"]:::incomplete\n  follow_up_arm_2[\"Follow-up<br/>Lost: Not reported\"]:::incomplete\n  analysis_arm_2[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]:::incomplete\n  randomized --> allocation_arm_2\n  allocation_arm_2 --> follow_up_arm_2 --> analysis_arm_2\n  click allocation_arm_2 \"#evidence-allocation-arm-2\" \"View evidence\"\n  click follow_up_arm_2 \"#evidence-follow-up-arm-2\" \"View evidence\"\n  click analysis_arm_2 \"#evidence-analysis-arm-2\" \"View evidence\"\n  allocation_arm_3[\"Rich × No effort × Prosocial<br/>Allocation: allocated Not reported<br/>Received Not reported\"]:::incomplete\n  follow_up_arm_3[\"Follow-up<br/>Lost: Not reported\"]:::incomplete\n  analysis_arm_3[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]:::incomplete\n  randomized --> allocation_arm_3\n  allocation_arm_3 --> follow_up_arm_3 --> analysis_arm_3\n  click allocation_arm_3 \"#evidence-allocation-arm-3\" \"View evidence\"\n  click follow_up_arm_3 \"#evidence-follow-up-arm-3\" \"View evidence\"\n  click analysis_arm_3 \"#evidence-analysis-arm-3\" \"View evidence\"\n  allocation_arm_4[\"Rich × No effort × Antisocial<br/>Allocation: allocated Not reported<br/>Received Not reported\"]:::incomplete\n  follow_up_arm_4[\"Follow-up<br/>Lost: Not reported\"]:::incomplete\n  analysis_arm_4[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]:::incomplete\n  randomized --> allocation_arm_4\n  allocation_arm_4 --> follow_up_arm_4 --> analysis_arm_4\n  click allocation_arm_4 \"#evidence-allocation-arm-4\" \"View evidence\"\n  click follow_up_arm_4 \"#evidence-follow-up-arm-4\" \"View evidence\"\n  click analysis_arm_4 \"#evidence-analysis-arm-4\" \"View evidence\"\n  allocation_arm_5[\"Poor × Effort × Prosocial<br/>Allocation: allocated Not reported<br/>Received Not reported\"]:::incomplete\n  follow_up_arm_5[\"Follow-up<br/>Lost: Not reported\"]:::incomplete\n  analysis_arm_5[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]:::incomplete\n  randomized --> allocation_arm_5\n  allocation_arm_5 --> follow_up_arm_5 --> analysis_arm_5\n  click allocation_arm_5 \"#evidence-allocation-arm-5\" \"View evidence\"\n  click follow_up_arm_5 \"#evidence-follow-up-arm-5\" \"View evidence\"\n  click analysis_arm_5 \"#evidence-analysis-arm-5\" \"View evidence\"\n  allocation_arm_6[\"Poor × Effort × Antisocial<br/>Allocation: allocated Not reported<br/>Received Not reported\"]:::incomplete\n  follow_up_arm_6[\"Follow-up<br/>Lost: Not reported\"]:::incomplete\n  analysis_arm_6[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]:::incomplete\n  randomized --> allocation_arm_6\n  allocation_arm_6 --> follow_up_arm_6 --> analysis_arm_6\n  click allocation_arm_6 \"#evidence-allocation-arm-6\" \"View evidence\"\n  click follow_up_arm_6 \"#evidence-follow-up-arm-6\" \"View evidence\"\n  click analysis_arm_6 \"#evidence-analysis-arm-6\" \"View evidence\"\n  allocation_arm_7[\"Poor × No effort × Prosocial<br/>Allocation: allocated Not reported<br/>Received Not reported\"]:::incomplete\n  follow_up_arm_7[\"Follow-up<br/>Lost: Not reported\"]:::incomplete\n  analysis_arm_7[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]:::incomplete\n  randomized --> allocation_arm_7\n  allocation_arm_7 --> follow_up_arm_7 --> analysis_arm_7\n  click allocation_arm_7 \"#evidence-allocation-arm-7\" \"View evidence\"\n  click follow_up_arm_7 \"#evidence-follow-up-arm-7\" \"View evidence\"\n  click analysis_arm_7 \"#evidence-analysis-arm-7\" \"View evidence\"\n  allocation_arm_8[\"Poor × No effort × Antisocial<br/>Allocation: allocated Not reported<br/>Received Not reported\"]:::incomplete\n  follow_up_arm_8[\"Follow-up<br/>Lost: Not reported\"]:::incomplete\n  analysis_arm_8[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]:::incomplete\n  randomized --> allocation_arm_8\n  allocation_arm_8 --> follow_up_arm_8 --> analysis_arm_8\n  click allocation_arm_8 \"#evidence-allocation-arm-8\" \"View evidence\"\n  click follow_up_arm_8 \"#evidence-follow-up-arm-8\" \"View evidence\"\n  click analysis_arm_8 \"#evidence-analysis-arm-8\" \"View evidence\"\n  click eligibility \"#evidence-eligibility\" \"View evidence\"\n  click randomized \"#evidence-randomized\" \"View evidence\"\n  classDef complete fill:#dcfce7,stroke:#166534,color:#14532d,stroke-width:2px\n  classDef incomplete fill:#fff7ed,stroke:#9a3412,color:#7c2d12,stroke-width:2px",
+      "arms": [
+        "Rich × Effort × Prosocial",
+        "Rich × Effort × Antisocial",
+        "Rich × No effort × Prosocial",
+        "Rich × No effort × Antisocial",
+        "Poor × Effort × Prosocial",
+        "Poor × Effort × Antisocial",
+        "Poor × No effort × Prosocial",
+        "Poor × No effort × Antisocial"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No explicit inclusion or exclusion criteria are stated. The article reports nationality, sample character, and MTurk recruitment, but does not identify these as eligibility criteria."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P059-main-article",
+              "quote": "American | Socially diverse convenience sample via MTurk.",
+              "locator": "PDF p. 6; printed p. 222; Table 1, Sample 3 column; rows ‘Nationality’ and ‘Sample character’"
+            },
+            {
+              "source_id": "P059-main-article",
+              "quote": "In 2019, survey 3 was fielded to a socially diverse nonrepresentative sample of respondents recruited through Amazon Mechanical Turk’s online labor market.",
+              "locator": "PDF p. 6; printed p. 222; prose immediately below Table 1"
+            }
+          ]
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 1420,
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P059-main-article",
+              "quote": "Sample size | Sample 3 | n = 1,420",
+              "locator": "PDF p. 6; printed p. 222; Table 1, ‘Sample size’ row, Sample 3 column"
+            },
+            {
+              "source_id": "P059-main-article",
+              "quote": "The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.",
+              "locator": "PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-arm-1",
+          "type": "allocation",
+          "arm": "Rich × Effort × Prosocial",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No allocation count is reported for this randomized condition."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No count receiving the assigned vignette is reported for this randomized condition."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P059-main-article",
+              "quote": "The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.",
+              "locator": "PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-arm-1",
+          "type": "follow_up",
+          "arm": "Rich × Effort × Prosocial",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level follow-up loss count is reported, and the article does not designate a primary outcome."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Whether reasons are required cannot be determined because the loss count is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "analysis-arm-1",
+          "type": "analysis",
+          "arm": "Rich × Effort × Prosocial",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Table 5 reports n = 719 pooled across the four Rich conditions, not for this arm; no primary outcome is designated."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Whether reasons are required cannot be determined because the arm-level exclusion count is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P059-main-article",
+              "quote": "n | 719 | 719 | 719",
+              "locator": "PDF p. 12; printed p. 228; Table 5, ‘n’ row across the three dependent-variable columns (pooled Rich conditions)"
+            },
+            {
+              "source_id": "P059-main-article",
+              "quote": "The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.",
+              "locator": "PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-arm-2",
+          "type": "allocation",
+          "arm": "Rich × Effort × Antisocial",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No allocation count is reported for this randomized condition."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No count receiving the assigned vignette is reported for this randomized condition."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P059-main-article",
+              "quote": "The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.",
+              "locator": "PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-arm-2",
+          "type": "follow_up",
+          "arm": "Rich × Effort × Antisocial",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level follow-up loss count is reported, and the article does not designate a primary outcome."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Whether reasons are required cannot be determined because the loss count is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "analysis-arm-2",
+          "type": "analysis",
+          "arm": "Rich × Effort × Antisocial",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Table 5 reports n = 719 pooled across the four Rich conditions, not for this arm; no primary outcome is designated."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Whether reasons are required cannot be determined because the arm-level exclusion count is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P059-main-article",
+              "quote": "n | 719 | 719 | 719",
+              "locator": "PDF p. 12; printed p. 228; Table 5, ‘n’ row across the three dependent-variable columns (pooled Rich conditions)"
+            },
+            {
+              "source_id": "P059-main-article",
+              "quote": "The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.",
+              "locator": "PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-arm-3",
+          "type": "allocation",
+          "arm": "Rich × No effort × Prosocial",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No allocation count is reported for this randomized condition."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No count receiving the assigned vignette is reported for this randomized condition."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P059-main-article",
+              "quote": "The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.",
+              "locator": "PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-arm-3",
+          "type": "follow_up",
+          "arm": "Rich × No effort × Prosocial",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level follow-up loss count is reported, and the article does not designate a primary outcome."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Whether reasons are required cannot be determined because the loss count is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "analysis-arm-3",
+          "type": "analysis",
+          "arm": "Rich × No effort × Prosocial",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Table 5 reports n = 719 pooled across the four Rich conditions, not for this arm; no primary outcome is designated."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Whether reasons are required cannot be determined because the arm-level exclusion count is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P059-main-article",
+              "quote": "n | 719 | 719 | 719",
+              "locator": "PDF p. 12; printed p. 228; Table 5, ‘n’ row across the three dependent-variable columns (pooled Rich conditions)"
+            },
+            {
+              "source_id": "P059-main-article",
+              "quote": "The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.",
+              "locator": "PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-arm-4",
+          "type": "allocation",
+          "arm": "Rich × No effort × Antisocial",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No allocation count is reported for this randomized condition."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No count receiving the assigned vignette is reported for this randomized condition."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P059-main-article",
+              "quote": "The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.",
+              "locator": "PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-arm-4",
+          "type": "follow_up",
+          "arm": "Rich × No effort × Antisocial",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level follow-up loss count is reported, and the article does not designate a primary outcome."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Whether reasons are required cannot be determined because the loss count is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "analysis-arm-4",
+          "type": "analysis",
+          "arm": "Rich × No effort × Antisocial",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Table 5 reports n = 719 pooled across the four Rich conditions, not for this arm; no primary outcome is designated."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Whether reasons are required cannot be determined because the arm-level exclusion count is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P059-main-article",
+              "quote": "n | 719 | 719 | 719",
+              "locator": "PDF p. 12; printed p. 228; Table 5, ‘n’ row across the three dependent-variable columns (pooled Rich conditions)"
+            },
+            {
+              "source_id": "P059-main-article",
+              "quote": "The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.",
+              "locator": "PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-arm-5",
+          "type": "allocation",
+          "arm": "Poor × Effort × Prosocial",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No allocation count is reported for this randomized condition."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No count receiving the assigned vignette is reported for this randomized condition."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P059-main-article",
+              "quote": "The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.",
+              "locator": "PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-arm-5",
+          "type": "follow_up",
+          "arm": "Poor × Effort × Prosocial",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level follow-up loss count is reported, and the article does not designate a primary outcome."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Whether reasons are required cannot be determined because the loss count is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "analysis-arm-5",
+          "type": "analysis",
+          "arm": "Poor × Effort × Prosocial",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Table 6 reports n = 692 pooled across the four Poor conditions, not for this arm; no primary outcome is designated."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Whether reasons are required cannot be determined because the arm-level exclusion count is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P059-main-article",
+              "quote": "n | 692 | 692 | 692",
+              "locator": "PDF p. 12; printed p. 228; Table 6, ‘n’ row across the three dependent-variable columns (pooled Poor conditions)"
+            },
+            {
+              "source_id": "P059-main-article",
+              "quote": "The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.",
+              "locator": "PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-arm-6",
+          "type": "allocation",
+          "arm": "Poor × Effort × Antisocial",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No allocation count is reported for this randomized condition."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No count receiving the assigned vignette is reported for this randomized condition."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P059-main-article",
+              "quote": "The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.",
+              "locator": "PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-arm-6",
+          "type": "follow_up",
+          "arm": "Poor × Effort × Antisocial",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level follow-up loss count is reported, and the article does not designate a primary outcome."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Whether reasons are required cannot be determined because the loss count is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "analysis-arm-6",
+          "type": "analysis",
+          "arm": "Poor × Effort × Antisocial",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Table 6 reports n = 692 pooled across the four Poor conditions, not for this arm; no primary outcome is designated."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Whether reasons are required cannot be determined because the arm-level exclusion count is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P059-main-article",
+              "quote": "n | 692 | 692 | 692",
+              "locator": "PDF p. 12; printed p. 228; Table 6, ‘n’ row across the three dependent-variable columns (pooled Poor conditions)"
+            },
+            {
+              "source_id": "P059-main-article",
+              "quote": "The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.",
+              "locator": "PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-arm-7",
+          "type": "allocation",
+          "arm": "Poor × No effort × Prosocial",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No allocation count is reported for this randomized condition."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No count receiving the assigned vignette is reported for this randomized condition."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P059-main-article",
+              "quote": "The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.",
+              "locator": "PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-arm-7",
+          "type": "follow_up",
+          "arm": "Poor × No effort × Prosocial",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level follow-up loss count is reported, and the article does not designate a primary outcome."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Whether reasons are required cannot be determined because the loss count is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "analysis-arm-7",
+          "type": "analysis",
+          "arm": "Poor × No effort × Prosocial",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Table 6 reports n = 692 pooled across the four Poor conditions, not for this arm; no primary outcome is designated."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Whether reasons are required cannot be determined because the arm-level exclusion count is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P059-main-article",
+              "quote": "n | 692 | 692 | 692",
+              "locator": "PDF p. 12; printed p. 228; Table 6, ‘n’ row across the three dependent-variable columns (pooled Poor conditions)"
+            },
+            {
+              "source_id": "P059-main-article",
+              "quote": "The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.",
+              "locator": "PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-arm-8",
+          "type": "allocation",
+          "arm": "Poor × No effort × Antisocial",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No allocation count is reported for this randomized condition."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No count receiving the assigned vignette is reported for this randomized condition."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P059-main-article",
+              "quote": "The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.",
+              "locator": "PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-arm-8",
+          "type": "follow_up",
+          "arm": "Poor × No effort × Antisocial",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level follow-up loss count is reported, and the article does not designate a primary outcome."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Whether reasons are required cannot be determined because the loss count is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "analysis-arm-8",
+          "type": "analysis",
+          "arm": "Poor × No effort × Antisocial",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Table 6 reports n = 692 pooled across the four Poor conditions, not for this arm; no primary outcome is designated."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Whether reasons are required cannot be determined because the arm-level exclusion count is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P059-main-article",
+              "quote": "n | 692 | 692 | 692",
+              "locator": "PDF p. 12; printed p. 228; Table 6, ‘n’ row across the three dependent-variable columns (pooled Poor conditions)"
+            },
+            {
+              "source_id": "P059-main-article",
+              "quote": "The experiment was a 2 × 2 × 2 factorial design that varied on the following dimensions: Rich/Poor × Effort/No effort × Prosocial/antisocial (Eight conditions in total). Respondents were randomly assigned to one of these conditions.",
+              "locator": "PDF pp. 7–8; printed pp. 223–224; Experimental Manipulations and Measurements (sentence continues across the page break)"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 1,
+        "denominator": 26,
+        "percentage": 3.8,
+        "missing_fields": [
+          "Eligibility: explicit eligibility criteria.",
+          "Rich × Effort × Prosocial — allocation: number allocated and number receiving the allocated vignette.",
+          "Rich × Effort × Prosocial — follow-up: primary-outcome loss count; loss reasons cannot be assessed without a count.",
+          "Rich × Effort × Prosocial — analysis: number analyzed for a designated primary outcome and number excluded; exclusion reasons cannot be assessed without a count.",
+          "Rich × Effort × Antisocial — allocation: number allocated and number receiving the allocated vignette.",
+          "Rich × Effort × Antisocial — follow-up: primary-outcome loss count; loss reasons cannot be assessed without a count.",
+          "Rich × Effort × Antisocial — analysis: number analyzed for a designated primary outcome and number excluded; exclusion reasons cannot be assessed without a count.",
+          "Rich × No effort × Prosocial — allocation: number allocated and number receiving the allocated vignette.",
+          "Rich × No effort × Prosocial — follow-up: primary-outcome loss count; loss reasons cannot be assessed without a count.",
+          "Rich × No effort × Prosocial — analysis: number analyzed for a designated primary outcome and number excluded; exclusion reasons cannot be assessed without a count.",
+          "Rich × No effort × Antisocial — allocation: number allocated and number receiving the allocated vignette.",
+          "Rich × No effort × Antisocial — follow-up: primary-outcome loss count; loss reasons cannot be assessed without a count.",
+          "Rich × No effort × Antisocial — analysis: number analyzed for a designated primary outcome and number excluded; exclusion reasons cannot be assessed without a count.",
+          "Poor × Effort × Prosocial — allocation: number allocated and number receiving the allocated vignette.",
+          "Poor × Effort × Prosocial — follow-up: primary-outcome loss count; loss reasons cannot be assessed without a count.",
+          "Poor × Effort × Prosocial — analysis: number analyzed for a designated primary outcome and number excluded; exclusion reasons cannot be assessed without a count.",
+          "Poor × Effort × Antisocial — allocation: number allocated and number receiving the allocated vignette.",
+          "Poor × Effort × Antisocial — follow-up: primary-outcome loss count; loss reasons cannot be assessed without a count.",
+          "Poor × Effort × Antisocial — analysis: number analyzed for a designated primary outcome and number excluded; exclusion reasons cannot be assessed without a count.",
+          "Poor × No effort × Prosocial — allocation: number allocated and number receiving the allocated vignette.",
+          "Poor × No effort × Prosocial — follow-up: primary-outcome loss count; loss reasons cannot be assessed without a count.",
+          "Poor × No effort × Prosocial — analysis: number analyzed for a designated primary outcome and number excluded; exclusion reasons cannot be assessed without a count.",
+          "Poor × No effort × Antisocial — allocation: number allocated and number receiving the allocated vignette.",
+          "Poor × No effort × Antisocial — follow-up: primary-outcome loss count; loss reasons cannot be assessed without a count.",
+          "Poor × No effort × Antisocial — analysis: number analyzed for a designated primary outcome and number excluded; exclusion reasons cannot be assessed without a count."
+        ]
+      }
+    }
+  ]
+}</script>
+<script>(function(){const source=document.getElementById('report-data').textContent;const blob=new Blob([source],{type:'application/json'});document.getElementById('download-json').href=URL.createObjectURL(blob);document.getElementById('json-preview').textContent=source;})();</script>
+</main>
+<footer>Prepared from the published main article only. AI-generated review awaiting human verification.</footer>
+</body>
+</html>

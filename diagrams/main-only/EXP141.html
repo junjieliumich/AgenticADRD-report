@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP141 participant-flow review</title>
+<style>
+:root { color-scheme: light; --ink:#172033; --muted:#5c667a; --paper:#fff; --wash:#f4f7fb; --line:#c9d2df; --blue:#2457a6; --blue-soft:#eaf2ff; --green:#14633f; --green-soft:#e8f6ef; --amber:#8a4b00; --amber-soft:#fff3db; --red:#9b2c2c; --red-soft:#fff0ef; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--wash); color:var(--ink); font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+a { color:var(--blue); }
+.wrap { width:min(1180px, calc(100% - 32px)); margin:auto; }
+header { background:#172033; color:#fff; padding:32px 0 26px; }
+header h1 { max-width:920px; margin:0 0 8px; font-size:clamp(1.65rem,3vw,2.5rem); line-height:1.15; }
+header p { margin:4px 0; color:#d8e0ee; }
+.notice { margin:18px 0 0; padding:12px 15px; border:2px solid #f4c95d; background:#fff4ce; color:#513800; font-weight:800; border-radius:8px; }
+nav { position:sticky; top:0; z-index:3; background:#fff; border-bottom:1px solid var(--line); }
+nav .wrap { display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center; padding:10px 0; }
+nav a { font-weight:700; text-decoration:none; }
+nav .download { margin-left:auto; background:var(--blue); color:#fff; padding:7px 11px; border-radius:7px; }
+main { padding:26px 0 48px; }
+.panel { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:clamp(17px,3vw,28px); margin:0 0 22px; box-shadow:0 2px 12px rgba(23,32,51,.05); }
+h2 { margin:0 0 12px; font-size:1.45rem; }
+h3 { margin:22px 0 9px; font-size:1.12rem; }
+p { margin:7px 0; }
+.scope { border-left:5px solid var(--blue); }
+.summary { display:grid; grid-template-columns:minmax(220px,.7fr) minmax(280px,2fr); gap:20px; align-items:start; }
+.score { background:var(--green-soft); color:var(--green); border-radius:10px; padding:18px; text-align:center; }
+.score strong { display:block; font-size:2rem; line-height:1.15; }
+.diagram-note { color:var(--muted); font-size:.92rem; }
+.diagram-shell { overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:#fbfcfe; padding:10px; }
+.flow-svg { width:100%; min-width:760px; height:auto; display:block; }
+.flow-svg .arrow { fill:none; stroke:#64748b; stroke-width:2.5; }
+.flow-svg marker path { fill:#64748b; }
+.flow-svg rect { stroke-width:2.2; }
+.flow-svg .complete rect { fill:var(--green-soft); stroke:var(--green); }
+.flow-svg .incomplete rect { fill:var(--amber-soft); stroke:var(--amber); stroke-dasharray:8 5; }
+.flow-svg a:hover rect, .flow-svg a:focus rect { stroke-width:4; }
+.node-title { font-size:17px; font-weight:800; fill:var(--ink); }
+.node-line { font-size:14px; fill:var(--ink); }
+details { margin-top:14px; }
+summary { color:var(--blue); font-weight:800; cursor:pointer; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#101827; color:#e6edf7; border-radius:8px; padding:15px; font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; }
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; min-width:920px; }
+caption { text-align:left; font-weight:700; margin-bottom:8px; }
+th, td { vertical-align:top; text-align:left; border-bottom:1px solid var(--line); padding:14px 12px; }
+thead th { background:#eef2f7; font-size:.88rem; letter-spacing:.02em; }
+tbody th { width:190px; }
+tr:target { outline:4px solid #f1c75b; outline-offset:-4px; background:#fffaf0; }
+.row-anchor { color:var(--ink); }
+.badge { display:inline-block; margin-top:6px; padding:2px 8px; border-radius:999px; font-size:.78rem; font-weight:800; }
+.badge.ok { color:var(--green); background:var(--green-soft); }
+.badge.no { color:var(--amber); background:var(--amber-soft); }
+.field { margin:0 0 11px; }
+.field:last-child { margin-bottom:0; }
+.field-status, .locator, .review-note { color:var(--muted); font-size:.88rem; }
+.missing { color:var(--red); font-weight:800; }
+.missing-detail { margin-top:3px; color:var(--red); font-size:.86rem; }
+blockquote { margin:0 0 5px; padding:0 0 0 12px; border-left:3px solid #8aa7d2; }
+.locator { margin-bottom:12px; }
+.no-passage { color:var(--red); }
+.review-note { margin-top:10px; }
+.method-list li, .missing-list li { margin:5px 0; }
+footer { color:var(--muted); padding:0 0 40px; }
+@media (max-width:720px) { .wrap { width:min(100% - 20px,1180px); } nav { position:static; } nav .download { margin-left:0; } .summary { grid-template-columns:1fr; } .panel { border-radius:8px; } }
+@media print { body { background:#fff; font-size:10.5pt; } header { background:#fff; color:#000; padding:0 0 12px; } header p { color:#333; } nav { display:none; } .wrap { width:100%; } main { padding:0; } .panel { border:0; box-shadow:none; padding:0; margin:0 0 18px; break-inside:avoid; } .diagram-shell { overflow:visible; } .flow-svg { min-width:0; } .table-wrap { overflow:visible; } table { min-width:0; font-size:8pt; } th,td { padding:6px; } tr { break-inside:avoid; } details { display:block; } details pre { display:none; } a { color:inherit; text-decoration:none; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<header>
+  <div class="wrap">
+    <p>Independent experimental-reporting review · Paper ID EXP141</p>
+    <h1>The Value of Medicaid: Interpreting Results from the Oregon Health Insurance Experiment</h1>
+    <p>Amy Finkelstein, Nathaniel Hendren, and Erzo F. P. Luttmer · Journal of Political Economy (2019), 127(6): 2836–2874</p>
+    <div class="notice" role="alert">AI-generated review — awaits human verification before use or citation.</div>
+  </div>
+</header>
+<nav aria-label="Report navigation"><div class="wrap">
+  <a href="#scope">Source scope</a><a href="#exp1">Oregon experiment</a><a href="#diagram-exp1">Diagram</a><a href="#evidence">Evidence</a><a href="#completion">Completion</a>
+  <a class="download" id="download-json" href="EXP141.json" download="EXP141-participant-flow.json">Download JSON</a>
+</div></nav>
+<main class="wrap">
+  <section class="panel scope" id="scope">
+    <h2>Source scope</h2>
+    <p>Published main article only. Reviewed PDF pp. 2–40 (printed pp. 2836–2874), including tables, figures, table notes, figure notes, and footnotes. PDF p. 1 is a JSTOR cover page, not the article. Online appendices A and B, supplementary data, websites, cited papers, and all external materials were excluded; pointers to them were not treated as evidence.</p>
+    <p><strong>Reviewed source:</strong> PDF pp. 2–40 in full (printed pp. 2836–2874): all article prose and all Tables 1–3, Figures 1–2, notes, and footnotes. Evidence used for flow is concentrated on PDF pp. 18–19 (printed pp. 2852–2853).</p>
+    <p><strong>Experiment identification:</strong> The main article reports one randomized experiment: the Oregon Health Insurance Experiment. The article’s treatment/control terminology is retained. The randomization unit is reported as <em>people</em>; the later survey sample is also people/participants.</p>
+  </section>
+  <article id="exp1">
+    <section class="panel">
+      <h2>Oregon Health Insurance Experiment</h2>
+      <div class="summary" id="completion">
+        <div class="score"><strong>4 of 8</strong>required blocks complete (50%)</div>
+        <div><p>The denominator is 2 shared blocks + 3 blocks × 2 arms = 8. Eligibility, randomization, and both allocation blocks are complete. The optional eligibility count and an optional pre-randomization exclusions branch do not affect the score.</p>
+        <p>The control count of 45,000 is the exact arithmetic complement of the two counts printed together in the article (75,000 − 30,000). “Received” refers to receipt of the randomized condition: opportunity to apply in treatment and nonselection in control; it does not imply Medicaid enrollment.</p></div>
+      </div>
+      <h3>Fields preventing full completion</h3><ul class="missing-list"><li>Treatment follow-up: number lost to follow-up for the primary outcome (and whether loss reasons are required)</li><li>Control follow-up: number lost to follow-up for the primary outcome (and whether loss reasons are required)</li><li>Treatment analysis: number analyzed for the primary outcome and number excluded (and whether exclusion reasons are required)</li><li>Control analysis: number analyzed for the primary outcome and number excluded (and whether exclusion reasons are required)</li><li>The article does not designate a single primary outcome</li></ul>
+    </section>
+    <section class="panel" id="diagram-exp1">
+      <h2>Participant-flow diagram</h2>
+      <p class="diagram-note">Solid green blocks are complete; dashed amber blocks are incomplete. Select any block to jump to its evidence row.</p>
+      <div class="diagram-shell"><svg class="flow-svg" viewBox="0 0 1100 850" role="img" aria-labelledby="flow-title flow-desc">
+      <title id="flow-title">Participant flow for the Oregon Health Insurance Experiment</title>
+      <desc id="flow-desc">Eligibility and randomization lead to treatment and control allocation branches, followed by follow-up and analysis blocks. Later-stage counts are not reported.</desc>
+      <defs><marker id="arrowhead" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z"/></marker></defs>
+      <path class="arrow" d="M 550 145 L 550 190" marker-end="url(#arrowhead)"/><path class="arrow" d="M 550 276 L 550 305 L 280 305 L 280 345" marker-end="url(#arrowhead)"/><path class="arrow" d="M 550 276 L 550 305 L 820 305 L 820 345" marker-end="url(#arrowhead)"/><path class="arrow" d="M 280 457 L 280 525" marker-end="url(#arrowhead)"/><path class="arrow" d="M 820 457 L 820 525" marker-end="url(#arrowhead)"/><path class="arrow" d="M 280 637 L 280 705" marker-end="url(#arrowhead)"/><path class="arrow" d="M 820 637 L 820 705" marker-end="url(#arrowhead)"/><a href="#evidence-exp1-eligibility" aria-label="Eligibility: view evidence"><g class="node complete"><rect x="190" y="20" width="720" height="125" rx="14"/><text x="550.0" y="49" text-anchor="middle" class="node-title">Eligibility</text><text x="550.0" y="75" text-anchor="middle" class="node-line">Low-income (&lt;100% FPL), uninsured adults aged 19–64</text><text x="550.0" y="97" text-anchor="middle" class="node-line">Not already categorically eligible for Medicaid</text><text x="550.0" y="119" text-anchor="middle" class="node-line">Assessed: Not reported (optional)</text></g></a><a href="#evidence-exp1-randomized" aria-label="Randomized: view evidence"><g class="node complete"><rect x="350" y="190" width="400" height="86" rx="14"/><text x="550.0" y="219" text-anchor="middle" class="node-title">Randomized</text><text x="550.0" y="245" text-anchor="middle" class="node-line">75,000 people on the waiting list</text></g></a><a href="#evidence-exp1-allocation-treatment" aria-label="Treatment — allocation: view evidence"><g class="node complete"><rect x="45" y="345" width="470" height="112" rx="14"/><text x="280.0" y="374" text-anchor="middle" class="node-title">Treatment — allocation</text><text x="280.0" y="400" text-anchor="middle" class="node-line">Allocated: 30,000 people</text><text x="280.0" y="422" text-anchor="middle" class="node-line">Received opportunity to apply: 30,000</text></g></a><a href="#evidence-exp1-allocation-control" aria-label="Control — allocation: view evidence"><g class="node complete"><rect x="585" y="345" width="470" height="112" rx="14"/><text x="820.0" y="374" text-anchor="middle" class="node-title">Control — allocation</text><text x="820.0" y="400" text-anchor="middle" class="node-line">Allocated: 45,000 people (calculated)</text><text x="820.0" y="422" text-anchor="middle" class="node-line">Received control condition: 45,000 (calculated)</text></g></a><a href="#evidence-exp1-follow-up-treatment" aria-label="Treatment — follow-up: view evidence"><g class="node incomplete"><rect x="45" y="525" width="470" height="112" rx="14"/><text x="280.0" y="554" text-anchor="middle" class="node-title">Treatment — follow-up</text><text x="280.0" y="580" text-anchor="middle" class="node-line">Lost for primary outcome: Not reported</text><text x="280.0" y="602" text-anchor="middle" class="node-line">Reasons: cannot be established</text></g></a><a href="#evidence-exp1-follow-up-control" aria-label="Control — follow-up: view evidence"><g class="node incomplete"><rect x="585" y="525" width="470" height="112" rx="14"/><text x="820.0" y="554" text-anchor="middle" class="node-title">Control — follow-up</text><text x="820.0" y="580" text-anchor="middle" class="node-line">Lost for primary outcome: Not reported</text><text x="820.0" y="602" text-anchor="middle" class="node-line">Reasons: cannot be established</text></g></a><a href="#evidence-exp1-analysis-treatment" aria-label="Treatment — analysis: view evidence"><g class="node incomplete"><rect x="45" y="705" width="470" height="112" rx="14"/><text x="280.0" y="734" text-anchor="middle" class="node-title">Treatment — analysis</text><text x="280.0" y="760" text-anchor="middle" class="node-line">Analyzed for primary outcome: Not reported</text><text x="280.0" y="782" text-anchor="middle" class="node-line">Excluded: Not reported</text></g></a><a href="#evidence-exp1-analysis-control" aria-label="Control — analysis: view evidence"><g class="node incomplete"><rect x="585" y="705" width="470" height="112" rx="14"/><text x="820.0" y="734" text-anchor="middle" class="node-title">Control — analysis</text><text x="820.0" y="760" text-anchor="middle" class="node-line">Analyzed for primary outcome: Not reported</text><text x="820.0" y="782" text-anchor="middle" class="node-line">Excluded: Not reported</text></g></a>
+    </svg></div>
+      <details><summary>Mermaid source for reproducibility</summary><pre>flowchart TB
+    E[&quot;Eligibility&lt;br/&gt;Low-income (&amp;lt;100% FPL), uninsured adults aged 19–64;&lt;br/&gt;not already categorically eligible for Medicaid&lt;br/&gt;Assessed: Not reported (optional)&quot;]
+    R[&quot;Randomized&lt;br/&gt;75,000 people on the waiting list&quot;]
+    AT[&quot;Treatment — allocation&lt;br/&gt;Allocated: 30,000 people&lt;br/&gt;Received opportunity to apply: 30,000&quot;]
+    AC[&quot;Control — allocation&lt;br/&gt;Allocated: 45,000 people (75,000 − 30,000)&lt;br/&gt;Received control condition: 45,000&quot;]
+    FT[&quot;Treatment — follow-up&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons: cannot be established&quot;]
+    FC[&quot;Control — follow-up&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons: cannot be established&quot;]
+    ANT[&quot;Treatment — analysis&lt;br/&gt;Analyzed for primary outcome: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+    ANC[&quot;Control — analysis&lt;br/&gt;Analyzed for primary outcome: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+    E --&gt; R
+    R --&gt; AT
+    R --&gt; AC
+    AT --&gt; FT --&gt; ANT
+    AC --&gt; FC --&gt; ANC
+    click E &quot;#evidence-exp1-eligibility&quot; &quot;View evidence&quot;
+    click R &quot;#evidence-exp1-randomized&quot; &quot;View evidence&quot;
+    click AT &quot;#evidence-exp1-allocation-treatment&quot; &quot;View evidence&quot;
+    click AC &quot;#evidence-exp1-allocation-control&quot; &quot;View evidence&quot;
+    click FT &quot;#evidence-exp1-follow-up-treatment&quot; &quot;View evidence&quot;
+    click FC &quot;#evidence-exp1-follow-up-control&quot; &quot;View evidence&quot;
+    click ANT &quot;#evidence-exp1-analysis-treatment&quot; &quot;View evidence&quot;
+    click ANC &quot;#evidence-exp1-analysis-control&quot; &quot;View evidence&quot;
+</pre></details>
+    </section>
+    <section class="panel" id="evidence">
+      <h2>Block-level evidence</h2>
+      <p>Quotations are exact transcriptions from the main article. Missing rows state the full source range reviewed. A pooled survey count is shown only to explain why it cannot support a per-arm block.</p>
+      <div class="table-wrap"><table>
+        <caption>Evidence by displayed diagram block</caption>
+        <thead><tr><th scope="col">Block</th><th scope="col">Fields and status</th><th scope="col">Exact evidence and locator</th></tr></thead>
+        <tbody><tr id="evidence-exp1-eligibility"><th scope="row"><a class="row-anchor" href="#diagram-exp1">Eligibility</a><br><span class="badge ok">Complete</span></th><td><div class="field"><strong>Eligibility criteria</strong>: <span class="value">Low-income (below 100% of the federal poverty line), uninsured adults aged 19–64 who were not already categorically eligible for Medicaid</span><br><span class="field-status">Reported</span></div><div class="field"><strong>Number assessed for eligibility</strong>: <span class="status missing">Not reported (optional)</span><div class="missing-detail">Missing: The number assessed for Medicaid eligibility is not reported; 75,000 is the waiting-list/randomization frame, not stated to be the number eligibility-assessed.</div></div></td><td><blockquote>“The Medicaid expansion covered low-income (below 100 percent of the federal poverty line), uninsured adults (aged 19–64) who were not already categorically eligible for Medicaid.”</blockquote><div class="locator"><strong>EXP141-main-article</strong> — PDF p. 18; printed p. 2852; Section III, ‘Application: The Oregon Health Insurance Experiment,’ opening paragraph</div><p class="review-note"><strong>Review note:</strong> The eligibility count is optional and does not affect completeness.</p></td></tr><tr id="evidence-exp1-randomized"><th scope="row"><a class="row-anchor" href="#diagram-exp1">Randomized</a><br><span class="badge ok">Complete</span></th><td><div class="field"><strong>Total number randomized</strong>: <span class="value">75,000</span><br><span class="field-status">Reported; units: people</span></div></td><td><blockquote>“In early 2008, the state opened a waiting list for the Medicaid expansion and then randomly selected 30,000 of the 75,000 people on the waiting list to be able to apply for Medicaid.”</blockquote><div class="locator"><strong>EXP141-main-article</strong> — PDF p. 18; printed p. 2852; Section III.A, ‘Empirical Approach,’ first paragraph</div><p class="review-note"><strong>Review note:</strong> The sentence explicitly states random selection from all 75,000 people on the waiting list.</p></td></tr><tr id="evidence-exp1-allocation-treatment"><th scope="row"><a class="row-anchor" href="#diagram-exp1">Allocation — Treatment</a><br><span class="badge ok">Complete</span></th><td><div class="field"><strong>Number allocated</strong>: <span class="value">30,000</span><br><span class="field-status">Reported; units: people</span></div><div class="field"><strong>Number received allocated intervention</strong>: <span class="value">30,000</span><br><span class="field-status">Reported; randomized intervention was selection to be able to apply for Medicaid; units: people</span></div></td><td><blockquote>“In early 2008, the state opened a waiting list for the Medicaid expansion and then randomly selected 30,000 of the 75,000 people on the waiting list to be able to apply for Medicaid.”</blockquote><div class="locator"><strong>EXP141-main-article</strong> — PDF p. 18; printed p. 2852; Section III.A, ‘Empirical Approach,’ first paragraph</div><p class="review-note"><strong>Review note:</strong> The same 30,000 are described as randomly selected and thereby able to apply; this connects allocation and receipt of the randomized opportunity. It does not assert that all applied for or enrolled in Medicaid.</p></td></tr><tr id="evidence-exp1-follow-up-treatment"><th scope="row"><a class="row-anchor" href="#diagram-exp1">Follow Up — Treatment</a><br><span class="badge no">Incomplete</span></th><td><div class="field"><strong>Number lost to follow up for primary outcome</strong>: <span class="status missing">Not reported</span><div class="missing-detail">Missing: No primary outcome is designated and no treatment-arm loss-to-follow-up count is reported.</div></div><div class="field"><strong>Reasons for losses</strong>: <span class="status missing">Not applicable unless losses are positive</span><div class="missing-detail">Missing: Loss status itself is not reported, so whether reasons are required cannot be established.</div></div></td><td><p class="no-passage"><strong>No supporting passage.</strong></p><p class="review-note"><strong>Review note:</strong> No supporting passage was found in the main article after review of PDF pp. 2–40 (printed pp. 2836–2874), including all tables, figures, notes, and footnotes. Table 2 gives only the pooled mail-survey N = 15,498 and estimated treatment/control complier means; it does not give a per-arm count.</p></td></tr><tr id="evidence-exp1-analysis-treatment"><th scope="row"><a class="row-anchor" href="#diagram-exp1">Analysis — Treatment</a><br><span class="badge no">Incomplete</span></th><td><div class="field"><strong>Number analyzed for primary outcome</strong>: <span class="status missing">Not reported</span><div class="missing-detail">Missing: No primary outcome is designated and no treatment-arm analyzed count is reported.</div></div><div class="field"><strong>Number excluded from analysis</strong>: <span class="status missing">Not reported</span><div class="missing-detail">Missing: No treatment-arm analysis-exclusion count is reported.</div></div><div class="field"><strong>Reasons for exclusions</strong>: <span class="status missing">Not applicable unless exclusions are positive</span><div class="missing-detail">Missing: The exclusion count is not reported, so whether reasons are required cannot be established.</div></div></td><td><blockquote>“Note.—This table reports data from a mail survey of participants in the Oregon Health Insurance Experiment (N = 15,498). Columns 2 and 3 report the implied means for treatment and control compliers, respectively, in the Oregon Health Insurance Experiment, and col. 4 reports the estimated impact of Medicaid (i.e., the difference between cols. 3 and 2). Since it cannot be directly observed whether any particular observation is a complier, the results in cols. 2 and 3 are estimated via the instrumental-variables techniques described in more detail in app. A.2.1, as are the results in col. 4. The Oregon health insurance lottery is used as an instrument for Medicaid coverage.”</blockquote><div class="locator"><strong>EXP141-main-article</strong> — PDF p. 19; printed p. 2853; Table 2 note (‘Summary Statistics’), pooled survey N and columns 2–4</div><p class="review-note"><strong>Review note:</strong> The quoted pooled N cannot be assigned to this arm; the complier columns are estimated means rather than observed per-arm counts. No supporting passage was found in the main article after review of PDF pp. 2–40 (printed pp. 2836–2874), including all tables, figures, notes, and footnotes. Table 2 gives only the pooled mail-survey N = 15,498 and estimated treatment/control complier means; it does not give a per-arm count.</p></td></tr><tr id="evidence-exp1-allocation-control"><th scope="row"><a class="row-anchor" href="#diagram-exp1">Allocation — Control</a><br><span class="badge ok">Complete</span></th><td><div class="field"><strong>Number allocated</strong>: <span class="value">45,000</span><br><span class="field-status">Directly calculable complement: 75,000 − 30,000; units: people</span></div><div class="field"><strong>Number received allocated intervention</strong>: <span class="value">45,000</span><br><span class="field-status">Directly calculable control complement not selected to apply; units: people</span></div></td><td><blockquote>“In early 2008, the state opened a waiting list for the Medicaid expansion and then randomly selected 30,000 of the 75,000 people on the waiting list to be able to apply for Medicaid.”</blockquote><div class="locator"><strong>EXP141-main-article</strong> — PDF p. 18; printed p. 2852; Section III.A, ‘Empirical Approach,’ first paragraph; control count is the stated lottery-frame total minus the stated selected count (75,000 − 30,000 = 45,000)</div><p class="review-note"><strong>Review note:</strong> The article names treatment and control groups but does not print ‘45,000’; this exact control count is the arithmetic complement of the two directly reported counts. Receipt means remaining in the randomized nonselected control condition, not Medicaid receipt.</p></td></tr><tr id="evidence-exp1-follow-up-control"><th scope="row"><a class="row-anchor" href="#diagram-exp1">Follow Up — Control</a><br><span class="badge no">Incomplete</span></th><td><div class="field"><strong>Number lost to follow up for primary outcome</strong>: <span class="status missing">Not reported</span><div class="missing-detail">Missing: No primary outcome is designated and no control-arm loss-to-follow-up count is reported.</div></div><div class="field"><strong>Reasons for losses</strong>: <span class="status missing">Not applicable unless losses are positive</span><div class="missing-detail">Missing: Loss status itself is not reported, so whether reasons are required cannot be established.</div></div></td><td><p class="no-passage"><strong>No supporting passage.</strong></p><p class="review-note"><strong>Review note:</strong> No supporting passage was found in the main article after review of PDF pp. 2–40 (printed pp. 2836–2874), including all tables, figures, notes, and footnotes. Table 2 gives only the pooled mail-survey N = 15,498 and estimated treatment/control complier means; it does not give a per-arm count.</p></td></tr><tr id="evidence-exp1-analysis-control"><th scope="row"><a class="row-anchor" href="#diagram-exp1">Analysis — Control</a><br><span class="badge no">Incomplete</span></th><td><div class="field"><strong>Number analyzed for primary outcome</strong>: <span class="status missing">Not reported</span><div class="missing-detail">Missing: No primary outcome is designated and no control-arm analyzed count is reported.</div></div><div class="field"><strong>Number excluded from analysis</strong>: <span class="status missing">Not reported</span><div class="missing-detail">Missing: No control-arm analysis-exclusion count is reported.</div></div><div class="field"><strong>Reasons for exclusions</strong>: <span class="status missing">Not applicable unless exclusions are positive</span><div class="missing-detail">Missing: The exclusion count is not reported, so whether reasons are required cannot be established.</div></div></td><td><blockquote>“Note.—This table reports data from a mail survey of participants in the Oregon Health Insurance Experiment (N = 15,498). Columns 2 and 3 report the implied means for treatment and control compliers, respectively, in the Oregon Health Insurance Experiment, and col. 4 reports the estimated impact of Medicaid (i.e., the difference between cols. 3 and 2). Since it cannot be directly observed whether any particular observation is a complier, the results in cols. 2 and 3 are estimated via the instrumental-variables techniques described in more detail in app. A.2.1, as are the results in col. 4. The Oregon health insurance lottery is used as an instrument for Medicaid coverage.”</blockquote><div class="locator"><strong>EXP141-main-article</strong> — PDF p. 19; printed p. 2853; Table 2 note (‘Summary Statistics’), pooled survey N and columns 2–4</div><p class="review-note"><strong>Review note:</strong> The quoted pooled N cannot be assigned to this arm; the complier columns are estimated means rather than observed per-arm counts. No supporting passage was found in the main article after review of PDF pp. 2–40 (printed pp. 2836–2874), including all tables, figures, notes, and footnotes. Table 2 gives only the pooled mail-survey N = 15,498 and estimated treatment/control complier means; it does not give a per-arm count.</p></td></tr></tbody>
+      </table></div>
+    </section>
+    <section class="panel">
+      <h2>Interpretive cautions</h2>
+      <ul class="method-list">
+        <li>The article reports random selection into an opportunity to apply and uses lottery assignment as an instrument for Medicaid. The randomized arms are therefore treatment and control lottery conditions, not observed “insured” and “uninsured” complier groups.</li>
+        <li>Table 2’s treatment and control complier columns contain instrumental-variable estimates. The note says complier status cannot be directly observed, so those columns do not provide participant counts for the flow diagram.</li>
+        <li>The article does not designate one primary outcome. Consequently, a primary-outcome-specific follow-up or analyzed count cannot be recovered from its pooled survey N.</li>
+      </ul>
+    </section>
+  </article>
+</main>
+<footer class="wrap">Prepared solely from the published main article. Human verification notice applies to every section and exported record.</footer>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP141",
+  "paper_title": "The Value of Medicaid: Interpreting Results from the Oregon Health Insurance Experiment",
+  "source_scope": "Published main article only. Reviewed PDF pp. 2–40 (printed pp. 2836–2874), including tables, figures, table notes, figure notes, and footnotes. PDF p. 1 is a JSTOR cover page, not the article. Online appendices A and B, supplementary data, websites, cited papers, and all external materials were excluded; pointers to them were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "EXP141-main-article",
+      "description": "Published main article in article.pdf",
+      "reviewed_page_paragraph_ranges": "PDF pp. 2–40 in full (printed pp. 2836–2874): all article prose and all Tables 1–3, Figures 1–2, notes, and footnotes. Evidence used for flow is concentrated on PDF pp. 18–19 (printed pp. 2852–2853)."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "Oregon Health Insurance Experiment",
+      "mermaid": "flowchart TB\n    E[\"Eligibility\u003cbr/>Low-income (&lt;100% FPL), uninsured adults aged 19–64;\u003cbr/>not already categorically eligible for Medicaid\u003cbr/>Assessed: Not reported (optional)\"]\n    R[\"Randomized\u003cbr/>75,000 people on the waiting list\"]\n    AT[\"Treatment — allocation\u003cbr/>Allocated: 30,000 people\u003cbr/>Received opportunity to apply: 30,000\"]\n    AC[\"Control — allocation\u003cbr/>Allocated: 45,000 people (75,000 − 30,000)\u003cbr/>Received control condition: 45,000\"]\n    FT[\"Treatment — follow-up\u003cbr/>Lost for primary outcome: Not reported\u003cbr/>Reasons: cannot be established\"]\n    FC[\"Control — follow-up\u003cbr/>Lost for primary outcome: Not reported\u003cbr/>Reasons: cannot be established\"]\n    ANT[\"Treatment — analysis\u003cbr/>Analyzed for primary outcome: Not reported\u003cbr/>Excluded: Not reported\"]\n    ANC[\"Control — analysis\u003cbr/>Analyzed for primary outcome: Not reported\u003cbr/>Excluded: Not reported\"]\n    E --> R\n    R --> AT\n    R --> AC\n    AT --> FT --> ANT\n    AC --> FC --> ANC\n    click E \"#evidence-exp1-eligibility\" \"View evidence\"\n    click R \"#evidence-exp1-randomized\" \"View evidence\"\n    click AT \"#evidence-exp1-allocation-treatment\" \"View evidence\"\n    click AC \"#evidence-exp1-allocation-control\" \"View evidence\"\n    click FT \"#evidence-exp1-follow-up-treatment\" \"View evidence\"\n    click FC \"#evidence-exp1-follow-up-control\" \"View evidence\"\n    click ANT \"#evidence-exp1-analysis-treatment\" \"View evidence\"\n    click ANC \"#evidence-exp1-analysis-control\" \"View evidence\"\n",
+      "arms": [
+        "Treatment",
+        "Control"
+      ],
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Low-income (below 100% of the federal poverty line), uninsured adults aged 19–64 who were not already categorically eligible for Medicaid",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_assessed_for_eligibility",
+              "value": null,
+              "status": "Not reported (optional)",
+              "missing_information": "The number assessed for Medicaid eligibility is not reported; 75,000 is the waiting-list/randomization frame, not stated to be the number eligibility-assessed."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP141-main-article",
+              "locator": "PDF p. 18; printed p. 2852; Section III, ‘Application: The Oregon Health Insurance Experiment,’ opening paragraph",
+              "quote": "The Medicaid expansion covered low-income (below 100 percent of the federal poverty line), uninsured adults (aged 19–64) who were not already categorically eligible for Medicaid."
+            }
+          ],
+          "review_note": "The eligibility count is optional and does not affect completeness."
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_number_randomized",
+              "value": 75000,
+              "status": "Reported; units: people",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP141-main-article",
+              "locator": "PDF p. 18; printed p. 2852; Section III.A, ‘Empirical Approach,’ first paragraph",
+              "quote": "In early 2008, the state opened a waiting list for the Medicaid expansion and then randomly selected 30,000 of the 75,000 people on the waiting list to be able to apply for Medicaid."
+            }
+          ],
+          "review_note": "The sentence explicitly states random selection from all 75,000 people on the waiting list."
+        },
+        {
+          "block_id": "exp1-allocation-treatment",
+          "type": "allocation",
+          "arm": "Treatment",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 30000,
+              "status": "Reported; units: people",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 30000,
+              "status": "Reported; randomized intervention was selection to be able to apply for Medicaid; units: people",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP141-main-article",
+              "locator": "PDF p. 18; printed p. 2852; Section III.A, ‘Empirical Approach,’ first paragraph",
+              "quote": "In early 2008, the state opened a waiting list for the Medicaid expansion and then randomly selected 30,000 of the 75,000 people on the waiting list to be able to apply for Medicaid."
+            }
+          ],
+          "review_note": "The same 30,000 are described as randomly selected and thereby able to apply; this connects allocation and receipt of the randomized opportunity. It does not assert that all applied for or enrolled in Medicaid."
+        },
+        {
+          "block_id": "exp1-follow-up-treatment",
+          "type": "follow_up",
+          "arm": "Treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No primary outcome is designated and no treatment-arm loss-to-follow-up count is reported."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not applicable unless losses are positive",
+              "missing_information": "Loss status itself is not reported, so whether reasons are required cannot be established."
+            }
+          ],
+          "evidence": [],
+          "review_note": "No supporting passage was found in the main article after review of PDF pp. 2–40 (printed pp. 2836–2874), including all tables, figures, notes, and footnotes. Table 2 gives only the pooled mail-survey N = 15,498 and estimated treatment/control complier means; it does not give a per-arm count."
+        },
+        {
+          "block_id": "exp1-analysis-treatment",
+          "type": "analysis",
+          "arm": "Treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No primary outcome is designated and no treatment-arm analyzed count is reported."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No treatment-arm analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": null,
+              "status": "Not applicable unless exclusions are positive",
+              "missing_information": "The exclusion count is not reported, so whether reasons are required cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP141-main-article",
+              "locator": "PDF p. 19; printed p. 2853; Table 2 note (‘Summary Statistics’), pooled survey N and columns 2–4",
+              "quote": "Note.—This table reports data from a mail survey of participants in the Oregon Health Insurance Experiment (N = 15,498). Columns 2 and 3 report the implied means for treatment and control compliers, respectively, in the Oregon Health Insurance Experiment, and col. 4 reports the estimated impact of Medicaid (i.e., the difference between cols. 3 and 2). Since it cannot be directly observed whether any particular observation is a complier, the results in cols. 2 and 3 are estimated via the instrumental-variables techniques described in more detail in app. A.2.1, as are the results in col. 4. The Oregon health insurance lottery is used as an instrument for Medicaid coverage."
+            }
+          ],
+          "review_note": "The quoted pooled N cannot be assigned to this arm; the complier columns are estimated means rather than observed per-arm counts. No supporting passage was found in the main article after review of PDF pp. 2–40 (printed pp. 2836–2874), including all tables, figures, notes, and footnotes. Table 2 gives only the pooled mail-survey N = 15,498 and estimated treatment/control complier means; it does not give a per-arm count."
+        },
+        {
+          "block_id": "exp1-allocation-control",
+          "type": "allocation",
+          "arm": "Control",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 45000,
+              "status": "Directly calculable complement: 75,000 − 30,000; units: people",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 45000,
+              "status": "Directly calculable control complement not selected to apply; units: people",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP141-main-article",
+              "locator": "PDF p. 18; printed p. 2852; Section III.A, ‘Empirical Approach,’ first paragraph; control count is the stated lottery-frame total minus the stated selected count (75,000 − 30,000 = 45,000)",
+              "quote": "In early 2008, the state opened a waiting list for the Medicaid expansion and then randomly selected 30,000 of the 75,000 people on the waiting list to be able to apply for Medicaid."
+            }
+          ],
+          "review_note": "The article names treatment and control groups but does not print ‘45,000’; this exact control count is the arithmetic complement of the two directly reported counts. Receipt means remaining in the randomized nonselected control condition, not Medicaid receipt."
+        },
+        {
+          "block_id": "exp1-follow-up-control",
+          "type": "follow_up",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No primary outcome is designated and no control-arm loss-to-follow-up count is reported."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not applicable unless losses are positive",
+              "missing_information": "Loss status itself is not reported, so whether reasons are required cannot be established."
+            }
+          ],
+          "evidence": [],
+          "review_note": "No supporting passage was found in the main article after review of PDF pp. 2–40 (printed pp. 2836–2874), including all tables, figures, notes, and footnotes. Table 2 gives only the pooled mail-survey N = 15,498 and estimated treatment/control complier means; it does not give a per-arm count."
+        },
+        {
+          "block_id": "exp1-analysis-control",
+          "type": "analysis",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No primary outcome is designated and no control-arm analyzed count is reported."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No control-arm analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": null,
+              "status": "Not applicable unless exclusions are positive",
+              "missing_information": "The exclusion count is not reported, so whether reasons are required cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP141-main-article",
+              "locator": "PDF p. 19; printed p. 2853; Table 2 note (‘Summary Statistics’), pooled survey N and columns 2–4",
+              "quote": "Note.—This table reports data from a mail survey of participants in the Oregon Health Insurance Experiment (N = 15,498). Columns 2 and 3 report the implied means for treatment and control compliers, respectively, in the Oregon Health Insurance Experiment, and col. 4 reports the estimated impact of Medicaid (i.e., the difference between cols. 3 and 2). Since it cannot be directly observed whether any particular observation is a complier, the results in cols. 2 and 3 are estimated via the instrumental-variables techniques described in more detail in app. A.2.1, as are the results in col. 4. The Oregon health insurance lottery is used as an instrument for Medicaid coverage."
+            }
+          ],
+          "review_note": "The quoted pooled N cannot be assigned to this arm; the complier columns are estimated means rather than observed per-arm counts. No supporting passage was found in the main article after review of PDF pp. 2–40 (printed pp. 2836–2874), including all tables, figures, notes, and footnotes. Table 2 gives only the pooled mail-survey N = 15,498 and estimated treatment/control complier means; it does not give a per-arm count."
+        }
+      ],
+      "completion": {
+        "numerator": 4,
+        "denominator": 8,
+        "percentage": 50.0,
+        "missing_fields": [
+          "Treatment follow-up: number lost to follow-up for the primary outcome (and whether loss reasons are required)",
+          "Control follow-up: number lost to follow-up for the primary outcome (and whether loss reasons are required)",
+          "Treatment analysis: number analyzed for the primary outcome and number excluded (and whether exclusion reasons are required)",
+          "Control analysis: number analyzed for the primary outcome and number excluded (and whether exclusion reasons are required)",
+          "The article does not designate a single primary outcome"
+        ]
+      }
+    }
+  ]
+}
+</script>
+<script>
+(function() {
+  var node = document.getElementById('report-data');
+  var link = document.getElementById('download-json');
+  try {
+    var parsed = JSON.parse(node.textContent);
+    var exact = JSON.stringify(parsed, null, 2) + '\n';
+    var url = URL.createObjectURL(new Blob([exact], {type:'application/json'}));
+    link.href = url;
+  } catch (e) { /* The direct report.json link remains usable offline. */ }
+}());
+</script>
+</body>
+</html>

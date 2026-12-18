@@ -1,0 +1,1008 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AJPS086 participant-flow review</title>
+<style>
+:root { color-scheme: light; --ink:#18313a; --muted:#5b6d73; --paper:#fff; --wash:#f3f7f6; --line:#cad6d3; --ok:#0b6b64; --ok-bg:#e5f4f1; --miss:#9a5b00; --miss-bg:#fff3d6; --accent:#145c72; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--wash); color:var(--ink); font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+header, main, footer { max-width:1280px; margin:auto; }
+header { padding:2.5rem 1.25rem 1.5rem; }
+h1 { margin:0 0 .5rem; font:700 clamp(1.8rem,4vw,3rem)/1.1 Georgia,serif; }
+h2 { margin:0 0 1rem; font:700 clamp(1.45rem,3vw,2.1rem)/1.2 Georgia,serif; }
+h3 { margin:2rem 0 .5rem; }
+p { max-width:90ch; }
+.notice { margin:1.25rem 0; padding:1rem 1.1rem; background:#fff0ee; border-left:6px solid #a63f32; font-weight:700; }
+.scope { background:var(--paper); border:1px solid var(--line); padding:1rem 1.1rem; border-radius:10px; }
+nav { display:flex; flex-wrap:wrap; gap:.65rem; margin-top:1rem; }
+nav a, .download { display:inline-block; padding:.55rem .8rem; border:1px solid var(--accent); border-radius:999px; color:var(--accent); text-decoration:none; background:var(--paper); }
+main { padding:0 1.25rem 3rem; }
+.experiment { background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:clamp(1rem,3vw,2rem); margin:1.25rem 0 2rem; box-shadow:0 8px 30px rgba(30,55,60,.07); }
+.summary { display:flex; flex-wrap:wrap; gap:1rem; margin:1rem 0; }
+.summary>div { min-width:210px; padding:.9rem 1rem; border-left:5px solid var(--miss); background:var(--miss-bg); }
+.score { display:block; font-size:1.55rem; font-weight:800; font-variant-numeric:tabular-nums; }
+.diagram-help { color:var(--muted); margin-top:0; }
+.diagram-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:#fbfdfc; padding:.5rem; }
+.flow-svg { display:block; width:100%; min-width:900px; height:auto; }
+.flow-svg .edge { fill:none; stroke:#587078; stroke-width:2; }
+.flow-svg marker path { fill:#587078; }
+.flow-svg .node rect { stroke-width:2; }
+.flow-svg .node.complete rect { fill:var(--ok-bg); stroke:var(--ok); }
+.flow-svg .node.incomplete rect { fill:var(--miss-bg); stroke:var(--miss); stroke-dasharray:7 5; }
+.flow-svg text { fill:var(--ink); font:14px system-ui,sans-serif; }
+.flow-svg .node-title { font-weight:750; }
+.flow-svg .svg-note { font-size:13px; fill:var(--muted); }
+.flow-svg a:hover rect, .flow-svg a:focus rect { stroke-width:4; }
+.mermaid-source { margin-top:.75rem; }
+pre { overflow:auto; padding:1rem; background:#10272e; color:#eaf7f4; border-radius:8px; font-size:.82rem; }
+.table-wrap { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; min-width:920px; font-size:.92rem; }
+th, td { border-top:1px solid var(--line); padding:.8rem; text-align:left; vertical-align:top; }
+thead th { background:#eaf1ef; border-top:0; }
+tbody th { width:15%; }
+.arm-label { display:block; color:var(--muted); font-weight:500; margin-top:.2rem; }
+.pill { display:inline-block; padding:.15rem .5rem; border-radius:999px; font-size:.8rem; font-weight:750; white-space:nowrap; }
+.pill.ok { background:var(--ok-bg); color:var(--ok); }
+.pill.miss { background:var(--miss-bg); color:#714400; }
+blockquote { margin:.25rem 0 .8rem; padding:.2rem 0 .2rem .8rem; border-left:3px solid var(--accent); }
+cite { display:block; margin-top:.3rem; color:var(--muted); font-style:normal; font-size:.84rem; }
+details p { color:var(--muted); }
+summary { color:var(--accent); }
+.no-evidence { color:var(--muted); }
+.back { text-align:right; }
+footer { padding:0 1.25rem 3rem; color:var(--muted); }
+a { color:var(--accent); }
+@media (max-width:640px) { header { padding-top:1.5rem; } .experiment { padding:.9rem; border-radius:8px; } .summary>div { min-width:100%; } }
+@media print { body { background:#fff; font-size:10pt; } header,main,footer { max-width:none; } nav,.download,.back { display:none; } .experiment { border:0; box-shadow:none; page-break-before:always; padding:0; } .diagram-wrap,.table-wrap { overflow:visible; border:0; } .flow-svg { min-width:0; } table { min-width:0; font-size:7.5pt; } th,td { padding:.35rem; } details { display:none; } a { color:inherit; text-decoration:none; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<header id="top">
+  <p>Independent experimental-reporting review · Paper AJPS086</p>
+  <h1>The financialization of housing and its political consequences</h1>
+  <div class="notice" role="alert">AI-generated review — awaits human verification before use or citation.</div>
+  <p class="scope"><strong>Source scope.</strong> Published main article only, including its tables, figures, notes, and footnotes. Supporting Information, appendices, preregistrations, registries, replication materials, code, external references, and web sources were excluded; pointers to excluded sources were not treated as evidence. The complete main article was reviewed: PDF pp. 1–20, printed pp. 1354–1373.</p>
+  <nav aria-label="Experiment navigation"><a href="#experiment-1">Rent increase and financialization vignette experiment (January 2023 survey)</a><a href="#experiment-2">Arguments in favor of and against expropriation experiment (August 2023 survey)</a><a class="download" id="download-json" href="#">Download report.json</a></nav>
+</header>
+<main>
+    <section class="experiment" id="experiment-1">
+      <h2>Rent increase and financialization vignette experiment (January 2023 survey)</h2>
+      <div class="summary" aria-label="Completion summary">
+        <div><span class="score">3 of 14</span><span>required blocks complete</span></div>
+        <div><span class="score">21.4%</span><span>main-article completion</span></div>
+      </div>
+      <h3>Participant flow</h3>
+      <p class="diagram-help">Units are respondents at every stage. Select a block to jump to its evidence row.</p>
+      <div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1105 770" role="img" aria-labelledby="svg-title-exp1 svg-desc-exp1"><title id="svg-title-exp1">Rent increase and financialization vignette experiment (January 2023 survey) participant flow</title><desc id="svg-desc-exp1">Eligibility and randomization followed by allocation, follow-up, and analysis blocks for four randomized arms. Each block links to its evidence-table row.</desc><defs><marker id="arrow-exp1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><a href="#ev-exp1-eligibility" aria-label="View evidence for Eligibility"><g class="node complete"><rect x="382.5" y="15" width="340" height="90" rx="10"/><text text-anchor="middle"><tspan x="552.5" y="44.0" class="node-title">Eligibility</tspan><tspan x="552.5" y="64.0">German residents aged 18+ (nationally</tspan><tspan x="552.5" y="84.0">representative sample)</tspan></text></g></a><path class="edge" marker-end="url(#arrow-exp1)" d="M552.5 105 L552.5 130"/><a href="#ev-exp1-randomized" aria-label="View evidence for Randomized"><g class="node complete"><rect x="382.5" y="135" width="340" height="70" rx="10"/><text text-anchor="middle"><tspan x="552.5" y="164.0" class="node-title">Randomized</tspan><tspan x="552.5" y="184.0">5087 respondents</tspan></text></g></a><path class="edge" marker-end="url(#arrow-exp1)" d="M552.5 205 L552.5 225 L140.0 225 L140.0 245"/><a href="#ev-exp1-allocation-control" aria-label="View evidence for Allocation"><g class="node complete"><rect x="20" y="250" width="240" height="120" rx="10"/><text text-anchor="middle"><tspan x="140.0" y="284.0" class="node-title">Allocation</tspan><tspan x="140.0" y="304.0">Control</tspan><tspan x="140.0" y="324.0">Allocated: 1272</tspan><tspan x="140.0" y="344.0">Received: 1272</tspan></text></g></a><path class="edge" marker-end="url(#arrow-exp1)" d="M140.0 370 L140.0 410"/><a href="#ev-exp1-follow-up-control" aria-label="View evidence for Follow-up"><g class="node incomplete"><rect x="20" y="415" width="240" height="120" rx="10"/><text text-anchor="middle"><tspan x="140.0" y="449.0" class="node-title">Follow-up</tspan><tspan x="140.0" y="469.0">Control</tspan><tspan x="140.0" y="489.0">Lost: Not reported</tspan><tspan x="140.0" y="509.0">Reasons: Not reported</tspan></text></g></a><path class="edge" marker-end="url(#arrow-exp1)" d="M140.0 535 L140.0 575"/><a href="#ev-exp1-analysis-control" aria-label="View evidence for Analysis"><g class="node incomplete"><rect x="20" y="580" width="240" height="140" rx="10"/><text text-anchor="middle"><tspan x="140.0" y="614.0" class="node-title">Analysis</tspan><tspan x="140.0" y="634.0">Control</tspan><tspan x="140.0" y="654.0">Analyzed: 1272</tspan><tspan x="140.0" y="674.0">Excluded: Not reported</tspan><tspan x="140.0" y="694.0">Reasons: Not reported</tspan></text></g></a><path class="edge" marker-end="url(#arrow-exp1)" d="M552.5 205 L552.5 225 L415.0 225 L415.0 245"/><a href="#ev-exp1-allocation-t1" aria-label="View evidence for Allocation"><g class="node incomplete"><rect x="295" y="250" width="240" height="120" rx="10"/><text text-anchor="middle"><tspan x="415.0" y="284.0" class="node-title">Allocation</tspan><tspan x="415.0" y="304.0">T1: Rent increase</tspan><tspan x="415.0" y="324.0">Allocated: Not reported</tspan><tspan x="415.0" y="344.0">Received: Not reported</tspan></text></g></a><path class="edge" marker-end="url(#arrow-exp1)" d="M415.0 370 L415.0 410"/><a href="#ev-exp1-follow-up-t1" aria-label="View evidence for Follow-up"><g class="node incomplete"><rect x="295" y="415" width="240" height="120" rx="10"/><text text-anchor="middle"><tspan x="415.0" y="449.0" class="node-title">Follow-up</tspan><tspan x="415.0" y="469.0">T1: Rent increase</tspan><tspan x="415.0" y="489.0">Lost: Not reported</tspan><tspan x="415.0" y="509.0">Reasons: Not reported</tspan></text></g></a><path class="edge" marker-end="url(#arrow-exp1)" d="M415.0 535 L415.0 575"/><a href="#ev-exp1-analysis-t1" aria-label="View evidence for Analysis"><g class="node incomplete"><rect x="295" y="580" width="240" height="140" rx="10"/><text text-anchor="middle"><tspan x="415.0" y="614.0" class="node-title">Analysis</tspan><tspan x="415.0" y="634.0">T1: Rent increase</tspan><tspan x="415.0" y="654.0">Analyzed: Not reported</tspan><tspan x="415.0" y="674.0">Excluded: Not reported</tspan><tspan x="415.0" y="694.0">Reasons: Not reported</tspan></text></g></a><path class="edge" marker-end="url(#arrow-exp1)" d="M552.5 205 L552.5 225 L690.0 225 L690.0 245"/><a href="#ev-exp1-allocation-t2" aria-label="View evidence for Allocation"><g class="node incomplete"><rect x="570" y="250" width="240" height="120" rx="10"/><text text-anchor="middle"><tspan x="690.0" y="284.0" class="node-title">Allocation</tspan><tspan x="690.0" y="304.0">T2: Financialization</tspan><tspan x="690.0" y="324.0">Allocated: Not reported</tspan><tspan x="690.0" y="344.0">Received: Not reported</tspan></text></g></a><path class="edge" marker-end="url(#arrow-exp1)" d="M690.0 370 L690.0 410"/><a href="#ev-exp1-follow-up-t2" aria-label="View evidence for Follow-up"><g class="node incomplete"><rect x="570" y="415" width="240" height="120" rx="10"/><text text-anchor="middle"><tspan x="690.0" y="449.0" class="node-title">Follow-up</tspan><tspan x="690.0" y="469.0">T2: Financialization</tspan><tspan x="690.0" y="489.0">Lost: Not reported</tspan><tspan x="690.0" y="509.0">Reasons: Not reported</tspan></text></g></a><path class="edge" marker-end="url(#arrow-exp1)" d="M690.0 535 L690.0 575"/><a href="#ev-exp1-analysis-t2" aria-label="View evidence for Analysis"><g class="node incomplete"><rect x="570" y="580" width="240" height="140" rx="10"/><text text-anchor="middle"><tspan x="690.0" y="614.0" class="node-title">Analysis</tspan><tspan x="690.0" y="634.0">T2: Financialization</tspan><tspan x="690.0" y="654.0">Analyzed: Not reported</tspan><tspan x="690.0" y="674.0">Excluded: Not reported</tspan><tspan x="690.0" y="694.0">Reasons: Not reported</tspan></text></g></a><path class="edge" marker-end="url(#arrow-exp1)" d="M552.5 205 L552.5 225 L965.0 225 L965.0 245"/><a href="#ev-exp1-allocation-t3" aria-label="View evidence for Allocation"><g class="node incomplete"><rect x="845" y="250" width="240" height="120" rx="10"/><text text-anchor="middle"><tspan x="965.0" y="274.0" class="node-title">Allocation</tspan><tspan x="965.0" y="294.0">T3: Rent increase &amp;</tspan><tspan x="965.0" y="314.0">financialization</tspan><tspan x="965.0" y="334.0">Allocated: Not reported</tspan><tspan x="965.0" y="354.0">Received: Not reported</tspan></text></g></a><path class="edge" marker-end="url(#arrow-exp1)" d="M965.0 370 L965.0 410"/><a href="#ev-exp1-follow-up-t3" aria-label="View evidence for Follow-up"><g class="node incomplete"><rect x="845" y="415" width="240" height="120" rx="10"/><text text-anchor="middle"><tspan x="965.0" y="439.0" class="node-title">Follow-up</tspan><tspan x="965.0" y="459.0">T3: Rent increase &amp;</tspan><tspan x="965.0" y="479.0">financialization</tspan><tspan x="965.0" y="499.0">Lost: Not reported</tspan><tspan x="965.0" y="519.0">Reasons: Not reported</tspan></text></g></a><path class="edge" marker-end="url(#arrow-exp1)" d="M965.0 535 L965.0 575"/><a href="#ev-exp1-analysis-t3" aria-label="View evidence for Analysis"><g class="node incomplete"><rect x="845" y="580" width="240" height="140" rx="10"/><text text-anchor="middle"><tspan x="965.0" y="604.0" class="node-title">Analysis</tspan><tspan x="965.0" y="624.0">T3: Rent increase &amp;</tspan><tspan x="965.0" y="644.0">financialization</tspan><tspan x="965.0" y="664.0">Analyzed: Not reported</tspan><tspan x="965.0" y="684.0">Excluded: Not reported</tspan><tspan x="965.0" y="704.0">Reasons: Not reported</tspan></text></g></a><text class="svg-note" x="552.5" y="752" text-anchor="middle">Solid teal = complete required block · dashed amber = incomplete required block · select any block to view evidence</text></svg></div>
+      <details class="mermaid-source"><summary>Mermaid source</summary><pre><code>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;German residents aged 18+&quot;] --&gt; R[&quot;Randomized&lt;br/&gt;5087 respondents&quot;]
+  R --&gt; Acontrol[&quot;Allocation — Control&lt;br/&gt;Allocated: 1272&lt;br/&gt;Received: 1272&quot;]
+  Acontrol --&gt; Fcontrol[&quot;Follow-up — Control&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  Fcontrol --&gt; Xcontrol[&quot;Analysis — Control&lt;br/&gt;Analyzed: 1272&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  click Acontrol href &quot;#ev-exp1-allocation-control&quot; &quot;View evidence&quot;
+  click Fcontrol href &quot;#ev-exp1-follow-up-control&quot; &quot;View evidence&quot;
+  click Xcontrol href &quot;#ev-exp1-analysis-control&quot; &quot;View evidence&quot;
+  R --&gt; At1[&quot;Allocation — T1: Rent increase&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  At1 --&gt; Ft1[&quot;Follow-up — T1: Rent increase&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  Ft1 --&gt; Xt1[&quot;Analysis — T1: Rent increase&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  click At1 href &quot;#ev-exp1-allocation-t1&quot; &quot;View evidence&quot;
+  click Ft1 href &quot;#ev-exp1-follow-up-t1&quot; &quot;View evidence&quot;
+  click Xt1 href &quot;#ev-exp1-analysis-t1&quot; &quot;View evidence&quot;
+  R --&gt; At2[&quot;Allocation — T2: Financialization&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  At2 --&gt; Ft2[&quot;Follow-up — T2: Financialization&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  Ft2 --&gt; Xt2[&quot;Analysis — T2: Financialization&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  click At2 href &quot;#ev-exp1-allocation-t2&quot; &quot;View evidence&quot;
+  click Ft2 href &quot;#ev-exp1-follow-up-t2&quot; &quot;View evidence&quot;
+  click Xt2 href &quot;#ev-exp1-analysis-t2&quot; &quot;View evidence&quot;
+  R --&gt; At3[&quot;Allocation — T3: Rent increase &amp; financialization&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  At3 --&gt; Ft3[&quot;Follow-up — T3: Rent increase &amp; financialization&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  Ft3 --&gt; Xt3[&quot;Analysis — T3: Rent increase &amp; financialization&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  click At3 href &quot;#ev-exp1-allocation-t3&quot; &quot;View evidence&quot;
+  click Ft3 href &quot;#ev-exp1-follow-up-t3&quot; &quot;View evidence&quot;
+  click Xt3 href &quot;#ev-exp1-analysis-t3&quot; &quot;View evidence&quot;
+  click E href &quot;#ev-exp1-eligibility&quot; &quot;View evidence&quot;
+  click R href &quot;#ev-exp1-randomized&quot; &quot;View evidence&quot;</code></pre></details>
+      <h3>Completion assessment</h3>
+      <p><strong>3 of 14 required blocks complete (21.4%).</strong> The denominator is 2 shared blocks + 3 blocks × 4 arms. Optional pre-randomization exclusions are not scored and were not displayed because the article provides no reportable fields for that optional branch.</p>
+      <p>Fields preventing full completion:</p><ul><li>Allocation: numbers allocated and receiving the allocated intervention for T1, T2, and T3.</li><li>Follow-up: number lost to follow-up for the primary outcome in every arm (and reasons if positive).</li><li>Analysis: number excluded from analysis in every arm (and reasons if positive); numbers analyzed for T1, T2, and T3.</li></ul>
+      <h3>Evidence table</h3>
+      <div class="table-wrap"><table><thead><tr><th>Block / arm</th><th>Status</th><th>Fields</th><th>Direct evidence</th></tr></thead><tbody><tr id="ev-exp1-eligibility"><th scope="row"><a href="#experiment-1">Eligibility</a><span class="arm-label">Shared</span></th><td><span class="pill ok">Complete</span></td><td><div><strong>Eligibility criteria:</strong> German residents aged 18+ (nationally representative sample)</div></td><td><blockquote>“We first fielded a nationally representative survey of German residents (N = 5087) in January 2023 with the survey provider Respondi.”<cite>AJPS086-main · PDF p. 11; printed p. 1364; ‘Views on housing markets and the role of the state’</cite></blockquote><blockquote>“Our sample is representative based on age (18+), gender, education, and state.”<cite>AJPS086-main · PDF p. 11; printed p. 1364; footnote 18</cite></blockquote></td></tr><tr id="ev-exp1-randomized"><th scope="row"><a href="#experiment-1">Randomized</a><span class="arm-label">Shared</span></th><td><span class="pill ok">Complete</span></td><td><div><strong>Total randomized:</strong> 5087</div><div><strong>Unit:</strong> respondents</div></td><td><blockquote>“We randomized respondents into one of three treatment conditions or a control condition.”<cite>AJPS086-main · PDF p. 13; printed p. 1366; ‘Experimental design’</cite></blockquote><blockquote>“N = 5087.”<cite>AJPS086-main · PDF p. 15; printed p. 1368; Figure 6 note</cite></blockquote><blockquote>“Observations 5087”<cite>AJPS086-main · PDF p. 16; printed p. 1369; Table 3, row ‘Observations’, column ‘Full sample (1)’</cite></blockquote></td></tr><tr id="ev-exp1-allocation-control"><th scope="row"><a href="#experiment-1">Allocation</a><span class="arm-label">Control</span></th><td><span class="pill ok">Complete</span></td><td><div><strong>Number allocated:</strong> 1272</div><div><strong>Number received allocated intervention:</strong> 1272</div></td><td><blockquote>“Respondents assigned to the control condition were presented with unrelated information (i.e., a text about the health benefits of broccoli).”<cite>AJPS086-main · PDF p. 14; printed p. 1367; ‘Experimental design’</cite></blockquote><blockquote>“Among respondents assigned to the control condition (N = 1272), 56.1% support expropriation.”<cite>AJPS086-main · PDF p. 15; printed p. 1368; ‘Results’</cite></blockquote></td></tr><tr id="ev-exp1-follow-up-control"><th scope="row"><a href="#experiment-1">Follow Up</a><span class="arm-label">Control</span></th><td><span class="pill miss">Incomplete</span></td><td><div><strong>Number lost to follow up for primary outcome:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24.</p></details></div><div><strong>Reasons for losses:</strong> Not reported<details><summary>What is missing / review scope</summary><p>Whether any losses occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24.</p></details></div></td><td><p class="no-evidence"><strong>No supporting passage in the main article.</strong> No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24.</p></td></tr><tr id="ev-exp1-analysis-control"><th scope="row"><a href="#experiment-1">Analysis</a><span class="arm-label">Control</span></th><td><span class="pill miss">Incomplete</span></td><td><div><strong>Number analyzed for primary outcome:</strong> 1272</div><div><strong>Number excluded from analysis:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24.</p></details></div><div><strong>Reasons for analysis exclusions:</strong> Not reported<details><summary>What is missing / review scope</summary><p>Whether any analysis exclusions occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24.</p></details></div></td><td><blockquote>“Among respondents assigned to the control condition (N = 1272), 56.1% support expropriation.”<cite>AJPS086-main · PDF p. 15; printed p. 1368; ‘Results’</cite></blockquote></td></tr><tr id="ev-exp1-allocation-t1"><th scope="row"><a href="#experiment-1">Allocation</a><span class="arm-label">T1: Rent increase</span></th><td><span class="pill miss">Incomplete</span></td><td><div><strong>Number allocated:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24.</p></details></div><div><strong>Number received allocated intervention:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24.</p></details></div></td><td><blockquote>“T1: Rent increase”<cite>AJPS086-main · PDF p. 13; printed p. 1366; ‘Experimental design’, treatment list</cite></blockquote></td></tr><tr id="ev-exp1-follow-up-t1"><th scope="row"><a href="#experiment-1">Follow Up</a><span class="arm-label">T1: Rent increase</span></th><td><span class="pill miss">Incomplete</span></td><td><div><strong>Number lost to follow up for primary outcome:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24.</p></details></div><div><strong>Reasons for losses:</strong> Not reported<details><summary>What is missing / review scope</summary><p>Whether any losses occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24.</p></details></div></td><td><p class="no-evidence"><strong>No supporting passage in the main article.</strong> No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24.</p></td></tr><tr id="ev-exp1-analysis-t1"><th scope="row"><a href="#experiment-1">Analysis</a><span class="arm-label">T1: Rent increase</span></th><td><span class="pill miss">Incomplete</span></td><td><div><strong>Number analyzed for primary outcome:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24.</p></details></div><div><strong>Number excluded from analysis:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24.</p></details></div><div><strong>Reasons for analysis exclusions:</strong> Not reported<details><summary>What is missing / review scope</summary><p>Whether any analysis exclusions occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24.</p></details></div></td><td><blockquote>“Respondents in the rent increase treatment group (T1) are slightly more supportive of expropriation (60%; difference of 3.8 percentage points).”<cite>AJPS086-main · PDF p. 15; printed p. 1368; ‘Results’</cite></blockquote></td></tr><tr id="ev-exp1-allocation-t2"><th scope="row"><a href="#experiment-1">Allocation</a><span class="arm-label">T2: Financialization</span></th><td><span class="pill miss">Incomplete</span></td><td><div><strong>Number allocated:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24.</p></details></div><div><strong>Number received allocated intervention:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24.</p></details></div></td><td><blockquote>“T2: Financialization”<cite>AJPS086-main · PDF p. 13; printed p. 1366; ‘Experimental design’, treatment list</cite></blockquote></td></tr><tr id="ev-exp1-follow-up-t2"><th scope="row"><a href="#experiment-1">Follow Up</a><span class="arm-label">T2: Financialization</span></th><td><span class="pill miss">Incomplete</span></td><td><div><strong>Number lost to follow up for primary outcome:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24.</p></details></div><div><strong>Reasons for losses:</strong> Not reported<details><summary>What is missing / review scope</summary><p>Whether any losses occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24.</p></details></div></td><td><p class="no-evidence"><strong>No supporting passage in the main article.</strong> No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24.</p></td></tr><tr id="ev-exp1-analysis-t2"><th scope="row"><a href="#experiment-1">Analysis</a><span class="arm-label">T2: Financialization</span></th><td><span class="pill miss">Incomplete</span></td><td><div><strong>Number analyzed for primary outcome:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24.</p></details></div><div><strong>Number excluded from analysis:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24.</p></details></div><div><strong>Reasons for analysis exclusions:</strong> Not reported<details><summary>What is missing / review scope</summary><p>Whether any analysis exclusions occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24.</p></details></div></td><td><blockquote>“respondents in the financialization treatment group (T2) are 10.3 percentage points more in favor of expropriating corporate investors (66%)”<cite>AJPS086-main · PDF p. 15; printed p. 1368; ‘Results’</cite></blockquote></td></tr><tr id="ev-exp1-allocation-t3"><th scope="row"><a href="#experiment-1">Allocation</a><span class="arm-label">T3: Rent increase &amp; financialization</span></th><td><span class="pill miss">Incomplete</span></td><td><div><strong>Number allocated:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24.</p></details></div><div><strong>Number received allocated intervention:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24.</p></details></div></td><td><blockquote>“T3: Rent increase &amp; financialization
+Combination of T1 and T2”<cite>AJPS086-main · PDF p. 14; printed p. 1367; ‘Experimental design’, treatment list</cite></blockquote></td></tr><tr id="ev-exp1-follow-up-t3"><th scope="row"><a href="#experiment-1">Follow Up</a><span class="arm-label">T3: Rent increase &amp; financialization</span></th><td><span class="pill miss">Incomplete</span></td><td><div><strong>Number lost to follow up for primary outcome:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24.</p></details></div><div><strong>Reasons for losses:</strong> Not reported<details><summary>What is missing / review scope</summary><p>Whether any losses occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24.</p></details></div></td><td><p class="no-evidence"><strong>No supporting passage in the main article.</strong> No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24.</p></td></tr><tr id="ev-exp1-analysis-t3"><th scope="row"><a href="#experiment-1">Analysis</a><span class="arm-label">T3: Rent increase &amp; financialization</span></th><td><span class="pill miss">Incomplete</span></td><td><div><strong>Number analyzed for primary outcome:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24.</p></details></div><div><strong>Number excluded from analysis:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24.</p></details></div><div><strong>Reasons for analysis exclusions:</strong> Not reported<details><summary>What is missing / review scope</summary><p>Whether any analysis exclusions occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24.</p></details></div></td><td><blockquote>“respondents exposed to the vignette that combines both the rent increase and financialization message (T3) are only slightly more supportive of expropriation than those in the financialization-only group (68%).”<cite>AJPS086-main · PDF p. 15; printed p. 1368; ‘Results’</cite></blockquote></td></tr></tbody></table></div>
+      <p class="back"><a href="#top">Back to top</a></p>
+    </section>
+    <section class="experiment" id="experiment-2">
+      <h2>Arguments in favor of and against expropriation experiment (August 2023 survey)</h2>
+      <div class="summary" aria-label="Completion summary">
+        <div><span class="score">2 of 14</span><span>required blocks complete</span></div>
+        <div><span class="score">14.3%</span><span>main-article completion</span></div>
+      </div>
+      <h3>Participant flow</h3>
+      <p class="diagram-help">Units are respondents at every stage. Select a block to jump to its evidence row.</p>
+      <div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1105 770" role="img" aria-labelledby="svg-title-exp2 svg-desc-exp2"><title id="svg-title-exp2">Arguments in favor of and against expropriation experiment (August 2023 survey) participant flow</title><desc id="svg-desc-exp2">Eligibility and randomization followed by allocation, follow-up, and analysis blocks for four randomized arms. Each block links to its evidence-table row.</desc><defs><marker id="arrow-exp2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><a href="#ev-exp2-eligibility" aria-label="View evidence for Eligibility"><g class="node complete"><rect x="382.5" y="15" width="340" height="90" rx="10"/><text text-anchor="middle"><tspan x="552.5" y="54.0" class="node-title">Eligibility</tspan><tspan x="552.5" y="74.0">Respondents in Germany</tspan></text></g></a><path class="edge" marker-end="url(#arrow-exp2)" d="M552.5 105 L552.5 130"/><a href="#ev-exp2-randomized" aria-label="View evidence for Randomized"><g class="node complete"><rect x="382.5" y="135" width="340" height="70" rx="10"/><text text-anchor="middle"><tspan x="552.5" y="164.0" class="node-title">Randomized</tspan><tspan x="552.5" y="184.0">2010 respondents</tspan></text></g></a><path class="edge" marker-end="url(#arrow-exp2)" d="M552.5 205 L552.5 225 L140.0 225 L140.0 245"/><a href="#ev-exp2-allocation-control" aria-label="View evidence for Allocation"><g class="node incomplete"><rect x="20" y="250" width="240" height="120" rx="10"/><text text-anchor="middle"><tspan x="140.0" y="284.0" class="node-title">Allocation</tspan><tspan x="140.0" y="304.0">Control</tspan><tspan x="140.0" y="324.0">Allocated: Not reported</tspan><tspan x="140.0" y="344.0">Received: Not reported</tspan></text></g></a><path class="edge" marker-end="url(#arrow-exp2)" d="M140.0 370 L140.0 410"/><a href="#ev-exp2-follow-up-control" aria-label="View evidence for Follow-up"><g class="node incomplete"><rect x="20" y="415" width="240" height="120" rx="10"/><text text-anchor="middle"><tspan x="140.0" y="449.0" class="node-title">Follow-up</tspan><tspan x="140.0" y="469.0">Control</tspan><tspan x="140.0" y="489.0">Lost: Not reported</tspan><tspan x="140.0" y="509.0">Reasons: Not reported</tspan></text></g></a><path class="edge" marker-end="url(#arrow-exp2)" d="M140.0 535 L140.0 575"/><a href="#ev-exp2-analysis-control" aria-label="View evidence for Analysis"><g class="node incomplete"><rect x="20" y="580" width="240" height="140" rx="10"/><text text-anchor="middle"><tspan x="140.0" y="614.0" class="node-title">Analysis</tspan><tspan x="140.0" y="634.0">Control</tspan><tspan x="140.0" y="654.0">Analyzed: Not reported</tspan><tspan x="140.0" y="674.0">Excluded: Not reported</tspan><tspan x="140.0" y="694.0">Reasons: Not reported</tspan></text></g></a><path class="edge" marker-end="url(#arrow-exp2)" d="M552.5 205 L552.5 225 L415.0 225 L415.0 245"/><a href="#ev-exp2-allocation-t1" aria-label="View evidence for Allocation"><g class="node incomplete"><rect x="295" y="250" width="240" height="120" rx="10"/><text text-anchor="middle"><tspan x="415.0" y="284.0" class="node-title">Allocation</tspan><tspan x="415.0" y="304.0">T1: Only in favor</tspan><tspan x="415.0" y="324.0">Allocated: Not reported</tspan><tspan x="415.0" y="344.0">Received: Not reported</tspan></text></g></a><path class="edge" marker-end="url(#arrow-exp2)" d="M415.0 370 L415.0 410"/><a href="#ev-exp2-follow-up-t1" aria-label="View evidence for Follow-up"><g class="node incomplete"><rect x="295" y="415" width="240" height="120" rx="10"/><text text-anchor="middle"><tspan x="415.0" y="449.0" class="node-title">Follow-up</tspan><tspan x="415.0" y="469.0">T1: Only in favor</tspan><tspan x="415.0" y="489.0">Lost: Not reported</tspan><tspan x="415.0" y="509.0">Reasons: Not reported</tspan></text></g></a><path class="edge" marker-end="url(#arrow-exp2)" d="M415.0 535 L415.0 575"/><a href="#ev-exp2-analysis-t1" aria-label="View evidence for Analysis"><g class="node incomplete"><rect x="295" y="580" width="240" height="140" rx="10"/><text text-anchor="middle"><tspan x="415.0" y="614.0" class="node-title">Analysis</tspan><tspan x="415.0" y="634.0">T1: Only in favor</tspan><tspan x="415.0" y="654.0">Analyzed: Not reported</tspan><tspan x="415.0" y="674.0">Excluded: Not reported</tspan><tspan x="415.0" y="694.0">Reasons: Not reported</tspan></text></g></a><path class="edge" marker-end="url(#arrow-exp2)" d="M552.5 205 L552.5 225 L690.0 225 L690.0 245"/><a href="#ev-exp2-allocation-t2" aria-label="View evidence for Allocation"><g class="node incomplete"><rect x="570" y="250" width="240" height="120" rx="10"/><text text-anchor="middle"><tspan x="690.0" y="284.0" class="node-title">Allocation</tspan><tspan x="690.0" y="304.0">T2: Only against</tspan><tspan x="690.0" y="324.0">Allocated: Not reported</tspan><tspan x="690.0" y="344.0">Received: Not reported</tspan></text></g></a><path class="edge" marker-end="url(#arrow-exp2)" d="M690.0 370 L690.0 410"/><a href="#ev-exp2-follow-up-t2" aria-label="View evidence for Follow-up"><g class="node incomplete"><rect x="570" y="415" width="240" height="120" rx="10"/><text text-anchor="middle"><tspan x="690.0" y="449.0" class="node-title">Follow-up</tspan><tspan x="690.0" y="469.0">T2: Only against</tspan><tspan x="690.0" y="489.0">Lost: Not reported</tspan><tspan x="690.0" y="509.0">Reasons: Not reported</tspan></text></g></a><path class="edge" marker-end="url(#arrow-exp2)" d="M690.0 535 L690.0 575"/><a href="#ev-exp2-analysis-t2" aria-label="View evidence for Analysis"><g class="node incomplete"><rect x="570" y="580" width="240" height="140" rx="10"/><text text-anchor="middle"><tspan x="690.0" y="614.0" class="node-title">Analysis</tspan><tspan x="690.0" y="634.0">T2: Only against</tspan><tspan x="690.0" y="654.0">Analyzed: Not reported</tspan><tspan x="690.0" y="674.0">Excluded: Not reported</tspan><tspan x="690.0" y="694.0">Reasons: Not reported</tspan></text></g></a><path class="edge" marker-end="url(#arrow-exp2)" d="M552.5 205 L552.5 225 L965.0 225 L965.0 245"/><a href="#ev-exp2-allocation-t3" aria-label="View evidence for Allocation"><g class="node incomplete"><rect x="845" y="250" width="240" height="120" rx="10"/><text text-anchor="middle"><tspan x="965.0" y="284.0" class="node-title">Allocation</tspan><tspan x="965.0" y="304.0">T3: Balanced</tspan><tspan x="965.0" y="324.0">Allocated: Not reported</tspan><tspan x="965.0" y="344.0">Received: Not reported</tspan></text></g></a><path class="edge" marker-end="url(#arrow-exp2)" d="M965.0 370 L965.0 410"/><a href="#ev-exp2-follow-up-t3" aria-label="View evidence for Follow-up"><g class="node incomplete"><rect x="845" y="415" width="240" height="120" rx="10"/><text text-anchor="middle"><tspan x="965.0" y="449.0" class="node-title">Follow-up</tspan><tspan x="965.0" y="469.0">T3: Balanced</tspan><tspan x="965.0" y="489.0">Lost: Not reported</tspan><tspan x="965.0" y="509.0">Reasons: Not reported</tspan></text></g></a><path class="edge" marker-end="url(#arrow-exp2)" d="M965.0 535 L965.0 575"/><a href="#ev-exp2-analysis-t3" aria-label="View evidence for Analysis"><g class="node incomplete"><rect x="845" y="580" width="240" height="140" rx="10"/><text text-anchor="middle"><tspan x="965.0" y="614.0" class="node-title">Analysis</tspan><tspan x="965.0" y="634.0">T3: Balanced</tspan><tspan x="965.0" y="654.0">Analyzed: Not reported</tspan><tspan x="965.0" y="674.0">Excluded: Not reported</tspan><tspan x="965.0" y="694.0">Reasons: Not reported</tspan></text></g></a><text class="svg-note" x="552.5" y="752" text-anchor="middle">Solid teal = complete required block · dashed amber = incomplete required block · select any block to view evidence</text></svg></div>
+      <details class="mermaid-source"><summary>Mermaid source</summary><pre><code>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;Respondents in Germany&quot;] --&gt; R[&quot;Randomized&lt;br/&gt;2010 respondents&quot;]
+  R --&gt; Acontrol[&quot;Allocation — Control&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  Acontrol --&gt; Fcontrol[&quot;Follow-up — Control&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  Fcontrol --&gt; Xcontrol[&quot;Analysis — Control&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  click Acontrol href &quot;#ev-exp2-allocation-control&quot; &quot;View evidence&quot;
+  click Fcontrol href &quot;#ev-exp2-follow-up-control&quot; &quot;View evidence&quot;
+  click Xcontrol href &quot;#ev-exp2-analysis-control&quot; &quot;View evidence&quot;
+  R --&gt; At1[&quot;Allocation — T1: Only in favor&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  At1 --&gt; Ft1[&quot;Follow-up — T1: Only in favor&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  Ft1 --&gt; Xt1[&quot;Analysis — T1: Only in favor&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  click At1 href &quot;#ev-exp2-allocation-t1&quot; &quot;View evidence&quot;
+  click Ft1 href &quot;#ev-exp2-follow-up-t1&quot; &quot;View evidence&quot;
+  click Xt1 href &quot;#ev-exp2-analysis-t1&quot; &quot;View evidence&quot;
+  R --&gt; At2[&quot;Allocation — T2: Only against&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  At2 --&gt; Ft2[&quot;Follow-up — T2: Only against&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  Ft2 --&gt; Xt2[&quot;Analysis — T2: Only against&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  click At2 href &quot;#ev-exp2-allocation-t2&quot; &quot;View evidence&quot;
+  click Ft2 href &quot;#ev-exp2-follow-up-t2&quot; &quot;View evidence&quot;
+  click Xt2 href &quot;#ev-exp2-analysis-t2&quot; &quot;View evidence&quot;
+  R --&gt; At3[&quot;Allocation — T3: Balanced&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  At3 --&gt; Ft3[&quot;Follow-up — T3: Balanced&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  Ft3 --&gt; Xt3[&quot;Analysis — T3: Balanced&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  click At3 href &quot;#ev-exp2-allocation-t3&quot; &quot;View evidence&quot;
+  click Ft3 href &quot;#ev-exp2-follow-up-t3&quot; &quot;View evidence&quot;
+  click Xt3 href &quot;#ev-exp2-analysis-t3&quot; &quot;View evidence&quot;
+  click E href &quot;#ev-exp2-eligibility&quot; &quot;View evidence&quot;
+  click R href &quot;#ev-exp2-randomized&quot; &quot;View evidence&quot;</code></pre></details>
+      <h3>Completion assessment</h3>
+      <p><strong>2 of 14 required blocks complete (14.3%).</strong> The denominator is 2 shared blocks + 3 blocks × 4 arms. Optional pre-randomization exclusions are not scored and were not displayed because the article provides no reportable fields for that optional branch.</p>
+      <p>Fields preventing full completion:</p><ul><li>Allocation: numbers allocated and receiving the allocated intervention for every arm.</li><li>Follow-up: number lost to follow-up for the primary outcome in every arm (and reasons if positive).</li><li>Analysis: number analyzed and number excluded from analysis in every arm (and reasons if positive).</li></ul>
+      <h3>Evidence table</h3>
+      <div class="table-wrap"><table><thead><tr><th>Block / arm</th><th>Status</th><th>Fields</th><th>Direct evidence</th></tr></thead><tbody><tr id="ev-exp2-eligibility"><th scope="row"><a href="#experiment-2">Eligibility</a><span class="arm-label">Shared</span></th><td><span class="pill ok">Complete</span></td><td><div><strong>Eligibility criteria:</strong> Respondents in Germany</div></td><td><blockquote>“In August 2023, we surveyed 2010 respondents in Germany (balanced on gender and state) recruited by the survey company Respondi.”<cite>AJPS086-main · PDF p. 17; printed p. 1370; ‘Exposure to counter-arguments’</cite></blockquote></td></tr><tr id="ev-exp2-randomized"><th scope="row"><a href="#experiment-2">Randomized</a><span class="arm-label">Shared</span></th><td><span class="pill ok">Complete</span></td><td><div><strong>Total randomized:</strong> 2010</div><div><strong>Unit:</strong> respondents</div></td><td><blockquote>“In August 2023, we surveyed 2010 respondents in Germany (balanced on gender and state) recruited by the survey company Respondi. We designed an experiment”<cite>AJPS086-main · PDF p. 17; printed p. 1370; ‘Exposure to counter-arguments’</cite></blockquote><blockquote>“This text was followed by randomly assigned arguments in favor (i.e., expropriation curbs speculation and profit maximization; eases access to affordable housing), arguments against (i.e., expropriation increases costs for taxpayers; does not create new apartments and could reduce private investment in housing), and a balanced view of both.”<cite>AJPS086-main · PDF p. 17; printed p. 1370; ‘Exposure to counter-arguments’</cite></blockquote><blockquote>“N = 2010.”<cite>AJPS086-main · PDF p. 17; printed p. 1370; Figure 8 note</cite></blockquote></td></tr><tr id="ev-exp2-allocation-control"><th scope="row"><a href="#experiment-2">Allocation</a><span class="arm-label">Control</span></th><td><span class="pill miss">Incomplete</span></td><td><div><strong>Number allocated:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></details></div><div><strong>Number received allocated intervention:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></details></div></td><td><blockquote>“In the control condition, 64% support expropriation. That is, without any additional framing, a majority of respondents favor this policy.”<cite>AJPS086-main · PDF p. 17; printed p. 1370; Figure 8 results paragraph</cite></blockquote></td></tr><tr id="ev-exp2-follow-up-control"><th scope="row"><a href="#experiment-2">Follow Up</a><span class="arm-label">Control</span></th><td><span class="pill miss">Incomplete</span></td><td><div><strong>Number lost to follow up for primary outcome:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></details></div><div><strong>Reasons for losses:</strong> Not reported<details><summary>What is missing / review scope</summary><p>Whether any losses occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></details></div></td><td><p class="no-evidence"><strong>No supporting passage in the main article.</strong> No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></td></tr><tr id="ev-exp2-analysis-control"><th scope="row"><a href="#experiment-2">Analysis</a><span class="arm-label">Control</span></th><td><span class="pill miss">Incomplete</span></td><td><div><strong>Number analyzed for primary outcome:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></details></div><div><strong>Number excluded from analysis:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></details></div><div><strong>Reasons for analysis exclusions:</strong> Not reported<details><summary>What is missing / review scope</summary><p>Whether any analysis exclusions occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></details></div></td><td><blockquote>“In the control condition, 64% support expropriation. That is, without any additional framing, a majority of respondents favor this policy.”<cite>AJPS086-main · PDF p. 17; printed p. 1370; Figure 8 results paragraph</cite></blockquote></td></tr><tr id="ev-exp2-allocation-t1"><th scope="row"><a href="#experiment-2">Allocation</a><span class="arm-label">T1: Only in favor</span></th><td><span class="pill miss">Incomplete</span></td><td><div><strong>Number allocated:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></details></div><div><strong>Number received allocated intervention:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></details></div></td><td><blockquote>“Among respondents exposed to arguments favoring expropriation (T1), support is slightly higher (68.6%).”<cite>AJPS086-main · PDF p. 17; printed p. 1370; Figure 8 results paragraph</cite></blockquote></td></tr><tr id="ev-exp2-follow-up-t1"><th scope="row"><a href="#experiment-2">Follow Up</a><span class="arm-label">T1: Only in favor</span></th><td><span class="pill miss">Incomplete</span></td><td><div><strong>Number lost to follow up for primary outcome:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></details></div><div><strong>Reasons for losses:</strong> Not reported<details><summary>What is missing / review scope</summary><p>Whether any losses occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></details></div></td><td><p class="no-evidence"><strong>No supporting passage in the main article.</strong> No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></td></tr><tr id="ev-exp2-analysis-t1"><th scope="row"><a href="#experiment-2">Analysis</a><span class="arm-label">T1: Only in favor</span></th><td><span class="pill miss">Incomplete</span></td><td><div><strong>Number analyzed for primary outcome:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></details></div><div><strong>Number excluded from analysis:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></details></div><div><strong>Reasons for analysis exclusions:</strong> Not reported<details><summary>What is missing / review scope</summary><p>Whether any analysis exclusions occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></details></div></td><td><blockquote>“Among respondents exposed to arguments favoring expropriation (T1), support is slightly higher (68.6%).”<cite>AJPS086-main · PDF p. 17; printed p. 1370; Figure 8 results paragraph</cite></blockquote></td></tr><tr id="ev-exp2-allocation-t2"><th scope="row"><a href="#experiment-2">Allocation</a><span class="arm-label">T2: Only against</span></th><td><span class="pill miss">Incomplete</span></td><td><div><strong>Number allocated:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></details></div><div><strong>Number received allocated intervention:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></details></div></td><td><blockquote>“By contrast, 52.4% of respondents exposed to arguments against housing socialism (T2) support expropriation”<cite>AJPS086-main · PDF p. 17; printed p. 1370; Figure 8 results paragraph</cite></blockquote></td></tr><tr id="ev-exp2-follow-up-t2"><th scope="row"><a href="#experiment-2">Follow Up</a><span class="arm-label">T2: Only against</span></th><td><span class="pill miss">Incomplete</span></td><td><div><strong>Number lost to follow up for primary outcome:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></details></div><div><strong>Reasons for losses:</strong> Not reported<details><summary>What is missing / review scope</summary><p>Whether any losses occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></details></div></td><td><p class="no-evidence"><strong>No supporting passage in the main article.</strong> No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></td></tr><tr id="ev-exp2-analysis-t2"><th scope="row"><a href="#experiment-2">Analysis</a><span class="arm-label">T2: Only against</span></th><td><span class="pill miss">Incomplete</span></td><td><div><strong>Number analyzed for primary outcome:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></details></div><div><strong>Number excluded from analysis:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></details></div><div><strong>Reasons for analysis exclusions:</strong> Not reported<details><summary>What is missing / review scope</summary><p>Whether any analysis exclusions occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></details></div></td><td><blockquote>“By contrast, 52.4% of respondents exposed to arguments against housing socialism (T2) support expropriation”<cite>AJPS086-main · PDF p. 17; printed p. 1370; Figure 8 results paragraph</cite></blockquote></td></tr><tr id="ev-exp2-allocation-t3"><th scope="row"><a href="#experiment-2">Allocation</a><span class="arm-label">T3: Balanced</span></th><td><span class="pill miss">Incomplete</span></td><td><div><strong>Number allocated:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></details></div><div><strong>Number received allocated intervention:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></details></div></td><td><blockquote>“this number increases to 58.1% in the balanced view condition (T3).”<cite>AJPS086-main · PDF p. 17; printed p. 1370; Figure 8 results paragraph</cite></blockquote></td></tr><tr id="ev-exp2-follow-up-t3"><th scope="row"><a href="#experiment-2">Follow Up</a><span class="arm-label">T3: Balanced</span></th><td><span class="pill miss">Incomplete</span></td><td><div><strong>Number lost to follow up for primary outcome:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></details></div><div><strong>Reasons for losses:</strong> Not reported<details><summary>What is missing / review scope</summary><p>Whether any losses occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></details></div></td><td><p class="no-evidence"><strong>No supporting passage in the main article.</strong> No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></td></tr><tr id="ev-exp2-analysis-t3"><th scope="row"><a href="#experiment-2">Analysis</a><span class="arm-label">T3: Balanced</span></th><td><span class="pill miss">Incomplete</span></td><td><div><strong>Number analyzed for primary outcome:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></details></div><div><strong>Number excluded from analysis:</strong> Not reported<details><summary>What is missing / review scope</summary><p>No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></details></div><div><strong>Reasons for analysis exclusions:</strong> Not reported<details><summary>What is missing / review scope</summary><p>Whether any analysis exclusions occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27.</p></details></div></td><td><blockquote>“this number increases to 58.1% in the balanced view condition (T3).”<cite>AJPS086-main · PDF p. 17; printed p. 1370; Figure 8 results paragraph</cite></blockquote></td></tr></tbody></table></div>
+      <p class="back"><a href="#top">Back to top</a></p>
+    </section></main>
+<footer><p>Method: a block is complete only when every required field has direct main-article support. Positive loss or exclusion counts would also require reported reasons. No zero was inferred from silence.</p></footer>
+<script id="report-data" type="application/json">{
+  "paper_id": "AJPS086",
+  "paper_title": "The financialization of housing and its political consequences",
+  "source_scope": "Published main article only, including its tables, figures, notes, and footnotes. Supporting Information, appendices, preregistrations, registries, replication materials, code, external references, and web sources were excluded; pointers to excluded sources were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "AJPS086-main",
+      "description": "article.pdf, published main article",
+      "pdf_page_range": "1–20",
+      "printed_page_range": "1354–1373",
+      "reviewed_page_paragraph_ranges": "All body paragraphs, tables, figures, table/figure notes, and footnotes on PDF pp. 1–20 (the article has no numbered paragraphs). Experimental-flow evidence was concentrated on PDF pp. 11–17, printed pp. 1364–1370."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "experiment-1",
+      "name": "Rent increase and financialization vignette experiment (January 2023 survey)",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>German residents aged 18+\"] --> R[\"Randomized<br/>5087 respondents\"]\n  R --> Acontrol[\"Allocation — Control<br/>Allocated: 1272<br/>Received: 1272\"]\n  Acontrol --> Fcontrol[\"Follow-up — Control<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  Fcontrol --> Xcontrol[\"Analysis — Control<br/>Analyzed: 1272<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\n  click Acontrol href \"#ev-exp1-allocation-control\" \"View evidence\"\n  click Fcontrol href \"#ev-exp1-follow-up-control\" \"View evidence\"\n  click Xcontrol href \"#ev-exp1-analysis-control\" \"View evidence\"\n  R --> At1[\"Allocation — T1: Rent increase<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  At1 --> Ft1[\"Follow-up — T1: Rent increase<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  Ft1 --> Xt1[\"Analysis — T1: Rent increase<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\n  click At1 href \"#ev-exp1-allocation-t1\" \"View evidence\"\n  click Ft1 href \"#ev-exp1-follow-up-t1\" \"View evidence\"\n  click Xt1 href \"#ev-exp1-analysis-t1\" \"View evidence\"\n  R --> At2[\"Allocation — T2: Financialization<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  At2 --> Ft2[\"Follow-up — T2: Financialization<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  Ft2 --> Xt2[\"Analysis — T2: Financialization<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\n  click At2 href \"#ev-exp1-allocation-t2\" \"View evidence\"\n  click Ft2 href \"#ev-exp1-follow-up-t2\" \"View evidence\"\n  click Xt2 href \"#ev-exp1-analysis-t2\" \"View evidence\"\n  R --> At3[\"Allocation — T3: Rent increase & financialization<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  At3 --> Ft3[\"Follow-up — T3: Rent increase & financialization<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  Ft3 --> Xt3[\"Analysis — T3: Rent increase & financialization<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\n  click At3 href \"#ev-exp1-allocation-t3\" \"View evidence\"\n  click Ft3 href \"#ev-exp1-follow-up-t3\" \"View evidence\"\n  click Xt3 href \"#ev-exp1-analysis-t3\" \"View evidence\"\n  click E href \"#ev-exp1-eligibility\" \"View evidence\"\n  click R href \"#ev-exp1-randomized\" \"View evidence\"",
+      "arms": [
+        "Control",
+        "T1: Rent increase",
+        "T2: Financialization",
+        "T3: Rent increase & financialization"
+      ],
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "German residents aged 18+ (nationally representative sample)",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS086-main",
+              "quote": "We first fielded a nationally representative survey of German residents (N = 5087) in January 2023 with the survey provider Respondi.",
+              "locator": "PDF p. 11; printed p. 1364; ‘Views on housing markets and the role of the state’"
+            },
+            {
+              "source_id": "AJPS086-main",
+              "quote": "Our sample is representative based on age (18+), gender, education, and state.",
+              "locator": "PDF p. 11; printed p. 1364; footnote 18"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 5087,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "unit",
+              "value": "respondents",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS086-main",
+              "quote": "We randomized respondents into one of three treatment conditions or a control condition.",
+              "locator": "PDF p. 13; printed p. 1366; ‘Experimental design’"
+            },
+            {
+              "source_id": "AJPS086-main",
+              "quote": "N = 5087.",
+              "locator": "PDF p. 15; printed p. 1368; Figure 6 note"
+            },
+            {
+              "source_id": "AJPS086-main",
+              "quote": "Observations 5087",
+              "locator": "PDF p. 16; printed p. 1369; Table 3, row ‘Observations’, column ‘Full sample (1)’"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-control",
+          "type": "allocation",
+          "arm": "Control",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 1272,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 1272,
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS086-main",
+              "quote": "Respondents assigned to the control condition were presented with unrelated information (i.e., a text about the health benefits of broccoli).",
+              "locator": "PDF p. 14; printed p. 1367; ‘Experimental design’"
+            },
+            {
+              "source_id": "AJPS086-main",
+              "quote": "Among respondents assigned to the control condition (N = 1272), 56.1% support expropriation.",
+              "locator": "PDF p. 15; printed p. 1368; ‘Results’"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-up-control",
+          "type": "follow_up",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any losses occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp1-analysis-control",
+          "type": "analysis",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": 1272,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any analysis exclusions occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS086-main",
+              "quote": "Among respondents assigned to the control condition (N = 1272), 56.1% support expropriation.",
+              "locator": "PDF p. 15; printed p. 1368; ‘Results’"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-t1",
+          "type": "allocation",
+          "arm": "T1: Rent increase",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS086-main",
+              "quote": "T1: Rent increase",
+              "locator": "PDF p. 13; printed p. 1366; ‘Experimental design’, treatment list"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-up-t1",
+          "type": "follow_up",
+          "arm": "T1: Rent increase",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any losses occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp1-analysis-t1",
+          "type": "analysis",
+          "arm": "T1: Rent increase",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any analysis exclusions occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS086-main",
+              "quote": "Respondents in the rent increase treatment group (T1) are slightly more supportive of expropriation (60%; difference of 3.8 percentage points).",
+              "locator": "PDF p. 15; printed p. 1368; ‘Results’"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-t2",
+          "type": "allocation",
+          "arm": "T2: Financialization",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS086-main",
+              "quote": "T2: Financialization",
+              "locator": "PDF p. 13; printed p. 1366; ‘Experimental design’, treatment list"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-up-t2",
+          "type": "follow_up",
+          "arm": "T2: Financialization",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any losses occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp1-analysis-t2",
+          "type": "analysis",
+          "arm": "T2: Financialization",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any analysis exclusions occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS086-main",
+              "quote": "respondents in the financialization treatment group (T2) are 10.3 percentage points more in favor of expropriating corporate investors (66%)",
+              "locator": "PDF p. 15; printed p. 1368; ‘Results’"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-t3",
+          "type": "allocation",
+          "arm": "T3: Rent increase & financialization",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS086-main",
+              "quote": "T3: Rent increase & financialization\nCombination of T1 and T2",
+              "locator": "PDF p. 14; printed p. 1367; ‘Experimental design’, treatment list"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-up-t3",
+          "type": "follow_up",
+          "arm": "T3: Rent increase & financialization",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any losses occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp1-analysis-t3",
+          "type": "analysis",
+          "arm": "T3: Rent increase & financialization",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any analysis exclusions occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the first survey and experiment on PDF pp. 11–16 (printed pp. 1364–1369), including Figures 4–7, Table 3, their notes, and footnotes 18–24."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS086-main",
+              "quote": "respondents exposed to the vignette that combines both the rent increase and financialization message (T3) are only slightly more supportive of expropriation than those in the financialization-only group (68%).",
+              "locator": "PDF p. 15; printed p. 1368; ‘Results’"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 3,
+        "denominator": 14,
+        "percentage": 21.4,
+        "missing_fields": [
+          "Allocation: numbers allocated and receiving the allocated intervention for T1, T2, and T3.",
+          "Follow-up: number lost to follow-up for the primary outcome in every arm (and reasons if positive).",
+          "Analysis: number excluded from analysis in every arm (and reasons if positive); numbers analyzed for T1, T2, and T3."
+        ]
+      }
+    },
+    {
+      "experiment_id": "experiment-2",
+      "name": "Arguments in favor of and against expropriation experiment (August 2023 survey)",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>Respondents in Germany\"] --> R[\"Randomized<br/>2010 respondents\"]\n  R --> Acontrol[\"Allocation — Control<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  Acontrol --> Fcontrol[\"Follow-up — Control<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  Fcontrol --> Xcontrol[\"Analysis — Control<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\n  click Acontrol href \"#ev-exp2-allocation-control\" \"View evidence\"\n  click Fcontrol href \"#ev-exp2-follow-up-control\" \"View evidence\"\n  click Xcontrol href \"#ev-exp2-analysis-control\" \"View evidence\"\n  R --> At1[\"Allocation — T1: Only in favor<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  At1 --> Ft1[\"Follow-up — T1: Only in favor<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  Ft1 --> Xt1[\"Analysis — T1: Only in favor<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\n  click At1 href \"#ev-exp2-allocation-t1\" \"View evidence\"\n  click Ft1 href \"#ev-exp2-follow-up-t1\" \"View evidence\"\n  click Xt1 href \"#ev-exp2-analysis-t1\" \"View evidence\"\n  R --> At2[\"Allocation — T2: Only against<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  At2 --> Ft2[\"Follow-up — T2: Only against<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  Ft2 --> Xt2[\"Analysis — T2: Only against<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\n  click At2 href \"#ev-exp2-allocation-t2\" \"View evidence\"\n  click Ft2 href \"#ev-exp2-follow-up-t2\" \"View evidence\"\n  click Xt2 href \"#ev-exp2-analysis-t2\" \"View evidence\"\n  R --> At3[\"Allocation — T3: Balanced<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  At3 --> Ft3[\"Follow-up — T3: Balanced<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  Ft3 --> Xt3[\"Analysis — T3: Balanced<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\n  click At3 href \"#ev-exp2-allocation-t3\" \"View evidence\"\n  click Ft3 href \"#ev-exp2-follow-up-t3\" \"View evidence\"\n  click Xt3 href \"#ev-exp2-analysis-t3\" \"View evidence\"\n  click E href \"#ev-exp2-eligibility\" \"View evidence\"\n  click R href \"#ev-exp2-randomized\" \"View evidence\"",
+      "arms": [
+        "Control",
+        "T1: Only in favor",
+        "T2: Only against",
+        "T3: Balanced"
+      ],
+      "blocks": [
+        {
+          "block_id": "exp2-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Respondents in Germany",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS086-main",
+              "quote": "In August 2023, we surveyed 2010 respondents in Germany (balanced on gender and state) recruited by the survey company Respondi.",
+              "locator": "PDF p. 17; printed p. 1370; ‘Exposure to counter-arguments’"
+            }
+          ]
+        },
+        {
+          "block_id": "exp2-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 2010,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "unit",
+              "value": "respondents",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS086-main",
+              "quote": "In August 2023, we surveyed 2010 respondents in Germany (balanced on gender and state) recruited by the survey company Respondi. We designed an experiment",
+              "locator": "PDF p. 17; printed p. 1370; ‘Exposure to counter-arguments’"
+            },
+            {
+              "source_id": "AJPS086-main",
+              "quote": "This text was followed by randomly assigned arguments in favor (i.e., expropriation curbs speculation and profit maximization; eases access to affordable housing), arguments against (i.e., expropriation increases costs for taxpayers; does not create new apartments and could reduce private investment in housing), and a balanced view of both.",
+              "locator": "PDF p. 17; printed p. 1370; ‘Exposure to counter-arguments’"
+            },
+            {
+              "source_id": "AJPS086-main",
+              "quote": "N = 2010.",
+              "locator": "PDF p. 17; printed p. 1370; Figure 8 note"
+            }
+          ]
+        },
+        {
+          "block_id": "exp2-allocation-control",
+          "type": "allocation",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS086-main",
+              "quote": "In the control condition, 64% support expropriation. That is, without any additional framing, a majority of respondents favor this policy.",
+              "locator": "PDF p. 17; printed p. 1370; Figure 8 results paragraph"
+            }
+          ]
+        },
+        {
+          "block_id": "exp2-follow-up-control",
+          "type": "follow_up",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any losses occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp2-analysis-control",
+          "type": "analysis",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any analysis exclusions occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS086-main",
+              "quote": "In the control condition, 64% support expropriation. That is, without any additional framing, a majority of respondents favor this policy.",
+              "locator": "PDF p. 17; printed p. 1370; Figure 8 results paragraph"
+            }
+          ]
+        },
+        {
+          "block_id": "exp2-allocation-t1",
+          "type": "allocation",
+          "arm": "T1: Only in favor",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS086-main",
+              "quote": "Among respondents exposed to arguments favoring expropriation (T1), support is slightly higher (68.6%).",
+              "locator": "PDF p. 17; printed p. 1370; Figure 8 results paragraph"
+            }
+          ]
+        },
+        {
+          "block_id": "exp2-follow-up-t1",
+          "type": "follow_up",
+          "arm": "T1: Only in favor",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any losses occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp2-analysis-t1",
+          "type": "analysis",
+          "arm": "T1: Only in favor",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any analysis exclusions occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS086-main",
+              "quote": "Among respondents exposed to arguments favoring expropriation (T1), support is slightly higher (68.6%).",
+              "locator": "PDF p. 17; printed p. 1370; Figure 8 results paragraph"
+            }
+          ]
+        },
+        {
+          "block_id": "exp2-allocation-t2",
+          "type": "allocation",
+          "arm": "T2: Only against",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS086-main",
+              "quote": "By contrast, 52.4% of respondents exposed to arguments against housing socialism (T2) support expropriation",
+              "locator": "PDF p. 17; printed p. 1370; Figure 8 results paragraph"
+            }
+          ]
+        },
+        {
+          "block_id": "exp2-follow-up-t2",
+          "type": "follow_up",
+          "arm": "T2: Only against",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any losses occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp2-analysis-t2",
+          "type": "analysis",
+          "arm": "T2: Only against",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any analysis exclusions occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS086-main",
+              "quote": "By contrast, 52.4% of respondents exposed to arguments against housing socialism (T2) support expropriation",
+              "locator": "PDF p. 17; printed p. 1370; Figure 8 results paragraph"
+            }
+          ]
+        },
+        {
+          "block_id": "exp2-allocation-t3",
+          "type": "allocation",
+          "arm": "T3: Balanced",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS086-main",
+              "quote": "this number increases to 58.1% in the balanced view condition (T3).",
+              "locator": "PDF p. 17; printed p. 1370; Figure 8 results paragraph"
+            }
+          ]
+        },
+        {
+          "block_id": "exp2-follow-up-t3",
+          "type": "follow_up",
+          "arm": "T3: Balanced",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any losses occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp2-analysis-t3",
+          "type": "analysis",
+          "arm": "T3: Balanced",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any analysis exclusions occurred is not reported, so the conditional reason field cannot be evaluated. No supporting count or statement was found in the main article, reviewed in full (PDF pp. 1–20; printed pp. 1354–1373), with focused review of the second survey and experiment on PDF p. 17 (printed p. 1370), including Figure 8 and its note and footnotes 25–27."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS086-main",
+              "quote": "this number increases to 58.1% in the balanced view condition (T3).",
+              "locator": "PDF p. 17; printed p. 1370; Figure 8 results paragraph"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 2,
+        "denominator": 14,
+        "percentage": 14.3,
+        "missing_fields": [
+          "Allocation: numbers allocated and receiving the allocated intervention for every arm.",
+          "Follow-up: number lost to follow-up for the primary outcome in every arm (and reasons if positive).",
+          "Analysis: number analyzed and number excluded from analysis in every arm (and reasons if positive)."
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function() {
+  const data = document.getElementById('report-data').textContent;
+  const link = document.getElementById('download-json');
+  const blob = new Blob([data + '\n'], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  link.href = url;
+  link.download = 'AJPS086.json';
+})();
+</script>
+</body>
+</html>

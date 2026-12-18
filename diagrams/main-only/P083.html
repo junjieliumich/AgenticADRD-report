@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P083 participant-flow review</title>
+<style>
+:root { color-scheme: light dark; --bg:#f4f6f8; --panel:#fff; --text:#17212b; --muted:#55616d; --line:#ccd3da; --nav:#12334a; --navtext:#fff; --complete-bg:#e8f5ee; --complete-line:#207a4a; --complete-text:#153c2a; --incomplete-bg:#fff4dd; --incomplete-line:#a56000; --incomplete-text:#553500; --link:#075f9a; --notice:#fff0c2; --notice-line:#8f5d00; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); }
+a { color:var(--link); }
+header { background:var(--nav); color:var(--navtext); padding:2.25rem max(1rem,calc((100% - 1180px)/2)); }
+header p { max-width:78ch; margin:.65rem 0 0; }
+h1 { font-size:clamp(1.65rem,4vw,2.45rem); line-height:1.15; margin:0; }
+h2 { font-size:1.55rem; margin:0 0 1rem; }
+h3 { font-size:1.2rem; margin:1.6rem 0 .75rem; }
+.eyebrow { text-transform:uppercase; letter-spacing:.1em; font-weight:700; font-size:.78rem; opacity:.82; margin:0 0 .5rem; }
+.notice { background:var(--notice); color:#3d2a00; border:3px solid var(--notice-line); font-weight:800; padding:1rem; text-align:center; }
+nav { max-width:1180px; margin:0 auto; padding:1rem; display:flex; gap:.75rem; flex-wrap:wrap; align-items:center; }
+nav a { padding:.45rem .7rem; border:1px solid currentColor; border-radius:.4rem; text-decoration:none; }
+main { max-width:1180px; margin:0 auto; padding:0 1rem 3rem; }
+.panel { background:var(--panel); border:1px solid var(--line); border-radius:.7rem; padding:clamp(1rem,3vw,1.6rem); margin:1rem 0; box-shadow:0 2px 9px rgba(0,0,0,.05); }
+.scope { max-width:90ch; }
+.summary { display:grid; grid-template-columns:minmax(180px,.55fr) 1.45fr; gap:1.25rem; align-items:start; }
+.score { background:var(--incomplete-bg); color:var(--incomplete-text); border-left:7px solid var(--incomplete-line); padding:1rem; }
+.score strong { display:block; font-size:1.55rem; }
+.flow-wrap { overflow-x:auto; }
+.flow-svg { display:block; width:100%; min-width:720px; height:auto; }
+.flow-svg .edges path { fill:none; stroke:#60717e; stroke-width:3; marker-end:url(#arrow); }
+.flow-svg marker path { fill:#60717e; }
+.flow-svg .node rect { stroke-width:2; }
+.flow-svg .node.complete rect { fill:var(--complete-bg); stroke:var(--complete-line); }
+.flow-svg .node.incomplete rect { fill:var(--incomplete-bg); stroke:var(--incomplete-line); }
+.flow-svg .node text { fill:var(--text); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+.flow-svg .node-title { font-size:19px; font-weight:750; }
+.flow-svg .node-line { font-size:15px; }
+.flow-svg a:focus g rect { stroke:#006dcc; stroke-width:5; }
+.legend { display:flex; gap:1rem; flex-wrap:wrap; font-size:.9rem; color:var(--muted); }
+.key { display:inline-flex; gap:.4rem; align-items:center; }
+.swatch { width:1rem; height:1rem; border-radius:.18rem; display:inline-block; }
+.swatch.complete { background:var(--complete-bg); border:2px solid var(--complete-line); }
+.swatch.incomplete { background:var(--incomplete-bg); border:2px solid var(--incomplete-line); }
+details { border-top:1px solid var(--line); margin-top:1rem; padding-top:.8rem; }
+summary { font-weight:700; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#17212b; color:#f5f7f9; padding:1rem; border-radius:.4rem; font-size:.82rem; }
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; min-width:980px; font-size:.92rem; }
+caption { text-align:left; font-weight:700; margin-bottom:.6rem; }
+th,td { border:1px solid var(--line); padding:.75rem; vertical-align:top; text-align:left; }
+thead th { background:#e8edf1; color:#17212b; }
+tbody th { width:15%; }
+td:nth-child(2) { width:26%; } td:nth-child(3) { width:31%; } td:nth-child(4) { width:28%; }
+ul { margin:.1rem 0; padding-left:1.2rem; }
+li+li { margin-top:.45rem; }
+blockquote { margin:.15rem 0 .35rem; padding-left:.75rem; border-left:3px solid var(--line); }
+.locator { color:var(--muted); font-size:.85rem; margin:.1rem 0 .9rem; }
+.arm { display:block; font-size:.82rem; font-weight:500; margin-top:.25rem; }
+.badge { display:inline-block; border-radius:999px; padding:.15rem .5rem; font-size:.76rem; margin-top:.45rem; }
+.complete-badge { background:var(--complete-bg); color:var(--complete-text); border:1px solid var(--complete-line); }
+.incomplete-badge { background:var(--incomplete-bg); color:var(--incomplete-text); border:1px solid var(--incomplete-line); }
+.status-text,.no-evidence { color:#8a4e00; font-weight:700; }
+.backlink { color:inherit; text-decoration-style:dotted; }
+.small { font-size:.9rem; color:var(--muted); }
+footer { max-width:1180px; margin:0 auto; padding:0 1rem 3rem; color:var(--muted); }
+@media (prefers-color-scheme:dark) {
+ :root { --bg:#0f151b; --panel:#17212b; --text:#edf2f5; --muted:#bbc5cd; --line:#4b5b67; --nav:#081d2b; --complete-bg:#173d2b; --complete-line:#64d69b; --complete-text:#d8f8e7; --incomplete-bg:#493511; --incomplete-line:#f2bd5d; --incomplete-text:#fff0c9; --link:#78c8ff; --notice:#493511; --notice-line:#f2bd5d; }
+ .notice { color:#fff0c9; } thead th { background:#253541; color:#edf2f5; }
+}
+@media (max-width:720px) { .summary { grid-template-columns:1fr; } header { padding:1.5rem 1rem; } .panel { border-radius:0; margin-left:-1rem; margin-right:-1rem; } }
+@media print {
+ :root { --bg:#fff; --panel:#fff; --text:#000; --muted:#333; --line:#777; --link:#000; }
+ body { font-size:10pt; } header { background:#fff; color:#000; padding:.4in 0 .15in; } nav { display:none; } main,header,footer { max-width:none; } .panel { box-shadow:none; break-inside:auto; } .flow-wrap,.table-wrap { overflow:visible; } .flow-svg { min-width:0; } details { display:block; } details > summary { display:none; } details:not([open]) > *:not(summary) { display:block; } table { min-width:0; font-size:7.5pt; } tr { break-inside:avoid; } a { text-decoration:none; }
+}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<header>
+  <p class="eyebrow">Independent experimental-reporting review · Paper P083</p>
+  <h1>Bureaucratic Representation and Gender Mainstreaming in International Organizations: Evidence from the World Bank</h1>
+  <p>Participant-flow reporting assessed from the published main article.</p>
+</header>
+<div class="notice" role="status">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION</div>
+<nav aria-label="Report navigation">
+  <a href="#scope">Source scope</a>
+  <a href="#exp1">Experiment 1</a>
+  <a href="#evidence-exp1">Evidence table</a>
+  <a href="data:application/json;charset=utf-8,%7B%0A%20%20%22paper_id%22%3A%20%22P083%22%2C%0A%20%20%22paper_title%22%3A%20%22Bureaucratic%20Representation%20and%20Gender%20Mainstreaming%20in%20International%20Organizations%3A%20Evidence%20from%20the%20World%20Bank%22%2C%0A%20%20%22source_scope%22%3A%20%22Published%20main%20article%20only%2C%20including%20its%20tables%2C%20figures%2C%20notes%2C%20and%20footnotes.%20Supplementary%20material%2C%20the%20preregistration%20cited%20in%20footnote%2022%2C%20external%20references%2C%20code%2C%20data%2C%20and%20all%20other%20outside%20materials%20were%20excluded.%22%2C%0A%20%20%22reviewed_sources%22%3A%20%5B%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22source_id%22%3A%20%22main_article%22%2C%0A%20%20%20%20%20%20%22file%22%3A%20%22article.pdf%22%2C%0A%20%20%20%20%20%20%22description%22%3A%20%22Published%20main%20article%22%2C%0A%20%20%20%20%20%20%22reviewed_page_range%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%22pdf_pages%22%3A%20%221%E2%80%9317%22%2C%0A%20%20%20%20%20%20%20%20%22printed_pages%22%3A%20%22332%E2%80%93348%22%0A%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%22reviewed_ranges%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%22PDF%20pp.%201%E2%80%9317%20/%20printed%20pp.%20332%E2%80%93348%20for%20experiment%20identification%20and%20flow%20reporting%22%2C%0A%20%20%20%20%20%20%20%20%22PDF%20p.%2011%20/%20printed%20p.%20342%2C%20%E2%80%98Experimental%20Analysis%20of%20Gender%20Mainstreaming%20in%20World%20Bank%20Projects%E2%80%99%22%2C%0A%20%20%20%20%20%20%20%20%22PDF%20p.%2012%20/%20printed%20p.%20343%2C%20Figure%204%20and%20Table%203%2C%20including%20notes%22%0A%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%22excluded_pointers%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%22Footnote%2022%20preregistration%20pointer%22%2C%0A%20%20%20%20%20%20%20%20%22Supplementary%20Material%20and%20Supplementary%20Tables%20A17%E2%80%93A23%22%0A%20%20%20%20%20%20%5D%0A%20%20%20%20%7D%0A%20%20%5D%2C%0A%20%20%22experiments%22%3A%20%5B%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22experiment_id%22%3A%20%22exp1%22%2C%0A%20%20%20%20%20%20%22name%22%3A%20%22Elite%20conjoint%20survey%20experiment%20with%20World%20Bank%20Task%20Team%20Leaders%22%2C%0A%20%20%20%20%20%20%22design_note%22%3A%20%22A%20repeated%2C%20within-respondent%20paired-profile%20conjoint.%20The%20diagram%20branches%20on%20the%20focal%20randomized%20feature%20levels%20explicitly%20analyzed%20in%20the%20main%20article%3B%20seven%20other%20randomized%20project%20features%20are%20mentioned%20but%20their%20levels%20are%20not%20enumerated%20in%20the%20main%20article.%22%2C%0A%20%20%20%20%20%20%22mermaid%22%3A%20%22flowchart%20TB%5Cn%20%20%20%20E%5B%5C%22Eligibility%3Cbr/%3EBank%20TTLs%20who%20oversaw%20at%20least%20one%20project%2C%202000%E2%80%932020%3Cbr/%3EAssessed%20count%3A%20Not%20reported%5C%22%5D%5Cn%20%20%20%20R%5B%5C%22Randomized%3Cbr/%3ETotal%20randomized%20profile%20assignments%3A%20Unclear%3Cbr/%3E178%20respondents%3B%202%2C478%20dataset%20observations%5C%22%5D%5Cn%20%20%20%20AN%5B%5C%22Allocation%20%E2%80%94%20Gender-disaggregated%20targets%3A%20No%3Cbr/%3EAllocated%3A%20Not%20reported%3Cbr/%3EReceived%3A%20Not%20reported%5C%22%5D%5Cn%20%20%20%20AY%5B%5C%22Allocation%20%E2%80%94%20Gender-disaggregated%20targets%3A%20Yes%3Cbr/%3EAllocated%3A%20Not%20reported%3Cbr/%3EReceived%3A%20Not%20reported%5C%22%5D%5Cn%20%20%20%20FN%5B%5C%22Follow-up%20%E2%80%94%20Gender-disaggregated%20targets%3A%20No%3Cbr/%3ELost%20for%20primary%20outcome%3A%20Not%20reported%5C%22%5D%5Cn%20%20%20%20FY%5B%5C%22Follow-up%20%E2%80%94%20Gender-disaggregated%20targets%3A%20Yes%3Cbr/%3ELost%20for%20primary%20outcome%3A%20Not%20reported%5C%22%5D%5Cn%20%20%20%20XN%5B%5C%22Analysis%20%E2%80%94%20Gender-disaggregated%20targets%3A%20No%3Cbr/%3EAnalyzed%3A%20Not%20reported%3Cbr/%3EExcluded%3A%20Not%20reported%5C%22%5D%5Cn%20%20%20%20XY%5B%5C%22Analysis%20%E2%80%94%20Gender-disaggregated%20targets%3A%20Yes%3Cbr/%3EAnalyzed%3A%20Not%20reported%3Cbr/%3EExcluded%3A%20Not%20reported%5C%22%5D%5Cn%20%20%20%20E%20--%3E%20R%5Cn%20%20%20%20R%20--%3E%20AN%20--%3E%20FN%20--%3E%20XN%5Cn%20%20%20%20R%20--%3E%20AY%20--%3E%20FY%20--%3E%20XY%5Cn%20%20%20%20click%20E%20%5C%22%23ev-exp1-eligibility%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20%20%20click%20R%20%5C%22%23ev-exp1-randomized%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20%20%20click%20AN%20%5C%22%23ev-exp1-allocation-no%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20%20%20click%20AY%20%5C%22%23ev-exp1-allocation-yes%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20%20%20click%20FN%20%5C%22%23ev-exp1-follow-no%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20%20%20click%20FY%20%5C%22%23ev-exp1-follow-yes%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20%20%20click%20XN%20%5C%22%23ev-exp1-analysis-no%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20%20%20click%20XY%20%5C%22%23ev-exp1-analysis-yes%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20%20%20classDef%20complete%20fill%3A%23e8f5ee%2Cstroke%3A%23207a4a%2Ccolor%3A%23153c2a%2Cstroke-width%3A2px%5Cn%20%20%20%20classDef%20incomplete%20fill%3A%23fff4dd%2Cstroke%3A%23a56000%2Ccolor%3A%23553500%2Cstroke-width%3A2px%5Cn%20%20%20%20class%20E%20complete%5Cn%20%20%20%20class%20R%2CAN%2CAY%2CFN%2CFY%2CXN%2CXY%20incomplete%5Cn%22%2C%0A%20%20%20%20%20%20%22arms%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%22Gender-disaggregated%20targets%3A%20No%22%2C%0A%20%20%20%20%20%20%20%20%22Gender-disaggregated%20targets%3A%20Yes%22%0A%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%22blocks%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22exp1-eligibility%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22eligibility%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22eligibility_criteria%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22Bank%20Task%20Team%20Leaders%20%28TTLs%29%20who%20oversaw%20at%20least%20one%20project%20from%202000%20to%202020%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22required%22%3A%20true%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_assessed_for_eligibility%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22No%20count%20is%20explicitly%20identified%20as%20assessed%20for%20eligibility%3B%204%2C949%20is%20the%20number%20of%20email%20addresses%20identified%2C%20not%20an%20eligibility-assessment%20count.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22required%22%3A%20false%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22main_article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22exact_quote%22%3A%20%22We%20identified%20respondents%20based%20on%20our%20TTL%20database%2C%20identified%204%2C949%20email%20addresses%20of%20TTLs%20that%20oversaw%20at%20least%20one%20project%20from%202000%20to%202020%2C%20and%20emailed%20TTLs%20to%20invite%20them%20to%20share%20%E2%80%9Chow%20differences%20between%20TTLs%20affect%20their%20opinions%20on%20Bank%20projects.%E2%80%9D%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22We%20identified%20respondents%20based%20on%20our%20TTL%20database%2C%20identified%204%2C949%20email%20addresses%20of%20TTLs%20that%20oversaw%20at%20least%20one%20project%20from%202000%20to%202020%2C%20and%20emailed%20TTLs%20to%20invite%20them%20to%20share%20%E2%80%9Chow%20differences%20between%20TTLs%20affect%20their%20opinions%20on%20Bank%20projects.%E2%80%9D%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2011%3B%20printed%20p.%20342%3B%20%E2%80%98Experimental%20Analysis%20of%20Gender%20Mainstreaming%20in%20World%20Bank%20Projects%2C%E2%80%99%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22review_note%22%3A%20%22The%20article%20gives%20a%20respondent-identification%20criterion.%20It%20does%20not%20label%204%2C949%20as%20the%20number%20assessed%20for%20eligibility%3B%20that%20optional%20count%20is%20therefore%20not%20populated.%22%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22exp1-randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22total_number_randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22unclear%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22The%20randomization%20unit%20is%20the%20project%20profile/feature%20assignment%2C%20but%20the%20article%20reports%20178%20respondents%20and%202%2C478%20resulting%20observations%20rather%20than%20the%20number%20of%20profile%20assignments%20randomized.%20The%20178%20respondents%20were%20not%20assigned%20once%20to%20mutually%20exclusive%20arms.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22required%22%3A%20true%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22main_article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22exact_quote%22%3A%20%22178%20TTLs%20answered%20the%20survey%2C%20resulting%20in%20a%20response%20rate%20of%207.6%25.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22178%20TTLs%20answered%20the%20survey%2C%20resulting%20in%20a%20response%20rate%20of%207.6%25.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2011%3B%20printed%20p.%20342%3B%20%E2%80%98Experimental%20Analysis%20of%20Gender%20Mainstreaming%20in%20World%20Bank%20Projects%2C%E2%80%99%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22main_article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22exact_quote%22%3A%20%22We%20implemented%20a%20conjoint%20survey%20experiment%20where%20respondents%20were%20asked%20to%20rate%20two%20profiles%20of%20Bank%20projects%20that%20randomly%20differed%20on%20eight%20project%20features.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22We%20implemented%20a%20conjoint%20survey%20experiment%20where%20respondents%20were%20asked%20to%20rate%20two%20profiles%20of%20Bank%20projects%20that%20randomly%20differed%20on%20eight%20project%20features.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2011%3B%20printed%20p.%20342%3B%20same%20section%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22main_article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22exact_quote%22%3A%20%22Each%20respondent%20rated%20seven%20pairs%20of%20profiles%2C%20and%20our%20dataset%20includes%202%2C478%20observations.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Each%20respondent%20rated%20seven%20pairs%20of%20profiles%2C%20and%20our%20dataset%20includes%202%2C478%20observations.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2011%3B%20printed%20p.%20342%3B%20same%20section%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22review_note%22%3A%20%22Unclear.%20In%20this%20repeated%2C%20within-respondent%20conjoint%2C%20randomization%20occurs%20at%20the%20profile-feature%20level.%20The%20article%20does%20not%20directly%20report%20the%20total%20number%20of%20profile%20assignments%20randomized.%20Multiplying%20178%20%C3%97%2014%20would%20yield%202%2C492%2C%20which%20differs%20from%20the%20reported%202%2C478%20dataset%20observations%2C%20so%20no%20count%20is%20inferred.%22%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22exp1-allocation-no%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Gender-disaggregated%20targets%3A%20No%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_allocated_to_intervention%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22No%20number%20of%20randomized%20profile%20assignments%20allocated%20to%20%E2%80%98Gender-disaggregated%20targets%3A%20No%E2%80%99%20is%20reported.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22required%22%3A%20true%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_received_allocated_intervention%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22No%20number%20of%20profile%20presentations%20actually%20received%20at%20the%20%E2%80%98Gender-disaggregated%20targets%3A%20No%E2%80%99%20level%20is%20reported.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22required%22%3A%20true%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22main_article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22exact_quote%22%3A%20%22For%20example%2C%20one%20of%20the%20eight%20features%20was%20gender-disaggregated%20targets%20and%20this%20feature%20randomly%20took%20on%20the%20levels%20%E2%80%98Yes%E2%80%99%20or%20%E2%80%98No.%E2%80%99%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22For%20example%2C%20one%20of%20the%20eight%20features%20was%20gender-disaggregated%20targets%20and%20this%20feature%20randomly%20took%20on%20the%20levels%20%E2%80%98Yes%E2%80%99%20or%20%E2%80%98No.%E2%80%99%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2011%3B%20printed%20p.%20342%3B%20%E2%80%98Experimental%20Analysis%20of%20Gender%20Mainstreaming%20in%20World%20Bank%20Projects%2C%E2%80%99%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22main_article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22exact_quote%22%3A%20%22Respondents%20were%20shown%20two%20profiles%20that%20randomly%20either%20included%20or%20excluded%20these%20targets.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Respondents%20were%20shown%20two%20profiles%20that%20randomly%20either%20included%20or%20excluded%20these%20targets.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2011%3B%20printed%20p.%20342%3B%20same%20section%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22review_note%22%3A%20%22The%20randomized%20focal%20levels%20and%20exposure%20procedure%20are%20reported%2C%20but%20no%20level-specific%20allocation%20or%20receipt%20counts%20are%20given.%20Main-article%20PDF%20pp.%201%E2%80%9317%20and%20Figure%204/Table%203%20were%20reviewed.%22%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22exp1-allocation-yes%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Gender-disaggregated%20targets%3A%20Yes%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_allocated_to_intervention%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22No%20number%20of%20randomized%20profile%20assignments%20allocated%20to%20%E2%80%98Gender-disaggregated%20targets%3A%20Yes%E2%80%99%20is%20reported.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22required%22%3A%20true%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_received_allocated_intervention%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22No%20number%20of%20profile%20presentations%20actually%20received%20at%20the%20%E2%80%98Gender-disaggregated%20targets%3A%20Yes%E2%80%99%20level%20is%20reported.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22required%22%3A%20true%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22main_article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22exact_quote%22%3A%20%22For%20example%2C%20one%20of%20the%20eight%20features%20was%20gender-disaggregated%20targets%20and%20this%20feature%20randomly%20took%20on%20the%20levels%20%E2%80%98Yes%E2%80%99%20or%20%E2%80%98No.%E2%80%99%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22For%20example%2C%20one%20of%20the%20eight%20features%20was%20gender-disaggregated%20targets%20and%20this%20feature%20randomly%20took%20on%20the%20levels%20%E2%80%98Yes%E2%80%99%20or%20%E2%80%98No.%E2%80%99%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2011%3B%20printed%20p.%20342%3B%20%E2%80%98Experimental%20Analysis%20of%20Gender%20Mainstreaming%20in%20World%20Bank%20Projects%2C%E2%80%99%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22main_article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22exact_quote%22%3A%20%22Respondents%20were%20shown%20two%20profiles%20that%20randomly%20either%20included%20or%20excluded%20these%20targets.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Respondents%20were%20shown%20two%20profiles%20that%20randomly%20either%20included%20or%20excluded%20these%20targets.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2011%3B%20printed%20p.%20342%3B%20same%20section%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22review_note%22%3A%20%22The%20randomized%20focal%20levels%20and%20exposure%20procedure%20are%20reported%2C%20but%20no%20level-specific%20allocation%20or%20receipt%20counts%20are%20given.%20Main-article%20PDF%20pp.%201%E2%80%9317%20and%20Figure%204/Table%203%20were%20reviewed.%22%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22exp1-follow-no%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22follow_up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Gender-disaggregated%20targets%3A%20No%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_lost_to_follow_up_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22The%20article%20does%20not%20designate%20a%20primary%20outcome%20or%20report%20level-specific%20losses%20to%20follow-up.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22required%22%3A%20true%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22reasons_for_losses%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_applicable_unless_positive_count%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Reasons%20become%20required%20only%20if%20a%20positive%20loss%20count%20is%20reported%3B%20no%20loss%20count%20is%20reported.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22required%22%3A%20false%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22review_note%22%3A%20%22Not%20reported.%20No%20supporting%20passage%20was%20found%20in%20the%20main%20article%20%28PDF%20pp.%201%E2%80%9317%3B%20printed%20pp.%20332%E2%80%93348%29%2C%20including%20the%20experiment%20methods%20on%20PDF%20p.%2011%20and%20Figure%204/Table%203%20on%20PDF%20p.%2012.%22%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22exp1-follow-yes%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22follow_up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Gender-disaggregated%20targets%3A%20Yes%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_lost_to_follow_up_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22The%20article%20does%20not%20designate%20a%20primary%20outcome%20or%20report%20level-specific%20losses%20to%20follow-up.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22required%22%3A%20true%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22reasons_for_losses%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_applicable_unless_positive_count%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Reasons%20become%20required%20only%20if%20a%20positive%20loss%20count%20is%20reported%3B%20no%20loss%20count%20is%20reported.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22required%22%3A%20false%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22review_note%22%3A%20%22Not%20reported.%20No%20supporting%20passage%20was%20found%20in%20the%20main%20article%20%28PDF%20pp.%201%E2%80%9317%3B%20printed%20pp.%20332%E2%80%93348%29%2C%20including%20the%20experiment%20methods%20on%20PDF%20p.%2011%20and%20Figure%204/Table%203%20on%20PDF%20p.%2012.%22%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22exp1-analysis-no%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Gender-disaggregated%20targets%3A%20No%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_analyzed_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22No%20arm-level%20analysis%20count%20is%20reported%2C%20and%20the%20article%20does%20not%20designate%20one%20outcome%20as%20primary.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22required%22%3A%20true%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_excluded_from_analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22No%20arm-level%20analysis-exclusion%20count%20is%20reported.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22required%22%3A%20true%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22reasons_for_exclusions%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_applicable_unless_positive_count%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Reasons%20become%20required%20only%20if%20a%20positive%20exclusion%20count%20is%20reported%3B%20no%20exclusion%20count%20is%20reported.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22required%22%3A%20false%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22main_article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22exact_quote%22%3A%20%22Each%20respondent%20rated%20seven%20pairs%20of%20profiles%2C%20and%20our%20dataset%20includes%202%2C478%20observations.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Each%20respondent%20rated%20seven%20pairs%20of%20profiles%2C%20and%20our%20dataset%20includes%202%2C478%20observations.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2011%3B%20printed%20p.%20342%3B%20%E2%80%98Experimental%20Analysis%20of%20Gender%20Mainstreaming%20in%20World%20Bank%20Projects%2C%E2%80%99%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22main_article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22exact_quote%22%3A%20%22Observations%202%2C422%202%2C422%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Observations%202%2C422%202%2C422%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2012%3B%20printed%20p.%20343%3B%20Table%203%2C%20row%20%E2%80%98Observations%2C%E2%80%99%20columns%20%289%29%20Approval%20and%20%2810%29%20Impact%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22review_note%22%3A%20%22Only%20overall%20observation%20counts%20are%20reported.%20They%20are%20not%20split%20by%20the%20two%20randomized%20target%20levels%2C%20and%20the%20article%20does%20not%20explain%20the%20reduction%20from%202%2C478%20dataset%20observations%20to%202%2C422%20observations%20in%20Table%203%20within%20the%20main%20article.%22%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22exp1-analysis-yes%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Gender-disaggregated%20targets%3A%20Yes%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_analyzed_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22No%20arm-level%20analysis%20count%20is%20reported%2C%20and%20the%20article%20does%20not%20designate%20one%20outcome%20as%20primary.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22required%22%3A%20true%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_excluded_from_analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22No%20arm-level%20analysis-exclusion%20count%20is%20reported.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22required%22%3A%20true%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22reasons_for_exclusions%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_applicable_unless_positive_count%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Reasons%20become%20required%20only%20if%20a%20positive%20exclusion%20count%20is%20reported%3B%20no%20exclusion%20count%20is%20reported.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22required%22%3A%20false%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22main_article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22exact_quote%22%3A%20%22Each%20respondent%20rated%20seven%20pairs%20of%20profiles%2C%20and%20our%20dataset%20includes%202%2C478%20observations.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Each%20respondent%20rated%20seven%20pairs%20of%20profiles%2C%20and%20our%20dataset%20includes%202%2C478%20observations.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2011%3B%20printed%20p.%20342%3B%20%E2%80%98Experimental%20Analysis%20of%20Gender%20Mainstreaming%20in%20World%20Bank%20Projects%2C%E2%80%99%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22main_article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22exact_quote%22%3A%20%22Observations%202%2C422%202%2C422%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Observations%202%2C422%202%2C422%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2012%3B%20printed%20p.%20343%3B%20Table%203%2C%20row%20%E2%80%98Observations%2C%E2%80%99%20columns%20%289%29%20Approval%20and%20%2810%29%20Impact%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22review_note%22%3A%20%22Only%20overall%20observation%20counts%20are%20reported.%20They%20are%20not%20split%20by%20the%20two%20randomized%20target%20levels%2C%20and%20the%20article%20does%20not%20explain%20the%20reduction%20from%202%2C478%20dataset%20observations%20to%202%2C422%20observations%20in%20Table%203%20within%20the%20main%20article.%22%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%22completion%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%22numerator%22%3A%201%2C%0A%20%20%20%20%20%20%20%20%22denominator%22%3A%208%2C%0A%20%20%20%20%20%20%20%20%22percentage%22%3A%2012.5%2C%0A%20%20%20%20%20%20%20%20%22missing_fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%22Total%20number%20of%20randomized%20project-profile%20assignments%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Number%20allocated%20to%20each%20focal%20randomized%20level%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Number%20receiving%20each%20focal%20randomized%20level%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Primary-outcome%20designation%20and%20number%20lost%20to%20follow-up%20at%20each%20focal%20level%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Number%20analyzed%20for%20the%20primary%20outcome%20at%20each%20focal%20level%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Number%20excluded%20from%20analysis%20at%20each%20focal%20level%22%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%0A%20%20%5D%0A%7D" download="report.json">Download report JSON</a>
+</nav>
+<main>
+  <section id="scope" class="panel scope">
+    <h2>Source scope</h2>
+    <p>Published main article only, including its tables, figures, notes, and footnotes. Supplementary material, the preregistration cited in footnote 22, external references, code, data, and all other outside materials were excluded.</p>
+    <p><strong>Reviewed:</strong> article.pdf, PDF pages 1–17 (printed pages 332–348). Flow-specific evidence appears on PDF page 11 / printed page 342 and PDF page 12 / printed page 343.</p>
+    <p><strong>Not treated as evidence:</strong> pointers to the preregistration or Supplementary Material. No excluded source was consulted.</p>
+  </section>
+
+  <article id="exp1">
+    <section class="panel">
+      <p class="eyebrow">Experiment 1</p>
+      <h2>Elite conjoint survey experiment with World Bank Task Team Leaders</h2>
+      <p>This is a repeated, within-respondent paired-profile conjoint. The branches use the main article’s two named levels of the focal randomized feature: “Gender-disaggregated targets: No” and “Gender-disaggregated targets: Yes.” The article says seven other project features were randomized but does not enumerate their levels in the main article.</p>
+      <div class="summary">
+        <div class="score"><strong>1 of 8 required blocks complete (12.5%)</strong>Eligibility is complete. All other required blocks lack at least one directly supported field.</div>
+        <div>
+          <strong>Fields preventing full completion</strong>
+          <ul><li>Total number of randomized project-profile assignments</li><li>Number allocated to each focal randomized level</li><li>Number receiving each focal randomized level</li><li>Primary-outcome designation and number lost to follow-up at each focal level</li><li>Number analyzed for the primary outcome at each focal level</li><li>Number excluded from analysis at each focal level</li></ul>
+        </div>
+      </div>
+      <p class="small"><strong>Scoring:</strong> 2 shared blocks + 3 blocks × 2 focal randomized levels = 8 required blocks. The optional assessed count and optional pre-randomization-exclusions branch do not affect the score.</p>
+    </section>
+
+    <section class="panel" id="diagram-exp1">
+      <h3>Participant-flow diagram</h3>
+      <p class="small">Units are labeled where they differ. Select any block to jump to its evidence row.</p>
+      <div class="legend" aria-label="Completeness legend"><span class="key"><span class="swatch complete"></span>Complete</span><span class="key"><span class="swatch incomplete"></span>Incomplete or unclear</span></div>
+      <div class="flow-wrap"><svg class="flow-svg" viewBox="0 0 1080 910" role="img" aria-labelledby="flow-title flow-desc"><title id="flow-title">Participant-flow diagram for the elite conjoint survey experiment</title><desc id="flow-desc">Eligibility and randomization lead to two focal randomized target levels, each followed by follow-up and analysis blocks. Only eligibility is complete.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><g class="edges"><path d="M540 135 L540 180"/><path d="M540 300 L540 330 L270 330 L270 365"/><path d="M540 300 L540 330 L810 330 L810 365"/><path d="M270 505 L270 565"/><path d="M810 505 L810 565"/><path d="M270 685 L270 745"/><path d="M810 685 L810 745"/></g><a href="#ev-exp1-eligibility" aria-label="View evidence for Eligibility"><g class="node complete"><rect x="250" y="15" width="580" height="120" rx="12"/><text x="540.0" y="42" text-anchor="middle" class="node-title">Eligibility</text><text x="540.0" y="64" text-anchor="middle" class="node-line">Bank TTLs overseeing ≥1 project, 2000–2020</text><text x="540.0" y="86" text-anchor="middle" class="node-line">Assessed count: Not reported</text></g></a><a href="#ev-exp1-randomized" aria-label="View evidence for Randomized"><g class="node incomplete"><rect x="250" y="180" width="580" height="120" rx="12"/><text x="540.0" y="207" text-anchor="middle" class="node-title">Randomized</text><text x="540.0" y="229" text-anchor="middle" class="node-line">Total randomized profile assignments: Unclear</text><text x="540.0" y="251" text-anchor="middle" class="node-line">178 respondents; 2,478 dataset observations</text></g></a><a href="#ev-exp1-allocation-no" aria-label="View evidence for Allocation — targets: No"><g class="node incomplete"><rect x="35" y="365" width="470" height="140" rx="12"/><text x="270.0" y="392" text-anchor="middle" class="node-title">Allocation — targets: No</text><text x="270.0" y="414" text-anchor="middle" class="node-line">Allocated: Not reported</text><text x="270.0" y="436" text-anchor="middle" class="node-line">Received: Not reported</text></g></a><a href="#ev-exp1-allocation-yes" aria-label="View evidence for Allocation — targets: Yes"><g class="node incomplete"><rect x="575" y="365" width="470" height="140" rx="12"/><text x="810.0" y="392" text-anchor="middle" class="node-title">Allocation — targets: Yes</text><text x="810.0" y="414" text-anchor="middle" class="node-line">Allocated: Not reported</text><text x="810.0" y="436" text-anchor="middle" class="node-line">Received: Not reported</text></g></a><a href="#ev-exp1-follow-no" aria-label="View evidence for Follow-up — targets: No"><g class="node incomplete"><rect x="35" y="565" width="470" height="120" rx="12"/><text x="270.0" y="592" text-anchor="middle" class="node-title">Follow-up — targets: No</text><text x="270.0" y="614" text-anchor="middle" class="node-line">Lost for primary outcome: Not reported</text></g></a><a href="#ev-exp1-follow-yes" aria-label="View evidence for Follow-up — targets: Yes"><g class="node incomplete"><rect x="575" y="565" width="470" height="120" rx="12"/><text x="810.0" y="592" text-anchor="middle" class="node-title">Follow-up — targets: Yes</text><text x="810.0" y="614" text-anchor="middle" class="node-line">Lost for primary outcome: Not reported</text></g></a><a href="#ev-exp1-analysis-no" aria-label="View evidence for Analysis — targets: No"><g class="node incomplete"><rect x="35" y="745" width="470" height="140" rx="12"/><text x="270.0" y="772" text-anchor="middle" class="node-title">Analysis — targets: No</text><text x="270.0" y="794" text-anchor="middle" class="node-line">Analyzed: Not reported</text><text x="270.0" y="816" text-anchor="middle" class="node-line">Excluded: Not reported</text></g></a><a href="#ev-exp1-analysis-yes" aria-label="View evidence for Analysis — targets: Yes"><g class="node incomplete"><rect x="575" y="745" width="470" height="140" rx="12"/><text x="810.0" y="772" text-anchor="middle" class="node-title">Analysis — targets: Yes</text><text x="810.0" y="794" text-anchor="middle" class="node-line">Analyzed: Not reported</text><text x="810.0" y="816" text-anchor="middle" class="node-line">Excluded: Not reported</text></g></a></svg></div>
+      <details>
+        <summary>Mermaid source for reproducibility</summary>
+        <pre><code>flowchart TB
+    E[&quot;Eligibility&lt;br/&gt;Bank TTLs who oversaw at least one project, 2000–2020&lt;br/&gt;Assessed count: Not reported&quot;]
+    R[&quot;Randomized&lt;br/&gt;Total randomized profile assignments: Unclear&lt;br/&gt;178 respondents; 2,478 dataset observations&quot;]
+    AN[&quot;Allocation — Gender-disaggregated targets: No&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+    AY[&quot;Allocation — Gender-disaggregated targets: Yes&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+    FN[&quot;Follow-up — Gender-disaggregated targets: No&lt;br/&gt;Lost for primary outcome: Not reported&quot;]
+    FY[&quot;Follow-up — Gender-disaggregated targets: Yes&lt;br/&gt;Lost for primary outcome: Not reported&quot;]
+    XN[&quot;Analysis — Gender-disaggregated targets: No&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+    XY[&quot;Analysis — Gender-disaggregated targets: Yes&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+    E --&gt; R
+    R --&gt; AN --&gt; FN --&gt; XN
+    R --&gt; AY --&gt; FY --&gt; XY
+    click E &quot;#ev-exp1-eligibility&quot; &quot;View evidence&quot;
+    click R &quot;#ev-exp1-randomized&quot; &quot;View evidence&quot;
+    click AN &quot;#ev-exp1-allocation-no&quot; &quot;View evidence&quot;
+    click AY &quot;#ev-exp1-allocation-yes&quot; &quot;View evidence&quot;
+    click FN &quot;#ev-exp1-follow-no&quot; &quot;View evidence&quot;
+    click FY &quot;#ev-exp1-follow-yes&quot; &quot;View evidence&quot;
+    click XN &quot;#ev-exp1-analysis-no&quot; &quot;View evidence&quot;
+    click XY &quot;#ev-exp1-analysis-yes&quot; &quot;View evidence&quot;
+    classDef complete fill:#e8f5ee,stroke:#207a4a,color:#153c2a,stroke-width:2px
+    classDef incomplete fill:#fff4dd,stroke:#a56000,color:#553500,stroke-width:2px
+    class E complete
+    class R,AN,AY,FN,FY,XN,XY incomplete
+</code></pre>
+      </details>
+    </section>
+
+    <section class="panel" id="evidence-exp1">
+      <h3>Evidence table</h3>
+      <p class="small">One row appears for every displayed block. Quotes preserve the article wording; locators give one-based PDF page and printed page.</p>
+      <div class="table-wrap">
+        <table>
+          <caption>Direct evidence and missing-information assessment</caption>
+          <thead><tr><th scope="col">Block</th><th scope="col">Fields</th><th scope="col">Exact main-article evidence</th><th scope="col">Assessment</th></tr></thead>
+          <tbody><tr id="ev-exp1-eligibility">
+      <th scope="row"><a class="backlink" href="#diagram-exp1">Eligibility</a><br><span class="badge complete-badge">Complete</span></th>
+      <td><ul><li><strong>Eligibility Criteria:</strong> Bank Task Team Leaders (TTLs) who oversaw at least one project from 2000 to 2020</li><li><strong>Number Assessed For Eligibility:</strong> <span class="status-text">Not Reported</span> — No count is explicitly identified as assessed for eligibility; 4,949 is the number of email addresses identified, not an eligibility-assessment count.</li></ul></td>
+      <td><blockquote>“We identified respondents based on our TTL database, identified 4,949 email addresses of TTLs that oversaw at least one project from 2000 to 2020, and emailed TTLs to invite them to share “how differences between TTLs affect their opinions on Bank projects.””</blockquote><p class="locator">PDF p. 11; printed p. 342; ‘Experimental Analysis of Gender Mainstreaming in World Bank Projects,’ right column</p></td>
+      <td>The article gives a respondent-identification criterion. It does not label 4,949 as the number assessed for eligibility; that optional count is therefore not populated.</td>
+    </tr><tr id="ev-exp1-randomized">
+      <th scope="row"><a class="backlink" href="#diagram-exp1">Randomized</a><br><span class="badge incomplete-badge">Incomplete</span></th>
+      <td><ul><li><strong>Total Number Randomized:</strong> <span class="status-text">Unclear</span> — The randomization unit is the project profile/feature assignment, but the article reports 178 respondents and 2,478 resulting observations rather than the number of profile assignments randomized. The 178 respondents were not assigned once to mutually exclusive arms.</li></ul></td>
+      <td><blockquote>“178 TTLs answered the survey, resulting in a response rate of 7.6%.”</blockquote><p class="locator">PDF p. 11; printed p. 342; ‘Experimental Analysis of Gender Mainstreaming in World Bank Projects,’ right column</p><blockquote>“We implemented a conjoint survey experiment where respondents were asked to rate two profiles of Bank projects that randomly differed on eight project features.”</blockquote><p class="locator">PDF p. 11; printed p. 342; same section, right column</p><blockquote>“Each respondent rated seven pairs of profiles, and our dataset includes 2,478 observations.”</blockquote><p class="locator">PDF p. 11; printed p. 342; same section, right column</p></td>
+      <td>Unclear. In this repeated, within-respondent conjoint, randomization occurs at the profile-feature level. The article does not directly report the total number of profile assignments randomized. Multiplying 178 × 14 would yield 2,492, which differs from the reported 2,478 dataset observations, so no count is inferred.</td>
+    </tr><tr id="ev-exp1-allocation-no">
+      <th scope="row"><a class="backlink" href="#diagram-exp1">Allocation<span class="arm">Gender-disaggregated targets: No</span></a><br><span class="badge incomplete-badge">Incomplete</span></th>
+      <td><ul><li><strong>Number Allocated To Intervention:</strong> <span class="status-text">Not Reported</span> — No number of randomized profile assignments allocated to ‘Gender-disaggregated targets: No’ is reported.</li><li><strong>Number Received Allocated Intervention:</strong> <span class="status-text">Not Reported</span> — No number of profile presentations actually received at the ‘Gender-disaggregated targets: No’ level is reported.</li></ul></td>
+      <td><blockquote>“For example, one of the eight features was gender-disaggregated targets and this feature randomly took on the levels ‘Yes’ or ‘No.’”</blockquote><p class="locator">PDF p. 11; printed p. 342; ‘Experimental Analysis of Gender Mainstreaming in World Bank Projects,’ right column</p><blockquote>“Respondents were shown two profiles that randomly either included or excluded these targets.”</blockquote><p class="locator">PDF p. 11; printed p. 342; same section, right column</p></td>
+      <td>The randomized focal levels and exposure procedure are reported, but no level-specific allocation or receipt counts are given. Main-article PDF pp. 1–17 and Figure 4/Table 3 were reviewed.</td>
+    </tr><tr id="ev-exp1-allocation-yes">
+      <th scope="row"><a class="backlink" href="#diagram-exp1">Allocation<span class="arm">Gender-disaggregated targets: Yes</span></a><br><span class="badge incomplete-badge">Incomplete</span></th>
+      <td><ul><li><strong>Number Allocated To Intervention:</strong> <span class="status-text">Not Reported</span> — No number of randomized profile assignments allocated to ‘Gender-disaggregated targets: Yes’ is reported.</li><li><strong>Number Received Allocated Intervention:</strong> <span class="status-text">Not Reported</span> — No number of profile presentations actually received at the ‘Gender-disaggregated targets: Yes’ level is reported.</li></ul></td>
+      <td><blockquote>“For example, one of the eight features was gender-disaggregated targets and this feature randomly took on the levels ‘Yes’ or ‘No.’”</blockquote><p class="locator">PDF p. 11; printed p. 342; ‘Experimental Analysis of Gender Mainstreaming in World Bank Projects,’ right column</p><blockquote>“Respondents were shown two profiles that randomly either included or excluded these targets.”</blockquote><p class="locator">PDF p. 11; printed p. 342; same section, right column</p></td>
+      <td>The randomized focal levels and exposure procedure are reported, but no level-specific allocation or receipt counts are given. Main-article PDF pp. 1–17 and Figure 4/Table 3 were reviewed.</td>
+    </tr><tr id="ev-exp1-follow-no">
+      <th scope="row"><a class="backlink" href="#diagram-exp1">Follow Up<span class="arm">Gender-disaggregated targets: No</span></a><br><span class="badge incomplete-badge">Incomplete</span></th>
+      <td><ul><li><strong>Number Lost To Follow Up For Primary Outcome:</strong> <span class="status-text">Not Reported</span> — The article does not designate a primary outcome or report level-specific losses to follow-up.</li><li><strong>Reasons For Losses:</strong> <span class="status-text">Not Applicable Unless Positive Count</span> — Reasons become required only if a positive loss count is reported; no loss count is reported.</li></ul></td>
+      <td><p class="no-evidence"><strong>No supporting passage.</strong> The main article pages/displays reviewed are stated in the assessment column.</p></td>
+      <td>Not reported. No supporting passage was found in the main article (PDF pp. 1–17; printed pp. 332–348), including the experiment methods on PDF p. 11 and Figure 4/Table 3 on PDF p. 12.</td>
+    </tr><tr id="ev-exp1-follow-yes">
+      <th scope="row"><a class="backlink" href="#diagram-exp1">Follow Up<span class="arm">Gender-disaggregated targets: Yes</span></a><br><span class="badge incomplete-badge">Incomplete</span></th>
+      <td><ul><li><strong>Number Lost To Follow Up For Primary Outcome:</strong> <span class="status-text">Not Reported</span> — The article does not designate a primary outcome or report level-specific losses to follow-up.</li><li><strong>Reasons For Losses:</strong> <span class="status-text">Not Applicable Unless Positive Count</span> — Reasons become required only if a positive loss count is reported; no loss count is reported.</li></ul></td>
+      <td><p class="no-evidence"><strong>No supporting passage.</strong> The main article pages/displays reviewed are stated in the assessment column.</p></td>
+      <td>Not reported. No supporting passage was found in the main article (PDF pp. 1–17; printed pp. 332–348), including the experiment methods on PDF p. 11 and Figure 4/Table 3 on PDF p. 12.</td>
+    </tr><tr id="ev-exp1-analysis-no">
+      <th scope="row"><a class="backlink" href="#diagram-exp1">Analysis<span class="arm">Gender-disaggregated targets: No</span></a><br><span class="badge incomplete-badge">Incomplete</span></th>
+      <td><ul><li><strong>Number Analyzed For Primary Outcome:</strong> <span class="status-text">Not Reported</span> — No arm-level analysis count is reported, and the article does not designate one outcome as primary.</li><li><strong>Number Excluded From Analysis:</strong> <span class="status-text">Not Reported</span> — No arm-level analysis-exclusion count is reported.</li><li><strong>Reasons For Exclusions:</strong> <span class="status-text">Not Applicable Unless Positive Count</span> — Reasons become required only if a positive exclusion count is reported; no exclusion count is reported.</li></ul></td>
+      <td><blockquote>“Each respondent rated seven pairs of profiles, and our dataset includes 2,478 observations.”</blockquote><p class="locator">PDF p. 11; printed p. 342; ‘Experimental Analysis of Gender Mainstreaming in World Bank Projects,’ right column</p><blockquote>“Observations 2,422 2,422”</blockquote><p class="locator">PDF p. 12; printed p. 343; Table 3, row ‘Observations,’ columns (9) Approval and (10) Impact</p></td>
+      <td>Only overall observation counts are reported. They are not split by the two randomized target levels, and the article does not explain the reduction from 2,478 dataset observations to 2,422 observations in Table 3 within the main article.</td>
+    </tr><tr id="ev-exp1-analysis-yes">
+      <th scope="row"><a class="backlink" href="#diagram-exp1">Analysis<span class="arm">Gender-disaggregated targets: Yes</span></a><br><span class="badge incomplete-badge">Incomplete</span></th>
+      <td><ul><li><strong>Number Analyzed For Primary Outcome:</strong> <span class="status-text">Not Reported</span> — No arm-level analysis count is reported, and the article does not designate one outcome as primary.</li><li><strong>Number Excluded From Analysis:</strong> <span class="status-text">Not Reported</span> — No arm-level analysis-exclusion count is reported.</li><li><strong>Reasons For Exclusions:</strong> <span class="status-text">Not Applicable Unless Positive Count</span> — Reasons become required only if a positive exclusion count is reported; no exclusion count is reported.</li></ul></td>
+      <td><blockquote>“Each respondent rated seven pairs of profiles, and our dataset includes 2,478 observations.”</blockquote><p class="locator">PDF p. 11; printed p. 342; ‘Experimental Analysis of Gender Mainstreaming in World Bank Projects,’ right column</p><blockquote>“Observations 2,422 2,422”</blockquote><p class="locator">PDF p. 12; printed p. 343; Table 3, row ‘Observations,’ columns (9) Approval and (10) Impact</p></td>
+      <td>Only overall observation counts are reported. They are not split by the two randomized target levels, and the article does not explain the reduction from 2,478 dataset observations to 2,422 observations in Table 3 within the main article.</td>
+    </tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3>Completion summary</h3>
+      <p><strong>1 of 8 required blocks complete (12.5%).</strong></p>
+      <p>The eligibility criterion is directly supported. The total randomized count is unclear because respondents repeatedly received randomized profile features and the article does not report the number of profile assignments randomized. It reports 178 respondents, 2,478 dataset observations, and 2,422 observations in Table 3 without a main-article flow accounting that connects those counts. No per-level allocation, receipt, follow-up-loss, analysis, or analysis-exclusion counts are reported. The main article also does not designate one of the two rated outcomes as primary.</p>
+    </section>
+  </article>
+</main>
+<footer>Generated from one structured record shared by the diagram, evidence table, completion summary, and embedded JSON. Human verification is required before use.</footer>
+<script id="report-data" type="application/json">{
+  "paper_id": "P083",
+  "paper_title": "Bureaucratic Representation and Gender Mainstreaming in International Organizations: Evidence from the World Bank",
+  "source_scope": "Published main article only, including its tables, figures, notes, and footnotes. Supplementary material, the preregistration cited in footnote 22, external references, code, data, and all other outside materials were excluded.",
+  "reviewed_sources": [
+    {
+      "source_id": "main_article",
+      "file": "article.pdf",
+      "description": "Published main article",
+      "reviewed_page_range": {
+        "pdf_pages": "1–17",
+        "printed_pages": "332–348"
+      },
+      "reviewed_ranges": [
+        "PDF pp. 1–17 / printed pp. 332–348 for experiment identification and flow reporting",
+        "PDF p. 11 / printed p. 342, ‘Experimental Analysis of Gender Mainstreaming in World Bank Projects’",
+        "PDF p. 12 / printed p. 343, Figure 4 and Table 3, including notes"
+      ],
+      "excluded_pointers": [
+        "Footnote 22 preregistration pointer",
+        "Supplementary Material and Supplementary Tables A17–A23"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "Elite conjoint survey experiment with World Bank Task Team Leaders",
+      "design_note": "A repeated, within-respondent paired-profile conjoint. The diagram branches on the focal randomized feature levels explicitly analyzed in the main article; seven other randomized project features are mentioned but their levels are not enumerated in the main article.",
+      "mermaid": "flowchart TB\n    E[\"Eligibility<br/>Bank TTLs who oversaw at least one project, 2000–2020<br/>Assessed count: Not reported\"]\n    R[\"Randomized<br/>Total randomized profile assignments: Unclear<br/>178 respondents; 2,478 dataset observations\"]\n    AN[\"Allocation — Gender-disaggregated targets: No<br/>Allocated: Not reported<br/>Received: Not reported\"]\n    AY[\"Allocation — Gender-disaggregated targets: Yes<br/>Allocated: Not reported<br/>Received: Not reported\"]\n    FN[\"Follow-up — Gender-disaggregated targets: No<br/>Lost for primary outcome: Not reported\"]\n    FY[\"Follow-up — Gender-disaggregated targets: Yes<br/>Lost for primary outcome: Not reported\"]\n    XN[\"Analysis — Gender-disaggregated targets: No<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n    XY[\"Analysis — Gender-disaggregated targets: Yes<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n    E --> R\n    R --> AN --> FN --> XN\n    R --> AY --> FY --> XY\n    click E \"#ev-exp1-eligibility\" \"View evidence\"\n    click R \"#ev-exp1-randomized\" \"View evidence\"\n    click AN \"#ev-exp1-allocation-no\" \"View evidence\"\n    click AY \"#ev-exp1-allocation-yes\" \"View evidence\"\n    click FN \"#ev-exp1-follow-no\" \"View evidence\"\n    click FY \"#ev-exp1-follow-yes\" \"View evidence\"\n    click XN \"#ev-exp1-analysis-no\" \"View evidence\"\n    click XY \"#ev-exp1-analysis-yes\" \"View evidence\"\n    classDef complete fill:#e8f5ee,stroke:#207a4a,color:#153c2a,stroke-width:2px\n    classDef incomplete fill:#fff4dd,stroke:#a56000,color:#553500,stroke-width:2px\n    class E complete\n    class R,AN,AY,FN,FY,XN,XY incomplete\n",
+      "arms": [
+        "Gender-disaggregated targets: No",
+        "Gender-disaggregated targets: Yes"
+      ],
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Bank Task Team Leaders (TTLs) who oversaw at least one project from 2000 to 2020",
+              "status": "reported",
+              "missing_information": null,
+              "required": true
+            },
+            {
+              "name": "number_assessed_for_eligibility",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No count is explicitly identified as assessed for eligibility; 4,949 is the number of email addresses identified, not an eligibility-assessment count.",
+              "required": false
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "exact_quote": "We identified respondents based on our TTL database, identified 4,949 email addresses of TTLs that oversaw at least one project from 2000 to 2020, and emailed TTLs to invite them to share “how differences between TTLs affect their opinions on Bank projects.”",
+              "quote": "We identified respondents based on our TTL database, identified 4,949 email addresses of TTLs that oversaw at least one project from 2000 to 2020, and emailed TTLs to invite them to share “how differences between TTLs affect their opinions on Bank projects.”",
+              "locator": "PDF p. 11; printed p. 342; ‘Experimental Analysis of Gender Mainstreaming in World Bank Projects,’ right column"
+            }
+          ],
+          "review_note": "The article gives a respondent-identification criterion. It does not label 4,949 as the number assessed for eligibility; that optional count is therefore not populated."
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_number_randomized",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The randomization unit is the project profile/feature assignment, but the article reports 178 respondents and 2,478 resulting observations rather than the number of profile assignments randomized. The 178 respondents were not assigned once to mutually exclusive arms.",
+              "required": true
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "exact_quote": "178 TTLs answered the survey, resulting in a response rate of 7.6%.",
+              "quote": "178 TTLs answered the survey, resulting in a response rate of 7.6%.",
+              "locator": "PDF p. 11; printed p. 342; ‘Experimental Analysis of Gender Mainstreaming in World Bank Projects,’ right column"
+            },
+            {
+              "source_id": "main_article",
+              "exact_quote": "We implemented a conjoint survey experiment where respondents were asked to rate two profiles of Bank projects that randomly differed on eight project features.",
+              "quote": "We implemented a conjoint survey experiment where respondents were asked to rate two profiles of Bank projects that randomly differed on eight project features.",
+              "locator": "PDF p. 11; printed p. 342; same section, right column"
+            },
+            {
+              "source_id": "main_article",
+              "exact_quote": "Each respondent rated seven pairs of profiles, and our dataset includes 2,478 observations.",
+              "quote": "Each respondent rated seven pairs of profiles, and our dataset includes 2,478 observations.",
+              "locator": "PDF p. 11; printed p. 342; same section, right column"
+            }
+          ],
+          "review_note": "Unclear. In this repeated, within-respondent conjoint, randomization occurs at the profile-feature level. The article does not directly report the total number of profile assignments randomized. Multiplying 178 × 14 would yield 2,492, which differs from the reported 2,478 dataset observations, so no count is inferred."
+        },
+        {
+          "block_id": "exp1-allocation-no",
+          "type": "allocation",
+          "arm": "Gender-disaggregated targets: No",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated_to_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No number of randomized profile assignments allocated to ‘Gender-disaggregated targets: No’ is reported.",
+              "required": true
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No number of profile presentations actually received at the ‘Gender-disaggregated targets: No’ level is reported.",
+              "required": true
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "exact_quote": "For example, one of the eight features was gender-disaggregated targets and this feature randomly took on the levels ‘Yes’ or ‘No.’",
+              "quote": "For example, one of the eight features was gender-disaggregated targets and this feature randomly took on the levels ‘Yes’ or ‘No.’",
+              "locator": "PDF p. 11; printed p. 342; ‘Experimental Analysis of Gender Mainstreaming in World Bank Projects,’ right column"
+            },
+            {
+              "source_id": "main_article",
+              "exact_quote": "Respondents were shown two profiles that randomly either included or excluded these targets.",
+              "quote": "Respondents were shown two profiles that randomly either included or excluded these targets.",
+              "locator": "PDF p. 11; printed p. 342; same section, right column"
+            }
+          ],
+          "review_note": "The randomized focal levels and exposure procedure are reported, but no level-specific allocation or receipt counts are given. Main-article PDF pp. 1–17 and Figure 4/Table 3 were reviewed."
+        },
+        {
+          "block_id": "exp1-allocation-yes",
+          "type": "allocation",
+          "arm": "Gender-disaggregated targets: Yes",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated_to_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No number of randomized profile assignments allocated to ‘Gender-disaggregated targets: Yes’ is reported.",
+              "required": true
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No number of profile presentations actually received at the ‘Gender-disaggregated targets: Yes’ level is reported.",
+              "required": true
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "exact_quote": "For example, one of the eight features was gender-disaggregated targets and this feature randomly took on the levels ‘Yes’ or ‘No.’",
+              "quote": "For example, one of the eight features was gender-disaggregated targets and this feature randomly took on the levels ‘Yes’ or ‘No.’",
+              "locator": "PDF p. 11; printed p. 342; ‘Experimental Analysis of Gender Mainstreaming in World Bank Projects,’ right column"
+            },
+            {
+              "source_id": "main_article",
+              "exact_quote": "Respondents were shown two profiles that randomly either included or excluded these targets.",
+              "quote": "Respondents were shown two profiles that randomly either included or excluded these targets.",
+              "locator": "PDF p. 11; printed p. 342; same section, right column"
+            }
+          ],
+          "review_note": "The randomized focal levels and exposure procedure are reported, but no level-specific allocation or receipt counts are given. Main-article PDF pp. 1–17 and Figure 4/Table 3 were reviewed."
+        },
+        {
+          "block_id": "exp1-follow-no",
+          "type": "follow_up",
+          "arm": "Gender-disaggregated targets: No",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The article does not designate a primary outcome or report level-specific losses to follow-up.",
+              "required": true
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_applicable_unless_positive_count",
+              "missing_information": "Reasons become required only if a positive loss count is reported; no loss count is reported.",
+              "required": false
+            }
+          ],
+          "evidence": [],
+          "review_note": "Not reported. No supporting passage was found in the main article (PDF pp. 1–17; printed pp. 332–348), including the experiment methods on PDF p. 11 and Figure 4/Table 3 on PDF p. 12."
+        },
+        {
+          "block_id": "exp1-follow-yes",
+          "type": "follow_up",
+          "arm": "Gender-disaggregated targets: Yes",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The article does not designate a primary outcome or report level-specific losses to follow-up.",
+              "required": true
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_applicable_unless_positive_count",
+              "missing_information": "Reasons become required only if a positive loss count is reported; no loss count is reported.",
+              "required": false
+            }
+          ],
+          "evidence": [],
+          "review_note": "Not reported. No supporting passage was found in the main article (PDF pp. 1–17; printed pp. 332–348), including the experiment methods on PDF p. 11 and Figure 4/Table 3 on PDF p. 12."
+        },
+        {
+          "block_id": "exp1-analysis-no",
+          "type": "analysis",
+          "arm": "Gender-disaggregated targets: No",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-level analysis count is reported, and the article does not designate one outcome as primary.",
+              "required": true
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-level analysis-exclusion count is reported.",
+              "required": true
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": null,
+              "status": "not_applicable_unless_positive_count",
+              "missing_information": "Reasons become required only if a positive exclusion count is reported; no exclusion count is reported.",
+              "required": false
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "exact_quote": "Each respondent rated seven pairs of profiles, and our dataset includes 2,478 observations.",
+              "quote": "Each respondent rated seven pairs of profiles, and our dataset includes 2,478 observations.",
+              "locator": "PDF p. 11; printed p. 342; ‘Experimental Analysis of Gender Mainstreaming in World Bank Projects,’ right column"
+            },
+            {
+              "source_id": "main_article",
+              "exact_quote": "Observations 2,422 2,422",
+              "quote": "Observations 2,422 2,422",
+              "locator": "PDF p. 12; printed p. 343; Table 3, row ‘Observations,’ columns (9) Approval and (10) Impact"
+            }
+          ],
+          "review_note": "Only overall observation counts are reported. They are not split by the two randomized target levels, and the article does not explain the reduction from 2,478 dataset observations to 2,422 observations in Table 3 within the main article."
+        },
+        {
+          "block_id": "exp1-analysis-yes",
+          "type": "analysis",
+          "arm": "Gender-disaggregated targets: Yes",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-level analysis count is reported, and the article does not designate one outcome as primary.",
+              "required": true
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-level analysis-exclusion count is reported.",
+              "required": true
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": null,
+              "status": "not_applicable_unless_positive_count",
+              "missing_information": "Reasons become required only if a positive exclusion count is reported; no exclusion count is reported.",
+              "required": false
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "exact_quote": "Each respondent rated seven pairs of profiles, and our dataset includes 2,478 observations.",
+              "quote": "Each respondent rated seven pairs of profiles, and our dataset includes 2,478 observations.",
+              "locator": "PDF p. 11; printed p. 342; ‘Experimental Analysis of Gender Mainstreaming in World Bank Projects,’ right column"
+            },
+            {
+              "source_id": "main_article",
+              "exact_quote": "Observations 2,422 2,422",
+              "quote": "Observations 2,422 2,422",
+              "locator": "PDF p. 12; printed p. 343; Table 3, row ‘Observations,’ columns (9) Approval and (10) Impact"
+            }
+          ],
+          "review_note": "Only overall observation counts are reported. They are not split by the two randomized target levels, and the article does not explain the reduction from 2,478 dataset observations to 2,422 observations in Table 3 within the main article."
+        }
+      ],
+      "completion": {
+        "numerator": 1,
+        "denominator": 8,
+        "percentage": 12.5,
+        "missing_fields": [
+          "Total number of randomized project-profile assignments",
+          "Number allocated to each focal randomized level",
+          "Number receiving each focal randomized level",
+          "Primary-outcome designation and number lost to follow-up at each focal level",
+          "Number analyzed for the primary outcome at each focal level",
+          "Number excluded from analysis at each focal level"
+        ]
+      }
+    }
+  ]
+}</script>
+</body>
+</html>

@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP056 participant-flow review</title>
+<style>
+:root { color-scheme: light; --ink:#172033; --muted:#5b6578; --paper:#fff; --wash:#f4f7fb; --line:#cbd5e1; --blue:#185ea8; --blue-soft:#e8f1fb; --red:#a73535; --red-soft:#fff1f1; --green:#226b4b; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--wash); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; }
+a { color:var(--blue); }
+.shell { max-width:1180px; margin:auto; background:var(--paper); min-height:100vh; box-shadow:0 0 30px rgba(23,32,51,.08); }
+header.hero { padding:3rem clamp(1rem,5vw,4rem) 2rem; border-bottom:1px solid var(--line); }
+.eyebrow { margin:0 0 .35rem; color:var(--blue); font-size:.78rem; font-weight:750; letter-spacing:.1em; text-transform:uppercase; }
+h1 { margin:.2rem 0 .6rem; font:700 clamp(1.85rem,4vw,3rem)/1.12 Georgia,serif; max-width:920px; }
+h2 { margin:0; font:700 clamp(1.55rem,3vw,2.1rem)/1.2 Georgia,serif; }
+h3 { margin:2rem 0 .2rem; font-size:1.25rem; } h4 { margin:1.2rem 0 .3rem; }
+.subtitle { color:var(--muted); margin:0; }
+.notice { margin:1.5rem 0 0; padding:1rem 1.15rem; background:var(--red-soft); border-left:5px solid var(--red); font-weight:750; }
+.scope { padding:1.3rem clamp(1rem,5vw,4rem); background:var(--blue-soft); border-bottom:1px solid var(--line); }
+.scope h2 { font:700 1.1rem/1.3 system-ui,sans-serif; } .scope p { margin:.35rem 0 0; }
+.toolbar { display:flex; gap:.7rem; flex-wrap:wrap; margin-top:1rem; }
+.button { display:inline-block; padding:.62rem .9rem; border-radius:.45rem; background:var(--blue); color:white; text-decoration:none; border:0; font:inherit; font-weight:700; cursor:pointer; }
+nav { padding:1rem clamp(1rem,5vw,4rem); display:flex; gap:.55rem 1rem; flex-wrap:wrap; border-bottom:1px solid var(--line); }
+nav a { font-weight:700; }
+.experiment { padding:2.6rem clamp(1rem,5vw,4rem) 3.2rem; border-bottom:8px solid var(--wash); }
+.experiment-header { padding-bottom:.8rem; border-bottom:2px solid var(--ink); }
+.hint { margin:.1rem 0 .8rem; color:var(--muted); font-size:.92rem; }
+.diagram { max-width:850px; margin:.5rem auto 1rem; } .flow-svg { width:100%; height:auto; display:block; }
+.flow-node { fill:#f8fbff; stroke:#3979b7; stroke-width:2; }
+.flow-edge { stroke:#52657a; stroke-width:2.5; fill:none; } #arrow path { fill:#52657a; }
+.node-title { fill:var(--ink); font-size:18px; font-weight:700; } .node-copy { fill:var(--ink); font-size:15px; } .node-alert { fill:#8d2f2f; font-size:15px; font-weight:700; }
+.flow-svg a:focus .flow-node, .flow-svg a:hover .flow-node { fill:#e8f1fb; stroke-width:4; }
+.mermaid-source { margin:1rem 0 2rem; border:1px solid var(--line); border-radius:.5rem; }
+.mermaid-source summary { padding:.65rem .85rem; font-weight:700; cursor:pointer; } pre { margin:0; padding:1rem; overflow:auto; background:#111827; color:#eef2ff; font-size:.82rem; }
+.table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:.5rem; }
+table { width:100%; border-collapse:collapse; min-width:780px; } th,td { padding:.8rem; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); } thead { background:#eef3f9; } tbody th { width:15%; } tbody tr:target { background:#fff8d7; outline:3px solid #d99c19; outline-offset:-3px; }
+.arm { display:block; margin-top:.35rem; color:var(--muted); font-size:.78rem; font-weight:500; }
+.field-list,.evidence-list { margin:0; padding-left:1.2rem; } .field-list li+li,.evidence-list li+li { margin-top:.7rem; } .field-name { font-weight:750; text-transform:capitalize; }
+.missing { color:var(--muted); font-size:.86rem; margin-top:.15rem; } q { font-family:Georgia,serif; } .locator { color:var(--muted); font-size:.85rem; margin-top:.2rem; } .no-evidence { color:var(--red); font-weight:700; margin:0; } .no-support { color:var(--red); font-weight:700; font-size:.86rem; margin:.6rem 0 0; }
+.completion { margin-top:2rem; padding:1.15rem 1.3rem; background:var(--red-soft); border-left:5px solid var(--red); } .completion h3 { margin-top:0; } .completion-lead { font-size:1.18rem; font-weight:800; margin:.3rem 0; } .completion p { margin:.4rem 0; } .completion ul { margin:.3rem 0; }
+.back { margin-top:1.5rem; } footer { padding:1.5rem clamp(1rem,5vw,4rem); color:var(--muted); }
+@media (max-width:600px) { body { font-size:15px; } header.hero { padding-top:2rem; } .experiment { padding-top:2rem; } .node-title { font-size:19px; } .node-copy,.node-alert { font-size:16px; } }
+@media print { body,.shell { background:white; box-shadow:none; } .toolbar,nav,.back,.hint { display:none; } .experiment { break-before:page; border:0; padding:1cm 0; } .experiment:first-of-type { break-before:auto; } details { display:block; } details:not([open]) > *:not(summary) { display:block; } a { color:inherit; text-decoration:none; } .table-wrap { overflow:visible; } table { min-width:0; font-size:9pt; } th,td { padding:5pt; } .diagram { max-width:17cm; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div><main class="shell" id="top">
+<header class="hero"><p class="eyebrow">Independent experimental-reporting review · EXP056</p><h1>Objecting to experiments even while approving of the policies or treatments they compare</h1><p class="subtitle">Participant-flow assessment of five experiments</p><div class="notice" role="alert">AI-generated review — awaits human verification before use.</div><div class="toolbar"><button class="button" id="download-json" type="button">Download report.json</button></div></header>
+<section class="scope"><h2>Source scope</h2><p>Published main article only: PDF pages 2–4 (printed pages 18948–18950), including the article text, Figure 1 and its note, Table 1 and its note, and footnotes. PDF page 1 is a JSTOR cover and is not article content. Appendices, supplements, preregistrations, registries, repositories, code, replication files, external references, and linked material were not consulted.</p><p><strong>Reviewed:</strong> article.pdf, PDF pp. 2–4 in full (printed pp. 18948–18950). The pointer to Open Science Framework material on printed p. 18950 was not followed.</p></section>
+<nav aria-label="Experiments"><a href="#study-1">Study 1: Hospital Safety Checklist</a><a href="#study-2">Study 2: Best Drug: Walk-In Clinic</a><a href="#study-3">Study 3: Consumer Genetic Testing</a><a href="#study-4">Study 4: Employee Retirement Plans</a><a href="#study-5">Study 5: Autonomous Vehicles</a></nav>
+
+    <article class="experiment" id="study-1">
+      <header class="experiment-header">
+        <p class="eyebrow">Experiment</p>
+        <h2>Study 1: Hospital Safety Checklist</h2>
+      </header>
+      <section aria-labelledby="study-1-diagram-title">
+        <h3 id="study-1-diagram-title">Participant-flow diagram</h3>
+        <p class="hint">Select any block to jump to its evidence row.</p>
+        <div class="diagram"><svg class="flow-svg" viewBox="0 0 840 670" role="img" aria-labelledby="study-1-svg-title study-1-svg-desc" xmlns="http://www.w3.org/2000/svg"><title id="study-1-svg-title">Participant flow for Study 1: Hospital Safety Checklist</title><desc id="study-1-svg-desc">Eligibility leads to an unreported randomized total, unclear randomized arm enumeration, unreported follow-up, and unclear arm-level analysis.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><path class="flow-edge" d="M420 118 L420 146" marker-end="url(#arrow)"/><path class="flow-edge" d="M420 248 L420 276" marker-end="url(#arrow)"/><path class="flow-edge" d="M420 378 L420 406" marker-end="url(#arrow)"/><path class="flow-edge" d="M420 508 L420 536" marker-end="url(#arrow)"/><a href="#study-1-evidence-eligibility" aria-label="View evidence for Eligibility"><rect class="flow-node" x="120" y="24" width="600" height="94" rx="12"/><text class="node-title" x="420" y="52" text-anchor="middle">Eligibility</text><text class="node-copy" x="420" y="78" text-anchor="middle">MTurk participant; prior related-study</text><text class="node-copy" x="420" y="98" text-anchor="middle">participants excluded</text></a><a href="#study-1-evidence-randomized" aria-label="View evidence for Total randomized"><rect class="flow-node" x="120" y="154" width="600" height="94" rx="12"/><text class="node-title" x="420" y="182" text-anchor="middle">Total randomized</text><text class="node-alert" x="420" y="208" text-anchor="middle">Not reported</text></a><a href="#study-1-evidence-allocation" aria-label="View evidence for Randomized arm(s)"><rect class="flow-node" x="120" y="284" width="600" height="94" rx="12"/><text class="node-title" x="420" y="312" text-anchor="middle">Randomized arm(s)</text><text class="node-alert" x="420" y="338" text-anchor="middle">Unclear: counterbalanced order groups</text><text class="node-copy" x="420" y="358" text-anchor="middle">were not enumerated</text></a><a href="#study-1-evidence-follow-up" aria-label="View evidence for Follow-up by arm"><rect class="flow-node" x="120" y="414" width="600" height="94" rx="12"/><text class="node-title" x="420" y="442" text-anchor="middle">Follow-up by arm</text><text class="node-alert" x="420" y="468" text-anchor="middle">Not reported</text></a><a href="#study-1-evidence-analysis" aria-label="View evidence for Analysis by arm"><rect class="flow-node" x="120" y="544" width="600" height="94" rx="12"/><text class="node-title" x="420" y="572" text-anchor="middle">Analysis by arm</text><text class="node-alert" x="420" y="598" text-anchor="middle">Unclear: overall sample n = 301;</text><text class="node-copy" x="420" y="618" text-anchor="middle">arm-level flow not reported</text></a></svg></div>
+        <details class="mermaid-source"><summary>Mermaid source</summary><pre><code>flowchart TD
+  E[&quot;Eligibility&lt;br/&gt;MTurk participant; excluded if previously in the authors’ related studies&quot;]
+  R[&quot;Total randomized&lt;br/&gt;&lt;b&gt;Not reported&lt;/b&gt;&quot;]
+  A[&quot;Randomized arm(s)&lt;br/&gt;&lt;b&gt;Unclear&lt;/b&gt;: presentation order was counterbalanced, but groups were not enumerated&quot;]
+  F[&quot;Follow-up by arm&lt;br/&gt;&lt;b&gt;Not reported&lt;/b&gt;&quot;]
+  N[&quot;Analysis by arm&lt;br/&gt;&lt;b&gt;Unclear&lt;/b&gt;: overall study sample n = 301; arm-level analysis flow not reported&quot;]
+  E --&gt; R --&gt; A --&gt; F --&gt; N
+  click E &quot;#study-1-evidence-eligibility&quot;
+  click R &quot;#study-1-evidence-randomized&quot;
+  click A &quot;#study-1-evidence-allocation&quot;
+  click F &quot;#study-1-evidence-follow-up&quot;
+  click N &quot;#study-1-evidence-analysis&quot;</code></pre></details>
+      </section>
+      <section aria-labelledby="study-1-evidence-title">
+        <h3 id="study-1-evidence-title">Evidence table</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Block</th><th>Fields and assessment</th><th>Direct evidence</th></tr></thead>
+          <tbody><tr id="study-1-evidence-eligibility"><th scope="row">Eligibility<span class="arm">Arm: not assignable; arms unclear</span></th><td><ul class="field-list"><li><span class="field-name">eligibility criteria:</span> MTurk participant; excluded if the person had participated in the authors’ other studies on this topic.</li></ul></td><td><ol class="evidence-list"><li><q>MTurk participants received $0.40 and were excluded if they participated in our other studies on this topic.</q><div class="locator">PDF p. 3; printed p. 18949; Methods—Participants. Source: article-main.</div></li></ol></td></tr><tr id="study-1-evidence-randomized"><th scope="row">Randomized<span class="arm">Arm: not assignable; arms unclear</span></th><td><ul class="field-list"><li><span class="field-name">total randomized:</span> Not reported<div class="missing">The total number randomized is not stated. The article reports an overall study sample of n = 301, but does not identify that count as the number randomized.</div></li></ul></td><td><ol class="evidence-list"><li><q>Participants read all three conditions (A, B, and A/B), which were presented on the same page in counterbalanced order</q><div class="locator">PDF p. 3; printed p. 18949; Methods—Materials and Procedure. Source: article-main.</div></li></ol><p class="no-support">This passage establishes only counterbalancing; it does not report a randomized total. No passage supporting the total randomized was found in the reviewed main-article pages or displays (PDF pp. 2–4; printed pp. 18948–18950; Figure 1; Table 1 and note; Methods).</p></td></tr><tr id="study-1-evidence-allocation"><th scope="row">Allocation<span class="arm">Arm: not assignable; arms unclear</span></th><td><ul class="field-list"><li><span class="field-name">randomized arm enumeration:</span> Unclear<div class="missing">The article says presentation order was counterbalanced, but does not say how many order groups existed, name them, or state whether/how participants were randomized to them. A, B, and A/B were within-subject conditions seen by every participant, not reported parallel randomized arms.</div></li><li><span class="field-name">number allocated:</span> Not reported<div class="missing">No allocation count is reported for any presentation-order group.</div></li><li><span class="field-name">number received allocated intervention:</span> Not reported<div class="missing">No receipt count is reported for any presentation-order group.</div></li></ul></td><td><ol class="evidence-list"><li><q>Participants read all three conditions (A, B, and A/B), which were presented on the same page in counterbalanced order</q><div class="locator">PDF p. 3; printed p. 18949; Methods—Materials and Procedure. Source: article-main.</div></li></ol></td></tr><tr id="study-1-evidence-follow-up"><th scope="row">Follow-up<span class="arm">Arm: not assignable; arms unclear</span></th><td><ul class="field-list"><li><span class="field-name">number lost to follow up for primary outcome:</span> Not reported<div class="missing">No number lost to follow-up is reported for any arm or order group.</div></li><li><span class="field-name">reasons for losses:</span> Not reported<div class="missing">Whether any losses occurred is not reported, so no loss reasons can be established.</div></li></ul></td><td><p class="no-evidence">No supporting passage was found in the reviewed main-article pages or displays (PDF pp. 2–4; printed pp. 18948–18950; Figure 1; Table 1 and note; Methods).</p></td></tr><tr id="study-1-evidence-analysis"><th scope="row">Analysis<span class="arm">Arm: not assignable; arms unclear</span></th><td><ul class="field-list"><li><span class="field-name">number analyzed for primary outcome:</span> Unclear: Overall reported study sample n = 301; per-arm primary-outcome analysis count unclear.<div class="missing">Table 1 labels n as a study sample size, but the article does not explicitly identify it as the number analyzed for a primary outcome and provides no counts for the unenumerated presentation-order groups.</div></li><li><span class="field-name">number excluded from analysis:</span> Not reported<div class="missing">No analysis-exclusion count is reported for any arm or order group.</div></li><li><span class="field-name">reasons for analysis exclusions:</span> Not reported<div class="missing">Whether any analysis exclusions occurred is not reported, so no exclusion reasons can be established.</div></li></ul></td><td><ol class="evidence-list"><li><q>Hospital Safety Checklist (n = 301)</q><div class="locator">PDF p. 4; printed p. 18950; Table 1, Scenario row for Hospital Safety Checklist. Source: article-main.</div></li><li><q>The “Scenario” column lists vignettes and sample sizes for studies 1–5.</q><div class="locator">PDF p. 4; printed p. 18950; Table 1 note. Source: article-main.</div></li></ol></td></tr></tbody>
+        </table></div>
+      </section>
+      <section class="completion" aria-labelledby="study-1-completion-title">
+        <h3 id="study-1-completion-title">Completion summary</h3>
+        <p class="completion-lead">Percentage cannot be calculated.</p>
+        <p>The number of randomized arms is unclear. Under the required scoring rule, the numerator, denominator, and percentage are therefore all null. The three displayed within-subject conditions (A, B, and A/B) are not reported as parallel randomized arms; all participants saw all three. The article only says their order was counterbalanced and does not enumerate order groups.</p>
+        <h4>Fields preventing calculation or completion</h4><ul><li>Randomized-arm enumeration is unclear: presentation order was counterbalanced, but the article does not enumerate order groups or establish them as randomized arms.</li><li>Total randomized is not reported.</li><li>Per-arm allocation and receipt counts are not reported.</li><li>Per-arm primary-outcome follow-up losses are not reported.</li><li>Per-arm primary-outcome analysis and exclusion counts are not reported.</li></ul>
+      </section>
+      <p class="back"><a href="#top">Back to top</a></p>
+    </article>
+    <article class="experiment" id="study-2">
+      <header class="experiment-header">
+        <p class="eyebrow">Experiment</p>
+        <h2>Study 2: Best Drug: Walk-In Clinic</h2>
+      </header>
+      <section aria-labelledby="study-2-diagram-title">
+        <h3 id="study-2-diagram-title">Participant-flow diagram</h3>
+        <p class="hint">Select any block to jump to its evidence row.</p>
+        <div class="diagram"><svg class="flow-svg" viewBox="0 0 840 670" role="img" aria-labelledby="study-2-svg-title study-2-svg-desc" xmlns="http://www.w3.org/2000/svg"><title id="study-2-svg-title">Participant flow for Study 2: Best Drug: Walk-In Clinic</title><desc id="study-2-svg-desc">Eligibility leads to an unreported randomized total, unclear randomized arm enumeration, unreported follow-up, and unclear arm-level analysis.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><path class="flow-edge" d="M420 118 L420 146" marker-end="url(#arrow)"/><path class="flow-edge" d="M420 248 L420 276" marker-end="url(#arrow)"/><path class="flow-edge" d="M420 378 L420 406" marker-end="url(#arrow)"/><path class="flow-edge" d="M420 508 L420 536" marker-end="url(#arrow)"/><a href="#study-2-evidence-eligibility" aria-label="View evidence for Eligibility"><rect class="flow-node" x="120" y="24" width="600" height="94" rx="12"/><text class="node-title" x="420" y="52" text-anchor="middle">Eligibility</text><text class="node-copy" x="420" y="78" text-anchor="middle">MTurk participant; prior related-study</text><text class="node-copy" x="420" y="98" text-anchor="middle">participants excluded</text></a><a href="#study-2-evidence-randomized" aria-label="View evidence for Total randomized"><rect class="flow-node" x="120" y="154" width="600" height="94" rx="12"/><text class="node-title" x="420" y="182" text-anchor="middle">Total randomized</text><text class="node-alert" x="420" y="208" text-anchor="middle">Not reported</text></a><a href="#study-2-evidence-allocation" aria-label="View evidence for Randomized arm(s)"><rect class="flow-node" x="120" y="284" width="600" height="94" rx="12"/><text class="node-title" x="420" y="312" text-anchor="middle">Randomized arm(s)</text><text class="node-alert" x="420" y="338" text-anchor="middle">Unclear: counterbalanced order groups</text><text class="node-copy" x="420" y="358" text-anchor="middle">were not enumerated</text></a><a href="#study-2-evidence-follow-up" aria-label="View evidence for Follow-up by arm"><rect class="flow-node" x="120" y="414" width="600" height="94" rx="12"/><text class="node-title" x="420" y="442" text-anchor="middle">Follow-up by arm</text><text class="node-alert" x="420" y="468" text-anchor="middle">Not reported</text></a><a href="#study-2-evidence-analysis" aria-label="View evidence for Analysis by arm"><rect class="flow-node" x="120" y="544" width="600" height="94" rx="12"/><text class="node-title" x="420" y="572" text-anchor="middle">Analysis by arm</text><text class="node-alert" x="420" y="598" text-anchor="middle">Unclear: overall sample n = 301;</text><text class="node-copy" x="420" y="618" text-anchor="middle">arm-level flow not reported</text></a></svg></div>
+        <details class="mermaid-source"><summary>Mermaid source</summary><pre><code>flowchart TD
+  E[&quot;Eligibility&lt;br/&gt;MTurk participant; excluded if previously in the authors’ related studies&quot;]
+  R[&quot;Total randomized&lt;br/&gt;&lt;b&gt;Not reported&lt;/b&gt;&quot;]
+  A[&quot;Randomized arm(s)&lt;br/&gt;&lt;b&gt;Unclear&lt;/b&gt;: presentation order was counterbalanced, but groups were not enumerated&quot;]
+  F[&quot;Follow-up by arm&lt;br/&gt;&lt;b&gt;Not reported&lt;/b&gt;&quot;]
+  N[&quot;Analysis by arm&lt;br/&gt;&lt;b&gt;Unclear&lt;/b&gt;: overall study sample n = 301; arm-level analysis flow not reported&quot;]
+  E --&gt; R --&gt; A --&gt; F --&gt; N
+  click E &quot;#study-2-evidence-eligibility&quot;
+  click R &quot;#study-2-evidence-randomized&quot;
+  click A &quot;#study-2-evidence-allocation&quot;
+  click F &quot;#study-2-evidence-follow-up&quot;
+  click N &quot;#study-2-evidence-analysis&quot;</code></pre></details>
+      </section>
+      <section aria-labelledby="study-2-evidence-title">
+        <h3 id="study-2-evidence-title">Evidence table</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Block</th><th>Fields and assessment</th><th>Direct evidence</th></tr></thead>
+          <tbody><tr id="study-2-evidence-eligibility"><th scope="row">Eligibility<span class="arm">Arm: not assignable; arms unclear</span></th><td><ul class="field-list"><li><span class="field-name">eligibility criteria:</span> MTurk participant; excluded if the person had participated in the authors’ other studies on this topic.</li></ul></td><td><ol class="evidence-list"><li><q>MTurk participants received $0.40 and were excluded if they participated in our other studies on this topic.</q><div class="locator">PDF p. 3; printed p. 18949; Methods—Participants. Source: article-main.</div></li></ol></td></tr><tr id="study-2-evidence-randomized"><th scope="row">Randomized<span class="arm">Arm: not assignable; arms unclear</span></th><td><ul class="field-list"><li><span class="field-name">total randomized:</span> Not reported<div class="missing">The total number randomized is not stated. The article reports an overall study sample of n = 301, but does not identify that count as the number randomized.</div></li></ul></td><td><ol class="evidence-list"><li><q>Participants read all three conditions (A, B, and A/B), which were presented on the same page in counterbalanced order</q><div class="locator">PDF p. 3; printed p. 18949; Methods—Materials and Procedure. Source: article-main.</div></li></ol><p class="no-support">This passage establishes only counterbalancing; it does not report a randomized total. No passage supporting the total randomized was found in the reviewed main-article pages or displays (PDF pp. 2–4; printed pp. 18948–18950; Figure 1; Table 1 and note; Methods).</p></td></tr><tr id="study-2-evidence-allocation"><th scope="row">Allocation<span class="arm">Arm: not assignable; arms unclear</span></th><td><ul class="field-list"><li><span class="field-name">randomized arm enumeration:</span> Unclear<div class="missing">The article says presentation order was counterbalanced, but does not say how many order groups existed, name them, or state whether/how participants were randomized to them. A, B, and A/B were within-subject conditions seen by every participant, not reported parallel randomized arms.</div></li><li><span class="field-name">number allocated:</span> Not reported<div class="missing">No allocation count is reported for any presentation-order group.</div></li><li><span class="field-name">number received allocated intervention:</span> Not reported<div class="missing">No receipt count is reported for any presentation-order group.</div></li></ul></td><td><ol class="evidence-list"><li><q>Participants read all three conditions (A, B, and A/B), which were presented on the same page in counterbalanced order</q><div class="locator">PDF p. 3; printed p. 18949; Methods—Materials and Procedure. Source: article-main.</div></li></ol></td></tr><tr id="study-2-evidence-follow-up"><th scope="row">Follow-up<span class="arm">Arm: not assignable; arms unclear</span></th><td><ul class="field-list"><li><span class="field-name">number lost to follow up for primary outcome:</span> Not reported<div class="missing">No number lost to follow-up is reported for any arm or order group.</div></li><li><span class="field-name">reasons for losses:</span> Not reported<div class="missing">Whether any losses occurred is not reported, so no loss reasons can be established.</div></li></ul></td><td><p class="no-evidence">No supporting passage was found in the reviewed main-article pages or displays (PDF pp. 2–4; printed pp. 18948–18950; Figure 1; Table 1 and note; Methods).</p></td></tr><tr id="study-2-evidence-analysis"><th scope="row">Analysis<span class="arm">Arm: not assignable; arms unclear</span></th><td><ul class="field-list"><li><span class="field-name">number analyzed for primary outcome:</span> Unclear: Overall reported study sample n = 301; per-arm primary-outcome analysis count unclear.<div class="missing">Table 1 labels n as a study sample size, but the article does not explicitly identify it as the number analyzed for a primary outcome and provides no counts for the unenumerated presentation-order groups.</div></li><li><span class="field-name">number excluded from analysis:</span> Not reported<div class="missing">No analysis-exclusion count is reported for any arm or order group.</div></li><li><span class="field-name">reasons for analysis exclusions:</span> Not reported<div class="missing">Whether any analysis exclusions occurred is not reported, so no exclusion reasons can be established.</div></li></ul></td><td><ol class="evidence-list"><li><q>Best Drug: Walk-In Clinic (n = 301)</q><div class="locator">PDF p. 4; printed p. 18950; Table 1, Scenario row for Best Drug: Walk-In Clinic. Source: article-main.</div></li><li><q>The “Scenario” column lists vignettes and sample sizes for studies 1–5.</q><div class="locator">PDF p. 4; printed p. 18950; Table 1 note. Source: article-main.</div></li></ol></td></tr></tbody>
+        </table></div>
+      </section>
+      <section class="completion" aria-labelledby="study-2-completion-title">
+        <h3 id="study-2-completion-title">Completion summary</h3>
+        <p class="completion-lead">Percentage cannot be calculated.</p>
+        <p>The number of randomized arms is unclear. Under the required scoring rule, the numerator, denominator, and percentage are therefore all null. The three displayed within-subject conditions (A, B, and A/B) are not reported as parallel randomized arms; all participants saw all three. The article only says their order was counterbalanced and does not enumerate order groups.</p>
+        <h4>Fields preventing calculation or completion</h4><ul><li>Randomized-arm enumeration is unclear: presentation order was counterbalanced, but the article does not enumerate order groups or establish them as randomized arms.</li><li>Total randomized is not reported.</li><li>Per-arm allocation and receipt counts are not reported.</li><li>Per-arm primary-outcome follow-up losses are not reported.</li><li>Per-arm primary-outcome analysis and exclusion counts are not reported.</li></ul>
+      </section>
+      <p class="back"><a href="#top">Back to top</a></p>
+    </article>
+    <article class="experiment" id="study-3">
+      <header class="experiment-header">
+        <p class="eyebrow">Experiment</p>
+        <h2>Study 3: Consumer Genetic Testing</h2>
+      </header>
+      <section aria-labelledby="study-3-diagram-title">
+        <h3 id="study-3-diagram-title">Participant-flow diagram</h3>
+        <p class="hint">Select any block to jump to its evidence row.</p>
+        <div class="diagram"><svg class="flow-svg" viewBox="0 0 840 670" role="img" aria-labelledby="study-3-svg-title study-3-svg-desc" xmlns="http://www.w3.org/2000/svg"><title id="study-3-svg-title">Participant flow for Study 3: Consumer Genetic Testing</title><desc id="study-3-svg-desc">Eligibility leads to an unreported randomized total, unclear randomized arm enumeration, unreported follow-up, and unclear arm-level analysis.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><path class="flow-edge" d="M420 118 L420 146" marker-end="url(#arrow)"/><path class="flow-edge" d="M420 248 L420 276" marker-end="url(#arrow)"/><path class="flow-edge" d="M420 378 L420 406" marker-end="url(#arrow)"/><path class="flow-edge" d="M420 508 L420 536" marker-end="url(#arrow)"/><a href="#study-3-evidence-eligibility" aria-label="View evidence for Eligibility"><rect class="flow-node" x="120" y="24" width="600" height="94" rx="12"/><text class="node-title" x="420" y="52" text-anchor="middle">Eligibility</text><text class="node-copy" x="420" y="78" text-anchor="middle">MTurk participant; prior related-study</text><text class="node-copy" x="420" y="98" text-anchor="middle">participants excluded</text></a><a href="#study-3-evidence-randomized" aria-label="View evidence for Total randomized"><rect class="flow-node" x="120" y="154" width="600" height="94" rx="12"/><text class="node-title" x="420" y="182" text-anchor="middle">Total randomized</text><text class="node-alert" x="420" y="208" text-anchor="middle">Not reported</text></a><a href="#study-3-evidence-allocation" aria-label="View evidence for Randomized arm(s)"><rect class="flow-node" x="120" y="284" width="600" height="94" rx="12"/><text class="node-title" x="420" y="312" text-anchor="middle">Randomized arm(s)</text><text class="node-alert" x="420" y="338" text-anchor="middle">Unclear: counterbalanced order groups</text><text class="node-copy" x="420" y="358" text-anchor="middle">were not enumerated</text></a><a href="#study-3-evidence-follow-up" aria-label="View evidence for Follow-up by arm"><rect class="flow-node" x="120" y="414" width="600" height="94" rx="12"/><text class="node-title" x="420" y="442" text-anchor="middle">Follow-up by arm</text><text class="node-alert" x="420" y="468" text-anchor="middle">Not reported</text></a><a href="#study-3-evidence-analysis" aria-label="View evidence for Analysis by arm"><rect class="flow-node" x="120" y="544" width="600" height="94" rx="12"/><text class="node-title" x="420" y="572" text-anchor="middle">Analysis by arm</text><text class="node-alert" x="420" y="598" text-anchor="middle">Unclear: overall sample n = 451;</text><text class="node-copy" x="420" y="618" text-anchor="middle">arm-level flow not reported</text></a></svg></div>
+        <details class="mermaid-source"><summary>Mermaid source</summary><pre><code>flowchart TD
+  E[&quot;Eligibility&lt;br/&gt;MTurk participant; excluded if previously in the authors’ related studies&quot;]
+  R[&quot;Total randomized&lt;br/&gt;&lt;b&gt;Not reported&lt;/b&gt;&quot;]
+  A[&quot;Randomized arm(s)&lt;br/&gt;&lt;b&gt;Unclear&lt;/b&gt;: presentation order was counterbalanced, but groups were not enumerated&quot;]
+  F[&quot;Follow-up by arm&lt;br/&gt;&lt;b&gt;Not reported&lt;/b&gt;&quot;]
+  N[&quot;Analysis by arm&lt;br/&gt;&lt;b&gt;Unclear&lt;/b&gt;: overall study sample n = 451; arm-level analysis flow not reported&quot;]
+  E --&gt; R --&gt; A --&gt; F --&gt; N
+  click E &quot;#study-3-evidence-eligibility&quot;
+  click R &quot;#study-3-evidence-randomized&quot;
+  click A &quot;#study-3-evidence-allocation&quot;
+  click F &quot;#study-3-evidence-follow-up&quot;
+  click N &quot;#study-3-evidence-analysis&quot;</code></pre></details>
+      </section>
+      <section aria-labelledby="study-3-evidence-title">
+        <h3 id="study-3-evidence-title">Evidence table</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Block</th><th>Fields and assessment</th><th>Direct evidence</th></tr></thead>
+          <tbody><tr id="study-3-evidence-eligibility"><th scope="row">Eligibility<span class="arm">Arm: not assignable; arms unclear</span></th><td><ul class="field-list"><li><span class="field-name">eligibility criteria:</span> MTurk participant; excluded if the person had participated in the authors’ other studies on this topic.</li></ul></td><td><ol class="evidence-list"><li><q>MTurk participants received $0.40 and were excluded if they participated in our other studies on this topic.</q><div class="locator">PDF p. 3; printed p. 18949; Methods—Participants. Source: article-main.</div></li></ol></td></tr><tr id="study-3-evidence-randomized"><th scope="row">Randomized<span class="arm">Arm: not assignable; arms unclear</span></th><td><ul class="field-list"><li><span class="field-name">total randomized:</span> Not reported<div class="missing">The total number randomized is not stated. The article reports an overall study sample of n = 451, but does not identify that count as the number randomized.</div></li></ul></td><td><ol class="evidence-list"><li><q>Participants read all three conditions (A, B, and A/B), which were presented on the same page in counterbalanced order</q><div class="locator">PDF p. 3; printed p. 18949; Methods—Materials and Procedure. Source: article-main.</div></li></ol><p class="no-support">This passage establishes only counterbalancing; it does not report a randomized total. No passage supporting the total randomized was found in the reviewed main-article pages or displays (PDF pp. 2–4; printed pp. 18948–18950; Figure 1; Table 1 and note; Methods).</p></td></tr><tr id="study-3-evidence-allocation"><th scope="row">Allocation<span class="arm">Arm: not assignable; arms unclear</span></th><td><ul class="field-list"><li><span class="field-name">randomized arm enumeration:</span> Unclear<div class="missing">The article says presentation order was counterbalanced, but does not say how many order groups existed, name them, or state whether/how participants were randomized to them. A, B, and A/B were within-subject conditions seen by every participant, not reported parallel randomized arms.</div></li><li><span class="field-name">number allocated:</span> Not reported<div class="missing">No allocation count is reported for any presentation-order group.</div></li><li><span class="field-name">number received allocated intervention:</span> Not reported<div class="missing">No receipt count is reported for any presentation-order group.</div></li></ul></td><td><ol class="evidence-list"><li><q>Participants read all three conditions (A, B, and A/B), which were presented on the same page in counterbalanced order</q><div class="locator">PDF p. 3; printed p. 18949; Methods—Materials and Procedure. Source: article-main.</div></li></ol></td></tr><tr id="study-3-evidence-follow-up"><th scope="row">Follow-up<span class="arm">Arm: not assignable; arms unclear</span></th><td><ul class="field-list"><li><span class="field-name">number lost to follow up for primary outcome:</span> Not reported<div class="missing">No number lost to follow-up is reported for any arm or order group.</div></li><li><span class="field-name">reasons for losses:</span> Not reported<div class="missing">Whether any losses occurred is not reported, so no loss reasons can be established.</div></li></ul></td><td><p class="no-evidence">No supporting passage was found in the reviewed main-article pages or displays (PDF pp. 2–4; printed pp. 18948–18950; Figure 1; Table 1 and note; Methods).</p></td></tr><tr id="study-3-evidence-analysis"><th scope="row">Analysis<span class="arm">Arm: not assignable; arms unclear</span></th><td><ul class="field-list"><li><span class="field-name">number analyzed for primary outcome:</span> Unclear: Overall reported study sample n = 451; per-arm primary-outcome analysis count unclear.<div class="missing">Table 1 labels n as a study sample size, but the article does not explicitly identify it as the number analyzed for a primary outcome and provides no counts for the unenumerated presentation-order groups.</div></li><li><span class="field-name">number excluded from analysis:</span> Not reported<div class="missing">No analysis-exclusion count is reported for any arm or order group.</div></li><li><span class="field-name">reasons for analysis exclusions:</span> Not reported<div class="missing">Whether any analysis exclusions occurred is not reported, so no exclusion reasons can be established.</div></li></ul></td><td><ol class="evidence-list"><li><q>Consumer Genetic Testing (n = 451)</q><div class="locator">PDF p. 4; printed p. 18950; Table 1, Scenario row for Consumer Genetic Testing. Source: article-main.</div></li><li><q>The “Scenario” column lists vignettes and sample sizes for studies 1–5.</q><div class="locator">PDF p. 4; printed p. 18950; Table 1 note. Source: article-main.</div></li></ol></td></tr></tbody>
+        </table></div>
+      </section>
+      <section class="completion" aria-labelledby="study-3-completion-title">
+        <h3 id="study-3-completion-title">Completion summary</h3>
+        <p class="completion-lead">Percentage cannot be calculated.</p>
+        <p>The number of randomized arms is unclear. Under the required scoring rule, the numerator, denominator, and percentage are therefore all null. The three displayed within-subject conditions (A, B, and A/B) are not reported as parallel randomized arms; all participants saw all three. The article only says their order was counterbalanced and does not enumerate order groups.</p>
+        <h4>Fields preventing calculation or completion</h4><ul><li>Randomized-arm enumeration is unclear: presentation order was counterbalanced, but the article does not enumerate order groups or establish them as randomized arms.</li><li>Total randomized is not reported.</li><li>Per-arm allocation and receipt counts are not reported.</li><li>Per-arm primary-outcome follow-up losses are not reported.</li><li>Per-arm primary-outcome analysis and exclusion counts are not reported.</li></ul>
+      </section>
+      <p class="back"><a href="#top">Back to top</a></p>
+    </article>
+    <article class="experiment" id="study-4">
+      <header class="experiment-header">
+        <p class="eyebrow">Experiment</p>
+        <h2>Study 4: Employee Retirement Plans</h2>
+      </header>
+      <section aria-labelledby="study-4-diagram-title">
+        <h3 id="study-4-diagram-title">Participant-flow diagram</h3>
+        <p class="hint">Select any block to jump to its evidence row.</p>
+        <div class="diagram"><svg class="flow-svg" viewBox="0 0 840 670" role="img" aria-labelledby="study-4-svg-title study-4-svg-desc" xmlns="http://www.w3.org/2000/svg"><title id="study-4-svg-title">Participant flow for Study 4: Employee Retirement Plans</title><desc id="study-4-svg-desc">Eligibility leads to an unreported randomized total, unclear randomized arm enumeration, unreported follow-up, and unclear arm-level analysis.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><path class="flow-edge" d="M420 118 L420 146" marker-end="url(#arrow)"/><path class="flow-edge" d="M420 248 L420 276" marker-end="url(#arrow)"/><path class="flow-edge" d="M420 378 L420 406" marker-end="url(#arrow)"/><path class="flow-edge" d="M420 508 L420 536" marker-end="url(#arrow)"/><a href="#study-4-evidence-eligibility" aria-label="View evidence for Eligibility"><rect class="flow-node" x="120" y="24" width="600" height="94" rx="12"/><text class="node-title" x="420" y="52" text-anchor="middle">Eligibility</text><text class="node-copy" x="420" y="78" text-anchor="middle">MTurk participant; prior related-study</text><text class="node-copy" x="420" y="98" text-anchor="middle">participants excluded</text></a><a href="#study-4-evidence-randomized" aria-label="View evidence for Total randomized"><rect class="flow-node" x="120" y="154" width="600" height="94" rx="12"/><text class="node-title" x="420" y="182" text-anchor="middle">Total randomized</text><text class="node-alert" x="420" y="208" text-anchor="middle">Not reported</text></a><a href="#study-4-evidence-allocation" aria-label="View evidence for Randomized arm(s)"><rect class="flow-node" x="120" y="284" width="600" height="94" rx="12"/><text class="node-title" x="420" y="312" text-anchor="middle">Randomized arm(s)</text><text class="node-alert" x="420" y="338" text-anchor="middle">Unclear: counterbalanced order groups</text><text class="node-copy" x="420" y="358" text-anchor="middle">were not enumerated</text></a><a href="#study-4-evidence-follow-up" aria-label="View evidence for Follow-up by arm"><rect class="flow-node" x="120" y="414" width="600" height="94" rx="12"/><text class="node-title" x="420" y="442" text-anchor="middle">Follow-up by arm</text><text class="node-alert" x="420" y="468" text-anchor="middle">Not reported</text></a><a href="#study-4-evidence-analysis" aria-label="View evidence for Analysis by arm"><rect class="flow-node" x="120" y="544" width="600" height="94" rx="12"/><text class="node-title" x="420" y="572" text-anchor="middle">Analysis by arm</text><text class="node-alert" x="420" y="598" text-anchor="middle">Unclear: overall sample n = 448;</text><text class="node-copy" x="420" y="618" text-anchor="middle">arm-level flow not reported</text></a></svg></div>
+        <details class="mermaid-source"><summary>Mermaid source</summary><pre><code>flowchart TD
+  E[&quot;Eligibility&lt;br/&gt;MTurk participant; excluded if previously in the authors’ related studies&quot;]
+  R[&quot;Total randomized&lt;br/&gt;&lt;b&gt;Not reported&lt;/b&gt;&quot;]
+  A[&quot;Randomized arm(s)&lt;br/&gt;&lt;b&gt;Unclear&lt;/b&gt;: presentation order was counterbalanced, but groups were not enumerated&quot;]
+  F[&quot;Follow-up by arm&lt;br/&gt;&lt;b&gt;Not reported&lt;/b&gt;&quot;]
+  N[&quot;Analysis by arm&lt;br/&gt;&lt;b&gt;Unclear&lt;/b&gt;: overall study sample n = 448; arm-level analysis flow not reported&quot;]
+  E --&gt; R --&gt; A --&gt; F --&gt; N
+  click E &quot;#study-4-evidence-eligibility&quot;
+  click R &quot;#study-4-evidence-randomized&quot;
+  click A &quot;#study-4-evidence-allocation&quot;
+  click F &quot;#study-4-evidence-follow-up&quot;
+  click N &quot;#study-4-evidence-analysis&quot;</code></pre></details>
+      </section>
+      <section aria-labelledby="study-4-evidence-title">
+        <h3 id="study-4-evidence-title">Evidence table</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Block</th><th>Fields and assessment</th><th>Direct evidence</th></tr></thead>
+          <tbody><tr id="study-4-evidence-eligibility"><th scope="row">Eligibility<span class="arm">Arm: not assignable; arms unclear</span></th><td><ul class="field-list"><li><span class="field-name">eligibility criteria:</span> MTurk participant; excluded if the person had participated in the authors’ other studies on this topic.</li></ul></td><td><ol class="evidence-list"><li><q>MTurk participants received $0.40 and were excluded if they participated in our other studies on this topic.</q><div class="locator">PDF p. 3; printed p. 18949; Methods—Participants. Source: article-main.</div></li></ol></td></tr><tr id="study-4-evidence-randomized"><th scope="row">Randomized<span class="arm">Arm: not assignable; arms unclear</span></th><td><ul class="field-list"><li><span class="field-name">total randomized:</span> Not reported<div class="missing">The total number randomized is not stated. The article reports an overall study sample of n = 448, but does not identify that count as the number randomized.</div></li></ul></td><td><ol class="evidence-list"><li><q>Participants read all three conditions (A, B, and A/B), which were presented on the same page in counterbalanced order</q><div class="locator">PDF p. 3; printed p. 18949; Methods—Materials and Procedure. Source: article-main.</div></li></ol><p class="no-support">This passage establishes only counterbalancing; it does not report a randomized total. No passage supporting the total randomized was found in the reviewed main-article pages or displays (PDF pp. 2–4; printed pp. 18948–18950; Figure 1; Table 1 and note; Methods).</p></td></tr><tr id="study-4-evidence-allocation"><th scope="row">Allocation<span class="arm">Arm: not assignable; arms unclear</span></th><td><ul class="field-list"><li><span class="field-name">randomized arm enumeration:</span> Unclear<div class="missing">The article says presentation order was counterbalanced, but does not say how many order groups existed, name them, or state whether/how participants were randomized to them. A, B, and A/B were within-subject conditions seen by every participant, not reported parallel randomized arms.</div></li><li><span class="field-name">number allocated:</span> Not reported<div class="missing">No allocation count is reported for any presentation-order group.</div></li><li><span class="field-name">number received allocated intervention:</span> Not reported<div class="missing">No receipt count is reported for any presentation-order group.</div></li></ul></td><td><ol class="evidence-list"><li><q>Participants read all three conditions (A, B, and A/B), which were presented on the same page in counterbalanced order</q><div class="locator">PDF p. 3; printed p. 18949; Methods—Materials and Procedure. Source: article-main.</div></li></ol></td></tr><tr id="study-4-evidence-follow-up"><th scope="row">Follow-up<span class="arm">Arm: not assignable; arms unclear</span></th><td><ul class="field-list"><li><span class="field-name">number lost to follow up for primary outcome:</span> Not reported<div class="missing">No number lost to follow-up is reported for any arm or order group.</div></li><li><span class="field-name">reasons for losses:</span> Not reported<div class="missing">Whether any losses occurred is not reported, so no loss reasons can be established.</div></li></ul></td><td><p class="no-evidence">No supporting passage was found in the reviewed main-article pages or displays (PDF pp. 2–4; printed pp. 18948–18950; Figure 1; Table 1 and note; Methods).</p></td></tr><tr id="study-4-evidence-analysis"><th scope="row">Analysis<span class="arm">Arm: not assignable; arms unclear</span></th><td><ul class="field-list"><li><span class="field-name">number analyzed for primary outcome:</span> Unclear: Overall reported study sample n = 448; per-arm primary-outcome analysis count unclear.<div class="missing">Table 1 labels n as a study sample size, but the article does not explicitly identify it as the number analyzed for a primary outcome and provides no counts for the unenumerated presentation-order groups.</div></li><li><span class="field-name">number excluded from analysis:</span> Not reported<div class="missing">No analysis-exclusion count is reported for any arm or order group.</div></li><li><span class="field-name">reasons for analysis exclusions:</span> Not reported<div class="missing">Whether any analysis exclusions occurred is not reported, so no exclusion reasons can be established.</div></li></ul></td><td><ol class="evidence-list"><li><q>Employee Retirement Plans (n = 448)</q><div class="locator">PDF p. 4; printed p. 18950; Table 1, Scenario row for Employee Retirement Plans. Source: article-main.</div></li><li><q>The “Scenario” column lists vignettes and sample sizes for studies 1–5.</q><div class="locator">PDF p. 4; printed p. 18950; Table 1 note. Source: article-main.</div></li></ol></td></tr></tbody>
+        </table></div>
+      </section>
+      <section class="completion" aria-labelledby="study-4-completion-title">
+        <h3 id="study-4-completion-title">Completion summary</h3>
+        <p class="completion-lead">Percentage cannot be calculated.</p>
+        <p>The number of randomized arms is unclear. Under the required scoring rule, the numerator, denominator, and percentage are therefore all null. The three displayed within-subject conditions (A, B, and A/B) are not reported as parallel randomized arms; all participants saw all three. The article only says their order was counterbalanced and does not enumerate order groups.</p>
+        <h4>Fields preventing calculation or completion</h4><ul><li>Randomized-arm enumeration is unclear: presentation order was counterbalanced, but the article does not enumerate order groups or establish them as randomized arms.</li><li>Total randomized is not reported.</li><li>Per-arm allocation and receipt counts are not reported.</li><li>Per-arm primary-outcome follow-up losses are not reported.</li><li>Per-arm primary-outcome analysis and exclusion counts are not reported.</li></ul>
+      </section>
+      <p class="back"><a href="#top">Back to top</a></p>
+    </article>
+    <article class="experiment" id="study-5">
+      <header class="experiment-header">
+        <p class="eyebrow">Experiment</p>
+        <h2>Study 5: Autonomous Vehicles</h2>
+      </header>
+      <section aria-labelledby="study-5-diagram-title">
+        <h3 id="study-5-diagram-title">Participant-flow diagram</h3>
+        <p class="hint">Select any block to jump to its evidence row.</p>
+        <div class="diagram"><svg class="flow-svg" viewBox="0 0 840 670" role="img" aria-labelledby="study-5-svg-title study-5-svg-desc" xmlns="http://www.w3.org/2000/svg"><title id="study-5-svg-title">Participant flow for Study 5: Autonomous Vehicles</title><desc id="study-5-svg-desc">Eligibility leads to an unreported randomized total, unclear randomized arm enumeration, unreported follow-up, and unclear arm-level analysis.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><path class="flow-edge" d="M420 118 L420 146" marker-end="url(#arrow)"/><path class="flow-edge" d="M420 248 L420 276" marker-end="url(#arrow)"/><path class="flow-edge" d="M420 378 L420 406" marker-end="url(#arrow)"/><path class="flow-edge" d="M420 508 L420 536" marker-end="url(#arrow)"/><a href="#study-5-evidence-eligibility" aria-label="View evidence for Eligibility"><rect class="flow-node" x="120" y="24" width="600" height="94" rx="12"/><text class="node-title" x="420" y="52" text-anchor="middle">Eligibility</text><text class="node-copy" x="420" y="78" text-anchor="middle">MTurk participant; prior related-study</text><text class="node-copy" x="420" y="98" text-anchor="middle">participants excluded</text></a><a href="#study-5-evidence-randomized" aria-label="View evidence for Total randomized"><rect class="flow-node" x="120" y="154" width="600" height="94" rx="12"/><text class="node-title" x="420" y="182" text-anchor="middle">Total randomized</text><text class="node-alert" x="420" y="208" text-anchor="middle">Not reported</text></a><a href="#study-5-evidence-allocation" aria-label="View evidence for Randomized arm(s)"><rect class="flow-node" x="120" y="284" width="600" height="94" rx="12"/><text class="node-title" x="420" y="312" text-anchor="middle">Randomized arm(s)</text><text class="node-alert" x="420" y="338" text-anchor="middle">Unclear: counterbalanced order groups</text><text class="node-copy" x="420" y="358" text-anchor="middle">were not enumerated</text></a><a href="#study-5-evidence-follow-up" aria-label="View evidence for Follow-up by arm"><rect class="flow-node" x="120" y="414" width="600" height="94" rx="12"/><text class="node-title" x="420" y="442" text-anchor="middle">Follow-up by arm</text><text class="node-alert" x="420" y="468" text-anchor="middle">Not reported</text></a><a href="#study-5-evidence-analysis" aria-label="View evidence for Analysis by arm"><rect class="flow-node" x="120" y="544" width="600" height="94" rx="12"/><text class="node-title" x="420" y="572" text-anchor="middle">Analysis by arm</text><text class="node-alert" x="420" y="598" text-anchor="middle">Unclear: overall sample n = 454;</text><text class="node-copy" x="420" y="618" text-anchor="middle">arm-level flow not reported</text></a></svg></div>
+        <details class="mermaid-source"><summary>Mermaid source</summary><pre><code>flowchart TD
+  E[&quot;Eligibility&lt;br/&gt;MTurk participant; excluded if previously in the authors’ related studies&quot;]
+  R[&quot;Total randomized&lt;br/&gt;&lt;b&gt;Not reported&lt;/b&gt;&quot;]
+  A[&quot;Randomized arm(s)&lt;br/&gt;&lt;b&gt;Unclear&lt;/b&gt;: presentation order was counterbalanced, but groups were not enumerated&quot;]
+  F[&quot;Follow-up by arm&lt;br/&gt;&lt;b&gt;Not reported&lt;/b&gt;&quot;]
+  N[&quot;Analysis by arm&lt;br/&gt;&lt;b&gt;Unclear&lt;/b&gt;: overall study sample n = 454; arm-level analysis flow not reported&quot;]
+  E --&gt; R --&gt; A --&gt; F --&gt; N
+  click E &quot;#study-5-evidence-eligibility&quot;
+  click R &quot;#study-5-evidence-randomized&quot;
+  click A &quot;#study-5-evidence-allocation&quot;
+  click F &quot;#study-5-evidence-follow-up&quot;
+  click N &quot;#study-5-evidence-analysis&quot;</code></pre></details>
+      </section>
+      <section aria-labelledby="study-5-evidence-title">
+        <h3 id="study-5-evidence-title">Evidence table</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Block</th><th>Fields and assessment</th><th>Direct evidence</th></tr></thead>
+          <tbody><tr id="study-5-evidence-eligibility"><th scope="row">Eligibility<span class="arm">Arm: not assignable; arms unclear</span></th><td><ul class="field-list"><li><span class="field-name">eligibility criteria:</span> MTurk participant; excluded if the person had participated in the authors’ other studies on this topic.</li></ul></td><td><ol class="evidence-list"><li><q>MTurk participants received $0.40 and were excluded if they participated in our other studies on this topic.</q><div class="locator">PDF p. 3; printed p. 18949; Methods—Participants. Source: article-main.</div></li></ol></td></tr><tr id="study-5-evidence-randomized"><th scope="row">Randomized<span class="arm">Arm: not assignable; arms unclear</span></th><td><ul class="field-list"><li><span class="field-name">total randomized:</span> Not reported<div class="missing">The total number randomized is not stated. The article reports an overall study sample of n = 454, but does not identify that count as the number randomized.</div></li></ul></td><td><ol class="evidence-list"><li><q>Participants read all three conditions (A, B, and A/B), which were presented on the same page in counterbalanced order</q><div class="locator">PDF p. 3; printed p. 18949; Methods—Materials and Procedure. Source: article-main.</div></li></ol><p class="no-support">This passage establishes only counterbalancing; it does not report a randomized total. No passage supporting the total randomized was found in the reviewed main-article pages or displays (PDF pp. 2–4; printed pp. 18948–18950; Figure 1; Table 1 and note; Methods).</p></td></tr><tr id="study-5-evidence-allocation"><th scope="row">Allocation<span class="arm">Arm: not assignable; arms unclear</span></th><td><ul class="field-list"><li><span class="field-name">randomized arm enumeration:</span> Unclear<div class="missing">The article says presentation order was counterbalanced, but does not say how many order groups existed, name them, or state whether/how participants were randomized to them. A, B, and A/B were within-subject conditions seen by every participant, not reported parallel randomized arms.</div></li><li><span class="field-name">number allocated:</span> Not reported<div class="missing">No allocation count is reported for any presentation-order group.</div></li><li><span class="field-name">number received allocated intervention:</span> Not reported<div class="missing">No receipt count is reported for any presentation-order group.</div></li></ul></td><td><ol class="evidence-list"><li><q>Participants read all three conditions (A, B, and A/B), which were presented on the same page in counterbalanced order</q><div class="locator">PDF p. 3; printed p. 18949; Methods—Materials and Procedure. Source: article-main.</div></li></ol></td></tr><tr id="study-5-evidence-follow-up"><th scope="row">Follow-up<span class="arm">Arm: not assignable; arms unclear</span></th><td><ul class="field-list"><li><span class="field-name">number lost to follow up for primary outcome:</span> Not reported<div class="missing">No number lost to follow-up is reported for any arm or order group.</div></li><li><span class="field-name">reasons for losses:</span> Not reported<div class="missing">Whether any losses occurred is not reported, so no loss reasons can be established.</div></li></ul></td><td><p class="no-evidence">No supporting passage was found in the reviewed main-article pages or displays (PDF pp. 2–4; printed pp. 18948–18950; Figure 1; Table 1 and note; Methods).</p></td></tr><tr id="study-5-evidence-analysis"><th scope="row">Analysis<span class="arm">Arm: not assignable; arms unclear</span></th><td><ul class="field-list"><li><span class="field-name">number analyzed for primary outcome:</span> Unclear: Overall reported study sample n = 454; per-arm primary-outcome analysis count unclear.<div class="missing">Table 1 labels n as a study sample size, but the article does not explicitly identify it as the number analyzed for a primary outcome and provides no counts for the unenumerated presentation-order groups.</div></li><li><span class="field-name">number excluded from analysis:</span> Not reported<div class="missing">No analysis-exclusion count is reported for any arm or order group.</div></li><li><span class="field-name">reasons for analysis exclusions:</span> Not reported<div class="missing">Whether any analysis exclusions occurred is not reported, so no exclusion reasons can be established.</div></li></ul></td><td><ol class="evidence-list"><li><q>Autonomous Vehicles (n = 454)</q><div class="locator">PDF p. 4; printed p. 18950; Table 1, Scenario row for Autonomous Vehicles. Source: article-main.</div></li><li><q>The “Scenario” column lists vignettes and sample sizes for studies 1–5.</q><div class="locator">PDF p. 4; printed p. 18950; Table 1 note. Source: article-main.</div></li></ol></td></tr></tbody>
+        </table></div>
+      </section>
+      <section class="completion" aria-labelledby="study-5-completion-title">
+        <h3 id="study-5-completion-title">Completion summary</h3>
+        <p class="completion-lead">Percentage cannot be calculated.</p>
+        <p>The number of randomized arms is unclear. Under the required scoring rule, the numerator, denominator, and percentage are therefore all null. The three displayed within-subject conditions (A, B, and A/B) are not reported as parallel randomized arms; all participants saw all three. The article only says their order was counterbalanced and does not enumerate order groups.</p>
+        <h4>Fields preventing calculation or completion</h4><ul><li>Randomized-arm enumeration is unclear: presentation order was counterbalanced, but the article does not enumerate order groups or establish them as randomized arms.</li><li>Total randomized is not reported.</li><li>Per-arm allocation and receipt counts are not reported.</li><li>Per-arm primary-outcome follow-up losses are not reported.</li><li>Per-arm primary-outcome analysis and exclusion counts are not reported.</li></ul>
+      </section>
+      <p class="back"><a href="#top">Back to top</a></p>
+    </article>
+<footer>Prepared from the published main article only. Evidence quotations retain the article’s wording. “Not reported” means no supporting evidence was found in the reviewed main article; “Unclear” marks evidence that does not establish the required flow field.</footer>
+</main>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP056",
+  "paper_title": "Objecting to experiments even while approving of the policies or treatments they compare",
+  "source_scope": "Published main article only: PDF pages 2–4 (printed pages 18948–18950), including the article text, Figure 1 and its note, Table 1 and its note, and footnotes. PDF page 1 is a JSTOR cover and is not article content. Appendices, supplements, preregistrations, registries, repositories, code, replication files, external references, and linked material were not consulted.",
+  "reviewed_sources": [
+    {
+      "source_id": "article-main",
+      "file": "article.pdf",
+      "reviewed_ranges": [
+        "PDF p. 2 (printed p. 18948): complete article page, including title, abstract, Introduction, Results, author footnote.",
+        "PDF p. 3 (printed p. 18949): complete article page, including Figure 1 and note, Results, Discussion, Methods—Participants, and Methods—Materials and Procedure.",
+        "PDF p. 4 (printed p. 18950): complete article page, including Table 1 and note, remainder of Methods, Data Availability, acknowledgments, and references."
+      ],
+      "excluded_ranges": [
+        "PDF p. 1: JSTOR cover page, not part of the published article.",
+        "All linked or external materials referenced by the article."
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "study-1",
+      "name": "Study 1: Hospital Safety Checklist",
+      "mermaid": "flowchart TD\n  E[\"Eligibility<br/>MTurk participant; excluded if previously in the authors’ related studies\"]\n  R[\"Total randomized<br/><b>Not reported<\/b>\"]\n  A[\"Randomized arm(s)<br/><b>Unclear<\/b>: presentation order was counterbalanced, but groups were not enumerated\"]\n  F[\"Follow-up by arm<br/><b>Not reported<\/b>\"]\n  N[\"Analysis by arm<br/><b>Unclear<\/b>: overall study sample n = 301; arm-level analysis flow not reported\"]\n  E --> R --> A --> F --> N\n  click E \"#study-1-evidence-eligibility\"\n  click R \"#study-1-evidence-randomized\"\n  click A \"#study-1-evidence-allocation\"\n  click F \"#study-1-evidence-follow-up\"\n  click N \"#study-1-evidence-analysis\"",
+      "arms": null,
+      "blocks": [
+        {
+          "block_id": "study-1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "MTurk participant; excluded if the person had participated in the authors’ other studies on this topic.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "MTurk participants received $0.40 and were excluded if they participated in our other studies on this topic.",
+              "locator": "PDF p. 3; printed p. 18949; Methods—Participants."
+            }
+          ]
+        },
+        {
+          "block_id": "study-1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The total number randomized is not stated. The article reports an overall study sample of n = 301, but does not identify that count as the number randomized."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Participants read all three conditions (A, B, and A/B), which were presented on the same page in counterbalanced order",
+              "locator": "PDF p. 3; printed p. 18949; Methods—Materials and Procedure."
+            }
+          ]
+        },
+        {
+          "block_id": "study-1-allocation",
+          "type": "allocation",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "randomized_arm_enumeration",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The article says presentation order was counterbalanced, but does not say how many order groups existed, name them, or state whether/how participants were randomized to them. A, B, and A/B were within-subject conditions seen by every participant, not reported parallel randomized arms."
+            },
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No allocation count is reported for any presentation-order group."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No receipt count is reported for any presentation-order group."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Participants read all three conditions (A, B, and A/B), which were presented on the same page in counterbalanced order",
+              "locator": "PDF p. 3; printed p. 18949; Methods—Materials and Procedure."
+            }
+          ]
+        },
+        {
+          "block_id": "study-1-follow-up",
+          "type": "follow_up",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No number lost to follow-up is reported for any arm or order group."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether any losses occurred is not reported, so no loss reasons can be established."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "study-1-analysis",
+          "type": "analysis",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": "Overall reported study sample n = 301; per-arm primary-outcome analysis count unclear.",
+              "status": "unclear",
+              "missing_information": "Table 1 labels n as a study sample size, but the article does not explicitly identify it as the number analyzed for a primary outcome and provides no counts for the unenumerated presentation-order groups."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No analysis-exclusion count is reported for any arm or order group."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether any analysis exclusions occurred is not reported, so no exclusion reasons can be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Hospital Safety Checklist (n = 301)",
+              "locator": "PDF p. 4; printed p. 18950; Table 1, Scenario row for Hospital Safety Checklist."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "The “Scenario” column lists vignettes and sample sizes for studies 1–5.",
+              "locator": "PDF p. 4; printed p. 18950; Table 1 note."
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": null,
+        "denominator": null,
+        "percentage": null,
+        "missing_fields": [
+          "Randomized-arm enumeration is unclear: presentation order was counterbalanced, but the article does not enumerate order groups or establish them as randomized arms.",
+          "Total randomized is not reported.",
+          "Per-arm allocation and receipt counts are not reported.",
+          "Per-arm primary-outcome follow-up losses are not reported.",
+          "Per-arm primary-outcome analysis and exclusion counts are not reported."
+        ]
+      }
+    },
+    {
+      "experiment_id": "study-2",
+      "name": "Study 2: Best Drug: Walk-In Clinic",
+      "mermaid": "flowchart TD\n  E[\"Eligibility<br/>MTurk participant; excluded if previously in the authors’ related studies\"]\n  R[\"Total randomized<br/><b>Not reported<\/b>\"]\n  A[\"Randomized arm(s)<br/><b>Unclear<\/b>: presentation order was counterbalanced, but groups were not enumerated\"]\n  F[\"Follow-up by arm<br/><b>Not reported<\/b>\"]\n  N[\"Analysis by arm<br/><b>Unclear<\/b>: overall study sample n = 301; arm-level analysis flow not reported\"]\n  E --> R --> A --> F --> N\n  click E \"#study-2-evidence-eligibility\"\n  click R \"#study-2-evidence-randomized\"\n  click A \"#study-2-evidence-allocation\"\n  click F \"#study-2-evidence-follow-up\"\n  click N \"#study-2-evidence-analysis\"",
+      "arms": null,
+      "blocks": [
+        {
+          "block_id": "study-2-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "MTurk participant; excluded if the person had participated in the authors’ other studies on this topic.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "MTurk participants received $0.40 and were excluded if they participated in our other studies on this topic.",
+              "locator": "PDF p. 3; printed p. 18949; Methods—Participants."
+            }
+          ]
+        },
+        {
+          "block_id": "study-2-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The total number randomized is not stated. The article reports an overall study sample of n = 301, but does not identify that count as the number randomized."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Participants read all three conditions (A, B, and A/B), which were presented on the same page in counterbalanced order",
+              "locator": "PDF p. 3; printed p. 18949; Methods—Materials and Procedure."
+            }
+          ]
+        },
+        {
+          "block_id": "study-2-allocation",
+          "type": "allocation",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "randomized_arm_enumeration",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The article says presentation order was counterbalanced, but does not say how many order groups existed, name them, or state whether/how participants were randomized to them. A, B, and A/B were within-subject conditions seen by every participant, not reported parallel randomized arms."
+            },
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No allocation count is reported for any presentation-order group."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No receipt count is reported for any presentation-order group."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Participants read all three conditions (A, B, and A/B), which were presented on the same page in counterbalanced order",
+              "locator": "PDF p. 3; printed p. 18949; Methods—Materials and Procedure."
+            }
+          ]
+        },
+        {
+          "block_id": "study-2-follow-up",
+          "type": "follow_up",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No number lost to follow-up is reported for any arm or order group."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether any losses occurred is not reported, so no loss reasons can be established."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "study-2-analysis",
+          "type": "analysis",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": "Overall reported study sample n = 301; per-arm primary-outcome analysis count unclear.",
+              "status": "unclear",
+              "missing_information": "Table 1 labels n as a study sample size, but the article does not explicitly identify it as the number analyzed for a primary outcome and provides no counts for the unenumerated presentation-order groups."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No analysis-exclusion count is reported for any arm or order group."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether any analysis exclusions occurred is not reported, so no exclusion reasons can be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Best Drug: Walk-In Clinic (n = 301)",
+              "locator": "PDF p. 4; printed p. 18950; Table 1, Scenario row for Best Drug: Walk-In Clinic."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "The “Scenario” column lists vignettes and sample sizes for studies 1–5.",
+              "locator": "PDF p. 4; printed p. 18950; Table 1 note."
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": null,
+        "denominator": null,
+        "percentage": null,
+        "missing_fields": [
+          "Randomized-arm enumeration is unclear: presentation order was counterbalanced, but the article does not enumerate order groups or establish them as randomized arms.",
+          "Total randomized is not reported.",
+          "Per-arm allocation and receipt counts are not reported.",
+          "Per-arm primary-outcome follow-up losses are not reported.",
+          "Per-arm primary-outcome analysis and exclusion counts are not reported."
+        ]
+      }
+    },
+    {
+      "experiment_id": "study-3",
+      "name": "Study 3: Consumer Genetic Testing",
+      "mermaid": "flowchart TD\n  E[\"Eligibility<br/>MTurk participant; excluded if previously in the authors’ related studies\"]\n  R[\"Total randomized<br/><b>Not reported<\/b>\"]\n  A[\"Randomized arm(s)<br/><b>Unclear<\/b>: presentation order was counterbalanced, but groups were not enumerated\"]\n  F[\"Follow-up by arm<br/><b>Not reported<\/b>\"]\n  N[\"Analysis by arm<br/><b>Unclear<\/b>: overall study sample n = 451; arm-level analysis flow not reported\"]\n  E --> R --> A --> F --> N\n  click E \"#study-3-evidence-eligibility\"\n  click R \"#study-3-evidence-randomized\"\n  click A \"#study-3-evidence-allocation\"\n  click F \"#study-3-evidence-follow-up\"\n  click N \"#study-3-evidence-analysis\"",
+      "arms": null,
+      "blocks": [
+        {
+          "block_id": "study-3-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "MTurk participant; excluded if the person had participated in the authors’ other studies on this topic.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "MTurk participants received $0.40 and were excluded if they participated in our other studies on this topic.",
+              "locator": "PDF p. 3; printed p. 18949; Methods—Participants."
+            }
+          ]
+        },
+        {
+          "block_id": "study-3-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The total number randomized is not stated. The article reports an overall study sample of n = 451, but does not identify that count as the number randomized."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Participants read all three conditions (A, B, and A/B), which were presented on the same page in counterbalanced order",
+              "locator": "PDF p. 3; printed p. 18949; Methods—Materials and Procedure."
+            }
+          ]
+        },
+        {
+          "block_id": "study-3-allocation",
+          "type": "allocation",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "randomized_arm_enumeration",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The article says presentation order was counterbalanced, but does not say how many order groups existed, name them, or state whether/how participants were randomized to them. A, B, and A/B were within-subject conditions seen by every participant, not reported parallel randomized arms."
+            },
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No allocation count is reported for any presentation-order group."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No receipt count is reported for any presentation-order group."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Participants read all three conditions (A, B, and A/B), which were presented on the same page in counterbalanced order",
+              "locator": "PDF p. 3; printed p. 18949; Methods—Materials and Procedure."
+            }
+          ]
+        },
+        {
+          "block_id": "study-3-follow-up",
+          "type": "follow_up",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No number lost to follow-up is reported for any arm or order group."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether any losses occurred is not reported, so no loss reasons can be established."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "study-3-analysis",
+          "type": "analysis",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": "Overall reported study sample n = 451; per-arm primary-outcome analysis count unclear.",
+              "status": "unclear",
+              "missing_information": "Table 1 labels n as a study sample size, but the article does not explicitly identify it as the number analyzed for a primary outcome and provides no counts for the unenumerated presentation-order groups."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No analysis-exclusion count is reported for any arm or order group."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether any analysis exclusions occurred is not reported, so no exclusion reasons can be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Consumer Genetic Testing (n = 451)",
+              "locator": "PDF p. 4; printed p. 18950; Table 1, Scenario row for Consumer Genetic Testing."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "The “Scenario” column lists vignettes and sample sizes for studies 1–5.",
+              "locator": "PDF p. 4; printed p. 18950; Table 1 note."
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": null,
+        "denominator": null,
+        "percentage": null,
+        "missing_fields": [
+          "Randomized-arm enumeration is unclear: presentation order was counterbalanced, but the article does not enumerate order groups or establish them as randomized arms.",
+          "Total randomized is not reported.",
+          "Per-arm allocation and receipt counts are not reported.",
+          "Per-arm primary-outcome follow-up losses are not reported.",
+          "Per-arm primary-outcome analysis and exclusion counts are not reported."
+        ]
+      }
+    },
+    {
+      "experiment_id": "study-4",
+      "name": "Study 4: Employee Retirement Plans",
+      "mermaid": "flowchart TD\n  E[\"Eligibility<br/>MTurk participant; excluded if previously in the authors’ related studies\"]\n  R[\"Total randomized<br/><b>Not reported<\/b>\"]\n  A[\"Randomized arm(s)<br/><b>Unclear<\/b>: presentation order was counterbalanced, but groups were not enumerated\"]\n  F[\"Follow-up by arm<br/><b>Not reported<\/b>\"]\n  N[\"Analysis by arm<br/><b>Unclear<\/b>: overall study sample n = 448; arm-level analysis flow not reported\"]\n  E --> R --> A --> F --> N\n  click E \"#study-4-evidence-eligibility\"\n  click R \"#study-4-evidence-randomized\"\n  click A \"#study-4-evidence-allocation\"\n  click F \"#study-4-evidence-follow-up\"\n  click N \"#study-4-evidence-analysis\"",
+      "arms": null,
+      "blocks": [
+        {
+          "block_id": "study-4-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "MTurk participant; excluded if the person had participated in the authors’ other studies on this topic.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "MTurk participants received $0.40 and were excluded if they participated in our other studies on this topic.",
+              "locator": "PDF p. 3; printed p. 18949; Methods—Participants."
+            }
+          ]
+        },
+        {
+          "block_id": "study-4-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The total number randomized is not stated. The article reports an overall study sample of n = 448, but does not identify that count as the number randomized."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Participants read all three conditions (A, B, and A/B), which were presented on the same page in counterbalanced order",
+              "locator": "PDF p. 3; printed p. 18949; Methods—Materials and Procedure."
+            }
+          ]
+        },
+        {
+          "block_id": "study-4-allocation",
+          "type": "allocation",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "randomized_arm_enumeration",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The article says presentation order was counterbalanced, but does not say how many order groups existed, name them, or state whether/how participants were randomized to them. A, B, and A/B were within-subject conditions seen by every participant, not reported parallel randomized arms."
+            },
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No allocation count is reported for any presentation-order group."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No receipt count is reported for any presentation-order group."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Participants read all three conditions (A, B, and A/B), which were presented on the same page in counterbalanced order",
+              "locator": "PDF p. 3; printed p. 18949; Methods—Materials and Procedure."
+            }
+          ]
+        },
+        {
+          "block_id": "study-4-follow-up",
+          "type": "follow_up",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No number lost to follow-up is reported for any arm or order group."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether any losses occurred is not reported, so no loss reasons can be established."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "study-4-analysis",
+          "type": "analysis",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": "Overall reported study sample n = 448; per-arm primary-outcome analysis count unclear.",
+              "status": "unclear",
+              "missing_information": "Table 1 labels n as a study sample size, but the article does not explicitly identify it as the number analyzed for a primary outcome and provides no counts for the unenumerated presentation-order groups."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No analysis-exclusion count is reported for any arm or order group."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether any analysis exclusions occurred is not reported, so no exclusion reasons can be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Employee Retirement Plans (n = 448)",
+              "locator": "PDF p. 4; printed p. 18950; Table 1, Scenario row for Employee Retirement Plans."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "The “Scenario” column lists vignettes and sample sizes for studies 1–5.",
+              "locator": "PDF p. 4; printed p. 18950; Table 1 note."
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": null,
+        "denominator": null,
+        "percentage": null,
+        "missing_fields": [
+          "Randomized-arm enumeration is unclear: presentation order was counterbalanced, but the article does not enumerate order groups or establish them as randomized arms.",
+          "Total randomized is not reported.",
+          "Per-arm allocation and receipt counts are not reported.",
+          "Per-arm primary-outcome follow-up losses are not reported.",
+          "Per-arm primary-outcome analysis and exclusion counts are not reported."
+        ]
+      }
+    },
+    {
+      "experiment_id": "study-5",
+      "name": "Study 5: Autonomous Vehicles",
+      "mermaid": "flowchart TD\n  E[\"Eligibility<br/>MTurk participant; excluded if previously in the authors’ related studies\"]\n  R[\"Total randomized<br/><b>Not reported<\/b>\"]\n  A[\"Randomized arm(s)<br/><b>Unclear<\/b>: presentation order was counterbalanced, but groups were not enumerated\"]\n  F[\"Follow-up by arm<br/><b>Not reported<\/b>\"]\n  N[\"Analysis by arm<br/><b>Unclear<\/b>: overall study sample n = 454; arm-level analysis flow not reported\"]\n  E --> R --> A --> F --> N\n  click E \"#study-5-evidence-eligibility\"\n  click R \"#study-5-evidence-randomized\"\n  click A \"#study-5-evidence-allocation\"\n  click F \"#study-5-evidence-follow-up\"\n  click N \"#study-5-evidence-analysis\"",
+      "arms": null,
+      "blocks": [
+        {
+          "block_id": "study-5-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "MTurk participant; excluded if the person had participated in the authors’ other studies on this topic.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "MTurk participants received $0.40 and were excluded if they participated in our other studies on this topic.",
+              "locator": "PDF p. 3; printed p. 18949; Methods—Participants."
+            }
+          ]
+        },
+        {
+          "block_id": "study-5-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The total number randomized is not stated. The article reports an overall study sample of n = 454, but does not identify that count as the number randomized."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Participants read all three conditions (A, B, and A/B), which were presented on the same page in counterbalanced order",
+              "locator": "PDF p. 3; printed p. 18949; Methods—Materials and Procedure."
+            }
+          ]
+        },
+        {
+          "block_id": "study-5-allocation",
+          "type": "allocation",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "randomized_arm_enumeration",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The article says presentation order was counterbalanced, but does not say how many order groups existed, name them, or state whether/how participants were randomized to them. A, B, and A/B were within-subject conditions seen by every participant, not reported parallel randomized arms."
+            },
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No allocation count is reported for any presentation-order group."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No receipt count is reported for any presentation-order group."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Participants read all three conditions (A, B, and A/B), which were presented on the same page in counterbalanced order",
+              "locator": "PDF p. 3; printed p. 18949; Methods—Materials and Procedure."
+            }
+          ]
+        },
+        {
+          "block_id": "study-5-follow-up",
+          "type": "follow_up",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No number lost to follow-up is reported for any arm or order group."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether any losses occurred is not reported, so no loss reasons can be established."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "study-5-analysis",
+          "type": "analysis",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": "Overall reported study sample n = 454; per-arm primary-outcome analysis count unclear.",
+              "status": "unclear",
+              "missing_information": "Table 1 labels n as a study sample size, but the article does not explicitly identify it as the number analyzed for a primary outcome and provides no counts for the unenumerated presentation-order groups."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No analysis-exclusion count is reported for any arm or order group."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether any analysis exclusions occurred is not reported, so no exclusion reasons can be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Autonomous Vehicles (n = 454)",
+              "locator": "PDF p. 4; printed p. 18950; Table 1, Scenario row for Autonomous Vehicles."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "The “Scenario” column lists vignettes and sample sizes for studies 1–5.",
+              "locator": "PDF p. 4; printed p. 18950; Table 1 note."
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": null,
+        "denominator": null,
+        "percentage": null,
+        "missing_fields": [
+          "Randomized-arm enumeration is unclear: presentation order was counterbalanced, but the article does not enumerate order groups or establish them as randomized arms.",
+          "Total randomized is not reported.",
+          "Per-arm allocation and receipt counts are not reported.",
+          "Per-arm primary-outcome follow-up losses are not reported.",
+          "Per-arm primary-outcome analysis and exclusion counts are not reported."
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function() {
+  const button = document.getElementById('download-json');
+  button.addEventListener('click', function() {
+    const raw = document.getElementById('report-data').textContent;
+    const blob = new Blob([raw], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url; link.download = 'EXP056.json'; document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+  });
+})();
+</script>
+</body></html>

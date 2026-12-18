@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP085 participant-flow review</title>
+<style>
+:root { --ink:#19242e; --muted:#5b6772; --paper:#fff; --wash:#f4f7f9; --line:#ccd6dd; --navy:#123653; --blue:#2c6e9b; --green:#2e7d55; --green-bg:#e9f5ee; --amber:#986514; --amber-bg:#fff5da; --red:#a83b3b; --red-bg:#fff0ef; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:var(--paper); font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; }
+a { color:#155f91; }
+.topbar { background:var(--navy); color:#fff; }
+.wrap { width:min(1180px, calc(100% - 32px)); margin:auto; }
+.topbar .wrap { padding:28px 0 24px; }
+.eyebrow { margin:0 0 6px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; font-size:.78rem; opacity:.8; }
+h1 { margin:0; max-width:1000px; font-size:clamp(1.75rem,4vw,2.75rem); line-height:1.12; }
+.paper-id { margin:10px 0 0; opacity:.82; }
+nav { position:sticky; top:0; z-index:5; background:#edf3f7; border-bottom:1px solid var(--line); }
+nav .wrap { display:flex; flex-wrap:wrap; gap:8px 18px; padding:9px 0; }
+nav a { font-weight:700; text-decoration:none; }
+main { padding:24px 0 56px; }
+.notice { border-left:6px solid var(--amber); background:var(--amber-bg); padding:14px 16px; font-size:1.05rem; margin-bottom:18px; }
+.scope { background:var(--wash); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:30px; }
+h2 { margin:34px 0 12px; font-size:1.55rem; line-height:1.2; }
+h3 { margin:24px 0 10px; font-size:1.15rem; }
+.summary { display:flex; flex-wrap:wrap; align-items:center; gap:14px 24px; padding:16px; border:1px solid var(--line); border-radius:10px; background:var(--wash); }
+.score { font-size:1.35rem; font-weight:800; color:var(--navy); }
+.summary ul { margin:4px 0 0; padding-left:20px; }
+.diagram-shell { overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:#fbfdfe; padding:10px; }
+.flow-svg { display:block; width:100%; min-width:960px; height:auto; }
+.flow-svg .node rect { stroke-width:2; }
+.flow-svg .complete rect { fill:var(--green-bg); stroke:var(--green); }
+.flow-svg .incomplete rect { fill:var(--red-bg); stroke:var(--red); }
+.flow-svg .optional rect { fill:var(--amber-bg); stroke:var(--amber); stroke-dasharray:7 5; }
+.flow-svg text { fill:var(--ink); font:700 16px system-ui,-apple-system,"Segoe UI",sans-serif; }
+.flow-svg text .sub { font-weight:500; font-size:14px; }
+.flow-svg .evidence-tag { fill:#155f91; font-weight:700; font-size:12px; }
+.flow-svg .edge { fill:none; stroke:#607786; stroke-width:2.25; marker-end:url(#arrow); }
+.flow-svg .optional-edge { stroke-dasharray:6 5; }
+.flow-svg marker path { fill:#607786; }
+.flow-svg .legend text { font-weight:600; font-size:13px; }
+.flow-svg .legend-complete { fill:var(--green-bg); stroke:var(--green); }
+.flow-svg .legend-incomplete { fill:var(--red-bg); stroke:var(--red); }
+.flow-svg .legend-optional { fill:var(--amber-bg); stroke:var(--amber); }
+.mermaid-source { margin-top:12px; }
+.mermaid-source pre { white-space:pre; overflow:auto; background:#13202b; color:#eaf2f7; padding:14px; border-radius:8px; font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace; }
+.table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:10px; }
+table { width:100%; border-collapse:collapse; min-width:980px; }
+th,td { vertical-align:top; text-align:left; padding:13px; border-bottom:1px solid var(--line); }
+thead th { background:var(--navy); color:#fff; }
+tbody th { width:18%; background:#f8fafb; }
+tbody td:nth-child(2) { width:32%; }
+tbody tr:target { outline:4px solid #f0b84c; outline-offset:-4px; }
+.arm-label,.status { display:block; margin-top:5px; font-size:.84rem; }
+.arm-label { color:var(--muted); font-weight:500; }
+.status { width:max-content; border-radius:999px; padding:2px 8px; }
+.status.ok { color:#165c3a; background:var(--green-bg); }
+.status.miss { color:#7b2727; background:var(--red-bg); }
+.field-list { margin:0; padding-left:18px; }
+.field-list li + li { margin-top:8px; }
+.field-name { font-weight:700; }
+.field-note { margin-top:2px; color:var(--muted); font-size:.9rem; }
+.assessment { margin:12px 0 0; }
+blockquote { margin:0 0 12px; padding:0 0 0 12px; border-left:3px solid var(--blue); }
+blockquote q { quotes:none; }
+blockquote cite { display:block; margin-top:5px; color:var(--muted); font-size:.86rem; font-style:normal; }
+.back-link { font-weight:800; }
+.downloads { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+.button { display:inline-block; border-radius:7px; padding:9px 13px; background:var(--navy); color:#fff; text-decoration:none; font-weight:750; }
+.reviewed { margin-top:34px; padding-top:20px; border-top:2px solid var(--line); }
+.reviewed dl { display:grid; grid-template-columns:max-content 1fr; gap:6px 14px; }
+.reviewed dt { font-weight:750; } .reviewed dd { margin:0; }
+footer { padding:20px 0; background:var(--wash); border-top:1px solid var(--line); color:var(--muted); }
+@media (max-width:650px) { .wrap { width:min(100% - 20px,1180px); } .topbar .wrap { padding:20px 0; } main { padding-top:14px; } .reviewed dl { display:block; } .reviewed dt { margin-top:10px; } }
+@media print { @page { size:landscape; margin:10mm; } body { font-size:10pt; } nav,.downloads { display:none; } .wrap { width:100%; } .notice,.scope,.summary { break-inside:avoid; } .diagram-shell { overflow:visible; border:0; padding:0; } .flow-svg { min-width:0; max-height:175mm; } .mermaid-source { display:none; } .table-wrap { overflow:visible; border:0; } table { min-width:0; font-size:8.2pt; } tr,blockquote { break-inside:avoid; } a { color:inherit; text-decoration:none; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<header class="topbar"><div class="wrap"><p class="eyebrow">Independent experimental-reporting review</p><h1>Empathy-based counterspeech can reduce racist hate speech in a social media field experiment</h1><p class="paper-id">Paper ID: EXP085</p></div></header>
+<nav aria-label="Report navigation"><div class="wrap"><a href="#scope">Scope</a><a href="#exp1">Experiment</a><a href="#diagram">Diagram</a><a href="#evidence">Evidence</a><a href="#sources">Reviewed source</a></div></nav>
+<main class="wrap">
+<aside class="notice" role="note"><strong>AI-generated review — awaits human verification.</strong> Counts, interpretations, quotations, locators, and links should be checked against the published article before use.</aside>
+<section id="scope" class="scope"><strong>Source scope.</strong> Published main article only, including its prose, figures, figure notes, footnote, and Materials and Methods. Appendices, supplements, preregistrations, registries, replication materials, code, external references, and linked resources were excluded and not consulted.</section>
+<section id="exp1">
+<h2>Experiment 1: Twitter counterspeech field experiment</h2>
+<div class="summary"><div class="score">1 of 14 required blocks complete (7.1%)</div><div><strong>Fields preventing full completion:</strong><ul><li>Randomized: one unambiguous total randomized.</li><li>Each arm: number allocated and number receiving the allocated intervention.</li><li>Each arm: number lost to follow-up for a designated primary outcome (and arm-specific reasons for positive losses).</li><li>Each arm: number analyzed for a designated primary outcome, number excluded from analysis, and arm-specific reasons for positive exclusions.</li></ul></div></div>
+<h3 id="diagram">Participant-flow diagram</h3>
+<p>Units are Twitter users/accounts throughout. Select any block to jump to its evidence row.</p>
+<div class="diagram-shell"><svg class="flow-svg" role="img" aria-labelledby="flow-title flow-desc" viewBox="0 0 1240 1080" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant flow for the Twitter counterspeech field experiment</title><desc id="flow-desc">Eligibility leads to an unclear randomized total, then four arms: Humor, Warning of consequences, Empathy, and Control. Each arm has allocation, follow-up, and analysis blocks linked to evidence.</desc><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z"/></marker></defs><path class="edge" d="M620 126 L620 184"/><path class="edge optional-edge" d="M405 77 L270 77"/><a href="#e-eligibility" aria-label="Open evidence for Eligibility"><g class="node complete" id="node-eligibility"><rect x="465" y="24" width="310" height="102" rx="12"/><text text-anchor="middle"><tspan x="620.0" y="51">Eligibility</tspan><tspan class="sub" x="620.0" y="73">Criteria reported</tspan><tspan class="sub" x="620.0" y="95">Assessed count: optional/not reported</tspan></text><text class="evidence-tag" x="765" y="116" text-anchor="end">evidence ↓</text></g></a><a href="#e-pre_random_exclusions" aria-label="Open evidence for Pre-random exclusions"><g class="node optional" id="node-pre_random_exclusions"><rect x="20" y="24" width="250" height="102" rx="12"/><text text-anchor="middle"><tspan x="145.0" y="51">Pre-random exclusions</tspan><tspan class="sub" x="145.0" y="73">Optional counts: Not reported</tspan><tspan class="sub" x="145.0" y="95">Not scored</tspan></text><text class="evidence-tag" x="260" y="116" text-anchor="end">evidence ↓</text></g></a><a href="#e-randomized" aria-label="Open evidence for Randomized"><g class="node incomplete" id="node-randomized"><rect x="420" y="184" width="400" height="126" rx="12"/><text text-anchor="middle"><tspan x="620.0" y="211">Randomized</tspan><tspan class="sub" x="620.0" y="233">Total: Unclear</tspan><tspan class="sub" x="620.0" y="255">1,350 stated; later 230 excluded</tspan><tspan class="sub" x="620.0" y="277">and 1,350 remained</tspan></text><text class="evidence-tag" x="810" y="300" text-anchor="end">evidence ↓</text></g></a><path class="edge" d="M620 310 L620 350 L160 350 L160 398"/><path class="edge" d="M160 526 L160 582"/><path class="edge" d="M160 710 L160 766"/><a href="#e-allocation_humor" aria-label="Open evidence for Humor — Allocation"><g class="node incomplete" id="node-allocation_humor"><rect x="25" y="398" width="270" height="128" rx="12"/><text text-anchor="middle"><tspan x="160.0" y="425">Humor — Allocation</tspan><tspan class="sub" x="160.0" y="447">Allocated: Not reported</tspan><tspan class="sub" x="160.0" y="469">Received: Not reported</tspan></text><text class="evidence-tag" x="285" y="516" text-anchor="end">evidence ↓</text></g></a><a href="#e-follow_up_humor" aria-label="Open evidence for Humor — Follow-up"><g class="node incomplete" id="node-follow_up_humor"><rect x="25" y="582" width="270" height="128" rx="12"/><text text-anchor="middle"><tspan x="160.0" y="609">Humor — Follow-up</tspan><tspan class="sub" x="160.0" y="631">Lost: Not reported</tspan><tspan class="sub" x="160.0" y="653">Aggregate attrition only</tspan></text><text class="evidence-tag" x="285" y="700" text-anchor="end">evidence ↓</text></g></a><a href="#e-analysis_humor" aria-label="Open evidence for Humor — Analysis"><g class="node incomplete" id="node-analysis_humor"><rect x="25" y="766" width="270" height="168" rx="12"/><text text-anchor="middle"><tspan x="160.0" y="793">Humor — Analysis</tspan><tspan class="sub" x="160.0" y="815">Primary-outcome n: Unclear</tspan><tspan class="sub" x="160.0" y="837">Remaining-sample n = 284</tspan><tspan class="sub" x="160.0" y="859">Excluded: Not reported</tspan></text><text class="evidence-tag" x="285" y="924" text-anchor="end">evidence ↓</text></g></a><path class="edge" d="M620 310 L620 350 L465 350 L465 398"/><path class="edge" d="M465 526 L465 582"/><path class="edge" d="M465 710 L465 766"/><a href="#e-allocation_warning" aria-label="Open evidence for Warning of consequences — Allocation"><g class="node incomplete" id="node-allocation_warning"><rect x="330" y="398" width="270" height="128" rx="12"/><text text-anchor="middle"><tspan x="465.0" y="425">Warning of consequences — Allocation</tspan><tspan class="sub" x="465.0" y="447">Allocated: Not reported</tspan><tspan class="sub" x="465.0" y="469">Received: Not reported</tspan></text><text class="evidence-tag" x="590" y="516" text-anchor="end">evidence ↓</text></g></a><a href="#e-follow_up_warning" aria-label="Open evidence for Warning of consequences — Follow-up"><g class="node incomplete" id="node-follow_up_warning"><rect x="330" y="582" width="270" height="128" rx="12"/><text text-anchor="middle"><tspan x="465.0" y="609">Warning of consequences — Follow-up</tspan><tspan class="sub" x="465.0" y="631">Lost: Not reported</tspan><tspan class="sub" x="465.0" y="653">Aggregate attrition only</tspan></text><text class="evidence-tag" x="590" y="700" text-anchor="end">evidence ↓</text></g></a><a href="#e-analysis_warning" aria-label="Open evidence for Warning of consequences — Analysis"><g class="node incomplete" id="node-analysis_warning"><rect x="330" y="766" width="270" height="168" rx="12"/><text text-anchor="middle"><tspan x="465.0" y="793">Warning of consequences — Analysis</tspan><tspan class="sub" x="465.0" y="815">Primary-outcome n: Unclear</tspan><tspan class="sub" x="465.0" y="837">Remaining-sample n = 269</tspan><tspan class="sub" x="465.0" y="859">Excluded: Not reported</tspan></text><text class="evidence-tag" x="590" y="924" text-anchor="end">evidence ↓</text></g></a><path class="edge" d="M620 310 L620 350 L775 350 L775 398"/><path class="edge" d="M775 526 L775 582"/><path class="edge" d="M775 710 L775 766"/><a href="#e-allocation_empathy" aria-label="Open evidence for Empathy — Allocation"><g class="node incomplete" id="node-allocation_empathy"><rect x="640" y="398" width="270" height="128" rx="12"/><text text-anchor="middle"><tspan x="775.0" y="425">Empathy — Allocation</tspan><tspan class="sub" x="775.0" y="447">Allocated: Not reported</tspan><tspan class="sub" x="775.0" y="469">Received: Not reported</tspan></text><text class="evidence-tag" x="900" y="516" text-anchor="end">evidence ↓</text></g></a><a href="#e-follow_up_empathy" aria-label="Open evidence for Empathy — Follow-up"><g class="node incomplete" id="node-follow_up_empathy"><rect x="640" y="582" width="270" height="128" rx="12"/><text text-anchor="middle"><tspan x="775.0" y="609">Empathy — Follow-up</tspan><tspan class="sub" x="775.0" y="631">Lost: Not reported</tspan><tspan class="sub" x="775.0" y="653">Aggregate attrition only</tspan></text><text class="evidence-tag" x="900" y="700" text-anchor="end">evidence ↓</text></g></a><a href="#e-analysis_empathy" aria-label="Open evidence for Empathy — Analysis"><g class="node incomplete" id="node-analysis_empathy"><rect x="640" y="766" width="270" height="168" rx="12"/><text text-anchor="middle"><tspan x="775.0" y="793">Empathy — Analysis</tspan><tspan class="sub" x="775.0" y="815">Primary-outcome n: Unclear</tspan><tspan class="sub" x="775.0" y="837">Remaining-sample n = 259</tspan><tspan class="sub" x="775.0" y="859">Excluded: Not reported</tspan></text><text class="evidence-tag" x="900" y="924" text-anchor="end">evidence ↓</text></g></a><path class="edge" d="M620 310 L620 350 L1080 350 L1080 398"/><path class="edge" d="M1080 526 L1080 582"/><path class="edge" d="M1080 710 L1080 766"/><a href="#e-allocation_control" aria-label="Open evidence for Control — Allocation"><g class="node incomplete" id="node-allocation_control"><rect x="945" y="398" width="270" height="128" rx="12"/><text text-anchor="middle"><tspan x="1080.0" y="425">Control — Allocation</tspan><tspan class="sub" x="1080.0" y="447">Allocated: Not reported</tspan><tspan class="sub" x="1080.0" y="469">Received: Not reported</tspan></text><text class="evidence-tag" x="1205" y="516" text-anchor="end">evidence ↓</text></g></a><a href="#e-follow_up_control" aria-label="Open evidence for Control — Follow-up"><g class="node incomplete" id="node-follow_up_control"><rect x="945" y="582" width="270" height="128" rx="12"/><text text-anchor="middle"><tspan x="1080.0" y="609">Control — Follow-up</tspan><tspan class="sub" x="1080.0" y="631">Lost: Not reported</tspan><tspan class="sub" x="1080.0" y="653">Aggregate attrition only</tspan></text><text class="evidence-tag" x="1205" y="700" text-anchor="end">evidence ↓</text></g></a><a href="#e-analysis_control" aria-label="Open evidence for Control — Analysis"><g class="node incomplete" id="node-analysis_control"><rect x="945" y="766" width="270" height="168" rx="12"/><text text-anchor="middle"><tspan x="1080.0" y="793">Control — Analysis</tspan><tspan class="sub" x="1080.0" y="815">Primary-outcome n: Unclear</tspan><tspan class="sub" x="1080.0" y="837">Remaining-sample n = 538</tspan><tspan class="sub" x="1080.0" y="859">Excluded: Not reported</tspan></text><text class="evidence-tag" x="1205" y="924" text-anchor="end">evidence ↓</text></g></a><g class="legend" aria-label="Diagram legend"><rect x="390" y="990" width="18" height="18" rx="4" class="legend-complete"/><text x="418" y="1004">Complete required block</text><rect x="590" y="990" width="18" height="18" rx="4" class="legend-incomplete"/><text x="618" y="1004">Incomplete/unclear required block</text><rect x="875" y="990" width="18" height="18" rx="4" class="legend-optional"/><text x="903" y="1004">Optional, not scored</text></g></svg></div>
+<details class="mermaid-source"><summary>Mermaid source (reproducibility)</summary><pre><code>flowchart TB
+  EL[&quot;Eligibility&lt;br/&gt;English-speaking xenophobic/racist tweets/users&lt;br/&gt;Criteria reported&quot;]
+  EX[&quot;Pre-randomization exclusions (optional)&lt;br/&gt;Counts: Not reported&quot;]
+  R[&quot;Randomized&lt;br/&gt;Total: Unclear&lt;br/&gt;1,350 stated; 230 excluded and 1,350 remained elsewhere&quot;]
+  EL -.-&gt; EX
+  EL --&gt; R
+  R --&gt; A_humor[&quot;Humor: Allocation&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A_humor --&gt; F_humor[&quot;Humor: Follow-up&lt;br/&gt;Lost: Not reported&lt;br/&gt;Aggregate attrition only&quot;]
+  F_humor --&gt; N_humor[&quot;Humor: Analysis&lt;br/&gt;Primary-outcome n: Unclear&lt;br/&gt;Remaining-sample n = 284&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; A_warning[&quot;Warning of consequences: Allocation&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A_warning --&gt; F_warning[&quot;Warning of consequences: Follow-up&lt;br/&gt;Lost: Not reported&lt;br/&gt;Aggregate attrition only&quot;]
+  F_warning --&gt; N_warning[&quot;Warning of consequences: Analysis&lt;br/&gt;Primary-outcome n: Unclear&lt;br/&gt;Remaining-sample n = 269&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; A_empathy[&quot;Empathy: Allocation&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A_empathy --&gt; F_empathy[&quot;Empathy: Follow-up&lt;br/&gt;Lost: Not reported&lt;br/&gt;Aggregate attrition only&quot;]
+  F_empathy --&gt; N_empathy[&quot;Empathy: Analysis&lt;br/&gt;Primary-outcome n: Unclear&lt;br/&gt;Remaining-sample n = 259&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; A_control[&quot;Control: Allocation&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A_control --&gt; F_control[&quot;Control: Follow-up&lt;br/&gt;Lost: Not reported&lt;br/&gt;Aggregate attrition only&quot;]
+  F_control --&gt; N_control[&quot;Control: Analysis&lt;br/&gt;Primary-outcome n: Unclear&lt;br/&gt;Remaining-sample n = 538&lt;br/&gt;Excluded: Not reported&quot;]
+  click EL href &quot;#e-eligibility&quot; &quot;Evidence: eligibility&quot;
+  click EX href &quot;#e-pre_random_exclusions&quot; &quot;Evidence: exclusions&quot;
+  click R href &quot;#e-randomized&quot; &quot;Evidence: randomized&quot;
+  click A_humor href &quot;#e-allocation_humor&quot; &quot;Evidence: Humor allocation&quot;
+  click F_humor href &quot;#e-follow_up_humor&quot; &quot;Evidence: Humor follow-up&quot;
+  click N_humor href &quot;#e-analysis_humor&quot; &quot;Evidence: Humor analysis&quot;
+  click A_warning href &quot;#e-allocation_warning&quot; &quot;Evidence: Warning of consequences allocation&quot;
+  click F_warning href &quot;#e-follow_up_warning&quot; &quot;Evidence: Warning of consequences follow-up&quot;
+  click N_warning href &quot;#e-analysis_warning&quot; &quot;Evidence: Warning of consequences analysis&quot;
+  click A_empathy href &quot;#e-allocation_empathy&quot; &quot;Evidence: Empathy allocation&quot;
+  click F_empathy href &quot;#e-follow_up_empathy&quot; &quot;Evidence: Empathy follow-up&quot;
+  click N_empathy href &quot;#e-analysis_empathy&quot; &quot;Evidence: Empathy analysis&quot;
+  click A_control href &quot;#e-allocation_control&quot; &quot;Evidence: Control allocation&quot;
+  click F_control href &quot;#e-follow_up_control&quot; &quot;Evidence: Control follow-up&quot;
+  click N_control href &quot;#e-analysis_control&quot; &quot;Evidence: Control analysis&quot;</code></pre></details>
+<h3 id="evidence">Block-by-block evidence</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">Block / arm / status</th><th scope="col">Fields and assessment</th><th scope="col">Exact evidence and locator</th></tr></thead><tbody><tr id="e-eligibility"><th scope="row"><a class="back-link" href="#node-eligibility">Eligibility</a><span class="arm-label">Shared</span><span class="status ok">Complete</span></th><td><ul class="field-list"><li><span class="field-name">eligibility criteria:</span> English-speaking tweets containing dictionary terms for xenophobia/racial slurs; excludes verified accounts, retweets, quoted-target-only tweets, possibly sarcastic tweets, and likely bots or minors; manual hate-speech classification required a racist/xenophobic slur or an attack/denigration/discrediting of an immigrant or ethnic/religious minority because of perceived outsider status.</li></ul><p class="assessment"><strong>Assessment:</strong> Complete: the main article directly states the eligibility and exclusion criteria. The optional number assessed for eligibility is not required and was not reported.</p></td><td><blockquote><q>During the field phase, we collected English-speaking tweets that include one or more words from a dictionary of the most frequently used xenophobic terms and racial slurs (see replication materials). We applied the following preprocessing steps: We excluded all verified user accounts (mostly corporate accounts, organizations, governments, celebrities, or journalists), and excluded retweets (since this study focuses on the creation of hate speech rather than its dissemination), tweets where the targeted minority only appeared in a quoted tweet, tweets that might be perceived as sarcastic, and tweets that were likely sent by bots or minors.</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Sampling, first paragraph.</cite></blockquote><blockquote><q>Working from the most to the least negative, these tweets were then manually classified as containing xenophobic hate speech if their content fulfills at least one of these criteria: 1) uses xenophobic or racist slurs or 2) attacks, denigrates, or strives to discredit an individual or a group that is, or is perceived to be, an immigrant or ethnic/religious minority because of their (perceived) immigrant, minority or outsider status.</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Sampling, second paragraph.</cite></blockquote></td></tr><tr id="e-pre_random_exclusions"><th scope="row"><a class="back-link" href="#node-pre_random_exclusions">Exclusions Before Randomization</a><span class="arm-label">Shared</span><span class="status miss">Optional—not scored</span></th><td><ul class="field-list"><li><span class="field-name">number excluded:</span> Not reported<div class="field-note">No total count excluded before randomization.</div></li><li><span class="field-name">number not meeting inclusion criteria:</span> Not reported<div class="field-note">No count not meeting inclusion criteria.</div></li><li><span class="field-name">number declining to participate:</span> Not reported<div class="field-note">No count declining participation.</div></li><li><span class="field-name">number excluded for other reasons:</span> Not reported<div class="field-note">No count for other pre-randomization exclusions.</div></li></ul><p class="assessment"><strong>Assessment:</strong> Optional, not scored. Pages 1–3, Figs. 1–2 and all main-article notes/footnotes were reviewed; exclusion criteria are given, but none of the optional exclusion counts is supported by a passage or display.</p></td><td><blockquote><q>During the field phase, we collected English-speaking tweets that include one or more words from a dictionary of the most frequently used xenophobic terms and racial slurs (see replication materials). We applied the following preprocessing steps: We excluded all verified user accounts (mostly corporate accounts, organizations, governments, celebrities, or journalists), and excluded retweets (since this study focuses on the creation of hate speech rather than its dissemination), tweets where the targeted minority only appeared in a quoted tweet, tweets that might be perceived as sarcastic, and tweets that were likely sent by bots or minors.</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Sampling, first paragraph (reasons/criteria only; no counts).</cite></blockquote></td></tr><tr id="e-randomized"><th scope="row"><a class="back-link" href="#node-randomized">Randomized</a><span class="arm-label">Shared</span><span class="status miss">Incomplete</span></th><td><ul class="field-list"><li><span class="field-name">total randomized:</span> Unclear<div class="field-note">The article explicitly calls 1,350 users randomly assigned, but later says 230 accounts were excluded after treatment application and 1,350 remained. This implies a larger starting cohort without explicitly reporting a reconciled randomized total.</div></li></ul><p class="assessment"><strong>Assessment:</strong> Unclear: the two quoted statements do not support one unambiguous total randomized. No arithmetic reconstruction is substituted for a directly reported total. Pages 1–3, Figs. 1–2, their notes, and the article footnote were reviewed.</p></td><td><blockquote><q>Each of a total of N = 1,350 users who sent these tweets were randomly assigned (20% probability) to one of the three, one-shot, counterspeech interventions, or the control arm (40% probability), which received no intervention.</q><cite>article.pdf — PDF p. 1; printed p. 1 of 3; introduction, right column, final paragraph.</cite></blockquote><blockquote><q>After treatment application, 230 accounts were set to private by the user or suspended by Twitter. These ‘attrited’ accounts are therefore excluded from further analysis. The remaining sample includes n = 1,350 subjects (N_Humor = 284, N_Warning = 269, N_Empathy = 259, and N_Control = 538).</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, first paragraph.</cite></blockquote></td></tr><tr id="e-allocation_humor"><th scope="row"><a class="back-link" href="#node-allocation_humor">Allocation</a><span class="arm-label">Humor</span><span class="status miss">Incomplete</span></th><td><ul class="field-list"><li><span class="field-name">number allocated:</span> Not reported<div class="field-note">No number allocated to Humor is reported.</div></li><li><span class="field-name">number received allocated intervention:</span> Not reported<div class="field-note">No number in Humor that received the allocated intervention is reported. The article reports 74 aggregate pre-application deletions without an arm breakdown.</div></li></ul><p class="assessment"><strong>Assessment:</strong> Not reported: randomization probabilities identify Humor as an arm, but probabilities and post-attrition sample sizes do not directly supply arm-level allocation and receipt counts. Pages 1–3 and Figs. 1–2 were reviewed.</p></td><td><blockquote><q>We randomly assigned the sampled Twitter user to one of three treatment arms (with 20% probability each) or the control group (40% probability).</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Experimental Design, opening sentence.</cite></blockquote><blockquote><q>The treatment intervention consisted of a direct and publicly visible response to the xenophobic tweet and was applied within 24 h from when the tweet was posted.</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Experimental Design, treatment-intervention paragraph.</cite></blockquote><blockquote><q>In addition, 74 tweets (5.5% of the remaining sample) were deleted by the sender after the eligibility checks but before treatment application. To take this noncompliance into account, we use intention-to-treat analysis, implemented with OLS regressions of the outcome of interest on assigned treatment status (rather than the treatment received).</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, second paragraph (aggregate noncompliance only).</cite></blockquote></td></tr><tr id="e-follow_up_humor"><th scope="row"><a class="back-link" href="#node-follow_up_humor">Follow Up</a><span class="arm-label">Humor</span><span class="status miss">Incomplete</span></th><td><ul class="field-list"><li><span class="field-name">number lost to follow up for primary outcome:</span> Not reported<div class="field-note">No Humor-specific count lost to follow-up is reported, and no primary outcome is designated.</div></li><li><span class="field-name">reasons for losses:</span> Private account or Twitter suspension (reported only for 230 accounts in aggregate)<div class="field-note">The reasons are reported only for the aggregate 230 accounts; their distribution in Humor is not reported.</div></li></ul><p class="assessment"><strong>Assessment:</strong> Not reported for Humor: the main article gives 230 aggregate attritions and aggregate reasons but no arm-specific loss count. It does not state zero loss. Pages 1–3 and Figs. 1–2 were reviewed.</p></td><td><blockquote><q>After treatment application, 230 accounts were set to private by the user or suspended by Twitter. These ‘attrited’ accounts are therefore excluded from further analysis. The remaining sample includes n = 1,350 subjects (N_Humor = 284, N_Warning = 269, N_Empathy = 259, and N_Control = 538).</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, first paragraph (aggregate across arms).</cite></blockquote></td></tr><tr id="e-analysis_humor"><th scope="row"><a class="back-link" href="#node-analysis_humor">Analysis</a><span class="arm-label">Humor</span><span class="status miss">Incomplete</span></th><td><ul class="field-list"><li><span class="field-name">number analyzed for primary outcome:</span> 284<div class="field-note">284 is the reported remaining-sample count for Humor, but the article does not designate a primary outcome; two outcomes use smaller aggregate samples and four use all 1,350 subjects.</div></li><li><span class="field-name">number excluded from analysis:</span> Not reported<div class="field-note">No Humor-specific analysis-exclusion count is reported.</div></li><li><span class="field-name">reasons for analysis exclusions:</span> Private account or Twitter suspension (aggregate)<div class="field-note">Reasons are given only for 230 aggregate exclusions, not for exclusions in Humor; outcome-specific missingness is also not broken down by arm.</div></li></ul><p class="assessment"><strong>Assessment:</strong> Unclear/incomplete for Humor: the displayed arm count describes the remaining sample, not an explicitly designated primary-outcome analysis set. The arm-specific exclusion count and arm-specific exclusion reasons are not reported. Pages 1–3, Figs. 1–2, their notes, and the article footnote were reviewed.</p></td><td><blockquote><q>After treatment application, 230 accounts were set to private by the user or suspended by Twitter. These ‘attrited’ accounts are therefore excluded from further analysis. The remaining sample includes n = 1,350 subjects (N_Humor = 284, N_Warning = 269, N_Empathy = 259, and N_Control = 538).</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, first paragraph.</cite></blockquote><blockquote><q>Note that the outcomes ‘Deletion Rate’ and ‘Vader Negativity’ are only defined for the 1,149 and 1,279 users who posted at least one tweet preintervention and postintervention, respectively. To maximize sample size, the SUR analysis focuses on the four other outcomes observed for all 1,350 subjects.</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Sampling, second paragraph.</cite></blockquote><blockquote><q>The hypotheses motivating the analysis of the outcomes ‘Xenophobic Tweet Share,’ ‘Xenophobic Tweet Deleted,’ ‘Tweet Deletion Rate,’ and ‘Vader Negativity’ were preregistered, while the separate analysis of the two components of ‘Xenophobic Tweet Share,’ that is, ‘No. of Xenophobic Tweets’ and ‘No. of Total Tweets,’ is exploratory.</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, final paragraph.</cite></blockquote></td></tr><tr id="e-allocation_warning"><th scope="row"><a class="back-link" href="#node-allocation_warning">Allocation</a><span class="arm-label">Warning of consequences</span><span class="status miss">Incomplete</span></th><td><ul class="field-list"><li><span class="field-name">number allocated:</span> Not reported<div class="field-note">No number allocated to Warning of consequences is reported.</div></li><li><span class="field-name">number received allocated intervention:</span> Not reported<div class="field-note">No number in Warning of consequences that received the allocated intervention is reported. The article reports 74 aggregate pre-application deletions without an arm breakdown.</div></li></ul><p class="assessment"><strong>Assessment:</strong> Not reported: randomization probabilities identify Warning of consequences as an arm, but probabilities and post-attrition sample sizes do not directly supply arm-level allocation and receipt counts. Pages 1–3 and Figs. 1–2 were reviewed.</p></td><td><blockquote><q>We randomly assigned the sampled Twitter user to one of three treatment arms (with 20% probability each) or the control group (40% probability).</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Experimental Design, opening sentence.</cite></blockquote><blockquote><q>The treatment intervention consisted of a direct and publicly visible response to the xenophobic tweet and was applied within 24 h from when the tweet was posted.</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Experimental Design, treatment-intervention paragraph.</cite></blockquote><blockquote><q>In addition, 74 tweets (5.5% of the remaining sample) were deleted by the sender after the eligibility checks but before treatment application. To take this noncompliance into account, we use intention-to-treat analysis, implemented with OLS regressions of the outcome of interest on assigned treatment status (rather than the treatment received).</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, second paragraph (aggregate noncompliance only).</cite></blockquote></td></tr><tr id="e-follow_up_warning"><th scope="row"><a class="back-link" href="#node-follow_up_warning">Follow Up</a><span class="arm-label">Warning of consequences</span><span class="status miss">Incomplete</span></th><td><ul class="field-list"><li><span class="field-name">number lost to follow up for primary outcome:</span> Not reported<div class="field-note">No Warning of consequences-specific count lost to follow-up is reported, and no primary outcome is designated.</div></li><li><span class="field-name">reasons for losses:</span> Private account or Twitter suspension (reported only for 230 accounts in aggregate)<div class="field-note">The reasons are reported only for the aggregate 230 accounts; their distribution in Warning of consequences is not reported.</div></li></ul><p class="assessment"><strong>Assessment:</strong> Not reported for Warning of consequences: the main article gives 230 aggregate attritions and aggregate reasons but no arm-specific loss count. It does not state zero loss. Pages 1–3 and Figs. 1–2 were reviewed.</p></td><td><blockquote><q>After treatment application, 230 accounts were set to private by the user or suspended by Twitter. These ‘attrited’ accounts are therefore excluded from further analysis. The remaining sample includes n = 1,350 subjects (N_Humor = 284, N_Warning = 269, N_Empathy = 259, and N_Control = 538).</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, first paragraph (aggregate across arms).</cite></blockquote></td></tr><tr id="e-analysis_warning"><th scope="row"><a class="back-link" href="#node-analysis_warning">Analysis</a><span class="arm-label">Warning of consequences</span><span class="status miss">Incomplete</span></th><td><ul class="field-list"><li><span class="field-name">number analyzed for primary outcome:</span> 269<div class="field-note">269 is the reported remaining-sample count for Warning of consequences, but the article does not designate a primary outcome; two outcomes use smaller aggregate samples and four use all 1,350 subjects.</div></li><li><span class="field-name">number excluded from analysis:</span> Not reported<div class="field-note">No Warning of consequences-specific analysis-exclusion count is reported.</div></li><li><span class="field-name">reasons for analysis exclusions:</span> Private account or Twitter suspension (aggregate)<div class="field-note">Reasons are given only for 230 aggregate exclusions, not for exclusions in Warning of consequences; outcome-specific missingness is also not broken down by arm.</div></li></ul><p class="assessment"><strong>Assessment:</strong> Unclear/incomplete for Warning of consequences: the displayed arm count describes the remaining sample, not an explicitly designated primary-outcome analysis set. The arm-specific exclusion count and arm-specific exclusion reasons are not reported. Pages 1–3, Figs. 1–2, their notes, and the article footnote were reviewed.</p></td><td><blockquote><q>After treatment application, 230 accounts were set to private by the user or suspended by Twitter. These ‘attrited’ accounts are therefore excluded from further analysis. The remaining sample includes n = 1,350 subjects (N_Humor = 284, N_Warning = 269, N_Empathy = 259, and N_Control = 538).</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, first paragraph.</cite></blockquote><blockquote><q>Note that the outcomes ‘Deletion Rate’ and ‘Vader Negativity’ are only defined for the 1,149 and 1,279 users who posted at least one tweet preintervention and postintervention, respectively. To maximize sample size, the SUR analysis focuses on the four other outcomes observed for all 1,350 subjects.</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Sampling, second paragraph.</cite></blockquote><blockquote><q>The hypotheses motivating the analysis of the outcomes ‘Xenophobic Tweet Share,’ ‘Xenophobic Tweet Deleted,’ ‘Tweet Deletion Rate,’ and ‘Vader Negativity’ were preregistered, while the separate analysis of the two components of ‘Xenophobic Tweet Share,’ that is, ‘No. of Xenophobic Tweets’ and ‘No. of Total Tweets,’ is exploratory.</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, final paragraph.</cite></blockquote></td></tr><tr id="e-allocation_empathy"><th scope="row"><a class="back-link" href="#node-allocation_empathy">Allocation</a><span class="arm-label">Empathy</span><span class="status miss">Incomplete</span></th><td><ul class="field-list"><li><span class="field-name">number allocated:</span> Not reported<div class="field-note">No number allocated to Empathy is reported.</div></li><li><span class="field-name">number received allocated intervention:</span> Not reported<div class="field-note">No number in Empathy that received the allocated intervention is reported. The article reports 74 aggregate pre-application deletions without an arm breakdown.</div></li></ul><p class="assessment"><strong>Assessment:</strong> Not reported: randomization probabilities identify Empathy as an arm, but probabilities and post-attrition sample sizes do not directly supply arm-level allocation and receipt counts. Pages 1–3 and Figs. 1–2 were reviewed.</p></td><td><blockquote><q>We randomly assigned the sampled Twitter user to one of three treatment arms (with 20% probability each) or the control group (40% probability).</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Experimental Design, opening sentence.</cite></blockquote><blockquote><q>The treatment intervention consisted of a direct and publicly visible response to the xenophobic tweet and was applied within 24 h from when the tweet was posted.</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Experimental Design, treatment-intervention paragraph.</cite></blockquote><blockquote><q>In addition, 74 tweets (5.5% of the remaining sample) were deleted by the sender after the eligibility checks but before treatment application. To take this noncompliance into account, we use intention-to-treat analysis, implemented with OLS regressions of the outcome of interest on assigned treatment status (rather than the treatment received).</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, second paragraph (aggregate noncompliance only).</cite></blockquote></td></tr><tr id="e-follow_up_empathy"><th scope="row"><a class="back-link" href="#node-follow_up_empathy">Follow Up</a><span class="arm-label">Empathy</span><span class="status miss">Incomplete</span></th><td><ul class="field-list"><li><span class="field-name">number lost to follow up for primary outcome:</span> Not reported<div class="field-note">No Empathy-specific count lost to follow-up is reported, and no primary outcome is designated.</div></li><li><span class="field-name">reasons for losses:</span> Private account or Twitter suspension (reported only for 230 accounts in aggregate)<div class="field-note">The reasons are reported only for the aggregate 230 accounts; their distribution in Empathy is not reported.</div></li></ul><p class="assessment"><strong>Assessment:</strong> Not reported for Empathy: the main article gives 230 aggregate attritions and aggregate reasons but no arm-specific loss count. It does not state zero loss. Pages 1–3 and Figs. 1–2 were reviewed.</p></td><td><blockquote><q>After treatment application, 230 accounts were set to private by the user or suspended by Twitter. These ‘attrited’ accounts are therefore excluded from further analysis. The remaining sample includes n = 1,350 subjects (N_Humor = 284, N_Warning = 269, N_Empathy = 259, and N_Control = 538).</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, first paragraph (aggregate across arms).</cite></blockquote></td></tr><tr id="e-analysis_empathy"><th scope="row"><a class="back-link" href="#node-analysis_empathy">Analysis</a><span class="arm-label">Empathy</span><span class="status miss">Incomplete</span></th><td><ul class="field-list"><li><span class="field-name">number analyzed for primary outcome:</span> 259<div class="field-note">259 is the reported remaining-sample count for Empathy, but the article does not designate a primary outcome; two outcomes use smaller aggregate samples and four use all 1,350 subjects.</div></li><li><span class="field-name">number excluded from analysis:</span> Not reported<div class="field-note">No Empathy-specific analysis-exclusion count is reported.</div></li><li><span class="field-name">reasons for analysis exclusions:</span> Private account or Twitter suspension (aggregate)<div class="field-note">Reasons are given only for 230 aggregate exclusions, not for exclusions in Empathy; outcome-specific missingness is also not broken down by arm.</div></li></ul><p class="assessment"><strong>Assessment:</strong> Unclear/incomplete for Empathy: the displayed arm count describes the remaining sample, not an explicitly designated primary-outcome analysis set. The arm-specific exclusion count and arm-specific exclusion reasons are not reported. Pages 1–3, Figs. 1–2, their notes, and the article footnote were reviewed.</p></td><td><blockquote><q>After treatment application, 230 accounts were set to private by the user or suspended by Twitter. These ‘attrited’ accounts are therefore excluded from further analysis. The remaining sample includes n = 1,350 subjects (N_Humor = 284, N_Warning = 269, N_Empathy = 259, and N_Control = 538).</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, first paragraph.</cite></blockquote><blockquote><q>Note that the outcomes ‘Deletion Rate’ and ‘Vader Negativity’ are only defined for the 1,149 and 1,279 users who posted at least one tweet preintervention and postintervention, respectively. To maximize sample size, the SUR analysis focuses on the four other outcomes observed for all 1,350 subjects.</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Sampling, second paragraph.</cite></blockquote><blockquote><q>The hypotheses motivating the analysis of the outcomes ‘Xenophobic Tweet Share,’ ‘Xenophobic Tweet Deleted,’ ‘Tweet Deletion Rate,’ and ‘Vader Negativity’ were preregistered, while the separate analysis of the two components of ‘Xenophobic Tweet Share,’ that is, ‘No. of Xenophobic Tweets’ and ‘No. of Total Tweets,’ is exploratory.</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, final paragraph.</cite></blockquote></td></tr><tr id="e-allocation_control"><th scope="row"><a class="back-link" href="#node-allocation_control">Allocation</a><span class="arm-label">Control</span><span class="status miss">Incomplete</span></th><td><ul class="field-list"><li><span class="field-name">number allocated:</span> Not reported<div class="field-note">No number allocated to Control is reported.</div></li><li><span class="field-name">number received allocated intervention:</span> Not reported<div class="field-note">No number in Control that received the allocated intervention is reported. The article states that control received no intervention, but does not give a control-arm allocation/receipt count.</div></li></ul><p class="assessment"><strong>Assessment:</strong> Not reported: randomization probabilities identify Control as an arm, but probabilities and post-attrition sample sizes do not directly supply arm-level allocation and receipt counts. Pages 1–3 and Figs. 1–2 were reviewed.</p></td><td><blockquote><q>We randomly assigned the sampled Twitter user to one of three treatment arms (with 20% probability each) or the control group (40% probability).</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Experimental Design, opening sentence.</cite></blockquote><blockquote><q>Each of a total of N = 1,350 users who sent these tweets were randomly assigned (20% probability) to one of the three, one-shot, counterspeech interventions, or the control arm (40% probability), which received no intervention.</q><cite>article.pdf — PDF p. 1; printed p. 1 of 3; introduction, right column, final paragraph (control described as receiving no intervention; no arm count).</cite></blockquote></td></tr><tr id="e-follow_up_control"><th scope="row"><a class="back-link" href="#node-follow_up_control">Follow Up</a><span class="arm-label">Control</span><span class="status miss">Incomplete</span></th><td><ul class="field-list"><li><span class="field-name">number lost to follow up for primary outcome:</span> Not reported<div class="field-note">No Control-specific count lost to follow-up is reported, and no primary outcome is designated.</div></li><li><span class="field-name">reasons for losses:</span> Private account or Twitter suspension (reported only for 230 accounts in aggregate)<div class="field-note">The reasons are reported only for the aggregate 230 accounts; their distribution in Control is not reported.</div></li></ul><p class="assessment"><strong>Assessment:</strong> Not reported for Control: the main article gives 230 aggregate attritions and aggregate reasons but no arm-specific loss count. It does not state zero loss. Pages 1–3 and Figs. 1–2 were reviewed.</p></td><td><blockquote><q>After treatment application, 230 accounts were set to private by the user or suspended by Twitter. These ‘attrited’ accounts are therefore excluded from further analysis. The remaining sample includes n = 1,350 subjects (N_Humor = 284, N_Warning = 269, N_Empathy = 259, and N_Control = 538).</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, first paragraph (aggregate across arms).</cite></blockquote></td></tr><tr id="e-analysis_control"><th scope="row"><a class="back-link" href="#node-analysis_control">Analysis</a><span class="arm-label">Control</span><span class="status miss">Incomplete</span></th><td><ul class="field-list"><li><span class="field-name">number analyzed for primary outcome:</span> 538<div class="field-note">538 is the reported remaining-sample count for Control, but the article does not designate a primary outcome; two outcomes use smaller aggregate samples and four use all 1,350 subjects.</div></li><li><span class="field-name">number excluded from analysis:</span> Not reported<div class="field-note">No Control-specific analysis-exclusion count is reported.</div></li><li><span class="field-name">reasons for analysis exclusions:</span> Private account or Twitter suspension (aggregate)<div class="field-note">Reasons are given only for 230 aggregate exclusions, not for exclusions in Control; outcome-specific missingness is also not broken down by arm.</div></li></ul><p class="assessment"><strong>Assessment:</strong> Unclear/incomplete for Control: the displayed arm count describes the remaining sample, not an explicitly designated primary-outcome analysis set. The arm-specific exclusion count and arm-specific exclusion reasons are not reported. Pages 1–3, Figs. 1–2, their notes, and the article footnote were reviewed.</p></td><td><blockquote><q>After treatment application, 230 accounts were set to private by the user or suspended by Twitter. These ‘attrited’ accounts are therefore excluded from further analysis. The remaining sample includes n = 1,350 subjects (N_Humor = 284, N_Warning = 269, N_Empathy = 259, and N_Control = 538).</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, first paragraph.</cite></blockquote><blockquote><q>Note that the outcomes ‘Deletion Rate’ and ‘Vader Negativity’ are only defined for the 1,149 and 1,279 users who posted at least one tweet preintervention and postintervention, respectively. To maximize sample size, the SUR analysis focuses on the four other outcomes observed for all 1,350 subjects.</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Sampling, second paragraph.</cite></blockquote><blockquote><q>The hypotheses motivating the analysis of the outcomes ‘Xenophobic Tweet Share,’ ‘Xenophobic Tweet Deleted,’ ‘Tweet Deletion Rate,’ and ‘Vader Negativity’ were preregistered, while the separate analysis of the two components of ‘Xenophobic Tweet Share,’ that is, ‘No. of Xenophobic Tweets’ and ‘No. of Total Tweets,’ is exploratory.</q><cite>article.pdf — PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, final paragraph.</cite></blockquote></td></tr></tbody></table></div>
+</section>
+<section id="sources" class="reviewed"><h2>Reviewed source</h2><dl><dt>Source ID</dt><dd>article.pdf</dd><dt>PDF pages</dt><dd>1–3</dd><dt>Printed pages</dt><dd>1 of 3–3 of 3</dd><dt>Range reviewed</dt><dd>All paragraphs on all three main-article pages; Figs. 1–2 and their notes; author footnote; all Materials and Methods subsections. No appendix is present in the three-page PDF. External links and cited works were not opened.</dd></dl>
+<div class="downloads"><a class="button" id="download-json" href="#" download="report.json">Download report.json</a></div></section>
+</main>
+<footer><div class="wrap">Generated from a single underlying record shared by the diagram, evidence table, completion summary, and embedded JSON.</div></footer>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP085",
+  "paper_title": "Empathy-based counterspeech can reduce racist hate speech in a social media field experiment",
+  "source_scope": "Published main article only, including its prose, figures, figure notes, footnote, and Materials and Methods. Appendices, supplements, preregistrations, registries, replication materials, code, external references, and linked resources were excluded and not consulted.",
+  "reviewed_sources": [
+    {
+      "source_id": "article.pdf",
+      "pdf_pages": "1–3",
+      "printed_pages": "1 of 3–3 of 3",
+      "reviewed_page_paragraph_ranges": "All paragraphs on all three main-article pages; Figs. 1–2 and their notes; author footnote; all Materials and Methods subsections. No appendix is present in the three-page PDF. External links and cited works were not opened."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "Twitter counterspeech field experiment",
+      "mermaid": "flowchart TB\n  EL[\"Eligibility<br/>English-speaking xenophobic/racist tweets/users<br/>Criteria reported\"]\n  EX[\"Pre-randomization exclusions (optional)<br/>Counts: Not reported\"]\n  R[\"Randomized<br/>Total: Unclear<br/>1,350 stated; 230 excluded and 1,350 remained elsewhere\"]\n  EL -.-> EX\n  EL --> R\n  R --> A_humor[\"Humor: Allocation<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A_humor --> F_humor[\"Humor: Follow-up<br/>Lost: Not reported<br/>Aggregate attrition only\"]\n  F_humor --> N_humor[\"Humor: Analysis<br/>Primary-outcome n: Unclear<br/>Remaining-sample n = 284<br/>Excluded: Not reported\"]\n  R --> A_warning[\"Warning of consequences: Allocation<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A_warning --> F_warning[\"Warning of consequences: Follow-up<br/>Lost: Not reported<br/>Aggregate attrition only\"]\n  F_warning --> N_warning[\"Warning of consequences: Analysis<br/>Primary-outcome n: Unclear<br/>Remaining-sample n = 269<br/>Excluded: Not reported\"]\n  R --> A_empathy[\"Empathy: Allocation<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A_empathy --> F_empathy[\"Empathy: Follow-up<br/>Lost: Not reported<br/>Aggregate attrition only\"]\n  F_empathy --> N_empathy[\"Empathy: Analysis<br/>Primary-outcome n: Unclear<br/>Remaining-sample n = 259<br/>Excluded: Not reported\"]\n  R --> A_control[\"Control: Allocation<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A_control --> F_control[\"Control: Follow-up<br/>Lost: Not reported<br/>Aggregate attrition only\"]\n  F_control --> N_control[\"Control: Analysis<br/>Primary-outcome n: Unclear<br/>Remaining-sample n = 538<br/>Excluded: Not reported\"]\n  click EL href \"#e-eligibility\" \"Evidence: eligibility\"\n  click EX href \"#e-pre_random_exclusions\" \"Evidence: exclusions\"\n  click R href \"#e-randomized\" \"Evidence: randomized\"\n  click A_humor href \"#e-allocation_humor\" \"Evidence: Humor allocation\"\n  click F_humor href \"#e-follow_up_humor\" \"Evidence: Humor follow-up\"\n  click N_humor href \"#e-analysis_humor\" \"Evidence: Humor analysis\"\n  click A_warning href \"#e-allocation_warning\" \"Evidence: Warning of consequences allocation\"\n  click F_warning href \"#e-follow_up_warning\" \"Evidence: Warning of consequences follow-up\"\n  click N_warning href \"#e-analysis_warning\" \"Evidence: Warning of consequences analysis\"\n  click A_empathy href \"#e-allocation_empathy\" \"Evidence: Empathy allocation\"\n  click F_empathy href \"#e-follow_up_empathy\" \"Evidence: Empathy follow-up\"\n  click N_empathy href \"#e-analysis_empathy\" \"Evidence: Empathy analysis\"\n  click A_control href \"#e-allocation_control\" \"Evidence: Control allocation\"\n  click F_control href \"#e-follow_up_control\" \"Evidence: Control follow-up\"\n  click N_control href \"#e-analysis_control\" \"Evidence: Control analysis\"",
+      "arms": [
+        "Humor",
+        "Warning of consequences",
+        "Empathy",
+        "Control"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "English-speaking tweets containing dictionary terms for xenophobia/racial slurs; excludes verified accounts, retweets, quoted-target-only tweets, possibly sarcastic tweets, and likely bots or minors; manual hate-speech classification required a racist/xenophobic slur or an attack/denigration/discrediting of an immigrant or ethnic/religious minority because of perceived outsider status.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "During the field phase, we collected English-speaking tweets that include one or more words from a dictionary of the most frequently used xenophobic terms and racial slurs (see replication materials). We applied the following preprocessing steps: We excluded all verified user accounts (mostly corporate accounts, organizations, governments, celebrities, or journalists), and excluded retweets (since this study focuses on the creation of hate speech rather than its dissemination), tweets where the targeted minority only appeared in a quoted tweet, tweets that might be perceived as sarcastic, and tweets that were likely sent by bots or minors.",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Sampling, first paragraph."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Working from the most to the least negative, these tweets were then manually classified as containing xenophobic hate speech if their content fulfills at least one of these criteria: 1) uses xenophobic or racist slurs or 2) attacks, denigrates, or strives to discredit an individual or a group that is, or is perceived to be, an immigrant or ethnic/religious minority because of their (perceived) immigrant, minority or outsider status.",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Sampling, second paragraph."
+            }
+          ],
+          "assessment": "Complete: the main article directly states the eligibility and exclusion criteria. The optional number assessed for eligibility is not required and was not reported."
+        },
+        {
+          "block_id": "pre_random_exclusions",
+          "type": "exclusions_before_randomization",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_excluded",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No total count excluded before randomization."
+            },
+            {
+              "name": "number_not_meeting_inclusion_criteria",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No count not meeting inclusion criteria."
+            },
+            {
+              "name": "number_declining_to_participate",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No count declining participation."
+            },
+            {
+              "name": "number_excluded_for_other_reasons",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No count for other pre-randomization exclusions."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "During the field phase, we collected English-speaking tweets that include one or more words from a dictionary of the most frequently used xenophobic terms and racial slurs (see replication materials). We applied the following preprocessing steps: We excluded all verified user accounts (mostly corporate accounts, organizations, governments, celebrities, or journalists), and excluded retweets (since this study focuses on the creation of hate speech rather than its dissemination), tweets where the targeted minority only appeared in a quoted tweet, tweets that might be perceived as sarcastic, and tweets that were likely sent by bots or minors.",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Sampling, first paragraph (reasons/criteria only; no counts)."
+            }
+          ],
+          "assessment": "Optional, not scored. Pages 1–3, Figs. 1–2 and all main-article notes/footnotes were reviewed; exclusion criteria are given, but none of the optional exclusion counts is supported by a passage or display."
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article explicitly calls 1,350 users randomly assigned, but later says 230 accounts were excluded after treatment application and 1,350 remained. This implies a larger starting cohort without explicitly reporting a reconciled randomized total."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Each of a total of N = 1,350 users who sent these tweets were randomly assigned (20% probability) to one of the three, one-shot, counterspeech interventions, or the control arm (40% probability), which received no intervention.",
+              "locator": "PDF p. 1; printed p. 1 of 3; introduction, right column, final paragraph."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "After treatment application, 230 accounts were set to private by the user or suspended by Twitter. These ‘attrited’ accounts are therefore excluded from further analysis. The remaining sample includes n = 1,350 subjects (N_Humor = 284, N_Warning = 269, N_Empathy = 259, and N_Control = 538).",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, first paragraph."
+            }
+          ],
+          "assessment": "Unclear: the two quoted statements do not support one unambiguous total randomized. No arithmetic reconstruction is substituted for a directly reported total. Pages 1–3, Figs. 1–2, their notes, and the article footnote were reviewed."
+        },
+        {
+          "block_id": "allocation_humor",
+          "type": "allocation",
+          "arm": "Humor",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No number allocated to Humor is reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No number in Humor that received the allocated intervention is reported. The article reports 74 aggregate pre-application deletions without an arm breakdown."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "We randomly assigned the sampled Twitter user to one of three treatment arms (with 20% probability each) or the control group (40% probability).",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Experimental Design, opening sentence."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "The treatment intervention consisted of a direct and publicly visible response to the xenophobic tweet and was applied within 24 h from when the tweet was posted.",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Experimental Design, treatment-intervention paragraph."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "In addition, 74 tweets (5.5% of the remaining sample) were deleted by the sender after the eligibility checks but before treatment application. To take this noncompliance into account, we use intention-to-treat analysis, implemented with OLS regressions of the outcome of interest on assigned treatment status (rather than the treatment received).",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, second paragraph (aggregate noncompliance only)."
+            }
+          ],
+          "assessment": "Not reported: randomization probabilities identify Humor as an arm, but probabilities and post-attrition sample sizes do not directly supply arm-level allocation and receipt counts. Pages 1–3 and Figs. 1–2 were reviewed."
+        },
+        {
+          "block_id": "follow_up_humor",
+          "type": "follow_up",
+          "arm": "Humor",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No Humor-specific count lost to follow-up is reported, and no primary outcome is designated."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "Private account or Twitter suspension (reported only for 230 accounts in aggregate)",
+              "status": "Unclear",
+              "missing_information": "The reasons are reported only for the aggregate 230 accounts; their distribution in Humor is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "After treatment application, 230 accounts were set to private by the user or suspended by Twitter. These ‘attrited’ accounts are therefore excluded from further analysis. The remaining sample includes n = 1,350 subjects (N_Humor = 284, N_Warning = 269, N_Empathy = 259, and N_Control = 538).",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, first paragraph (aggregate across arms)."
+            }
+          ],
+          "assessment": "Not reported for Humor: the main article gives 230 aggregate attritions and aggregate reasons but no arm-specific loss count. It does not state zero loss. Pages 1–3 and Figs. 1–2 were reviewed."
+        },
+        {
+          "block_id": "analysis_humor",
+          "type": "analysis",
+          "arm": "Humor",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": 284,
+              "status": "Unclear",
+              "missing_information": "284 is the reported remaining-sample count for Humor, but the article does not designate a primary outcome; two outcomes use smaller aggregate samples and four use all 1,350 subjects."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No Humor-specific analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Private account or Twitter suspension (aggregate)",
+              "status": "Unclear",
+              "missing_information": "Reasons are given only for 230 aggregate exclusions, not for exclusions in Humor; outcome-specific missingness is also not broken down by arm."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "After treatment application, 230 accounts were set to private by the user or suspended by Twitter. These ‘attrited’ accounts are therefore excluded from further analysis. The remaining sample includes n = 1,350 subjects (N_Humor = 284, N_Warning = 269, N_Empathy = 259, and N_Control = 538).",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, first paragraph."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Note that the outcomes ‘Deletion Rate’ and ‘Vader Negativity’ are only defined for the 1,149 and 1,279 users who posted at least one tweet preintervention and postintervention, respectively. To maximize sample size, the SUR analysis focuses on the four other outcomes observed for all 1,350 subjects.",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Sampling, second paragraph."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "The hypotheses motivating the analysis of the outcomes ‘Xenophobic Tweet Share,’ ‘Xenophobic Tweet Deleted,’ ‘Tweet Deletion Rate,’ and ‘Vader Negativity’ were preregistered, while the separate analysis of the two components of ‘Xenophobic Tweet Share,’ that is, ‘No. of Xenophobic Tweets’ and ‘No. of Total Tweets,’ is exploratory.",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, final paragraph."
+            }
+          ],
+          "assessment": "Unclear/incomplete for Humor: the displayed arm count describes the remaining sample, not an explicitly designated primary-outcome analysis set. The arm-specific exclusion count and arm-specific exclusion reasons are not reported. Pages 1–3, Figs. 1–2, their notes, and the article footnote were reviewed."
+        },
+        {
+          "block_id": "allocation_warning",
+          "type": "allocation",
+          "arm": "Warning of consequences",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No number allocated to Warning of consequences is reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No number in Warning of consequences that received the allocated intervention is reported. The article reports 74 aggregate pre-application deletions without an arm breakdown."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "We randomly assigned the sampled Twitter user to one of three treatment arms (with 20% probability each) or the control group (40% probability).",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Experimental Design, opening sentence."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "The treatment intervention consisted of a direct and publicly visible response to the xenophobic tweet and was applied within 24 h from when the tweet was posted.",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Experimental Design, treatment-intervention paragraph."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "In addition, 74 tweets (5.5% of the remaining sample) were deleted by the sender after the eligibility checks but before treatment application. To take this noncompliance into account, we use intention-to-treat analysis, implemented with OLS regressions of the outcome of interest on assigned treatment status (rather than the treatment received).",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, second paragraph (aggregate noncompliance only)."
+            }
+          ],
+          "assessment": "Not reported: randomization probabilities identify Warning of consequences as an arm, but probabilities and post-attrition sample sizes do not directly supply arm-level allocation and receipt counts. Pages 1–3 and Figs. 1–2 were reviewed."
+        },
+        {
+          "block_id": "follow_up_warning",
+          "type": "follow_up",
+          "arm": "Warning of consequences",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No Warning of consequences-specific count lost to follow-up is reported, and no primary outcome is designated."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "Private account or Twitter suspension (reported only for 230 accounts in aggregate)",
+              "status": "Unclear",
+              "missing_information": "The reasons are reported only for the aggregate 230 accounts; their distribution in Warning of consequences is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "After treatment application, 230 accounts were set to private by the user or suspended by Twitter. These ‘attrited’ accounts are therefore excluded from further analysis. The remaining sample includes n = 1,350 subjects (N_Humor = 284, N_Warning = 269, N_Empathy = 259, and N_Control = 538).",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, first paragraph (aggregate across arms)."
+            }
+          ],
+          "assessment": "Not reported for Warning of consequences: the main article gives 230 aggregate attritions and aggregate reasons but no arm-specific loss count. It does not state zero loss. Pages 1–3 and Figs. 1–2 were reviewed."
+        },
+        {
+          "block_id": "analysis_warning",
+          "type": "analysis",
+          "arm": "Warning of consequences",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": 269,
+              "status": "Unclear",
+              "missing_information": "269 is the reported remaining-sample count for Warning of consequences, but the article does not designate a primary outcome; two outcomes use smaller aggregate samples and four use all 1,350 subjects."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No Warning of consequences-specific analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Private account or Twitter suspension (aggregate)",
+              "status": "Unclear",
+              "missing_information": "Reasons are given only for 230 aggregate exclusions, not for exclusions in Warning of consequences; outcome-specific missingness is also not broken down by arm."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "After treatment application, 230 accounts were set to private by the user or suspended by Twitter. These ‘attrited’ accounts are therefore excluded from further analysis. The remaining sample includes n = 1,350 subjects (N_Humor = 284, N_Warning = 269, N_Empathy = 259, and N_Control = 538).",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, first paragraph."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Note that the outcomes ‘Deletion Rate’ and ‘Vader Negativity’ are only defined for the 1,149 and 1,279 users who posted at least one tweet preintervention and postintervention, respectively. To maximize sample size, the SUR analysis focuses on the four other outcomes observed for all 1,350 subjects.",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Sampling, second paragraph."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "The hypotheses motivating the analysis of the outcomes ‘Xenophobic Tweet Share,’ ‘Xenophobic Tweet Deleted,’ ‘Tweet Deletion Rate,’ and ‘Vader Negativity’ were preregistered, while the separate analysis of the two components of ‘Xenophobic Tweet Share,’ that is, ‘No. of Xenophobic Tweets’ and ‘No. of Total Tweets,’ is exploratory.",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, final paragraph."
+            }
+          ],
+          "assessment": "Unclear/incomplete for Warning of consequences: the displayed arm count describes the remaining sample, not an explicitly designated primary-outcome analysis set. The arm-specific exclusion count and arm-specific exclusion reasons are not reported. Pages 1–3, Figs. 1–2, their notes, and the article footnote were reviewed."
+        },
+        {
+          "block_id": "allocation_empathy",
+          "type": "allocation",
+          "arm": "Empathy",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No number allocated to Empathy is reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No number in Empathy that received the allocated intervention is reported. The article reports 74 aggregate pre-application deletions without an arm breakdown."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "We randomly assigned the sampled Twitter user to one of three treatment arms (with 20% probability each) or the control group (40% probability).",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Experimental Design, opening sentence."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "The treatment intervention consisted of a direct and publicly visible response to the xenophobic tweet and was applied within 24 h from when the tweet was posted.",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Experimental Design, treatment-intervention paragraph."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "In addition, 74 tweets (5.5% of the remaining sample) were deleted by the sender after the eligibility checks but before treatment application. To take this noncompliance into account, we use intention-to-treat analysis, implemented with OLS regressions of the outcome of interest on assigned treatment status (rather than the treatment received).",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, second paragraph (aggregate noncompliance only)."
+            }
+          ],
+          "assessment": "Not reported: randomization probabilities identify Empathy as an arm, but probabilities and post-attrition sample sizes do not directly supply arm-level allocation and receipt counts. Pages 1–3 and Figs. 1–2 were reviewed."
+        },
+        {
+          "block_id": "follow_up_empathy",
+          "type": "follow_up",
+          "arm": "Empathy",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No Empathy-specific count lost to follow-up is reported, and no primary outcome is designated."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "Private account or Twitter suspension (reported only for 230 accounts in aggregate)",
+              "status": "Unclear",
+              "missing_information": "The reasons are reported only for the aggregate 230 accounts; their distribution in Empathy is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "After treatment application, 230 accounts were set to private by the user or suspended by Twitter. These ‘attrited’ accounts are therefore excluded from further analysis. The remaining sample includes n = 1,350 subjects (N_Humor = 284, N_Warning = 269, N_Empathy = 259, and N_Control = 538).",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, first paragraph (aggregate across arms)."
+            }
+          ],
+          "assessment": "Not reported for Empathy: the main article gives 230 aggregate attritions and aggregate reasons but no arm-specific loss count. It does not state zero loss. Pages 1–3 and Figs. 1–2 were reviewed."
+        },
+        {
+          "block_id": "analysis_empathy",
+          "type": "analysis",
+          "arm": "Empathy",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": 259,
+              "status": "Unclear",
+              "missing_information": "259 is the reported remaining-sample count for Empathy, but the article does not designate a primary outcome; two outcomes use smaller aggregate samples and four use all 1,350 subjects."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No Empathy-specific analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Private account or Twitter suspension (aggregate)",
+              "status": "Unclear",
+              "missing_information": "Reasons are given only for 230 aggregate exclusions, not for exclusions in Empathy; outcome-specific missingness is also not broken down by arm."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "After treatment application, 230 accounts were set to private by the user or suspended by Twitter. These ‘attrited’ accounts are therefore excluded from further analysis. The remaining sample includes n = 1,350 subjects (N_Humor = 284, N_Warning = 269, N_Empathy = 259, and N_Control = 538).",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, first paragraph."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Note that the outcomes ‘Deletion Rate’ and ‘Vader Negativity’ are only defined for the 1,149 and 1,279 users who posted at least one tweet preintervention and postintervention, respectively. To maximize sample size, the SUR analysis focuses on the four other outcomes observed for all 1,350 subjects.",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Sampling, second paragraph."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "The hypotheses motivating the analysis of the outcomes ‘Xenophobic Tweet Share,’ ‘Xenophobic Tweet Deleted,’ ‘Tweet Deletion Rate,’ and ‘Vader Negativity’ were preregistered, while the separate analysis of the two components of ‘Xenophobic Tweet Share,’ that is, ‘No. of Xenophobic Tweets’ and ‘No. of Total Tweets,’ is exploratory.",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, final paragraph."
+            }
+          ],
+          "assessment": "Unclear/incomplete for Empathy: the displayed arm count describes the remaining sample, not an explicitly designated primary-outcome analysis set. The arm-specific exclusion count and arm-specific exclusion reasons are not reported. Pages 1–3, Figs. 1–2, their notes, and the article footnote were reviewed."
+        },
+        {
+          "block_id": "allocation_control",
+          "type": "allocation",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No number allocated to Control is reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No number in Control that received the allocated intervention is reported. The article states that control received no intervention, but does not give a control-arm allocation/receipt count."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "We randomly assigned the sampled Twitter user to one of three treatment arms (with 20% probability each) or the control group (40% probability).",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Experimental Design, opening sentence."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Each of a total of N = 1,350 users who sent these tweets were randomly assigned (20% probability) to one of the three, one-shot, counterspeech interventions, or the control arm (40% probability), which received no intervention.",
+              "locator": "PDF p. 1; printed p. 1 of 3; introduction, right column, final paragraph (control described as receiving no intervention; no arm count)."
+            }
+          ],
+          "assessment": "Not reported: randomization probabilities identify Control as an arm, but probabilities and post-attrition sample sizes do not directly supply arm-level allocation and receipt counts. Pages 1–3 and Figs. 1–2 were reviewed."
+        },
+        {
+          "block_id": "follow_up_control",
+          "type": "follow_up",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No Control-specific count lost to follow-up is reported, and no primary outcome is designated."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "Private account or Twitter suspension (reported only for 230 accounts in aggregate)",
+              "status": "Unclear",
+              "missing_information": "The reasons are reported only for the aggregate 230 accounts; their distribution in Control is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "After treatment application, 230 accounts were set to private by the user or suspended by Twitter. These ‘attrited’ accounts are therefore excluded from further analysis. The remaining sample includes n = 1,350 subjects (N_Humor = 284, N_Warning = 269, N_Empathy = 259, and N_Control = 538).",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, first paragraph (aggregate across arms)."
+            }
+          ],
+          "assessment": "Not reported for Control: the main article gives 230 aggregate attritions and aggregate reasons but no arm-specific loss count. It does not state zero loss. Pages 1–3 and Figs. 1–2 were reviewed."
+        },
+        {
+          "block_id": "analysis_control",
+          "type": "analysis",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": 538,
+              "status": "Unclear",
+              "missing_information": "538 is the reported remaining-sample count for Control, but the article does not designate a primary outcome; two outcomes use smaller aggregate samples and four use all 1,350 subjects."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No Control-specific analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Private account or Twitter suspension (aggregate)",
+              "status": "Unclear",
+              "missing_information": "Reasons are given only for 230 aggregate exclusions, not for exclusions in Control; outcome-specific missingness is also not broken down by arm."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "After treatment application, 230 accounts were set to private by the user or suspended by Twitter. These ‘attrited’ accounts are therefore excluded from further analysis. The remaining sample includes n = 1,350 subjects (N_Humor = 284, N_Warning = 269, N_Empathy = 259, and N_Control = 538).",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, first paragraph."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Note that the outcomes ‘Deletion Rate’ and ‘Vader Negativity’ are only defined for the 1,149 and 1,279 users who posted at least one tweet preintervention and postintervention, respectively. To maximize sample size, the SUR analysis focuses on the four other outcomes observed for all 1,350 subjects.",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Sampling, second paragraph."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "The hypotheses motivating the analysis of the outcomes ‘Xenophobic Tweet Share,’ ‘Xenophobic Tweet Deleted,’ ‘Tweet Deletion Rate,’ and ‘Vader Negativity’ were preregistered, while the separate analysis of the two components of ‘Xenophobic Tweet Share,’ that is, ‘No. of Xenophobic Tweets’ and ‘No. of Total Tweets,’ is exploratory.",
+              "locator": "PDF p. 3; printed p. 3 of 3; Materials and Methods—Statistical Analysis, final paragraph."
+            }
+          ],
+          "assessment": "Unclear/incomplete for Control: the displayed arm count describes the remaining sample, not an explicitly designated primary-outcome analysis set. The arm-specific exclusion count and arm-specific exclusion reasons are not reported. Pages 1–3, Figs. 1–2, their notes, and the article footnote were reviewed."
+        }
+      ],
+      "completion": {
+        "numerator": 1,
+        "denominator": 14,
+        "percentage": 7.1,
+        "missing_fields": [
+          "Randomized: one unambiguous total randomized.",
+          "Each arm: number allocated and number receiving the allocated intervention.",
+          "Each arm: number lost to follow-up for a designated primary outcome (and arm-specific reasons for positive losses).",
+          "Each arm: number analyzed for a designated primary outcome, number excluded from analysis, and arm-specific reasons for positive exclusions."
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function() {
+  const link = document.getElementById('download-json');
+  const data = document.getElementById('report-data').textContent;
+  const blob = new Blob([data + '\n'], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  link.href = url;
+  window.addEventListener('pagehide', () => URL.revokeObjectURL(url), {once:true});
+})();
+</script>
+</body>
+</html>

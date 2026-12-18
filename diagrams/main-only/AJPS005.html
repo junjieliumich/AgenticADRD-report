@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AJPS005 Participant-Flow Review</title>
+<style>
+:root { --ink:#172033; --muted:#556176; --paper:#f6f8fb; --panel:#ffffff; --line:#ccd4e0; --accent:#2457a7; --accent-soft:#eaf1fc; --warn:#8b4b0f; --warn-soft:#fff3dd; --good:#17653a; --good-soft:#e8f5ec; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:var(--paper); font:15px/1.55 ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+a { color:var(--accent); text-underline-offset:2px; }
+.shell { max-width:1180px; margin:0 auto; padding:28px 24px 64px; }
+.eyebrow { color:var(--accent); font-weight:750; letter-spacing:.08em; text-transform:uppercase; font-size:.78rem; }
+h1 { max-width:900px; margin:.35rem 0 .45rem; font:750 clamp(1.85rem,4vw,3rem)/1.08 ui-serif,Georgia,serif; }
+h2 { margin:0 0 .35rem; font:750 1.65rem/1.2 ui-serif,Georgia,serif; }
+h3 { margin:0 0 .6rem; font-size:1.1rem; }
+p { margin:.45rem 0; }
+.subtitle { color:var(--muted); font-size:1.03rem; max-width:850px; }
+.notice { margin:22px 0; border:2px solid var(--warn); background:var(--warn-soft); padding:14px 16px; border-radius:10px; font-weight:750; }
+.topbar { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin:18px 0 26px; }
+.button { display:inline-block; border:1px solid var(--accent); border-radius:8px; padding:9px 13px; background:var(--accent); color:white; font-weight:700; text-decoration:none; }
+.button.secondary { color:var(--accent); background:transparent; }
+.scope,.panel,.summary { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:20px; }
+.scope { margin-bottom:26px; }
+.scope dl { display:grid; grid-template-columns:max-content 1fr; gap:6px 16px; margin:12px 0 0; }
+.scope dt { font-weight:750; } .scope dd { margin:0; }
+nav { position:sticky; top:0; z-index:3; margin:0 -24px 26px; padding:10px 24px; background:rgba(246,248,251,.96); border-block:1px solid var(--line); }
+nav a { font-weight:750; margin-right:18px; }
+.experiment-head { display:flex; justify-content:space-between; gap:20px; align-items:flex-start; margin-bottom:16px; }
+.score { background:var(--warn-soft); border:1px solid #ddb57f; border-radius:10px; padding:10px 13px; max-width:380px; font-weight:750; }
+.diagram-wrap { overflow:hidden; }
+.flow-svg { display:block; width:100%; height:auto; max-width:840px; margin:0 auto; }
+.node { stroke-width:2; } .node.complete { fill:var(--good-soft); stroke:var(--good); } .node.missing { fill:var(--warn-soft); stroke:var(--warn); stroke-dasharray:8 5; }
+.node-title { font:700 18px ui-sans-serif,system-ui,sans-serif; fill:var(--ink); } .node-text { font:15px ui-sans-serif,system-ui,sans-serif; fill:var(--ink); }
+.node-link { font:700 13px ui-sans-serif,system-ui,sans-serif; fill:var(--accent); } .connector { fill:none; stroke:#667085; stroke-width:2; } .arrowhead { fill:#667085; }
+.diagram-note { max-width:840px; margin:12px auto 0; padding:12px 14px; background:var(--warn-soft); border-left:4px solid var(--warn); }
+details { max-width:840px; margin:16px auto 0; } summary { font-weight:750; color:var(--accent); } pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#101828; color:#f4f7fb; padding:16px; border-radius:8px; font:13px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace; }
+.section { margin-top:28px; }
+.table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
+table { width:100%; border-collapse:collapse; min-width:880px; } th,td { text-align:left; vertical-align:top; padding:16px; border-bottom:1px solid var(--line); } thead th { background:#edf1f7; font-size:.82rem; text-transform:uppercase; letter-spacing:.04em; } tbody th { width:180px; } tbody tr:last-child th,tbody tr:last-child td { border-bottom:0; }
+.anchor { font-size:1rem; text-transform:none; } .arm { display:block; color:var(--muted); font-weight:500; margin:3px 0 8px; } .badge,.status { display:inline-block; border-radius:999px; padding:2px 8px; font-size:.75rem; font-weight:750; } .badge.complete { background:var(--good-soft); color:var(--good); } .badge.incomplete,.status-missing { background:var(--warn-soft); color:var(--warn); }
+.field { margin:0 0 12px; } .field:last-child { margin-bottom:0; } .field-name { display:block; font-weight:750; text-transform:capitalize; } .field-value { display:block; } .missing-info { display:block; color:var(--muted); margin-top:3px; }
+blockquote { margin:0 0 5px; padding-left:12px; border-left:3px solid var(--accent); font-family:ui-serif,Georgia,serif; } .locator { color:var(--muted); font-size:.82rem; margin:0 0 16px; } .locator:last-child { margin-bottom:0; } .no-evidence { color:var(--muted); }
+.summary { margin-top:28px; border-left:5px solid var(--warn); } .summary .big { font-size:1.2rem; font-weight:800; color:var(--warn); } .summary ul { margin:.6rem 0 0; padding-left:1.25rem; }
+.method-note { color:var(--muted); font-size:.9rem; margin-top:12px; }
+footer { margin-top:38px; padding-top:18px; border-top:1px solid var(--line); color:var(--muted); font-size:.88rem; }
+@media (max-width:720px) { .shell { padding:20px 14px 44px; } nav { margin-inline:-14px; padding-inline:14px; } .experiment-head { display:block; } .score { margin-top:12px; } .scope dl { grid-template-columns:1fr; } .scope dd { margin-bottom:7px; } .node-title { font-size:17px; } .node-text { font-size:14px; } }
+@media print { body { background:white; font-size:10pt; } .shell { max-width:none; padding:0; } nav,.topbar { display:none; } .notice,.scope,.panel,.summary,.table-wrap { break-inside:avoid; box-shadow:none; } .panel,.scope,.summary,.table-wrap { border-color:#888; } .section { break-before:auto; } table { min-width:0; font-size:8.5pt; } th,td { padding:8px; } a { color:inherit; text-decoration:none; } details { display:block; } details summary { display:none; } pre { color:black; background:white; border:1px solid #888; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<main class="shell">
+<header>
+<div class="eyebrow">Independent experimental-reporting review · AJPS005</div>
+<h1>The Organizational Voter: Support for New Parties in Young Democracies</h1>
+<p class="subtitle">Participant-flow reconstruction from the published main article</p>
+<div class="notice" role="alert">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION</div>
+<div class="topbar"><a class="button" id="download-json" href="#">Download report.json</a><a class="button secondary" href="#exp1">Go to experiment</a></div>
+</header>
+<section class="scope" aria-labelledby="scope-title">
+<h2 id="scope-title">Source scope</h2>
+<p>Published main article only, including its prose, tables, figures, notes, and footnotes. Appendices, supporting information, preregistrations, registries, replication files, code, external references, and linked verification materials were excluded.</p>
+<dl><dt>Reviewed source</dt><dd>AJPS005 article.pdf — published main article</dd><dt>Reviewed range</dt><dd>PDF pp. 1–18 in full (printed pp. 634–651), including all article prose, Table 1 and its continued portion and note, Figures 1–8 and their notes, and footnotes 1–20.</dd><dt>Experiments found</dt><dd>One randomized experiment. The later observational party-identification models are not treated as a separate experiment.</dd></dl>
+</section>
+<nav aria-label="Report navigation"><a href="#exp1">Experiment 1</a><a href="#diagram-exp1">Diagram</a><a href="#evidence-exp1">Evidence</a><a href="#completion-exp1">Completion</a></nav>
+<article id="exp1">
+<div class="experiment-head"><div><div class="eyebrow">Experiment 1</div><h2>Discrete-choice campaign-poster experiment</h2><p class="subtitle">Randomized unit: candidate profile. Respondents evaluated repeated pairs of independently randomized profiles.</p></div><div class="score">Completion percentage: not calculable because randomized arm enumeration is unclear.</div></div>
+<section class="panel diagram-wrap" id="diagram-exp1" aria-labelledby="diagram-title">
+<h3 id="diagram-title">Participant and profile flow</h3>
+<svg class="flow-svg" viewBox="0 0 840 740" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant and profile flow for the discrete-choice campaign-poster experiment</title><desc id="flow-desc">Eligibility leads to 7,188 randomized candidate profiles. Downstream allocation, follow-up, and analysis are shown as unresolved because factorial arms cannot be enumerated from the main article.</desc><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" class="arrowhead"/></marker></defs><path d="M420 116 L420 146" class="connector" marker-end="url(#arrow)"/><path d="M420 262 L420 292" class="connector" marker-end="url(#arrow)"/><path d="M420 424 L420 454" class="connector" marker-end="url(#arrow)"/><path d="M420 570 L420 600" class="connector" marker-end="url(#arrow)"/><a href="#evidence-exp1-eligibility" aria-label="View evidence for Eligibility"><rect x="24" y="24" width="792" height="92" rx="12" class="node complete"/><text x="46" y="55" class="node-title">Eligibility</text><text x="46" y="84" class="node-text">Voting-age Bolivians in La Paz and El Alto</text><text x="794" y="55" text-anchor="end" class="node-link">Evidence ↘</text></a><a href="#evidence-exp1-randomized" aria-label="View evidence for Randomized"><rect x="24" y="154" width="792" height="108" rx="12" class="node complete"/><text x="46" y="185" class="node-title">Randomized</text><text x="46" y="214" class="node-text">7,188 candidate profiles</text><text x="46" y="237" class="node-text">599 respondents · 3,594 profile pairs</text><text x="794" y="185" text-anchor="end" class="node-link">Evidence ↘</text></a><a href="#evidence-exp1-allocation-unclear" aria-label="View evidence for Allocation by factorial arm combination"><rect x="24" y="300" width="792" height="124" rx="12" class="node missing"/><text x="46" y="331" class="node-title">Allocation by factorial arm combination</text><text x="46" y="360" class="node-text">Arm enumeration unclear</text><text x="46" y="383" class="node-text">Allocated / received per arm: unclear or not reported</text><text x="794" y="331" text-anchor="end" class="node-link">Evidence ↘</text></a><a href="#evidence-exp1-follow-up-unclear" aria-label="View evidence for Follow-up by factorial arm combination"><rect x="24" y="462" width="792" height="108" rx="12" class="node missing"/><text x="46" y="493" class="node-title">Follow-up by factorial arm combination</text><text x="46" y="522" class="node-text">Lost for primary outcome: Not reported</text><text x="794" y="493" text-anchor="end" class="node-link">Evidence ↘</text></a><a href="#evidence-exp1-analysis-unclear" aria-label="View evidence for Analysis by factorial arm combination"><rect x="24" y="608" width="792" height="108" rx="12" class="node missing"/><text x="46" y="639" class="node-title">Analysis by factorial arm combination</text><text x="46" y="668" class="node-text">Analyzed / excluded per arm: Not reported</text><text x="794" y="639" text-anchor="end" class="node-link">Evidence ↘</text></a></svg>
+<p class="diagram-note"><strong>Why there is no branch per arm:</strong> the article describes independent randomization across multiple profile attributes, but does not enumerate the resulting factorial combinations as mutually exclusive arms. The dashed downstream boxes are evidence-linked placeholders, not asserted arms.</p>
+<details><summary>Mermaid source</summary><pre>flowchart TD
+  E[&quot;Eligibility&lt;br/&gt;Voting-age Bolivians in La Paz and El Alto&quot;] --&gt; R[&quot;Randomized&lt;br/&gt;7,188 candidate profiles&lt;br/&gt;(599 respondents; 3,594 pairs)&quot;]
+  R --&gt; A[&quot;Allocation by factorial arm combination&lt;br/&gt;Arm enumeration unclear&lt;br/&gt;Per-arm allocated/received: unclear or not reported&quot;]
+  A --&gt; F[&quot;Follow-up by factorial arm combination&lt;br/&gt;Lost for primary outcome: Not reported&quot;]
+  F --&gt; N[&quot;Analysis by factorial arm combination&lt;br/&gt;Analyzed/excluded per arm: Not reported&quot;]
+  click E &quot;#evidence-exp1-eligibility&quot; &quot;View evidence&quot;
+  click R &quot;#evidence-exp1-randomized&quot; &quot;View evidence&quot;
+  click A &quot;#evidence-exp1-allocation-unclear&quot; &quot;View evidence&quot;
+  click F &quot;#evidence-exp1-follow-up-unclear&quot; &quot;View evidence&quot;
+  click N &quot;#evidence-exp1-analysis-unclear&quot; &quot;View evidence&quot;</pre></details>
+</section>
+<section class="section" id="evidence-exp1" aria-labelledby="evidence-title">
+<h2 id="evidence-title">Evidence by displayed block</h2>
+<p>Every populated field is supported by an exact quotation. “Not reported” is not converted to zero.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Block</th><th scope="col">Fields and assessment</th><th scope="col">Direct evidence</th></tr></thead><tbody><tr id="evidence-exp1-eligibility"><th scope="row"><a class="anchor" href="#diagram-exp1">Eligibility</a><span class="arm">Shared</span><span class="badge complete">Complete</span></th><td><div class="field"><span class="field-name">eligibility criteria</span><span class="field-value">Voting-age Bolivians in the cities of La Paz and El Alto</span></div><div class="field"><span class="field-name">number assessed for eligibility</span><span class="field-value"><span class="status status-missing">Not Reported Optional</span></span><span class="missing-info">Optional field; no assessed-for-eligibility count was reported.</span></div></td><td><blockquote>“The experiment was conducted on a representative probability sample of voting-age Bolivians in the cities of La Paz and El Alto”</blockquote><p class="locator">MAIN_ARTICLE · PDF p. 9; printed p. 642; Sample section</p></td></tr><tr id="evidence-exp1-randomized"><th scope="row"><a class="anchor" href="#diagram-exp1">Randomized</a><span class="arm">Shared</span><span class="badge complete">Complete</span></th><td><div class="field"><span class="field-name">total randomized</span><span class="field-value">7,188 candidate profiles</span></div><div class="field"><span class="field-name">respondent and pair context</span><span class="field-value">599 respondents; six profile pairs per respondent; 3,594 pairs</span></div></td><td><blockquote>“Following common practice, each respondent was presented with multiple pairs of profiles that were generated following a completely independent randomization.”</blockquote><p class="locator">MAIN_ARTICLE · PDF p. 9; printed p. 642; Research Design, Attributes and Presentation</p><blockquote>“The sample includes a total of 599 respondents across the two cities (300 in La Paz; 299 in El Alto), recruited through door-to-door canvassing.”</blockquote><p class="locator">MAIN_ARTICLE · PDF p. 9; printed p. 642; Sample section</p><blockquote>“respondent was presented with six profile pairs (yielding a total of 7,188 profiles across 3,594 pairs evaluated).”</blockquote><p class="locator">MAIN_ARTICLE · PDF p. 10; printed p. 643; Sample section (continued)</p></td></tr><tr id="evidence-exp1-allocation-unclear"><th scope="row"><a class="anchor" href="#diagram-exp1">Allocation</a><span class="arm">Unclear factorial arm combinations</span><span class="badge incomplete">Incomplete</span></th><td><div class="field"><span class="field-name">number allocated</span><span class="field-value"><span class="status status-missing">Unclear</span></span><span class="missing-info">The article reports independent randomization of attribute levels but does not enumerate all resulting factorial arm combinations or report allocation counts for each combination.</span></div><div class="field"><span class="field-name">number received allocated intervention</span><span class="field-value"><span class="status status-missing">Not Reported</span></span><span class="missing-info">No per-combination count receiving the allocated profile intervention is reported. Reviewed PDF pp. 1–18, especially Research Design and Sample (PDF pp. 8–10), Figure 1, Figures 2–8 and notes, and Table 1 and note.</span></div></td><td><blockquote>“All levels within the ethnicity, class, gender, organizational endorsement, and policy platform attributes were assigned with equal probability (within each respective attribute).”</blockquote><p class="locator">MAIN_ARTICLE · PDF p. 9; printed p. 642; Research Design, Attributes and Presentation</p><blockquote>“the main levels for the party attribute (not stated/new fictitious party/MAS-IPSP/opposition parties) were assigned with equal probability. Within the main level of opposition parties, one out of the six secondary levels (UN/MSM/MDS/PDC/PVB-IEP/“the opposition”) was then randomly chosen.”</blockquote><p class="locator">MAIN_ARTICLE · PDF p. 9; printed p. 642; Research Design, Attributes and Presentation</p></td></tr><tr id="evidence-exp1-follow-up-unclear"><th scope="row"><a class="anchor" href="#diagram-exp1">Follow Up</a><span class="arm">Unclear factorial arm combinations</span><span class="badge incomplete">Incomplete</span></th><td><div class="field"><span class="field-name">number lost to follow up for primary outcome</span><span class="field-value"><span class="status status-missing">Not Reported</span></span><span class="missing-info">No per-arm loss-to-follow-up count is reported; therefore zero cannot be assumed. Reviewed PDF pp. 1–18, especially Research Design and Sample (PDF pp. 8–10), Figures 2–8 and notes, and Table 1 and note.</span></div><div class="field"><span class="field-name">reasons for losses</span><span class="field-value"><span class="status status-missing">Not Applicable Unless Positive Loss Reported</span></span><span class="missing-info">Reasons would be required if a positive loss count were reported; the loss count itself is not reported.</span></div></td><td><p class="no-evidence"><strong>No supporting passage in the main article.</strong> The missing-information statements identify the pages and displays reviewed.</p></td></tr><tr id="evidence-exp1-analysis-unclear"><th scope="row"><a class="anchor" href="#diagram-exp1">Analysis</a><span class="arm">Unclear factorial arm combinations</span><span class="badge incomplete">Incomplete</span></th><td><div class="field"><span class="field-name">number analyzed for primary outcome</span><span class="field-value"><span class="status status-missing">Not Reported</span></span><span class="missing-info">The article reports 7,188 profiles across 3,594 pairs evaluated in total, but not the number analyzed for the primary outcome within each factorial arm combination. Reviewed PDF pp. 1–18, especially Research Design and Sample (PDF pp. 8–10), Figures 2–8 and notes, and Table 1 and note.</span></div><div class="field"><span class="field-name">number excluded from analysis</span><span class="field-value"><span class="status status-missing">Not Reported</span></span><span class="missing-info">No per-arm analysis-exclusion count is reported; therefore zero cannot be assumed.</span></div><div class="field"><span class="field-name">reasons for analysis exclusions</span><span class="field-value"><span class="status status-missing">Not Applicable Unless Positive Exclusion Reported</span></span><span class="missing-info">Reasons would be required if a positive exclusion count were reported; the exclusion count itself is not reported.</span></div></td><td><blockquote>“respondent was presented with six profile pairs (yielding a total of 7,188 profiles across 3,594 pairs evaluated).”</blockquote><p class="locator">MAIN_ARTICLE · PDF p. 10; printed p. 643; Sample section (continued); total only, not per arm</p></td></tr></tbody></table></div>
+</section>
+<section class="summary" id="completion-exp1" aria-labelledby="completion-title">
+<h2 id="completion-title">Completion summary</h2>
+<p class="big">Numerator: null · Denominator: null · Percentage: null</p>
+<p>The eligibility and randomization blocks are complete in the supported portion of the flow. Under the required scoring rule, however, the denominator is <em>2 + 3 × number of arms</em>. Because the main article does not permit the randomized factorial arm combinations to be enumerated, neither the denominator nor a valid completion percentage can be calculated.</p>
+<h3>Fields preventing a calculable, fully complete flow</h3><ul><li>Randomized arm enumeration is unclear: the experiment independently randomized multiple attribute levels, but the main article does not enumerate all factorial arm combinations.</li><li>Per-arm number allocated.</li><li>Per-arm number receiving the allocated intervention.</li><li>Per-arm number lost to follow-up for the primary outcome.</li><li>Per-arm number analyzed for the primary outcome.</li><li>Per-arm number excluded from analysis.</li></ul>
+<p class="method-note">The reported total of 7,188 profiles across 3,594 evaluated pairs does not establish per-arm allocation, follow-up, or analysis counts. The article also gives no explicit zero-loss or zero-exclusion statement.</p>
+</section>
+</article>
+<footer>Prepared from MAIN_ARTICLE only. Human verification should confirm quotations against the original PDF pages and evaluate the arm-enumeration judgment before use.</footer>
+</main>
+<script id="report-data" type="application/json">{
+  "paper_id": "AJPS005",
+  "paper_title": "The Organizational Voter: Support for New Parties in Young Democracies",
+  "source_scope": "Published main article only, including its prose, tables, figures, notes, and footnotes. Appendices, supporting information, preregistrations, registries, replication files, code, external references, and linked verification materials were excluded.",
+  "reviewed_sources": [
+    {
+      "source_id": "MAIN_ARTICLE",
+      "description": "AJPS005 article.pdf — published main article",
+      "reviewed_ranges": "PDF pp. 1–18 in full (printed pp. 634–651), including all article prose, Table 1 and its continued portion and note, Figures 1–8 and their notes, and footnotes 1–20."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "Discrete-choice campaign-poster experiment",
+      "mermaid": "flowchart TD\n  E[\"Eligibility<br/>Voting-age Bolivians in La Paz and El Alto\"] --> R[\"Randomized<br/>7,188 candidate profiles<br/>(599 respondents; 3,594 pairs)\"]\n  R --> A[\"Allocation by factorial arm combination<br/>Arm enumeration unclear<br/>Per-arm allocated/received: unclear or not reported\"]\n  A --> F[\"Follow-up by factorial arm combination<br/>Lost for primary outcome: Not reported\"]\n  F --> N[\"Analysis by factorial arm combination<br/>Analyzed/excluded per arm: Not reported\"]\n  click E \"#evidence-exp1-eligibility\" \"View evidence\"\n  click R \"#evidence-exp1-randomized\" \"View evidence\"\n  click A \"#evidence-exp1-allocation-unclear\" \"View evidence\"\n  click F \"#evidence-exp1-follow-up-unclear\" \"View evidence\"\n  click N \"#evidence-exp1-analysis-unclear\" \"View evidence\"",
+      "arms": null,
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Voting-age Bolivians in the cities of La Paz and El Alto",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_assessed_for_eligibility",
+              "value": null,
+              "status": "not_reported_optional",
+              "missing_information": "Optional field; no assessed-for-eligibility count was reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "MAIN_ARTICLE",
+              "quote": "The experiment was conducted on a representative probability sample of voting-age Bolivians in the cities of La Paz and El Alto",
+              "locator": "PDF p. 9; printed p. 642; Sample section"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 7188,
+              "unit": "candidate profiles",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "respondent_and_pair_context",
+              "value": "599 respondents; six profile pairs per respondent; 3,594 pairs",
+              "status": "reported_context",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "MAIN_ARTICLE",
+              "quote": "Following common practice, each respondent was presented with multiple pairs of profiles that were generated following a completely independent randomization.",
+              "locator": "PDF p. 9; printed p. 642; Research Design, Attributes and Presentation"
+            },
+            {
+              "source_id": "MAIN_ARTICLE",
+              "quote": "The sample includes a total of 599 respondents across the two cities (300 in La Paz; 299 in El Alto), recruited through door-to-door canvassing.",
+              "locator": "PDF p. 9; printed p. 642; Sample section"
+            },
+            {
+              "source_id": "MAIN_ARTICLE",
+              "quote": "respondent was presented with six profile pairs (yielding a total of 7,188 profiles across 3,594 pairs evaluated).",
+              "locator": "PDF p. 10; printed p. 643; Sample section (continued)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-unclear",
+          "type": "allocation",
+          "arm": "Unclear factorial arm combinations",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The article reports independent randomization of attribute levels but does not enumerate all resulting factorial arm combinations or report allocation counts for each combination."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-combination count receiving the allocated profile intervention is reported. Reviewed PDF pp. 1–18, especially Research Design and Sample (PDF pp. 8–10), Figure 1, Figures 2–8 and notes, and Table 1 and note."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "MAIN_ARTICLE",
+              "quote": "All levels within the ethnicity, class, gender, organizational endorsement, and policy platform attributes were assigned with equal probability (within each respective attribute).",
+              "locator": "PDF p. 9; printed p. 642; Research Design, Attributes and Presentation"
+            },
+            {
+              "source_id": "MAIN_ARTICLE",
+              "quote": "the main levels for the party attribute (not stated/new fictitious party/MAS-IPSP/opposition parties) were assigned with equal probability. Within the main level of opposition parties, one out of the six secondary levels (UN/MSM/MDS/PDC/PVB-IEP/“the opposition”) was then randomly chosen.",
+              "locator": "PDF p. 9; printed p. 642; Research Design, Attributes and Presentation"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-up-unclear",
+          "type": "follow_up",
+          "arm": "Unclear factorial arm combinations",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm loss-to-follow-up count is reported; therefore zero cannot be assumed. Reviewed PDF pp. 1–18, especially Research Design and Sample (PDF pp. 8–10), Figures 2–8 and notes, and Table 1 and note."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_applicable_unless_positive_loss_reported",
+              "missing_information": "Reasons would be required if a positive loss count were reported; the loss count itself is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp1-analysis-unclear",
+          "type": "analysis",
+          "arm": "Unclear factorial arm combinations",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The article reports 7,188 profiles across 3,594 pairs evaluated in total, but not the number analyzed for the primary outcome within each factorial arm combination. Reviewed PDF pp. 1–18, especially Research Design and Sample (PDF pp. 8–10), Figures 2–8 and notes, and Table 1 and note."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm analysis-exclusion count is reported; therefore zero cannot be assumed."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_applicable_unless_positive_exclusion_reported",
+              "missing_information": "Reasons would be required if a positive exclusion count were reported; the exclusion count itself is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "MAIN_ARTICLE",
+              "quote": "respondent was presented with six profile pairs (yielding a total of 7,188 profiles across 3,594 pairs evaluated).",
+              "locator": "PDF p. 10; printed p. 643; Sample section (continued); total only, not per arm"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": null,
+        "denominator": null,
+        "percentage": null,
+        "missing_fields": [
+          "Randomized arm enumeration is unclear: the experiment independently randomized multiple attribute levels, but the main article does not enumerate all factorial arm combinations.",
+          "Per-arm number allocated.",
+          "Per-arm number receiving the allocated intervention.",
+          "Per-arm number lost to follow-up for the primary outcome.",
+          "Per-arm number analyzed for the primary outcome.",
+          "Per-arm number excluded from analysis."
+        ]
+      }
+    }
+  ]
+}
+</script>
+<script>
+(function() {
+  const data = document.getElementById('report-data').textContent;
+  const blob = new Blob([data], {type:'application/json'});
+  const link = document.getElementById('download-json');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'AJPS005.json';
+})();
+</script>
+</body>
+</html>

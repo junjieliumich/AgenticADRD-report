@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P028 participant-flow review</title>
+<style>
+:root{--ink:#172033;--muted:#556175;--line:#cbd3df;--soft:#f4f7fb;--panel:#fff;--blue:#175ea8;--blue-soft:#eaf3fc;--amber:#8a4b00;--amber-soft:#fff4df;--red:#9f2d24;--red-soft:#fff0ed;--green:#17663a;--green-soft:#eaf7ef}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:#eef2f7;color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif} a{color:var(--blue)}
+.shell{max-width:1500px;margin:auto;background:var(--panel);min-height:100vh} header{padding:2.2rem clamp(1rem,4vw,4rem);background:#142944;color:white} header .kicker{letter-spacing:.12em;text-transform:uppercase;font-weight:750;font-size:.78rem;color:#b9d7f5} h1{font:700 clamp(1.8rem,4vw,3rem)/1.15 Georgia,serif;margin:.45rem 0 .65rem;max-width:1050px} header p{max-width:980px;color:#d8e5f3;margin:.2rem 0} nav{position:sticky;top:0;z-index:4;background:#fff;border-bottom:1px solid var(--line);padding:.7rem clamp(1rem,4vw,4rem);display:flex;gap:.7rem;flex-wrap:wrap} nav a{text-decoration:none;font-weight:700;padding:.42rem .7rem;border-radius:.45rem;background:var(--soft)} main{padding:1.5rem clamp(1rem,4vw,4rem) 4rem} .notice{border-left:7px solid var(--red);background:var(--red-soft);padding:1rem 1.2rem;margin-bottom:1.4rem;font-weight:750;font-size:1.05rem} .scope{border:1px solid var(--line);padding:1rem 1.2rem;border-radius:.7rem;background:var(--soft)} h2{font:700 1.75rem/1.2 Georgia,serif;margin:2.1rem 0 .5rem} h3{font-size:1.12rem;margin:1.5rem 0 .6rem} .summary{display:grid;grid-template-columns:minmax(220px,.65fr) minmax(300px,1.35fr);gap:1rem;margin:1rem 0 1.6rem} .score,.interpretation{border:1px solid var(--line);border-radius:.7rem;padding:1rem} .score strong{display:block;font-size:2rem;line-height:1;color:var(--red)} .score span{display:block;color:var(--muted);margin-top:.45rem} .interpretation p{margin:.2rem 0} .diagram-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:.8rem;background:#fbfcfe;padding:.8rem} .flow-svg{display:block;min-width:900px;width:100%;height:auto} .flow-svg .edge{fill:none;stroke:#6c7a90;stroke-width:2.3} .flow-svg marker path{fill:#6c7a90} .flow-svg .node rect{stroke-width:2} .flow-svg .complete rect{fill:var(--green-soft);stroke:var(--green)} .flow-svg .missing rect{fill:var(--amber-soft);stroke:var(--amber)} .flow-svg text{fill:var(--ink);font-family:system-ui,sans-serif} .flow-svg .title{font-size:17px;font-weight:800} .flow-svg .body{font-size:14px} .flow-svg a:hover rect,.flow-svg a:focus rect{stroke-width:5} details{margin-top:.8rem;border:1px solid var(--line);border-radius:.6rem;padding:.65rem .8rem} summary{font-weight:750} pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101827;color:#eef6ff;padding:1rem;border-radius:.5rem;font-size:.78rem} .table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:.7rem} table{width:100%;border-collapse:collapse;min-width:900px} th,td{text-align:left;vertical-align:top;padding:.8rem;border-bottom:1px solid var(--line)} thead th{background:#e8edf4;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em} tbody th{width:16%;background:#f8fafc} tbody th span{display:block;font-weight:500;margin-top:.25rem} td:nth-child(2){width:29%} blockquote{margin:.15rem 0 .35rem;padding-left:.8rem;border-left:3px solid #7da8d4} .locator{font-size:.85rem;color:var(--muted);margin-bottom:.75rem} code{font-size:.78rem} .missing-detail{color:var(--muted);font-size:.87rem;margin:.1rem 0 .5rem} .no-evidence{color:var(--muted);font-style:italic;margin:.1rem 0} .pill{display:inline-block;margin-top:.55rem;padding:.15rem .45rem;border-radius:999px;font-size:.74rem;font-weight:800} .pill.ok{color:var(--green);background:var(--green-soft)} .pill.no{color:var(--red);background:var(--red-soft)} .back{color:inherit;text-decoration:none} .download{display:inline-block;background:var(--blue);color:#fff;text-decoration:none;font-weight:800;padding:.65rem .9rem;border-radius:.5rem} .note{color:var(--muted)} footer{margin-top:2rem;border-top:1px solid var(--line);padding-top:1rem;color:var(--muted)}
+@media(max-width:760px){.summary{grid-template-columns:1fr} nav{position:static} main{padding-top:1rem} .diagram-wrap{margin-inline:-1rem;border-radius:0}}
+@media print{body{background:white;font-size:10pt} .shell{max-width:none} nav,.download{display:none} header{background:white;color:black;border-bottom:2px solid black;padding:0 0 1rem} header p,header .kicker{color:#333} main{padding:0} .notice,.scope,.score,.interpretation,.diagram-wrap{break-inside:avoid} .diagram-wrap{overflow:visible} .flow-svg{min-width:0} table{min-width:0;font-size:8.5pt} th,td{padding:.35rem} details{display:block} details>summary{display:none} details pre{display:block;color:black;background:#f4f4f4} h2{break-before:page} a{color:inherit;text-decoration:none}}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div><div class="shell">
+<header><div class="kicker">Independent experimental-reporting review · P028</div><h1>My History or Our History? Historical Revisionism and Entitlement to Lead</h1><p>Participant-flow assessment of the published main article</p></header>
+<nav aria-label="Report navigation"><a href="#scope">Scope</a><a href="#experiment-1">Experiment 1</a><a href="#diagram">Diagram</a><a href="#evidence">Evidence</a><a href="#data">Data</a></nav>
+<main>
+<div class="notice" role="note">AI-generated review — awaits human verification before use.</div>
+<section id="scope"><h2>Source scope</h2><div class="scope"><p><strong>Included:</strong> Published main article only (article.pdf, all 25 PDF pages; printed pages 1778–1802), including its tables, figures, notes, and footnotes. Supplementary material and all external sources were excluded.</p><p><strong>Excluded:</strong> appendices, supplementary material, preregistrations, registries, replication files, code, external references, the web, and other project files. Main-article pointers to supplementary material were not treated as evidence.</p><p><strong>Experiment enumeration:</strong> One focal randomized experiment was identified. The article’s N = 189 pre-test and N = 402 pilot sessions are described as design-development work, not as separate reported tests of the paper’s hypotheses, and therefore are not enumerated as experiments here.</p></div></section>
+<section id="experiment-1"><h2>Experiment 1: Incentivized online history-narrative experiment</h2>
+<div class="summary"><div class="score"><strong>2 of 11</strong><span>required blocks complete (18.2%)</span></div><div class="interpretation"><p><strong>Complete:</strong> eligibility and total randomized.</p><p><strong>Preventing full completion:</strong> for every arm, the article does not report the number allocated, number receiving the intervention, number lost to follow-up for the primary outcome, number analyzed for the primary outcome, or number excluded from analysis.</p><p class="note">Reasons cannot be assessed because no positive loss or exclusion count is reported. They are therefore not additional score-limiting fields. The optional number assessed and optional pre-randomization-exclusions branch do not affect the score.</p></div></div>
+<section id="diagram"><h3>Participant-flow diagram</h3><p class="note">Counts are participants. Select any block to jump to its evidence row. “Not reported” is not interpreted as zero.</p><div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1420 980" role="img" aria-labelledby="flow-title flow-desc">
+    <title id="flow-title">Participant flow for the incentivized online history-narrative experiment</title>
+    <desc id="flow-desc">Eligibility leads to 1,592 randomized participants, then three history-narrative arms. Allocation, follow-up, and analysis counts are not reported for each arm. Every block links to its evidence-table row.</desc>
+    <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><path class="edge" d="M710,176 C710,199.0 710,199.0 710,222" marker-end="url(#arrow)"/><path class="edge" d="M710,350 C710,385.0 245,385.0 245,420" marker-end="url(#arrow)"/><path class="edge" d="M710,350 C710,385.0 710,385.0 710,420" marker-end="url(#arrow)"/><path class="edge" d="M710,350 C710,385.0 1175,385.0 1175,420" marker-end="url(#arrow)"/><path class="edge" d="M245,580 C245,610.0 245,610.0 245,640" marker-end="url(#arrow)"/><path class="edge" d="M710,580 C710,610.0 710,610.0 710,640" marker-end="url(#arrow)"/><path class="edge" d="M1175,580 C1175,610.0 1175,610.0 1175,640" marker-end="url(#arrow)"/><path class="edge" d="M245,760 C245,790.0 245,790.0 245,820" marker-end="url(#arrow)"/><path class="edge" d="M710,760 C710,790.0 710,790.0 710,820" marker-end="url(#arrow)"/><path class="edge" d="M1175,760 C1175,790.0 1175,790.0 1175,820" marker-end="url(#arrow)"/><a href="#ev-eligibility" aria-label="Eligibility; go to evidence"><g class="node complete"><rect x="440" y="24" width="540" height="152" rx="12"/><text text-anchor="middle"><tspan x="710.0" y="50.0" class="title">Eligibility</tspan><tspan x="710.0" y="72.0" class="body">Indian Hindu/Muslim respondents in 4</tspan><tspan x="710.0" y="94.0" class="body">states</tspan><tspan x="710.0" y="116.0" class="body">Religion/gender quotas; attention and</tspan><tspan x="710.0" y="138.0" class="body">duration filters</tspan><tspan x="710.0" y="160.0" class="body">Assessed: not reported (optional)</tspan></text></g></a><a href="#ev-randomized" aria-label="Randomized; go to evidence"><g class="node complete"><rect x="500" y="222" width="420" height="128" rx="12"/><text text-anchor="middle"><tspan x="710.0" y="280.0" class="title">Randomized</tspan><tspan x="710.0" y="302.0" class="body">n = 1,592 participants</tspan></text></g></a><a href="#ev-allocation-inclusive" aria-label="Allocation — Inclusive historical narrative; go to evidence"><g class="node missing"><rect x="50" y="420" width="390" height="160" rx="12"/><text text-anchor="middle"><tspan x="245.0" y="472.0" class="title">Allocation — Inclusive historical</tspan><tspan x="245.0" y="494.0" class="title">narrative</tspan><tspan x="245.0" y="516.0" class="body">Allocated: Not reported</tspan><tspan x="245.0" y="538.0" class="body">Received: Not reported</tspan></text></g></a><a href="#ev-follow-up-inclusive" aria-label="Follow-up — Inclusive historical narrative; go to evidence"><g class="node missing"><rect x="50" y="640" width="390" height="120" rx="12"/><text text-anchor="middle"><tspan x="245.0" y="672.0" class="title">Follow-up — Inclusive historical</tspan><tspan x="245.0" y="694.0" class="title">narrative</tspan><tspan x="245.0" y="716.0" class="body">Lost for primary outcome: Not</tspan><tspan x="245.0" y="738.0" class="body">reported</tspan></text></g></a><a href="#ev-analysis-inclusive" aria-label="Analysis — Inclusive historical narrative; go to evidence"><g class="node missing"><rect x="50" y="820" width="390" height="140" rx="12"/><text text-anchor="middle"><tspan x="245.0" y="862.0" class="title">Analysis — Inclusive historical</tspan><tspan x="245.0" y="884.0" class="title">narrative</tspan><tspan x="245.0" y="906.0" class="body">Analyzed: Not reported</tspan><tspan x="245.0" y="928.0" class="body">Excluded: Not reported</tspan></text></g></a><a href="#ev-allocation-neutral" aria-label="Allocation — Neutral historical narrative; go to evidence"><g class="node missing"><rect x="515" y="420" width="390" height="160" rx="12"/><text text-anchor="middle"><tspan x="710.0" y="472.0" class="title">Allocation — Neutral historical</tspan><tspan x="710.0" y="494.0" class="title">narrative</tspan><tspan x="710.0" y="516.0" class="body">Allocated: Not reported</tspan><tspan x="710.0" y="538.0" class="body">Received: Not reported</tspan></text></g></a><a href="#ev-follow-up-neutral" aria-label="Follow-up — Neutral historical narrative; go to evidence"><g class="node missing"><rect x="515" y="640" width="390" height="120" rx="12"/><text text-anchor="middle"><tspan x="710.0" y="672.0" class="title">Follow-up — Neutral historical</tspan><tspan x="710.0" y="694.0" class="title">narrative</tspan><tspan x="710.0" y="716.0" class="body">Lost for primary outcome: Not</tspan><tspan x="710.0" y="738.0" class="body">reported</tspan></text></g></a><a href="#ev-analysis-neutral" aria-label="Analysis — Neutral historical narrative; go to evidence"><g class="node missing"><rect x="515" y="820" width="390" height="140" rx="12"/><text text-anchor="middle"><tspan x="710.0" y="862.0" class="title">Analysis — Neutral historical</tspan><tspan x="710.0" y="884.0" class="title">narrative</tspan><tspan x="710.0" y="906.0" class="body">Analyzed: Not reported</tspan><tspan x="710.0" y="928.0" class="body">Excluded: Not reported</tspan></text></g></a><a href="#ev-allocation-exclusive" aria-label="Allocation — Exclusive historical narrative; go to evidence"><g class="node missing"><rect x="980" y="420" width="390" height="160" rx="12"/><text text-anchor="middle"><tspan x="1175.0" y="472.0" class="title">Allocation — Exclusive historical</tspan><tspan x="1175.0" y="494.0" class="title">narrative</tspan><tspan x="1175.0" y="516.0" class="body">Allocated: Not reported</tspan><tspan x="1175.0" y="538.0" class="body">Received: Not reported</tspan></text></g></a><a href="#ev-follow-up-exclusive" aria-label="Follow-up — Exclusive historical narrative; go to evidence"><g class="node missing"><rect x="980" y="640" width="390" height="120" rx="12"/><text text-anchor="middle"><tspan x="1175.0" y="672.0" class="title">Follow-up — Exclusive historical</tspan><tspan x="1175.0" y="694.0" class="title">narrative</tspan><tspan x="1175.0" y="716.0" class="body">Lost for primary outcome: Not</tspan><tspan x="1175.0" y="738.0" class="body">reported</tspan></text></g></a><a href="#ev-analysis-exclusive" aria-label="Analysis — Exclusive historical narrative; go to evidence"><g class="node missing"><rect x="980" y="820" width="390" height="140" rx="12"/><text text-anchor="middle"><tspan x="1175.0" y="862.0" class="title">Analysis — Exclusive historical</tspan><tspan x="1175.0" y="884.0" class="title">narrative</tspan><tspan x="1175.0" y="906.0" class="body">Analyzed: Not reported</tspan><tspan x="1175.0" y="928.0" class="body">Excluded: Not reported</tspan></text></g></a></svg></div><details><summary>Mermaid source for reproducibility</summary><pre>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;Indian Hindu or Muslim respondents in Delhi, Gujarat, Maharashtra, or Uttar Pradesh&lt;br/&gt;Religion/gender quotas; attention and duration filters&quot;]
+  R[&quot;Randomized&lt;br/&gt;n = 1,592 participants&quot;]
+  E --&gt; R
+  R --&gt; AI[&quot;Allocation — Inclusive historical narrative&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  R --&gt; AN[&quot;Allocation — Neutral historical narrative&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  R --&gt; AE[&quot;Allocation — Exclusive historical narrative&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  AI --&gt; FI[&quot;Follow-up — Inclusive historical narrative&lt;br/&gt;Lost for primary outcome: Not reported&quot;]
+  AN --&gt; FN[&quot;Follow-up — Neutral historical narrative&lt;br/&gt;Lost for primary outcome: Not reported&quot;]
+  AE --&gt; FE[&quot;Follow-up — Exclusive historical narrative&lt;br/&gt;Lost for primary outcome: Not reported&quot;]
+  FI --&gt; XI[&quot;Analysis — Inclusive historical narrative&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  FN --&gt; XN[&quot;Analysis — Neutral historical narrative&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  FE --&gt; XE[&quot;Analysis — Exclusive historical narrative&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  click E &quot;#ev-eligibility&quot; &quot;Go to eligibility evidence&quot;
+  click R &quot;#ev-randomized&quot; &quot;Go to randomization evidence&quot;
+  click AI &quot;#ev-allocation-inclusive&quot; &quot;Go to allocation evidence&quot;
+  click AN &quot;#ev-allocation-neutral&quot; &quot;Go to allocation evidence&quot;
+  click AE &quot;#ev-allocation-exclusive&quot; &quot;Go to allocation evidence&quot;
+  click FI &quot;#ev-follow-up-inclusive&quot; &quot;Go to follow-up evidence&quot;
+  click FN &quot;#ev-follow-up-neutral&quot; &quot;Go to follow-up evidence&quot;
+  click FE &quot;#ev-follow-up-exclusive&quot; &quot;Go to follow-up evidence&quot;
+  click XI &quot;#ev-analysis-inclusive&quot; &quot;Go to analysis evidence&quot;
+  click XN &quot;#ev-analysis-neutral&quot; &quot;Go to analysis evidence&quot;
+  click XE &quot;#ev-analysis-exclusive&quot; &quot;Go to analysis evidence&quot;
+</pre></details></section>
+<section id="evidence"><h3>Evidence table</h3><div class="table-scroll"><table><thead><tr><th>Displayed block</th><th>Fields and status</th><th>Direct evidence or search result</th></tr></thead><tbody><tr id="ev-eligibility"><th scope="row"><a class="back" href="#diagram">Eligibility</a><span class="pill ok">Complete</span></th><td><div><code>eligibility_criteria</code>: <strong>Respondent was Hindu or Muslim; Respondent was in Delhi, Gujarat, Maharashtra, or Uttar Pradesh; Religion and gender quotas applied; Pre-treatment attention checks and stated survey-duration filters applied</strong></div><div><code>number_assessed_for_eligibility</code>: <strong>Not reported (optional)</strong></div><div class="missing-detail">Optional count not reported in the main article.</div></td><td><blockquote>“Our sample includes respondents from four Indian states: Delhi, Gujarat, Maharashtra, and Uttar Pradesh.”</blockquote><div class="locator">article-main · PDF p. 8; printed p. 1785; Research Design — Sample</div><blockquote>“We screen out non-Muslims and non-Hindus, and we set quotas for each religious identity category as well as for men and women.”</blockquote><div class="locator">article-main · PDF p. 8; printed p. 1785; Research Design — Sample</div><blockquote>“To ensure high data quality, we use pre-treatment attention checks suggested by Aronow et al. (2020) in a recent paper on inattentiveness among Lucid survey respondents (see Section G.4 of the Supplementary Material), and we exclude respondents who take the survey very quickly (i.e., less than half the median soft launch completion time) or very slowly (i.e., more than twice the median time).”</blockquote><div class="locator">article-main · PDF p. 8; printed p. 1785; Research Design — Sample and footnote 15</div></td></tr><tr id="ev-randomized"><th scope="row"><a class="back" href="#diagram">Randomized</a><span class="pill ok">Complete</span></th><td><div><code>number_randomized</code>: <strong>1,592</strong></div></td><td><blockquote>“We test our theory through an incentivized online experiment conducted with 1,592 Indian Muslim and Hindu respondents between June and August 2021. We randomly assign participants to either complete a history exercise with an exclusive, inclusive, or a “neutral” (baseline) historical narrative.”</blockquote><div class="locator">article-main · PDF p. 8; printed p. 1785; Research Design</div></td></tr><tr id="ev-allocation-inclusive"><th scope="row"><a class="back" href="#diagram">Allocation<span>Inclusive historical narrative</span></a><span class="pill no">Incomplete</span></th><td><div><code>number_allocated</code>: <strong>Not reported</strong></div><div class="missing-detail">The main article identifies the Inclusive historical narrative arm but does not report how many participants were allocated to it.</div><div><code>number_received_allocated_intervention</code>: <strong>Not reported</strong></div><div class="missing-detail">The main article does not report how many participants in the Inclusive historical narrative arm received the allocated history exercise.</div></td><td><p class="no-evidence">No supporting passage. Missing fields were checked against PDF pp. 1–25 (printed pp. 1778–1802), especially Research Design/Sample and Figure 1 (PDF pp. 8–11; printed pp. 1785–1788), Empirical Strategy and Results (PDF pp. 11–18; printed pp. 1788–1795), Figures 2–8 and their notes, and all main-article tables, notes, and footnotes.</p></td></tr><tr id="ev-follow-up-inclusive"><th scope="row"><a class="back" href="#diagram">Follow Up<span>Inclusive historical narrative</span></a><span class="pill no">Incomplete</span></th><td><div><code>number_lost_to_follow_up_for_primary_outcome</code>: <strong>Not reported</strong></div><div class="missing-detail">No loss-to-follow-up count for the primary outcome is reported for the Inclusive historical narrative arm; zero cannot be inferred.</div><div><code>reasons_for_loss</code>: <strong>Not reported</strong></div><div class="missing-detail">Whether any losses occurred is not reported, so the need for and content of reasons cannot be established.</div></td><td><p class="no-evidence">No supporting passage. Missing fields were checked against PDF pp. 1–25 (printed pp. 1778–1802), especially Research Design/Sample and Figure 1 (PDF pp. 8–11; printed pp. 1785–1788), Empirical Strategy and Results (PDF pp. 11–18; printed pp. 1788–1795), Figures 2–8 and their notes, and all main-article tables, notes, and footnotes.</p></td></tr><tr id="ev-analysis-inclusive"><th scope="row"><a class="back" href="#diagram">Analysis<span>Inclusive historical narrative</span></a><span class="pill no">Incomplete</span></th><td><div><code>number_analyzed_for_primary_outcome</code>: <strong>Not reported</strong></div><div class="missing-detail">No arm-specific number analyzed for the primary outcome is reported for the Inclusive historical narrative arm.</div><div><code>number_excluded_from_analysis</code>: <strong>Not reported</strong></div><div class="missing-detail">No arm-specific analysis-exclusion count is reported for the Inclusive historical narrative arm.</div><div><code>reasons_for_analysis_exclusion</code>: <strong>Not reported</strong></div><div class="missing-detail">Whether any analysis exclusions occurred by arm is not reported, so the need for and content of reasons cannot be established.</div></td><td><p class="no-evidence">No supporting passage. Missing fields were checked against PDF pp. 1–25 (printed pp. 1778–1802), especially Research Design/Sample and Figure 1 (PDF pp. 8–11; printed pp. 1785–1788), Empirical Strategy and Results (PDF pp. 11–18; printed pp. 1788–1795), Figures 2–8 and their notes, and all main-article tables, notes, and footnotes.</p></td></tr><tr id="ev-allocation-neutral"><th scope="row"><a class="back" href="#diagram">Allocation<span>Neutral historical narrative</span></a><span class="pill no">Incomplete</span></th><td><div><code>number_allocated</code>: <strong>Not reported</strong></div><div class="missing-detail">The main article identifies the Neutral historical narrative arm but does not report how many participants were allocated to it.</div><div><code>number_received_allocated_intervention</code>: <strong>Not reported</strong></div><div class="missing-detail">The main article does not report how many participants in the Neutral historical narrative arm received the allocated history exercise.</div></td><td><p class="no-evidence">No supporting passage. Missing fields were checked against PDF pp. 1–25 (printed pp. 1778–1802), especially Research Design/Sample and Figure 1 (PDF pp. 8–11; printed pp. 1785–1788), Empirical Strategy and Results (PDF pp. 11–18; printed pp. 1788–1795), Figures 2–8 and their notes, and all main-article tables, notes, and footnotes.</p></td></tr><tr id="ev-follow-up-neutral"><th scope="row"><a class="back" href="#diagram">Follow Up<span>Neutral historical narrative</span></a><span class="pill no">Incomplete</span></th><td><div><code>number_lost_to_follow_up_for_primary_outcome</code>: <strong>Not reported</strong></div><div class="missing-detail">No loss-to-follow-up count for the primary outcome is reported for the Neutral historical narrative arm; zero cannot be inferred.</div><div><code>reasons_for_loss</code>: <strong>Not reported</strong></div><div class="missing-detail">Whether any losses occurred is not reported, so the need for and content of reasons cannot be established.</div></td><td><p class="no-evidence">No supporting passage. Missing fields were checked against PDF pp. 1–25 (printed pp. 1778–1802), especially Research Design/Sample and Figure 1 (PDF pp. 8–11; printed pp. 1785–1788), Empirical Strategy and Results (PDF pp. 11–18; printed pp. 1788–1795), Figures 2–8 and their notes, and all main-article tables, notes, and footnotes.</p></td></tr><tr id="ev-analysis-neutral"><th scope="row"><a class="back" href="#diagram">Analysis<span>Neutral historical narrative</span></a><span class="pill no">Incomplete</span></th><td><div><code>number_analyzed_for_primary_outcome</code>: <strong>Not reported</strong></div><div class="missing-detail">No arm-specific number analyzed for the primary outcome is reported for the Neutral historical narrative arm.</div><div><code>number_excluded_from_analysis</code>: <strong>Not reported</strong></div><div class="missing-detail">No arm-specific analysis-exclusion count is reported for the Neutral historical narrative arm.</div><div><code>reasons_for_analysis_exclusion</code>: <strong>Not reported</strong></div><div class="missing-detail">Whether any analysis exclusions occurred by arm is not reported, so the need for and content of reasons cannot be established.</div></td><td><p class="no-evidence">No supporting passage. Missing fields were checked against PDF pp. 1–25 (printed pp. 1778–1802), especially Research Design/Sample and Figure 1 (PDF pp. 8–11; printed pp. 1785–1788), Empirical Strategy and Results (PDF pp. 11–18; printed pp. 1788–1795), Figures 2–8 and their notes, and all main-article tables, notes, and footnotes.</p></td></tr><tr id="ev-allocation-exclusive"><th scope="row"><a class="back" href="#diagram">Allocation<span>Exclusive historical narrative</span></a><span class="pill no">Incomplete</span></th><td><div><code>number_allocated</code>: <strong>Not reported</strong></div><div class="missing-detail">The main article identifies the Exclusive historical narrative arm but does not report how many participants were allocated to it.</div><div><code>number_received_allocated_intervention</code>: <strong>Not reported</strong></div><div class="missing-detail">The main article does not report how many participants in the Exclusive historical narrative arm received the allocated history exercise.</div></td><td><p class="no-evidence">No supporting passage. Missing fields were checked against PDF pp. 1–25 (printed pp. 1778–1802), especially Research Design/Sample and Figure 1 (PDF pp. 8–11; printed pp. 1785–1788), Empirical Strategy and Results (PDF pp. 11–18; printed pp. 1788–1795), Figures 2–8 and their notes, and all main-article tables, notes, and footnotes.</p></td></tr><tr id="ev-follow-up-exclusive"><th scope="row"><a class="back" href="#diagram">Follow Up<span>Exclusive historical narrative</span></a><span class="pill no">Incomplete</span></th><td><div><code>number_lost_to_follow_up_for_primary_outcome</code>: <strong>Not reported</strong></div><div class="missing-detail">No loss-to-follow-up count for the primary outcome is reported for the Exclusive historical narrative arm; zero cannot be inferred.</div><div><code>reasons_for_loss</code>: <strong>Not reported</strong></div><div class="missing-detail">Whether any losses occurred is not reported, so the need for and content of reasons cannot be established.</div></td><td><p class="no-evidence">No supporting passage. Missing fields were checked against PDF pp. 1–25 (printed pp. 1778–1802), especially Research Design/Sample and Figure 1 (PDF pp. 8–11; printed pp. 1785–1788), Empirical Strategy and Results (PDF pp. 11–18; printed pp. 1788–1795), Figures 2–8 and their notes, and all main-article tables, notes, and footnotes.</p></td></tr><tr id="ev-analysis-exclusive"><th scope="row"><a class="back" href="#diagram">Analysis<span>Exclusive historical narrative</span></a><span class="pill no">Incomplete</span></th><td><div><code>number_analyzed_for_primary_outcome</code>: <strong>Not reported</strong></div><div class="missing-detail">No arm-specific number analyzed for the primary outcome is reported for the Exclusive historical narrative arm.</div><div><code>number_excluded_from_analysis</code>: <strong>Not reported</strong></div><div class="missing-detail">No arm-specific analysis-exclusion count is reported for the Exclusive historical narrative arm.</div><div><code>reasons_for_analysis_exclusion</code>: <strong>Not reported</strong></div><div class="missing-detail">Whether any analysis exclusions occurred by arm is not reported, so the need for and content of reasons cannot be established.</div></td><td><p class="no-evidence">No supporting passage. Missing fields were checked against PDF pp. 1–25 (printed pp. 1778–1802), especially Research Design/Sample and Figure 1 (PDF pp. 8–11; printed pp. 1785–1788), Empirical Strategy and Results (PDF pp. 11–18; printed pp. 1788–1795), Figures 2–8 and their notes, and all main-article tables, notes, and footnotes.</p></td></tr></tbody></table></div></section>
+</section>
+<section id="data"><h2>Structured data</h2><p>The JSON below is the single record used to generate the diagram, evidence table, and completion summary.</p><p><a class="download" id="download-json" download="report.json" href="#">Download report.json</a></p><details><summary>Preview embedded JSON</summary><pre>{
+  &quot;paper_id&quot;: &quot;P028&quot;,
+  &quot;paper_title&quot;: &quot;My History or Our History? Historical Revisionism and Entitlement to Lead&quot;,
+  &quot;source_scope&quot;: &quot;Published main article only (article.pdf, all 25 PDF pages; printed pages 1778–1802), including its tables, figures, notes, and footnotes. Supplementary material and all external sources were excluded.&quot;,
+  &quot;reviewed_sources&quot;: [
+    {
+      &quot;source_id&quot;: &quot;article-main&quot;,
+      &quot;file&quot;: &quot;article.pdf&quot;,
+      &quot;reviewed_page_ranges&quot;: [
+        {
+          &quot;pdf_pages&quot;: &quot;1–25&quot;,
+          &quot;printed_pages&quot;: &quot;1778–1802&quot;
+        }
+      ],
+      &quot;reviewed_sections_and_displays&quot;: &quot;Entire main article, including abstract, Research Design (Sample; Study Stages, Experiment Treatments, and Measurement), Empirical Strategy and Ethics, Results, Discussion, Tables 1–2, Figures 1–8, all table/figure notes, and footnotes 1–40.&quot;
+    }
+  ],
+  &quot;experiments&quot;: [
+    {
+      &quot;experiment_id&quot;: &quot;experiment-1&quot;,
+      &quot;name&quot;: &quot;Incentivized online history-narrative experiment&quot;,
+      &quot;mermaid&quot;: &quot;flowchart TB\n  E[\&quot;Eligibility&lt;br/&gt;Indian Hindu or Muslim respondents in Delhi, Gujarat, Maharashtra, or Uttar Pradesh&lt;br/&gt;Religion/gender quotas; attention and duration filters\&quot;]\n  R[\&quot;Randomized&lt;br/&gt;n = 1,592 participants\&quot;]\n  E --&gt; R\n  R --&gt; AI[\&quot;Allocation — Inclusive historical narrative&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported\&quot;]\n  R --&gt; AN[\&quot;Allocation — Neutral historical narrative&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported\&quot;]\n  R --&gt; AE[\&quot;Allocation — Exclusive historical narrative&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported\&quot;]\n  AI --&gt; FI[\&quot;Follow-up — Inclusive historical narrative&lt;br/&gt;Lost for primary outcome: Not reported\&quot;]\n  AN --&gt; FN[\&quot;Follow-up — Neutral historical narrative&lt;br/&gt;Lost for primary outcome: Not reported\&quot;]\n  AE --&gt; FE[\&quot;Follow-up — Exclusive historical narrative&lt;br/&gt;Lost for primary outcome: Not reported\&quot;]\n  FI --&gt; XI[\&quot;Analysis — Inclusive historical narrative&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported\&quot;]\n  FN --&gt; XN[\&quot;Analysis — Neutral historical narrative&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported\&quot;]\n  FE --&gt; XE[\&quot;Analysis — Exclusive historical narrative&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported\&quot;]\n  click E \&quot;#ev-eligibility\&quot; \&quot;Go to eligibility evidence\&quot;\n  click R \&quot;#ev-randomized\&quot; \&quot;Go to randomization evidence\&quot;\n  click AI \&quot;#ev-allocation-inclusive\&quot; \&quot;Go to allocation evidence\&quot;\n  click AN \&quot;#ev-allocation-neutral\&quot; \&quot;Go to allocation evidence\&quot;\n  click AE \&quot;#ev-allocation-exclusive\&quot; \&quot;Go to allocation evidence\&quot;\n  click FI \&quot;#ev-follow-up-inclusive\&quot; \&quot;Go to follow-up evidence\&quot;\n  click FN \&quot;#ev-follow-up-neutral\&quot; \&quot;Go to follow-up evidence\&quot;\n  click FE \&quot;#ev-follow-up-exclusive\&quot; \&quot;Go to follow-up evidence\&quot;\n  click XI \&quot;#ev-analysis-inclusive\&quot; \&quot;Go to analysis evidence\&quot;\n  click XN \&quot;#ev-analysis-neutral\&quot; \&quot;Go to analysis evidence\&quot;\n  click XE \&quot;#ev-analysis-exclusive\&quot; \&quot;Go to analysis evidence\&quot;\n&quot;,
+      &quot;arms&quot;: [
+        &quot;Inclusive historical narrative&quot;,
+        &quot;Neutral historical narrative&quot;,
+        &quot;Exclusive historical narrative&quot;
+      ],
+      &quot;blocks&quot;: [
+        {
+          &quot;block_id&quot;: &quot;eligibility&quot;,
+          &quot;type&quot;: &quot;eligibility&quot;,
+          &quot;arm&quot;: null,
+          &quot;complete&quot;: true,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;eligibility_criteria&quot;,
+              &quot;value&quot;: [
+                &quot;Respondent was Hindu or Muslim&quot;,
+                &quot;Respondent was in Delhi, Gujarat, Maharashtra, or Uttar Pradesh&quot;,
+                &quot;Religion and gender quotas applied&quot;,
+                &quot;Pre-treatment attention checks and stated survey-duration filters applied&quot;
+              ],
+              &quot;status&quot;: &quot;reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;number_assessed_for_eligibility&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported_optional&quot;,
+              &quot;missing_information&quot;: &quot;Optional count not reported in the main article.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;Our sample includes respondents from four Indian states: Delhi, Gujarat, Maharashtra, and Uttar Pradesh.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 8; printed p. 1785; Research Design — Sample&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;We screen out non-Muslims and non-Hindus, and we set quotas for each religious identity category as well as for men and women.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 8; printed p. 1785; Research Design — Sample&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;To ensure high data quality, we use pre-treatment attention checks suggested by Aronow et al. (2020) in a recent paper on inattentiveness among Lucid survey respondents (see Section G.4 of the Supplementary Material), and we exclude respondents who take the survey very quickly (i.e., less than half the median soft launch completion time) or very slowly (i.e., more than twice the median time).&quot;,
+              &quot;locator&quot;: &quot;PDF p. 8; printed p. 1785; Research Design — Sample and footnote 15&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;randomized&quot;,
+          &quot;type&quot;: &quot;randomized&quot;,
+          &quot;arm&quot;: null,
+          &quot;complete&quot;: true,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_randomized&quot;,
+              &quot;value&quot;: 1592,
+              &quot;status&quot;: &quot;reported&quot;,
+              &quot;missing_information&quot;: null
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;We test our theory through an incentivized online experiment conducted with 1,592 Indian Muslim and Hindu respondents between June and August 2021. We randomly assign participants to either complete a history exercise with an exclusive, inclusive, or a “neutral” (baseline) historical narrative.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 8; printed p. 1785; Research Design&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;allocation-inclusive&quot;,
+          &quot;type&quot;: &quot;allocation&quot;,
+          &quot;arm&quot;: &quot;Inclusive historical narrative&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_allocated&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;The main article identifies the Inclusive historical narrative arm but does not report how many participants were allocated to it.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_received_allocated_intervention&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;The main article does not report how many participants in the Inclusive historical narrative arm received the allocated history exercise.&quot;
+            }
+          ],
+          &quot;evidence&quot;: []
+        },
+        {
+          &quot;block_id&quot;: &quot;follow-up-inclusive&quot;,
+          &quot;type&quot;: &quot;follow_up&quot;,
+          &quot;arm&quot;: &quot;Inclusive historical narrative&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_lost_to_follow_up_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;No loss-to-follow-up count for the primary outcome is reported for the Inclusive historical narrative arm; zero cannot be inferred.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_loss&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Whether any losses occurred is not reported, so the need for and content of reasons cannot be established.&quot;
+            }
+          ],
+          &quot;evidence&quot;: []
+        },
+        {
+          &quot;block_id&quot;: &quot;analysis-inclusive&quot;,
+          &quot;type&quot;: &quot;analysis&quot;,
+          &quot;arm&quot;: &quot;Inclusive historical narrative&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_analyzed_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;No arm-specific number analyzed for the primary outcome is reported for the Inclusive historical narrative arm.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_excluded_from_analysis&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;No arm-specific analysis-exclusion count is reported for the Inclusive historical narrative arm.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_analysis_exclusion&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Whether any analysis exclusions occurred by arm is not reported, so the need for and content of reasons cannot be established.&quot;
+            }
+          ],
+          &quot;evidence&quot;: []
+        },
+        {
+          &quot;block_id&quot;: &quot;allocation-neutral&quot;,
+          &quot;type&quot;: &quot;allocation&quot;,
+          &quot;arm&quot;: &quot;Neutral historical narrative&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_allocated&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;The main article identifies the Neutral historical narrative arm but does not report how many participants were allocated to it.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_received_allocated_intervention&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;The main article does not report how many participants in the Neutral historical narrative arm received the allocated history exercise.&quot;
+            }
+          ],
+          &quot;evidence&quot;: []
+        },
+        {
+          &quot;block_id&quot;: &quot;follow-up-neutral&quot;,
+          &quot;type&quot;: &quot;follow_up&quot;,
+          &quot;arm&quot;: &quot;Neutral historical narrative&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_lost_to_follow_up_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;No loss-to-follow-up count for the primary outcome is reported for the Neutral historical narrative arm; zero cannot be inferred.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_loss&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Whether any losses occurred is not reported, so the need for and content of reasons cannot be established.&quot;
+            }
+          ],
+          &quot;evidence&quot;: []
+        },
+        {
+          &quot;block_id&quot;: &quot;analysis-neutral&quot;,
+          &quot;type&quot;: &quot;analysis&quot;,
+          &quot;arm&quot;: &quot;Neutral historical narrative&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_analyzed_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;No arm-specific number analyzed for the primary outcome is reported for the Neutral historical narrative arm.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_excluded_from_analysis&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;No arm-specific analysis-exclusion count is reported for the Neutral historical narrative arm.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_analysis_exclusion&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Whether any analysis exclusions occurred by arm is not reported, so the need for and content of reasons cannot be established.&quot;
+            }
+          ],
+          &quot;evidence&quot;: []
+        },
+        {
+          &quot;block_id&quot;: &quot;allocation-exclusive&quot;,
+          &quot;type&quot;: &quot;allocation&quot;,
+          &quot;arm&quot;: &quot;Exclusive historical narrative&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_allocated&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;The main article identifies the Exclusive historical narrative arm but does not report how many participants were allocated to it.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_received_allocated_intervention&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;The main article does not report how many participants in the Exclusive historical narrative arm received the allocated history exercise.&quot;
+            }
+          ],
+          &quot;evidence&quot;: []
+        },
+        {
+          &quot;block_id&quot;: &quot;follow-up-exclusive&quot;,
+          &quot;type&quot;: &quot;follow_up&quot;,
+          &quot;arm&quot;: &quot;Exclusive historical narrative&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_lost_to_follow_up_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;No loss-to-follow-up count for the primary outcome is reported for the Exclusive historical narrative arm; zero cannot be inferred.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_loss&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Whether any losses occurred is not reported, so the need for and content of reasons cannot be established.&quot;
+            }
+          ],
+          &quot;evidence&quot;: []
+        },
+        {
+          &quot;block_id&quot;: &quot;analysis-exclusive&quot;,
+          &quot;type&quot;: &quot;analysis&quot;,
+          &quot;arm&quot;: &quot;Exclusive historical narrative&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_analyzed_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;No arm-specific number analyzed for the primary outcome is reported for the Exclusive historical narrative arm.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_excluded_from_analysis&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;No arm-specific analysis-exclusion count is reported for the Exclusive historical narrative arm.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_analysis_exclusion&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Whether any analysis exclusions occurred by arm is not reported, so the need for and content of reasons cannot be established.&quot;
+            }
+          ],
+          &quot;evidence&quot;: []
+        }
+      ],
+      &quot;completion&quot;: {
+        &quot;numerator&quot;: 2,
+        &quot;denominator&quot;: 11,
+        &quot;percentage&quot;: 18.2,
+        &quot;missing_fields&quot;: [
+          {
+            &quot;block_id&quot;: &quot;allocation-inclusive&quot;,
+            &quot;arm&quot;: &quot;Inclusive historical narrative&quot;,
+            &quot;field&quot;: &quot;number_allocated&quot;,
+            &quot;status&quot;: &quot;Not reported&quot;
+          },
+          {
+            &quot;block_id&quot;: &quot;allocation-inclusive&quot;,
+            &quot;arm&quot;: &quot;Inclusive historical narrative&quot;,
+            &quot;field&quot;: &quot;number_received_allocated_intervention&quot;,
+            &quot;status&quot;: &quot;Not reported&quot;
+          },
+          {
+            &quot;block_id&quot;: &quot;follow-up-inclusive&quot;,
+            &quot;arm&quot;: &quot;Inclusive historical narrative&quot;,
+            &quot;field&quot;: &quot;number_lost_to_follow_up_for_primary_outcome&quot;,
+            &quot;status&quot;: &quot;Not reported&quot;
+          },
+          {
+            &quot;block_id&quot;: &quot;analysis-inclusive&quot;,
+            &quot;arm&quot;: &quot;Inclusive historical narrative&quot;,
+            &quot;field&quot;: &quot;number_analyzed_for_primary_outcome&quot;,
+            &quot;status&quot;: &quot;Not reported&quot;
+          },
+          {
+            &quot;block_id&quot;: &quot;analysis-inclusive&quot;,
+            &quot;arm&quot;: &quot;Inclusive historical narrative&quot;,
+            &quot;field&quot;: &quot;number_excluded_from_analysis&quot;,
+            &quot;status&quot;: &quot;Not reported&quot;
+          },
+          {
+            &quot;block_id&quot;: &quot;allocation-neutral&quot;,
+            &quot;arm&quot;: &quot;Neutral historical narrative&quot;,
+            &quot;field&quot;: &quot;number_allocated&quot;,
+            &quot;status&quot;: &quot;Not reported&quot;
+          },
+          {
+            &quot;block_id&quot;: &quot;allocation-neutral&quot;,
+            &quot;arm&quot;: &quot;Neutral historical narrative&quot;,
+            &quot;field&quot;: &quot;number_received_allocated_intervention&quot;,
+            &quot;status&quot;: &quot;Not reported&quot;
+          },
+          {
+            &quot;block_id&quot;: &quot;follow-up-neutral&quot;,
+            &quot;arm&quot;: &quot;Neutral historical narrative&quot;,
+            &quot;field&quot;: &quot;number_lost_to_follow_up_for_primary_outcome&quot;,
+            &quot;status&quot;: &quot;Not reported&quot;
+          },
+          {
+            &quot;block_id&quot;: &quot;analysis-neutral&quot;,
+            &quot;arm&quot;: &quot;Neutral historical narrative&quot;,
+            &quot;field&quot;: &quot;number_analyzed_for_primary_outcome&quot;,
+            &quot;status&quot;: &quot;Not reported&quot;
+          },
+          {
+            &quot;block_id&quot;: &quot;analysis-neutral&quot;,
+            &quot;arm&quot;: &quot;Neutral historical narrative&quot;,
+            &quot;field&quot;: &quot;number_excluded_from_analysis&quot;,
+            &quot;status&quot;: &quot;Not reported&quot;
+          },
+          {
+            &quot;block_id&quot;: &quot;allocation-exclusive&quot;,
+            &quot;arm&quot;: &quot;Exclusive historical narrative&quot;,
+            &quot;field&quot;: &quot;number_allocated&quot;,
+            &quot;status&quot;: &quot;Not reported&quot;
+          },
+          {
+            &quot;block_id&quot;: &quot;allocation-exclusive&quot;,
+            &quot;arm&quot;: &quot;Exclusive historical narrative&quot;,
+            &quot;field&quot;: &quot;number_received_allocated_intervention&quot;,
+            &quot;status&quot;: &quot;Not reported&quot;
+          },
+          {
+            &quot;block_id&quot;: &quot;follow-up-exclusive&quot;,
+            &quot;arm&quot;: &quot;Exclusive historical narrative&quot;,
+            &quot;field&quot;: &quot;number_lost_to_follow_up_for_primary_outcome&quot;,
+            &quot;status&quot;: &quot;Not reported&quot;
+          },
+          {
+            &quot;block_id&quot;: &quot;analysis-exclusive&quot;,
+            &quot;arm&quot;: &quot;Exclusive historical narrative&quot;,
+            &quot;field&quot;: &quot;number_analyzed_for_primary_outcome&quot;,
+            &quot;status&quot;: &quot;Not reported&quot;
+          },
+          {
+            &quot;block_id&quot;: &quot;analysis-exclusive&quot;,
+            &quot;arm&quot;: &quot;Exclusive historical narrative&quot;,
+            &quot;field&quot;: &quot;number_excluded_from_analysis&quot;,
+            &quot;status&quot;: &quot;Not reported&quot;
+          }
+        ]
+      }
+    }
+  ]
+}</pre></details></section>
+<footer>Prepared from article.pdf only. Review date: 17 December 2026. Human verification remains required.</footer>
+</main>
+<script id="report-data" type="application/json">{
+  "paper_id": "P028",
+  "paper_title": "My History or Our History? Historical Revisionism and Entitlement to Lead",
+  "source_scope": "Published main article only (article.pdf, all 25 PDF pages; printed pages 1778–1802), including its tables, figures, notes, and footnotes. Supplementary material and all external sources were excluded.",
+  "reviewed_sources": [
+    {
+      "source_id": "article-main",
+      "file": "article.pdf",
+      "reviewed_page_ranges": [
+        {
+          "pdf_pages": "1–25",
+          "printed_pages": "1778–1802"
+        }
+      ],
+      "reviewed_sections_and_displays": "Entire main article, including abstract, Research Design (Sample; Study Stages, Experiment Treatments, and Measurement), Empirical Strategy and Ethics, Results, Discussion, Tables 1–2, Figures 1–8, all table/figure notes, and footnotes 1–40."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "experiment-1",
+      "name": "Incentivized online history-narrative experiment",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>Indian Hindu or Muslim respondents in Delhi, Gujarat, Maharashtra, or Uttar Pradesh<br/>Religion/gender quotas; attention and duration filters\"]\n  R[\"Randomized<br/>n = 1,592 participants\"]\n  E --> R\n  R --> AI[\"Allocation — Inclusive historical narrative<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  R --> AN[\"Allocation — Neutral historical narrative<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  R --> AE[\"Allocation — Exclusive historical narrative<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  AI --> FI[\"Follow-up — Inclusive historical narrative<br/>Lost for primary outcome: Not reported\"]\n  AN --> FN[\"Follow-up — Neutral historical narrative<br/>Lost for primary outcome: Not reported\"]\n  AE --> FE[\"Follow-up — Exclusive historical narrative<br/>Lost for primary outcome: Not reported\"]\n  FI --> XI[\"Analysis — Inclusive historical narrative<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  FN --> XN[\"Analysis — Neutral historical narrative<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  FE --> XE[\"Analysis — Exclusive historical narrative<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  click E \"#ev-eligibility\" \"Go to eligibility evidence\"\n  click R \"#ev-randomized\" \"Go to randomization evidence\"\n  click AI \"#ev-allocation-inclusive\" \"Go to allocation evidence\"\n  click AN \"#ev-allocation-neutral\" \"Go to allocation evidence\"\n  click AE \"#ev-allocation-exclusive\" \"Go to allocation evidence\"\n  click FI \"#ev-follow-up-inclusive\" \"Go to follow-up evidence\"\n  click FN \"#ev-follow-up-neutral\" \"Go to follow-up evidence\"\n  click FE \"#ev-follow-up-exclusive\" \"Go to follow-up evidence\"\n  click XI \"#ev-analysis-inclusive\" \"Go to analysis evidence\"\n  click XN \"#ev-analysis-neutral\" \"Go to analysis evidence\"\n  click XE \"#ev-analysis-exclusive\" \"Go to analysis evidence\"\n",
+      "arms": [
+        "Inclusive historical narrative",
+        "Neutral historical narrative",
+        "Exclusive historical narrative"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": [
+                "Respondent was Hindu or Muslim",
+                "Respondent was in Delhi, Gujarat, Maharashtra, or Uttar Pradesh",
+                "Religion and gender quotas applied",
+                "Pre-treatment attention checks and stated survey-duration filters applied"
+              ],
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_assessed_for_eligibility",
+              "value": null,
+              "status": "not_reported_optional",
+              "missing_information": "Optional count not reported in the main article."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Our sample includes respondents from four Indian states: Delhi, Gujarat, Maharashtra, and Uttar Pradesh.",
+              "locator": "PDF p. 8; printed p. 1785; Research Design — Sample"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "We screen out non-Muslims and non-Hindus, and we set quotas for each religious identity category as well as for men and women.",
+              "locator": "PDF p. 8; printed p. 1785; Research Design — Sample"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "To ensure high data quality, we use pre-treatment attention checks suggested by Aronow et al. (2020) in a recent paper on inattentiveness among Lucid survey respondents (see Section G.4 of the Supplementary Material), and we exclude respondents who take the survey very quickly (i.e., less than half the median soft launch completion time) or very slowly (i.e., more than twice the median time).",
+              "locator": "PDF p. 8; printed p. 1785; Research Design — Sample and footnote 15"
+            }
+          ]
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_randomized",
+              "value": 1592,
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "We test our theory through an incentivized online experiment conducted with 1,592 Indian Muslim and Hindu respondents between June and August 2021. We randomly assign participants to either complete a history exercise with an exclusive, inclusive, or a “neutral” (baseline) historical narrative.",
+              "locator": "PDF p. 8; printed p. 1785; Research Design"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-inclusive",
+          "type": "allocation",
+          "arm": "Inclusive historical narrative",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The main article identifies the Inclusive historical narrative arm but does not report how many participants were allocated to it."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The main article does not report how many participants in the Inclusive historical narrative arm received the allocated history exercise."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "follow-up-inclusive",
+          "type": "follow_up",
+          "arm": "Inclusive historical narrative",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No loss-to-follow-up count for the primary outcome is reported for the Inclusive historical narrative arm; zero cannot be inferred."
+            },
+            {
+              "name": "reasons_for_loss",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether any losses occurred is not reported, so the need for and content of reasons cannot be established."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "analysis-inclusive",
+          "type": "analysis",
+          "arm": "Inclusive historical narrative",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific number analyzed for the primary outcome is reported for the Inclusive historical narrative arm."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific analysis-exclusion count is reported for the Inclusive historical narrative arm."
+            },
+            {
+              "name": "reasons_for_analysis_exclusion",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether any analysis exclusions occurred by arm is not reported, so the need for and content of reasons cannot be established."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "allocation-neutral",
+          "type": "allocation",
+          "arm": "Neutral historical narrative",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The main article identifies the Neutral historical narrative arm but does not report how many participants were allocated to it."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The main article does not report how many participants in the Neutral historical narrative arm received the allocated history exercise."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "follow-up-neutral",
+          "type": "follow_up",
+          "arm": "Neutral historical narrative",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No loss-to-follow-up count for the primary outcome is reported for the Neutral historical narrative arm; zero cannot be inferred."
+            },
+            {
+              "name": "reasons_for_loss",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether any losses occurred is not reported, so the need for and content of reasons cannot be established."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "analysis-neutral",
+          "type": "analysis",
+          "arm": "Neutral historical narrative",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific number analyzed for the primary outcome is reported for the Neutral historical narrative arm."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific analysis-exclusion count is reported for the Neutral historical narrative arm."
+            },
+            {
+              "name": "reasons_for_analysis_exclusion",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether any analysis exclusions occurred by arm is not reported, so the need for and content of reasons cannot be established."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "allocation-exclusive",
+          "type": "allocation",
+          "arm": "Exclusive historical narrative",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The main article identifies the Exclusive historical narrative arm but does not report how many participants were allocated to it."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The main article does not report how many participants in the Exclusive historical narrative arm received the allocated history exercise."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "follow-up-exclusive",
+          "type": "follow_up",
+          "arm": "Exclusive historical narrative",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No loss-to-follow-up count for the primary outcome is reported for the Exclusive historical narrative arm; zero cannot be inferred."
+            },
+            {
+              "name": "reasons_for_loss",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether any losses occurred is not reported, so the need for and content of reasons cannot be established."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "analysis-exclusive",
+          "type": "analysis",
+          "arm": "Exclusive historical narrative",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific number analyzed for the primary outcome is reported for the Exclusive historical narrative arm."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific analysis-exclusion count is reported for the Exclusive historical narrative arm."
+            },
+            {
+              "name": "reasons_for_analysis_exclusion",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether any analysis exclusions occurred by arm is not reported, so the need for and content of reasons cannot be established."
+            }
+          ],
+          "evidence": []
+        }
+      ],
+      "completion": {
+        "numerator": 2,
+        "denominator": 11,
+        "percentage": 18.2,
+        "missing_fields": [
+          {
+            "block_id": "allocation-inclusive",
+            "arm": "Inclusive historical narrative",
+            "field": "number_allocated",
+            "status": "Not reported"
+          },
+          {
+            "block_id": "allocation-inclusive",
+            "arm": "Inclusive historical narrative",
+            "field": "number_received_allocated_intervention",
+            "status": "Not reported"
+          },
+          {
+            "block_id": "follow-up-inclusive",
+            "arm": "Inclusive historical narrative",
+            "field": "number_lost_to_follow_up_for_primary_outcome",
+            "status": "Not reported"
+          },
+          {
+            "block_id": "analysis-inclusive",
+            "arm": "Inclusive historical narrative",
+            "field": "number_analyzed_for_primary_outcome",
+            "status": "Not reported"
+          },
+          {
+            "block_id": "analysis-inclusive",
+            "arm": "Inclusive historical narrative",
+            "field": "number_excluded_from_analysis",
+            "status": "Not reported"
+          },
+          {
+            "block_id": "allocation-neutral",
+            "arm": "Neutral historical narrative",
+            "field": "number_allocated",
+            "status": "Not reported"
+          },
+          {
+            "block_id": "allocation-neutral",
+            "arm": "Neutral historical narrative",
+            "field": "number_received_allocated_intervention",
+            "status": "Not reported"
+          },
+          {
+            "block_id": "follow-up-neutral",
+            "arm": "Neutral historical narrative",
+            "field": "number_lost_to_follow_up_for_primary_outcome",
+            "status": "Not reported"
+          },
+          {
+            "block_id": "analysis-neutral",
+            "arm": "Neutral historical narrative",
+            "field": "number_analyzed_for_primary_outcome",
+            "status": "Not reported"
+          },
+          {
+            "block_id": "analysis-neutral",
+            "arm": "Neutral historical narrative",
+            "field": "number_excluded_from_analysis",
+            "status": "Not reported"
+          },
+          {
+            "block_id": "allocation-exclusive",
+            "arm": "Exclusive historical narrative",
+            "field": "number_allocated",
+            "status": "Not reported"
+          },
+          {
+            "block_id": "allocation-exclusive",
+            "arm": "Exclusive historical narrative",
+            "field": "number_received_allocated_intervention",
+            "status": "Not reported"
+          },
+          {
+            "block_id": "follow-up-exclusive",
+            "arm": "Exclusive historical narrative",
+            "field": "number_lost_to_follow_up_for_primary_outcome",
+            "status": "Not reported"
+          },
+          {
+            "block_id": "analysis-exclusive",
+            "arm": "Exclusive historical narrative",
+            "field": "number_analyzed_for_primary_outcome",
+            "status": "Not reported"
+          },
+          {
+            "block_id": "analysis-exclusive",
+            "arm": "Exclusive historical narrative",
+            "field": "number_excluded_from_analysis",
+            "status": "Not reported"
+          }
+        ]
+      }
+    }
+  ]
+}</script>
+<script>(function(){const el=document.getElementById('report-data');const blob=new Blob([el.textContent],{type:'application/json'});document.getElementById('download-json').href=URL.createObjectURL(blob);})();</script>
+</div></body></html>

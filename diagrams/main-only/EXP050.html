@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EXP050 participant-flow review</title>
+  <style>
+    :root{--ink:#182230;--muted:#526171;--paper:#f7f9fb;--panel:#fff;--line:#c8d1dc;--navy:#17365d;--teal:#087f78;--amber:#9a6700;--amber-bg:#fff6d8;--green:#207a4b;--green-bg:#eaf7ef;--gray-bg:#edf1f5;--danger:#a33a28;}
+    *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    a{color:var(--navy)} a:focus-visible,button:focus-visible{outline:3px solid #3b82f6;outline-offset:3px}
+    header{background:linear-gradient(125deg,#102a46,#174d67);color:#fff;padding:2.6rem max(1.25rem,calc((100% - 1180px)/2)) 2.2rem}
+    header .eyebrow{text-transform:uppercase;letter-spacing:.12em;font-weight:700;font-size:.78rem;color:#bfe3e0} h1{max-width:1050px;font-size:clamp(1.75rem,4vw,3rem);line-height:1.14;margin:.45rem 0 .7rem} header p{max-width:900px;margin:.3rem 0;color:#e4edf5}
+    .verify{background:#fff0b8;color:#4f3800;border-left:7px solid #d99d00;padding:1rem 1.2rem;font-weight:800}
+    nav{position:sticky;top:0;z-index:2;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);padding:.7rem max(1rem,calc((100% - 1180px)/2));display:flex;gap:.75rem;flex-wrap:wrap}
+    nav a,nav button{font:inherit;border:1px solid var(--line);border-radius:999px;background:#fff;padding:.45rem .8rem;text-decoration:none;color:var(--navy);cursor:pointer} nav a:hover,nav button:hover{background:#eef5f7}
+    main{max-width:1180px;margin:auto;padding:1.25rem} section{scroll-margin-top:5rem} h2{font-size:clamp(1.45rem,3vw,2rem);line-height:1.2;margin:2rem 0 .7rem} h3{margin:1.6rem 0 .6rem} .scope,.method-note{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem 1.15rem}
+    .summary{display:grid;grid-template-columns:190px 1fr;gap:1rem;align-items:stretch;margin:1rem 0} .score-card{background:var(--navy);color:#fff;border-radius:14px;padding:1rem;display:flex;flex-direction:column;justify-content:center} .score-card strong{font-size:2.25rem;line-height:1} .score-card span{margin-top:.4rem} .summary-details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem} .summary-details p{margin:0 0 .5rem} .summary-details ul{margin:.4rem 0 .1rem;padding-left:1.25rem}
+    .diagram-wrap{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1rem;overflow:hidden} .flow-svg{display:block;width:100%;height:auto;min-width:680px} .svg-scroll{overflow-x:auto} .edges path{fill:none;stroke:#526b7d;stroke-width:2.5;marker-end:url(#arrow)} .edges .optional-edge{stroke-dasharray:7 6} #arrow path{fill:#526b7d} .node rect{stroke-width:2} .node text{font-size:16px;fill:var(--ink)} .node-title{font-weight:800;font-size:18px} .node.complete rect{fill:var(--green-bg);stroke:var(--green)} .node.incomplete rect{fill:var(--amber-bg);stroke:var(--amber)} .node.optional rect{fill:var(--gray-bg);stroke:#6a7784;stroke-dasharray:7 5} .node:hover rect{stroke-width:4} .legend{display:flex;gap:1rem;flex-wrap:wrap;margin:.65rem 0 0;font-size:.9rem} .legend span:before{content:"";display:inline-block;width:.8rem;height:.8rem;border-radius:3px;margin-right:.35rem;vertical-align:-.05rem} .legend .c:before{background:var(--green-bg);border:2px solid var(--green)} .legend .i:before{background:var(--amber-bg);border:2px solid var(--amber)} .legend .o:before{background:var(--gray-bg);border:2px dashed #6a7784}
+    details{margin-top:1rem;border:1px solid var(--line);border-radius:10px;background:#fff;padding:.6rem .8rem} summary{font-weight:700;cursor:pointer} pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;background:#101b29;color:#e5edf5;border-radius:8px;padding:1rem}
+    .table-wrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:12px} table{width:100%;border-collapse:collapse;min-width:900px} th,td{text-align:left;vertical-align:top;padding:1rem;border-bottom:1px solid var(--line)} thead th{background:#e9eff4;color:#26394b} tbody th{width:185px} tbody th span{display:block;color:var(--muted);font-weight:500;font-size:.88rem;margin-top:.25rem} .score-label{font-weight:800!important;color:var(--ink)!important} .back-link{font-weight:800;text-decoration:none} .field{margin-bottom:.8rem} .field:last-child{margin-bottom:0} .field-name{font-weight:750;text-transform:capitalize} .status{display:inline-block;border-radius:999px;padding:.1rem .5rem;font-size:.8rem;font-weight:800;margin:.2rem 0} .reported{background:var(--green-bg);color:#155c38} .missing{background:var(--amber-bg);color:#704b00} .field-value{margin:.15rem 0} .missing-info,.review-note{font-size:.9rem;color:var(--muted)} blockquote{margin:0 0 .8rem;border-left:4px solid var(--teal);padding:.1rem 0 .1rem .8rem} blockquote cite{display:block;color:var(--muted);font-size:.86rem;margin-top:.35rem;font-style:normal} footer{max-width:1180px;margin:2rem auto;padding:1.2rem;border-top:1px solid var(--line);color:var(--muted)}
+    @media(max-width:700px){.summary{grid-template-columns:1fr} nav{position:static} .flow-svg{min-width:760px} h1{font-size:1.75rem}}
+    @media print{body{background:#fff;font-size:10pt} header{background:#fff;color:#000;padding:0 0 1rem} header p{color:#222} nav,button{display:none!important} main{max-width:none;padding:0} section{break-before:page} section:first-of-type{break-before:auto} .diagram-wrap,.scope,.method-note,.summary-details,.table-wrap{border-color:#777} .score-card{background:#fff;color:#000;border:2px solid #000} .svg-scroll{overflow:visible} .flow-svg{min-width:0} details{display:block} details>summary{display:none} details:not([open])>*:not(summary){display:block} table{min-width:0;font-size:8pt} tr{break-inside:avoid} a{color:#000;text-decoration:none}}
+  </style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+  <header>
+    <div class="eyebrow">Independent experimental-reporting review · EXP050</div>
+    <h1>Asking young children to “do science” instead of “be scientists” increases science engagement in a randomized field experiment</h1>
+    <p>Participant-flow completeness assessed from the published main article alone.</p>
+  </header>
+  <div class="verify" role="alert">AI-generated review — awaits human verification before use or citation.</div>
+  <nav aria-label="Report navigation">
+    <a href="#scope">Source scope</a><a href="#experiment-1">Experiment 1</a><a href="#diagram">Diagram</a><a href="#evidence">Evidence</a><a href="#completion">Completion</a>
+    <button type="button" id="download-json">Download report.json</button>
+  </nav>
+  <main>
+    <section id="scope">
+      <h2>Source scope</h2>
+      <div class="scope"><p>Published main article only: article.pdf, one-based PDF pages 2–8 (printed pages 9808–9814), including article text, figures, figure notes, and footnotes. The JSTOR cover page (PDF page 1) is bibliographic front matter. Supporting information, the Open Science Framework, preregistration/analysis plan, data, code, and external references were excluded.</p><p><strong>Reviewed source:</strong> article.pdf, PDF pp. 2–8 (printed pp. 9808–9814), all main-article paragraphs and Figures 1–5 with notes. PDF p. 1 was bibliographic front matter only.</p></div>
+    </section>
+    <section id="experiment-1">
+      <h2>Experiment 1: Cluster-randomized field experiment</h2>
+      <p><strong>Randomization unit:</strong> school. <strong>Arms:</strong> Baseline Control and Experimental. <strong>Primary outcome used for this flow:</strong> children’s persistence on the science persistence task.</p>
+      <div class="method-note"><strong>Interpretive note.</strong> The 545 children with persistence data were a randomly selected outcome-task subset: the other friction game assessed other outcomes. The article does not report arm-specific follow-up losses, so no subtraction from the arm totals was used to invent loss counts.</div>
+      <div class="summary" id="completion">
+        <div class="score-card"><strong>1 of 8</strong><span>required blocks complete (12.5%)</span></div>
+        <div class="summary-details"><p><strong>Complete:</strong> randomized total.</p><p><strong>Preventing full completion:</strong></p><ul><li>full eligibility/inclusion criteria;</li><li>received-the-allocated-condition count in each arm;</li><li>primary-outcome follow-up losses in each arm (and reasons if positive);</li><li>analysis exclusions in each arm (and reasons if positive).</li></ul><p>The optional exclusions-before-randomization branch is not scored.</p></div>
+      </div>
+      <h3 id="diagram">Participant-flow diagram</h3>
+      <div class="diagram-wrap"><div class="svg-scroll"><svg class="flow-svg" viewBox="0 0 1120 760" role="img" aria-labelledby="diagram-title diagram-desc">
+      <title id="diagram-title">Participant flow for the cluster-randomized field experiment</title>
+      <desc id="diagram-desc">Schools were randomized to Baseline Control or Experimental conditions. Follow-up loss and analysis exclusions were not reported. Every node links to its evidence row.</desc>
+      <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z"/></marker></defs>
+      <g class="edges">
+      <path d="M560 108 V150"/><path d="M760 64 H790" class="optional-edge"/>
+      <path d="M560 222 V250 H285 V280"/><path d="M560 222 V250 H835 V280"/>
+      <path d="M285 390 V460"/><path d="M835 390 V460"/>
+      <path d="M285 552 V620"/><path d="M835 552 V620"/>
+    </g><a href="#evidence-eligibility" aria-label="Eligibility: view evidence"><g class="node incomplete"><rect x="360" y="20" width="400" height="88" rx="12"/><text x="560.0" y="47" text-anchor="middle"><tspan class="node-title" x="560.0" dy="0">Eligibility</tspan><tspan x="560.0" dy="22">Reported portions only</tspan><tspan x="560.0" dy="22">Full criteria unclear</tspan></text></g></a><a href="#evidence-exclusions-before-randomization" aria-label="Exclusions before randomization: view evidence"><g class="node optional"><rect x="790" y="22" width="300" height="84" rx="12"/><text x="940.0" y="49" text-anchor="middle"><tspan class="node-title" x="940.0" dy="0">Exclusions before randomization</tspan><tspan x="940.0" dy="22">Counts not reported</tspan><tspan x="940.0" dy="22">Optional; not scored</tspan></text></g></a><a href="#evidence-randomized" aria-label="Randomized: view evidence"><g class="node complete"><rect x="410" y="150" width="300" height="72" rx="12"/><text x="560.0" y="177" text-anchor="middle"><tspan class="node-title" x="560.0" dy="0">Randomized</tspan><tspan x="560.0" dy="22">45 schools</tspan></text></g></a><a href="#evidence-allocation-control" aria-label="Allocation — Baseline Control: view evidence"><g class="node incomplete"><rect x="55" y="280" width="460" height="110" rx="12"/><text x="285.0" y="307" text-anchor="middle"><tspan class="node-title" x="285.0" dy="0">Allocation — Baseline Control</tspan><tspan x="285.0" dy="22">23 schools; 62 teachers; 565 children</tspan><tspan x="285.0" dy="22">Received allocated condition: Not reported</tspan></text></g></a><a href="#evidence-allocation-experimental" aria-label="Allocation — Experimental: view evidence"><g class="node incomplete"><rect x="605" y="280" width="460" height="110" rx="12"/><text x="835.0" y="307" text-anchor="middle"><tspan class="node-title" x="835.0" dy="0">Allocation — Experimental</tspan><tspan x="835.0" dy="22">22 schools; 68 teachers; 582 children</tspan><tspan x="835.0" dy="22">Received allocated condition: Not reported</tspan></text></g></a><a href="#evidence-follow-up-control" aria-label="Follow-up — Baseline Control: view evidence"><g class="node incomplete"><rect x="55" y="460" width="460" height="92" rx="12"/><text x="285.0" y="487" text-anchor="middle"><tspan class="node-title" x="285.0" dy="0">Follow-up — Baseline Control</tspan><tspan x="285.0" dy="22">Primary outcome: child persistence</tspan><tspan x="285.0" dy="22">Lost to follow-up: Not reported</tspan></text></g></a><a href="#evidence-follow-up-experimental" aria-label="Follow-up — Experimental: view evidence"><g class="node incomplete"><rect x="605" y="460" width="460" height="92" rx="12"/><text x="835.0" y="487" text-anchor="middle"><tspan class="node-title" x="835.0" dy="0">Follow-up — Experimental</tspan><tspan x="835.0" dy="22">Primary outcome: child persistence</tspan><tspan x="835.0" dy="22">Lost to follow-up: Not reported</tspan></text></g></a><a href="#evidence-analysis-control" aria-label="Analysis — Baseline Control: view evidence"><g class="node incomplete"><rect x="55" y="620" width="460" height="110" rx="12"/><text x="285.0" y="647" text-anchor="middle"><tspan class="node-title" x="285.0" dy="0">Analysis — Baseline Control</tspan><tspan x="285.0" dy="22">255 children analyzed</tspan><tspan x="285.0" dy="22">Excluded from analysis: Not reported</tspan></text></g></a><a href="#evidence-analysis-experimental" aria-label="Analysis — Experimental: view evidence"><g class="node incomplete"><rect x="605" y="620" width="460" height="110" rx="12"/><text x="835.0" y="647" text-anchor="middle"><tspan class="node-title" x="835.0" dy="0">Analysis — Experimental</tspan><tspan x="835.0" dy="22">290 children analyzed</tspan><tspan x="835.0" dy="22">Excluded from analysis: Not reported</tspan></text></g></a>
+    </svg></div><div class="legend" aria-label="Diagram legend"><span class="c">Complete required block</span><span class="i">Incomplete required block</span><span class="o">Optional block</span></div><p><small>Select any diagram block to jump to its evidence row. Units are shown explicitly where stages differ.</small></p></div>
+      <details><summary>Mermaid source for reproducibility</summary><pre>flowchart TD
+  E[&quot;Eligibility&lt;br/&gt;Reported portions only; full criteria unclear&quot;] --&gt; R[&quot;Randomized&lt;br/&gt;45 schools&quot;]
+  E -.-&gt; X[&quot;Exclusions before randomization&lt;br/&gt;Counts not reported — optional&quot;]
+  R --&gt; AC[&quot;Allocation — Baseline Control&lt;br/&gt;23 schools; 62 teachers; 565 children&lt;br/&gt;Received: Not reported&quot;]
+  R --&gt; AE[&quot;Allocation — Experimental&lt;br/&gt;22 schools; 68 teachers; 582 children&lt;br/&gt;Received: Not reported&quot;]
+  AC --&gt; FC[&quot;Follow-up — Baseline Control&lt;br/&gt;Lost for primary outcome: Not reported&quot;]
+  FC --&gt; NC[&quot;Analysis — Baseline Control&lt;br/&gt;255 children analyzed&lt;br/&gt;Excluded: Not reported&quot;]
+  AE --&gt; FE[&quot;Follow-up — Experimental&lt;br/&gt;Lost for primary outcome: Not reported&quot;]
+  FE --&gt; NE[&quot;Analysis — Experimental&lt;br/&gt;290 children analyzed&lt;br/&gt;Excluded: Not reported&quot;]
+  click E &quot;#evidence-eligibility&quot; &quot;View evidence&quot;
+  click X &quot;#evidence-exclusions-before-randomization&quot; &quot;View evidence&quot;
+  click R &quot;#evidence-randomized&quot; &quot;View evidence&quot;
+  click AC &quot;#evidence-allocation-control&quot; &quot;View evidence&quot;
+  click FC &quot;#evidence-follow-up-control&quot; &quot;View evidence&quot;
+  click NC &quot;#evidence-analysis-control&quot; &quot;View evidence&quot;
+  click AE &quot;#evidence-allocation-experimental&quot; &quot;View evidence&quot;
+  click FE &quot;#evidence-follow-up-experimental&quot; &quot;View evidence&quot;
+  click NE &quot;#evidence-analysis-experimental&quot; &quot;View evidence&quot;</pre></details>
+      <h3 id="evidence">Evidence table</h3>
+      <div class="table-wrap"><table><thead><tr><th>Block / arm</th><th>Fields and status</th><th>Exact main-article evidence</th></tr></thead><tbody>
+          <tr id="evidence-eligibility">
+            <th scope="row"><a class="back-link" href="#diagram">Eligibility</a><span>Shared</span><span class="score-label">Incomplete</span></th>
+            <td><div class="field"><div class="field-name">eligibility criteria</div><span class="status missing">Unclear</span><div class="field-value">Reported portions: participating prekindergarten schools had joined the Science Initiative; teachers gave written consent; families could opt children out; children were in a free public prekindergarten program and had already turned four.</div><div class="missing-info">The complete school-, teacher-, classroom-, and child-level eligibility/inclusion criteria are not reported in the main article; the article explicitly points readers to the excluded SI Appendix for more information.</div></div></td>
+            <td><blockquote>“all from a free public prekindergarten program serving children beginning in the calendar year when they turn four”<cite>PDF p. 3; printed p. 9809; Results, first paragraph · EXP050-main-article</cite></blockquote><blockquote>“Teachers provided written consent for their participation. Families of children in participating schools received a letter describing the project and had the opportunity to ask for their child to not be included in the project.”<cite>PDF p. 5; printed p. 9811; Materials and Methods · EXP050-main-article</cite></blockquote><blockquote>“For more information on the participants and inclusion criteria, see SI Appendix.”<cite>PDF p. 5; printed p. 9811; Materials and Methods · EXP050-main-article</cite></blockquote><blockquote>“Once all of the prekindergarten schools signed up to join the Science Initiative, the schools were randomly assigned to either the control or the experimental condition.”<cite>PDF p. 5; printed p. 9811; Materials and Methods, Procedure · EXP050-main-article</cite></blockquote><blockquote>“we included only children who had already turned four”<cite>PDF p. 8; printed p. 9814; Materials and Methods, Changes from the Preregistered Analysis Plan · EXP050-main-article</cite></blockquote><p class="review-note"><strong>Pages/displays reviewed for the missing item:</strong> all main-article pages (PDF pp. 2–8; printed pp. 9808–9814), including Figures 1–5 and their notes. No other supporting passage was found.</p></td>
+          </tr>
+          <tr id="evidence-exclusions-before-randomization">
+            <th scope="row"><a class="back-link" href="#diagram">Exclusions Before Randomization</a><span>Shared</span><span class="score-label">Optional—not scored</span></th>
+            <td><div class="field"><div class="field-name">number excluded</div><span class="status missing">Not reported</span><div class="missing-info">No count excluded before randomization is reported.</div></div><div class="field"><div class="field-name">number not meeting inclusion criteria</div><span class="status missing">Not reported</span><div class="missing-info">No count not meeting inclusion criteria is reported.</div></div><div class="field"><div class="field-name">number declining to participate</div><span class="status missing">Not reported</span><div class="missing-info">No count declining is reported.</div></div><div class="field"><div class="field-name">number excluded for other reasons</div><span class="status missing">Not reported</span><div class="missing-info">No other pre-randomization exclusion count or reasons are reported.</div></div></td>
+            <td><blockquote>“Families of children in participating schools received a letter describing the project and had the opportunity to ask for their child to not be included in the project.”<cite>PDF p. 5; printed p. 9811; Materials and Methods · EXP050-main-article</cite></blockquote><p class="review-note"><strong>Pages/displays reviewed for the missing item:</strong> all main-article pages (PDF pp. 2–8; printed pp. 9808–9814), including Figures 1–5 and their notes. No other supporting passage was found.</p></td>
+          </tr>
+          <tr id="evidence-randomized">
+            <th scope="row"><a class="back-link" href="#diagram">Randomized</a><span>Shared</span><span class="score-label">Complete</span></th>
+            <td><div class="field"><div class="field-name">total randomized</div><span class="status reported">Reported</span><div class="field-value">45 schools</div></div></td>
+            <td><blockquote>“We conducted a large field experiment (involving 45 prekindergarten schools, 130 teachers, and over 1,100 children)”<cite>PDF p. 2; printed p. 9808; Abstract · EXP050-main-article</cite></blockquote><blockquote>“The sample was randomized at the level of the school, not at the level of individual teacher”<cite>PDF p. 5; printed p. 9811; Materials and Methods, Procedure · EXP050-main-article</cite></blockquote><blockquote>“Baseline Control = 23 schools, 62 teachers, 565 children; Experimental = 22 schools, 68 teachers, 582 children”<cite>PDF p. 3; printed p. 9809; Results, first paragraph · EXP050-main-article</cite></blockquote></td>
+          </tr>
+          <tr id="evidence-allocation-control">
+            <th scope="row"><a class="back-link" href="#diagram">Allocation</a><span>Baseline Control</span><span class="score-label">Incomplete</span></th>
+            <td><div class="field"><div class="field-name">number allocated</div><span class="status reported">Reported</span><div class="field-value">23 schools (62 teachers; 565 children)</div></div><div class="field"><div class="field-name">number received allocated intervention</div><span class="status missing">Not reported</span><div class="missing-info">No arm-specific count of schools, teachers, or children receiving the allocated control condition is reported. The article reports only that 87% of teachers watched a video successfully across both arms combined.</div></div></td>
+            <td><blockquote>“Baseline Control = 23 schools, 62 teachers, 565 children”<cite>PDF p. 3; printed p. 9809; Results, first paragraph · EXP050-main-article</cite></blockquote><blockquote>“We received confirmation that most teachers (87%) watched the video successfully; the remainder relied on the printed lesson plan alone (which also included the condition-manipulation), or perhaps watched the video along with a teacher from a neighboring classroom”<cite>PDF p. 5; printed p. 9811; Materials and Methods, Procedure · EXP050-main-article</cite></blockquote><p class="review-note"><strong>Pages/displays reviewed for the missing item:</strong> all main-article pages (PDF pp. 2–8; printed pp. 9808–9814), including Figures 1–5 and their notes. No other supporting passage was found.</p></td>
+          </tr>
+          <tr id="evidence-follow-up-control">
+            <th scope="row"><a class="back-link" href="#diagram">Follow Up</a><span>Baseline Control</span><span class="score-label">Incomplete</span></th>
+            <td><div class="field"><div class="field-name">number lost to follow up primary outcome</div><span class="status missing">Not reported</span><div class="missing-info">No Baseline Control count lost to follow-up for the primary persistence outcome is reported.</div></div><div class="field"><div class="field-name">reasons for losses</div><span class="status missing">Not applicable unless losses occurred</span><div class="missing-info">Loss count is not reported, so whether reasons are required cannot be determined.</div></div></td>
+            <td><blockquote>“Measures were split into two different ‘friction games’—one of which was presented at random to each individual child.”<cite>PDF p. 7; printed p. 9813; Materials and Methods, Measures · EXP050-main-article</cite></blockquote><blockquote>“Approximately half of the children who completed study measures (n = 545; 255 control, 290 experimental) completed a measure of science persistence”<cite>PDF p. 3; printed p. 9809; Results · EXP050-main-article</cite></blockquote><p class="review-note"><strong>Pages/displays reviewed for the missing item:</strong> all main-article pages (PDF pp. 2–8; printed pp. 9808–9814), including Figures 1–5 and their notes. No other supporting passage was found.</p></td>
+          </tr>
+          <tr id="evidence-analysis-control">
+            <th scope="row"><a class="back-link" href="#diagram">Analysis</a><span>Baseline Control</span><span class="score-label">Incomplete</span></th>
+            <td><div class="field"><div class="field-name">number analyzed primary outcome</div><span class="status reported">Reported</span><div class="field-value">255 children</div></div><div class="field"><div class="field-name">number excluded from analysis</div><span class="status missing">Not reported</span><div class="missing-info">No Baseline Control count excluded from the primary persistence analysis is reported.</div></div><div class="field"><div class="field-name">reasons for analysis exclusions</div><span class="status missing">Not applicable unless exclusions occurred</span><div class="missing-info">Exclusion count is not reported, so whether reasons are required cannot be determined.</div></div></td>
+            <td><blockquote>“Approximately half of the children who completed study measures (n = 545; 255 control, 290 experimental) completed a measure of science persistence”<cite>PDF p. 3; printed p. 9809; Results · EXP050-main-article</cite></blockquote><blockquote>“We conducted an intention-to-treat analysis, which tested for the causal effect of condition-assignment (at the level of the children’s school) on children’s level of persistence”<cite>PDF p. 7; printed p. 9813; Materials and Methods, Data Analysis · EXP050-main-article</cite></blockquote><p class="review-note"><strong>Pages/displays reviewed for the missing item:</strong> all main-article pages (PDF pp. 2–8; printed pp. 9808–9814), including Figures 1–5 and their notes. No other supporting passage was found.</p></td>
+          </tr>
+          <tr id="evidence-allocation-experimental">
+            <th scope="row"><a class="back-link" href="#diagram">Allocation</a><span>Experimental</span><span class="score-label">Incomplete</span></th>
+            <td><div class="field"><div class="field-name">number allocated</div><span class="status reported">Reported</span><div class="field-value">22 schools (68 teachers; 582 children)</div></div><div class="field"><div class="field-name">number received allocated intervention</div><span class="status missing">Not reported</span><div class="missing-info">No arm-specific count of schools, teachers, or children receiving the allocated experimental condition is reported. The article reports only that 87% of teachers watched a video successfully across both arms combined.</div></div></td>
+            <td><blockquote>“Experimental = 22 schools, 68 teachers, 582 children”<cite>PDF p. 3; printed p. 9809; Results, first paragraph · EXP050-main-article</cite></blockquote><blockquote>“We received confirmation that most teachers (87%) watched the video successfully; the remainder relied on the printed lesson plan alone (which also included the condition-manipulation), or perhaps watched the video along with a teacher from a neighboring classroom”<cite>PDF p. 5; printed p. 9811; Materials and Methods, Procedure · EXP050-main-article</cite></blockquote><p class="review-note"><strong>Pages/displays reviewed for the missing item:</strong> all main-article pages (PDF pp. 2–8; printed pp. 9808–9814), including Figures 1–5 and their notes. No other supporting passage was found.</p></td>
+          </tr>
+          <tr id="evidence-follow-up-experimental">
+            <th scope="row"><a class="back-link" href="#diagram">Follow Up</a><span>Experimental</span><span class="score-label">Incomplete</span></th>
+            <td><div class="field"><div class="field-name">number lost to follow up primary outcome</div><span class="status missing">Not reported</span><div class="missing-info">No Experimental count lost to follow-up for the primary persistence outcome is reported.</div></div><div class="field"><div class="field-name">reasons for losses</div><span class="status missing">Not applicable unless losses occurred</span><div class="missing-info">Loss count is not reported, so whether reasons are required cannot be determined.</div></div></td>
+            <td><blockquote>“Measures were split into two different ‘friction games’—one of which was presented at random to each individual child.”<cite>PDF p. 7; printed p. 9813; Materials and Methods, Measures · EXP050-main-article</cite></blockquote><blockquote>“Approximately half of the children who completed study measures (n = 545; 255 control, 290 experimental) completed a measure of science persistence”<cite>PDF p. 3; printed p. 9809; Results · EXP050-main-article</cite></blockquote><p class="review-note"><strong>Pages/displays reviewed for the missing item:</strong> all main-article pages (PDF pp. 2–8; printed pp. 9808–9814), including Figures 1–5 and their notes. No other supporting passage was found.</p></td>
+          </tr>
+          <tr id="evidence-analysis-experimental">
+            <th scope="row"><a class="back-link" href="#diagram">Analysis</a><span>Experimental</span><span class="score-label">Incomplete</span></th>
+            <td><div class="field"><div class="field-name">number analyzed primary outcome</div><span class="status reported">Reported</span><div class="field-value">290 children</div></div><div class="field"><div class="field-name">number excluded from analysis</div><span class="status missing">Not reported</span><div class="missing-info">No Experimental count excluded from the primary persistence analysis is reported.</div></div><div class="field"><div class="field-name">reasons for analysis exclusions</div><span class="status missing">Not applicable unless exclusions occurred</span><div class="missing-info">Exclusion count is not reported, so whether reasons are required cannot be determined.</div></div></td>
+            <td><blockquote>“Approximately half of the children who completed study measures (n = 545; 255 control, 290 experimental) completed a measure of science persistence”<cite>PDF p. 3; printed p. 9809; Results · EXP050-main-article</cite></blockquote><blockquote>“We conducted an intention-to-treat analysis, which tested for the causal effect of condition-assignment (at the level of the children’s school) on children’s level of persistence”<cite>PDF p. 7; printed p. 9813; Materials and Methods, Data Analysis · EXP050-main-article</cite></blockquote><p class="review-note"><strong>Pages/displays reviewed for the missing item:</strong> all main-article pages (PDF pp. 2–8; printed pp. 9808–9814), including Figures 1–5 and their notes. No other supporting passage was found.</p></td>
+          </tr></tbody></table></div>
+    </section>
+  </main>
+  <footer>Prepared from the main article only. Missing-information findings reflect absence from the reviewed pages and displays, not absence from excluded supplementary or external materials.</footer>
+  <script id="report-data" type="application/json">{
+  "paper_id": "EXP050",
+  "paper_title": "Asking young children to “do science” instead of “be scientists” increases science engagement in a randomized field experiment",
+  "source_scope": "Published main article only: article.pdf, one-based PDF pages 2–8 (printed pages 9808–9814), including article text, figures, figure notes, and footnotes. The JSTOR cover page (PDF page 1) is bibliographic front matter. Supporting information, the Open Science Framework, preregistration/analysis plan, data, code, and external references were excluded.",
+  "reviewed_sources": [
+    {
+      "source_id": "EXP050-main-article",
+      "document": "article.pdf",
+      "reviewed_page_paragraph_ranges": "One-based PDF pp. 2–8, printed pp. 9808–9814: all main-article paragraphs; Figures 1–5 and all figure notes; title-page notes and footnotes. PDF p. 1 was reviewed only to identify it as JSTOR bibliographic front matter and was not used as study evidence."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "EXP050-E1",
+      "name": "Cluster-randomized field experiment in prekindergarten schools",
+      "mermaid": "flowchart TD\n  E[\"Eligibility<br/>Reported portions only; full criteria unclear\"] --> R[\"Randomized<br/>45 schools\"]\n  E -.-> X[\"Exclusions before randomization<br/>Counts not reported — optional\"]\n  R --> AC[\"Allocation — Baseline Control<br/>23 schools; 62 teachers; 565 children<br/>Received: Not reported\"]\n  R --> AE[\"Allocation — Experimental<br/>22 schools; 68 teachers; 582 children<br/>Received: Not reported\"]\n  AC --> FC[\"Follow-up — Baseline Control<br/>Lost for primary outcome: Not reported\"]\n  FC --> NC[\"Analysis — Baseline Control<br/>255 children analyzed<br/>Excluded: Not reported\"]\n  AE --> FE[\"Follow-up — Experimental<br/>Lost for primary outcome: Not reported\"]\n  FE --> NE[\"Analysis — Experimental<br/>290 children analyzed<br/>Excluded: Not reported\"]\n  click E \"#evidence-eligibility\" \"View evidence\"\n  click X \"#evidence-exclusions-before-randomization\" \"View evidence\"\n  click R \"#evidence-randomized\" \"View evidence\"\n  click AC \"#evidence-allocation-control\" \"View evidence\"\n  click FC \"#evidence-follow-up-control\" \"View evidence\"\n  click NC \"#evidence-analysis-control\" \"View evidence\"\n  click AE \"#evidence-allocation-experimental\" \"View evidence\"\n  click FE \"#evidence-follow-up-experimental\" \"View evidence\"\n  click NE \"#evidence-analysis-experimental\" \"View evidence\"",
+      "arms": [
+        "Baseline Control",
+        "Experimental"
+      ],
+      "primary_outcome": "Children’s persistence on the science persistence task",
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "status": "Unclear",
+              "value": "Reported portions: participating prekindergarten schools had joined the Science Initiative; teachers gave written consent; families could opt children out; children were in a free public prekindergarten program and had already turned four.",
+              "missing_information": "The complete school-, teacher-, classroom-, and child-level eligibility/inclusion criteria are not reported in the main article; the article explicitly points readers to the excluded SI Appendix for more information."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP050-main-article",
+              "quote": "all from a free public prekindergarten program serving children beginning in the calendar year when they turn four",
+              "locator": "PDF p. 3; printed p. 9809; Results, first paragraph"
+            },
+            {
+              "source_id": "EXP050-main-article",
+              "quote": "Teachers provided written consent for their participation. Families of children in participating schools received a letter describing the project and had the opportunity to ask for their child to not be included in the project.",
+              "locator": "PDF p. 5; printed p. 9811; Materials and Methods"
+            },
+            {
+              "source_id": "EXP050-main-article",
+              "quote": "For more information on the participants and inclusion criteria, see SI Appendix.",
+              "locator": "PDF p. 5; printed p. 9811; Materials and Methods"
+            },
+            {
+              "source_id": "EXP050-main-article",
+              "quote": "Once all of the prekindergarten schools signed up to join the Science Initiative, the schools were randomly assigned to either the control or the experimental condition.",
+              "locator": "PDF p. 5; printed p. 9811; Materials and Methods, Procedure"
+            },
+            {
+              "source_id": "EXP050-main-article",
+              "quote": "we included only children who had already turned four",
+              "locator": "PDF p. 8; printed p. 9814; Materials and Methods, Changes from the Preregistered Analysis Plan"
+            }
+          ]
+        },
+        {
+          "block_id": "exclusions-before-randomization",
+          "type": "exclusions_before_randomization",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_excluded",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No count excluded before randomization is reported."
+            },
+            {
+              "name": "number_not_meeting_inclusion_criteria",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No count not meeting inclusion criteria is reported."
+            },
+            {
+              "name": "number_declining_to_participate",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No count declining is reported."
+            },
+            {
+              "name": "number_excluded_for_other_reasons",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No other pre-randomization exclusion count or reasons are reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP050-main-article",
+              "quote": "Families of children in participating schools received a letter describing the project and had the opportunity to ask for their child to not be included in the project.",
+              "locator": "PDF p. 5; printed p. 9811; Materials and Methods"
+            }
+          ]
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "status": "Reported",
+              "value": "45 schools",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP050-main-article",
+              "quote": "We conducted a large field experiment (involving 45 prekindergarten schools, 130 teachers, and over 1,100 children)",
+              "locator": "PDF p. 2; printed p. 9808; Abstract"
+            },
+            {
+              "source_id": "EXP050-main-article",
+              "quote": "The sample was randomized at the level of the school, not at the level of individual teacher",
+              "locator": "PDF p. 5; printed p. 9811; Materials and Methods, Procedure"
+            },
+            {
+              "source_id": "EXP050-main-article",
+              "quote": "Baseline Control = 23 schools, 62 teachers, 565 children; Experimental = 22 schools, 68 teachers, 582 children",
+              "locator": "PDF p. 3; printed p. 9809; Results, first paragraph"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-control",
+          "type": "allocation",
+          "arm": "Baseline Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "status": "Reported",
+              "value": "23 schools (62 teachers; 565 children)",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No arm-specific count of schools, teachers, or children receiving the allocated control condition is reported. The article reports only that 87% of teachers watched a video successfully across both arms combined."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP050-main-article",
+              "quote": "Baseline Control = 23 schools, 62 teachers, 565 children",
+              "locator": "PDF p. 3; printed p. 9809; Results, first paragraph"
+            },
+            {
+              "source_id": "EXP050-main-article",
+              "quote": "We received confirmation that most teachers (87%) watched the video successfully; the remainder relied on the printed lesson plan alone (which also included the condition-manipulation), or perhaps watched the video along with a teacher from a neighboring classroom",
+              "locator": "PDF p. 5; printed p. 9811; Materials and Methods, Procedure"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-control",
+          "type": "follow_up",
+          "arm": "Baseline Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_primary_outcome",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No Baseline Control count lost to follow-up for the primary persistence outcome is reported."
+            },
+            {
+              "name": "reasons_for_losses",
+              "status": "Not applicable unless losses occurred",
+              "value": null,
+              "missing_information": "Loss count is not reported, so whether reasons are required cannot be determined."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP050-main-article",
+              "quote": "Measures were split into two different ‘friction games’—one of which was presented at random to each individual child.",
+              "locator": "PDF p. 7; printed p. 9813; Materials and Methods, Measures"
+            },
+            {
+              "source_id": "EXP050-main-article",
+              "quote": "Approximately half of the children who completed study measures (n = 545; 255 control, 290 experimental) completed a measure of science persistence",
+              "locator": "PDF p. 3; printed p. 9809; Results"
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-control",
+          "type": "analysis",
+          "arm": "Baseline Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_primary_outcome",
+              "status": "Reported",
+              "value": "255 children",
+              "missing_information": null
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No Baseline Control count excluded from the primary persistence analysis is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "status": "Not applicable unless exclusions occurred",
+              "value": null,
+              "missing_information": "Exclusion count is not reported, so whether reasons are required cannot be determined."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP050-main-article",
+              "quote": "Approximately half of the children who completed study measures (n = 545; 255 control, 290 experimental) completed a measure of science persistence",
+              "locator": "PDF p. 3; printed p. 9809; Results"
+            },
+            {
+              "source_id": "EXP050-main-article",
+              "quote": "We conducted an intention-to-treat analysis, which tested for the causal effect of condition-assignment (at the level of the children’s school) on children’s level of persistence",
+              "locator": "PDF p. 7; printed p. 9813; Materials and Methods, Data Analysis"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-experimental",
+          "type": "allocation",
+          "arm": "Experimental",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "status": "Reported",
+              "value": "22 schools (68 teachers; 582 children)",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No arm-specific count of schools, teachers, or children receiving the allocated experimental condition is reported. The article reports only that 87% of teachers watched a video successfully across both arms combined."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP050-main-article",
+              "quote": "Experimental = 22 schools, 68 teachers, 582 children",
+              "locator": "PDF p. 3; printed p. 9809; Results, first paragraph"
+            },
+            {
+              "source_id": "EXP050-main-article",
+              "quote": "We received confirmation that most teachers (87%) watched the video successfully; the remainder relied on the printed lesson plan alone (which also included the condition-manipulation), or perhaps watched the video along with a teacher from a neighboring classroom",
+              "locator": "PDF p. 5; printed p. 9811; Materials and Methods, Procedure"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-experimental",
+          "type": "follow_up",
+          "arm": "Experimental",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_primary_outcome",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No Experimental count lost to follow-up for the primary persistence outcome is reported."
+            },
+            {
+              "name": "reasons_for_losses",
+              "status": "Not applicable unless losses occurred",
+              "value": null,
+              "missing_information": "Loss count is not reported, so whether reasons are required cannot be determined."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP050-main-article",
+              "quote": "Measures were split into two different ‘friction games’—one of which was presented at random to each individual child.",
+              "locator": "PDF p. 7; printed p. 9813; Materials and Methods, Measures"
+            },
+            {
+              "source_id": "EXP050-main-article",
+              "quote": "Approximately half of the children who completed study measures (n = 545; 255 control, 290 experimental) completed a measure of science persistence",
+              "locator": "PDF p. 3; printed p. 9809; Results"
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-experimental",
+          "type": "analysis",
+          "arm": "Experimental",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_primary_outcome",
+              "status": "Reported",
+              "value": "290 children",
+              "missing_information": null
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No Experimental count excluded from the primary persistence analysis is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "status": "Not applicable unless exclusions occurred",
+              "value": null,
+              "missing_information": "Exclusion count is not reported, so whether reasons are required cannot be determined."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP050-main-article",
+              "quote": "Approximately half of the children who completed study measures (n = 545; 255 control, 290 experimental) completed a measure of science persistence",
+              "locator": "PDF p. 3; printed p. 9809; Results"
+            },
+            {
+              "source_id": "EXP050-main-article",
+              "quote": "We conducted an intention-to-treat analysis, which tested for the causal effect of condition-assignment (at the level of the children’s school) on children’s level of persistence",
+              "locator": "PDF p. 7; printed p. 9813; Materials and Methods, Data Analysis"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 1,
+        "denominator": 8,
+        "percentage": 12.5,
+        "missing_fields": [
+          "Eligibility: complete eligibility/inclusion criteria",
+          "Baseline Control allocation: number receiving allocated intervention",
+          "Experimental allocation: number receiving allocated intervention",
+          "Baseline Control follow-up: number lost to follow-up for the primary outcome (and reasons if positive)",
+          "Experimental follow-up: number lost to follow-up for the primary outcome (and reasons if positive)",
+          "Baseline Control analysis: number excluded from analysis (and reasons if positive)",
+          "Experimental analysis: number excluded from analysis (and reasons if positive)"
+        ]
+      }
+    }
+  ]
+}</script>
+  <script>
+    (() => {
+      const button = document.getElementById('download-json');
+      button.addEventListener('click', () => {
+        const raw = document.getElementById('report-data').textContent;
+        const blob = new Blob([raw], {type: 'application/json;charset=utf-8'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'EXP050.json';
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      });
+    })();
+  </script>
+</body>
+</html>

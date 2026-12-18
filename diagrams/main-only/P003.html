@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P003 participant-flow review — Can Deliberation Have Lasting Effects?</title>
+<style>
+  :root { color-scheme: light; --ink:#17202a; --muted:#5a6775; --line:#cbd3db; --paper:#fff; --wash:#f4f7fa; --navy:#173b63; --ok:#1f7a42; --ok-bg:#eaf7ee; --warn:#a9431d; --warn-bg:#fff2ea; --link:#174ea6; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--wash); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  a { color:var(--link); }
+  .shell { max-width:1180px; margin:auto; background:var(--paper); min-height:100vh; box-shadow:0 0 28px rgba(23,32,42,.08); }
+  header { padding:2rem clamp(1rem,4vw,3rem) 1.6rem; border-bottom:1px solid var(--line); }
+  .eyebrow { color:var(--navy); font-weight:750; letter-spacing:.08em; text-transform:uppercase; font-size:.78rem; }
+  h1 { margin:.35rem 0 .25rem; font:700 clamp(1.75rem,4vw,2.7rem)/1.15 Georgia,serif; }
+  .authors { color:var(--muted); margin:0; }
+  .notice { margin:1.35rem 0 0; padding:1rem 1.1rem; border:3px solid #8b2d1d; background:#fff3ee; font-weight:800; font-size:1.05rem; }
+  nav { position:sticky; top:0; z-index:3; display:flex; gap:.7rem; flex-wrap:wrap; align-items:center; padding:.75rem clamp(1rem,4vw,3rem); background:rgba(255,255,255,.97); border-bottom:1px solid var(--line); }
+  nav a { text-decoration:none; font-weight:700; padding:.35rem .55rem; }
+  nav .download { margin-left:auto; color:#fff; background:var(--navy); border-radius:.35rem; padding:.48rem .75rem; }
+  main { padding:1.5rem clamp(1rem,4vw,3rem) 3rem; }
+  section { scroll-margin-top:5rem; }
+  h2 { margin:2rem 0 .5rem; color:var(--navy); font:700 1.65rem/1.2 Georgia,serif; }
+  h3 { margin:1.5rem 0 .5rem; font-size:1.15rem; }
+  .scope { border-left:5px solid var(--navy); padding:.8rem 1rem; background:#f2f6fa; }
+  .summary { display:grid; grid-template-columns:minmax(180px,.7fr) 2fr; gap:1rem; margin:1rem 0 1.5rem; }
+  .score { background:var(--warn-bg); border:1px solid #e2aa92; border-radius:.55rem; padding:1rem; }
+  .score strong { display:block; font-size:1.55rem; color:#7e2e12; }
+  .summary-details { border:1px solid var(--line); border-radius:.55rem; padding:1rem; }
+  .summary-details p { margin-top:0; }
+  .summary-details ul { margin-bottom:0; }
+  .diagram-wrap { border:1px solid var(--line); border-radius:.6rem; padding:1rem; overflow:hidden; background:#fff; }
+  .flow-svg { width:100%; height:auto; display:block; }
+  .legend { display:flex; gap:1rem; flex-wrap:wrap; margin:.5rem 0 0; color:var(--muted); font-size:.9rem; }
+  .key { display:inline-flex; gap:.35rem; align-items:center; }
+  .swatch { width:.85rem; height:.85rem; display:inline-block; border-radius:.2rem; }
+  .swatch.complete { background:var(--ok-bg); border:2px solid var(--ok); }
+  .swatch.incomplete { background:var(--warn-bg); border:2px solid var(--warn); }
+  details { margin:1rem 0; border:1px solid var(--line); border-radius:.45rem; }
+  summary { padding:.7rem .9rem; font-weight:700; cursor:pointer; }
+  pre { white-space:pre-wrap; overflow-wrap:anywhere; margin:0; padding:1rem; background:#f7f8fa; border-top:1px solid var(--line); font:13px/1.45 ui-monospace,monospace; }
+  .table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:.5rem; }
+  table { width:100%; min-width:900px; border-collapse:collapse; }
+  th,td { text-align:left; vertical-align:top; padding:.8rem; border-bottom:1px solid var(--line); }
+  th { background:#eef3f8; color:var(--navy); position:sticky; top:3.5rem; }
+  tr:target { background:#fff9d9; outline:3px solid #d4a900; outline-offset:-3px; }
+  td:first-child { width:19%; } td:nth-child(2) { width:38%; } td:nth-child(3) { width:43%; }
+  .muted,.locator { color:var(--muted); font-size:.9rem; }
+  .badge { display:inline-block; margin-top:.4rem; padding:.16rem .45rem; border-radius:999px; font-size:.75rem; font-weight:800; letter-spacing:.03em; text-transform:uppercase; }
+  .badge.complete { color:#155b31; background:var(--ok-bg); } .badge.incomplete { color:#7e2e12; background:var(--warn-bg); }
+  .fields { margin:.1rem 0; padding-left:1.15rem; } .fields li { margin-bottom:.55rem; } .field-name { font-weight:700; }
+  .missing { color:#6b2a16; margin-top:.15rem; }
+  .review-note { margin:.8rem 0 0; padding-top:.6rem; border-top:1px dashed var(--line); }
+  blockquote { margin:.2rem 0 .4rem; padding:.55rem .7rem; background:#f7f8fa; border-left:4px solid #8193a6; font-family:Georgia,serif; }
+  .locator { margin-bottom:.85rem; } .back-link { float:right; text-decoration:none; font-size:1.2rem; }
+  .method-note { margin-top:1.5rem; padding:1rem; background:#f7f8fa; border:1px solid var(--line); }
+  footer { padding:1rem clamp(1rem,4vw,3rem) 2rem; color:var(--muted); border-top:1px solid var(--line); font-size:.9rem; }
+  @media (max-width:720px) {
+    nav { position:static; } nav .download { margin-left:0; } .summary { grid-template-columns:1fr; }
+    .diagram-wrap { padding:.3rem; } .flow-svg text { font-size:15px; }
+  }
+  @media print {
+    @page { size:landscape; margin:12mm; } body { background:#fff; font-size:10pt; } .shell { box-shadow:none; max-width:none; }
+    nav { display:none; } header,main,footer { padding-left:0; padding-right:0; } .notice { border-width:2px; }
+    .diagram-wrap { break-inside:avoid; } details { display:none; } .table-wrap { overflow:visible; border:0; } table { min-width:0; font-size:8.5pt; }
+    th { position:static; } tr { break-inside:avoid; } a { color:inherit; text-decoration:none; }
+  }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="shell">
+<header id="top">
+  <div class="eyebrow">Independent experimental-reporting review · Paper P003</div>
+  <h1>Can Deliberation Have Lasting Effects?</h1>
+  <p class="authors">James Fishkin, Valentin Bolotnyy, Joshua Lerner, Alice Siu, and Norman Bradburn · American Political Science Review 118(4), 2000–2020</p>
+  <div class="notice" role="alert">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION BEFORE USE OR CITATION</div>
+</header>
+<nav aria-label="Report navigation">
+  <a href="#scope">Source scope</a>
+  <a href="#exp1">Experiment</a>
+  <a href="#diagram-exp1">Diagram</a>
+  <a href="#evidence">Evidence</a>
+  <a href="#completion">Completion</a>
+  <a class="download" href="data:application/json;charset=utf-8,%7B%0A%20%20%22paper_id%22%3A%20%22P003%22%2C%0A%20%20%22paper_title%22%3A%20%22Can%20Deliberation%20Have%20Lasting%20Effects%3F%22%2C%0A%20%20%22source_scope%22%3A%20%22Published%20main%20article%20only%2C%20including%20its%20tables%2C%20figures%2C%20notes%2C%20and%20footnotes.%20Supplementary%20material%2C%20appendices%2C%20preregistrations%2C%20registries%2C%20replication%20files%2C%20code%2C%20external%20references%2C%20the%20web%2C%20and%20prior%20reviews%20were%20excluded.%20Pointers%20to%20excluded%20materials%20were%20not%20treated%20as%20evidence.%22%2C%0A%20%20%22reviewed_sources%22%3A%20%5B%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22source_id%22%3A%20%22P003-main-article%22%2C%0A%20%20%20%20%20%20%22file%22%3A%20%22article.pdf%22%2C%0A%20%20%20%20%20%20%22reviewed_page_ranges%22%3A%20%22PDF%20pages%201%E2%80%9321%3B%20printed%20pages%202000%E2%80%932020.%22%2C%0A%20%20%20%20%20%20%22reviewed_paragraph_ranges%22%3A%20%22All%20main-text%20paragraphs%2C%20Tables%201%E2%80%938%20and%20their%20notes%2C%20Figures%201%E2%80%9311%20and%20their%20notes%2C%20and%20footnotes%201%E2%80%9312%20across%20the%20full%20article.%22%2C%0A%20%20%20%20%20%20%22excluded_material%22%3A%20%22No%20appendix%20or%20supplementary%20content%20was%20consulted.%20The%20PDF%20contains%20the%2021-page%20main%20article%3B%20references%20to%20supplementary%20tables%2C%20appendix%20tables/figures%2C%20and%20the%20APSR%20Dataverse%20were%20treated%20only%20as%20pointers%20and%20were%20not%20followed.%22%0A%20%20%20%20%7D%0A%20%20%5D%2C%0A%20%20%22experiments%22%3A%20%5B%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22experiment_id%22%3A%20%22exp1%22%2C%0A%20%20%20%20%20%20%22name%22%3A%20%22America%20in%20One%20Room%20%28A1R%29%20national%20experiment%20in%20public%20deliberation%22%2C%0A%20%20%20%20%20%20%22mermaid%22%3A%20%22flowchart%20TB%5Cn%20%20E%5B%5C%22Eligibility%3Cbr/%3ERegistered%20voters%20from%20the%20AmeriSpeak%20panel%5C%22%5D%20--%3E%20R%5B%5C%22Randomized%3Cbr/%3EUnclear%3A%201%2C367%20at%20T1%2C%20but%20no%20arm-randomization%20statement%5C%22%5D%5Cn%20%20R%20--%3E%20AP%5B%5C%22Allocation%20%E2%80%94%20Participant%20group%3Cbr/%3EAllocated%3A%20Not%20reported%3Cbr/%3EReceived%20deliberative%20weekend%3A%20523%5C%22%5D%5Cn%20%20R%20--%3E%20AC%5B%5C%22Allocation%20%E2%80%94%20Control%20group%3Cbr/%3EAllocated%3A%20Not%20reported%3Cbr/%3EReceived%20parallel%20questionnaire%20condition%3A%20844%5C%22%5D%5Cn%20%20AP%20--%3E%20FP%5B%5C%22Follow-up%20%E2%80%94%20Participant%20group%3Cbr/%3EPrimary-outcome%20losses/reasons%3A%20Not%20reported%5C%22%5D%5Cn%20%20FP%20--%3E%20XP%5B%5C%22Analysis%20%E2%80%94%20Participant%20group%3Cbr/%3EAnalyzed/excluded/reasons%3A%20Not%20reported%5C%22%5D%5Cn%20%20AC%20--%3E%20FC%5B%5C%22Follow-up%20%E2%80%94%20Control%20group%3Cbr/%3EPrimary-outcome%20losses/reasons%3A%20Not%20reported%5C%22%5D%5Cn%20%20FC%20--%3E%20XC%5B%5C%22Analysis%20%E2%80%94%20Control%20group%3Cbr/%3EAnalyzed/excluded/reasons%3A%20Not%20reported%5C%22%5D%5Cn%20%20click%20E%20href%20%5C%22%23evidence-exp1-eligibility%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20R%20href%20%5C%22%23evidence-exp1-randomized%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20AP%20href%20%5C%22%23evidence-exp1-allocation-participant%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20FP%20href%20%5C%22%23evidence-exp1-followup-participant%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20XP%20href%20%5C%22%23evidence-exp1-analysis-participant%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20AC%20href%20%5C%22%23evidence-exp1-allocation-control%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20FC%20href%20%5C%22%23evidence-exp1-followup-control%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20XC%20href%20%5C%22%23evidence-exp1-analysis-control%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20classDef%20complete%20fill%3A%23e8f6ed%2Cstroke%3A%2319733b%2Ccolor%3A%23102819%2Cstroke-width%3A2px%5Cn%20%20classDef%20incomplete%20fill%3A%23fff1e8%2Cstroke%3A%23a33a16%2Ccolor%3A%233d1a0d%2Cstroke-width%3A2px%5Cn%20%20class%20E%20complete%5Cn%20%20class%20R%2CAP%2CFP%2CXP%2CAC%2CFC%2CXC%20incomplete%22%2C%0A%20%20%20%20%20%20%22arms%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%22Participant%20group%20%28treatment%20group%3B%20participants%20on%20the%20deliberative%20weekend%29%22%2C%0A%20%20%20%20%20%20%20%20%22Control%20group%22%0A%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%22blocks%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22exp1-eligibility%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22eligibility%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22eligibility_criteria%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22Registered%20voters%3B%20both%20samples%20were%20sourced%20from%20NORC%27s%20probability-based%2C%20nationally%20representative%20AmeriSpeak%20panel.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_assessed_for_eligibility%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Optional%20field%3B%20the%20number%20assessed%20for%20eligibility%20is%20not%20reported%20in%20the%20main%20article.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P003-main-article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22The%20event%2C%20entitled%20%E2%80%98America%20in%20One%20Room%2C%E2%80%99%20gathered%20a%20stratified%20random%20sample%20of%20523%20registered%20voters%20from%20around%20the%20country%2C%20recruited%20by%20NORC%20at%20the%20University%20of%20Chicago.%20A%20control%20group%20of%20844%20was%20also%20recruited%20by%20NORC%20and%20took%20essentially%20the%20same%20questionnaires%20in%20parallel%20with%20the%20experiment%20participants.%20The%20registered%20voter%20samples%20for%20both%20the%20participant%20and%20control%20groups%20were%20sourced%20from%20NORC%E2%80%99s%20probability-based%20and%20nationally%20representative%20AmeriSpeak%20panel.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20pp.%202%E2%80%933%3B%20printed%20pp.%202001%E2%80%932002%3B%20America%20in%20One%20Room%20section%20%28sentence%20continues%20across%20the%20page%20break%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22supports_fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22eligibility_criteria%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22review_note%22%3A%20%22The%20main%20article%20identifies%20registered-voter%20status%20and%20the%20sampling%20frame.%20It%20says%20recruitment%20and%20representativeness%20are%20discussed%20in%20excluded%20supplementary%20material%3B%20that%20pointer%20was%20not%20treated%20as%20evidence.%20The%20optional%20assessed%20count%20is%20omitted%20from%20scoring.%22%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22exp1-randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22total_number_randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20%22Unclear%20%281%2C367%20observations%20at%20T1%2C%20comprising%20523%20participants%20and%20844%20controls%3B%20the%20article%20does%20not%20say%20these%20people%20were%20randomly%20assigned%20between%20arms%29.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22unclear%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22A%20random%20sample%20is%20described%2C%20and%20participant%20small%20groups%20were%20randomly%20assigned%2C%20but%20no%20passage%20directly%20reports%20random%20assignment%20to%20the%20participant%20versus%20control%20arms%20or%20a%20total%20randomized%20between%20those%20arms.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P003-main-article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22The%20event%2C%20entitled%20%E2%80%98America%20in%20One%20Room%2C%E2%80%99%20gathered%20a%20stratified%20random%20sample%20of%20523%20registered%20voters%20from%20around%20the%20country%2C%20recruited%20by%20NORC%20at%20the%20University%20of%20Chicago.%20A%20control%20group%20of%20844%20was%20also%20recruited%20by%20NORC%20and%20took%20essentially%20the%20same%20questionnaires%20in%20parallel%20with%20the%20experiment%20participants.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%202%3B%20printed%20p.%202001%3B%20America%20in%20One%20Room%20section%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22supports_fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22total_number_randomized%20%28relevant%20recruitment%20counts%2C%20not%20random%20assignment%29%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P003-main-article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Observations%20%7C%201367%20%7C%201267%20%7C%201173%20%7C%201150%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2010%3B%20printed%20p.%202009%3B%20Table%203%2C%20row%20%E2%80%98Observations%2C%E2%80%99%20columns%20%E2%80%98T1%20sample%2C%E2%80%99%20%E2%80%98T3%20sample%2C%E2%80%99%20%E2%80%98T4%20sample%2C%E2%80%99%20and%20%E2%80%98T5%20sample%E2%80%99%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22supports_fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22total_number_randomized%20%28T1%20combined%20count%20only%29%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P003-main-article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22They%20are%20randomly%20assigned%20to%20moderated%20small%20group%20discussions%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%203%3B%20printed%20p.%202002%3B%20America%20in%20One%20Room%20section%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22supports_fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22clarifies%20that%20reported%20random%20assignment%20concerns%20small%20discussion%20groups%2C%20not%20participant-versus-control%20allocation%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22review_note%22%3A%20%22Unclear.%20The%20arithmetic%20523%20%2B%20844%20%3D%201%2C367%20matches%20Table%203%27s%20combined%20T1%20count%2C%20but%20neither%20arithmetic%20nor%20random%20sampling%20establishes%20randomized%20allocation%20between%20the%20two%20study%20arms.%22%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22exp1-allocation-participant%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Participant%20group%20%28treatment%20group%3B%20participants%20on%20the%20deliberative%20weekend%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_allocated%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22No%20main-article%20passage%20reports%20how%20many%20were%20assigned%20to%20the%20participant/treatment%20arm.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_received_allocated_intervention%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20523%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P003-main-article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22The%20event%2C%20entitled%20%E2%80%98America%20in%20One%20Room%2C%E2%80%99%20gathered%20a%20stratified%20random%20sample%20of%20523%20registered%20voters%20from%20around%20the%20country%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%202%3B%20printed%20p.%202001%3B%20America%20in%20One%20Room%20section%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22supports_fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22number_received_allocated_intervention%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P003-main-article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22All%20of%20these%20waves%20included%20both%20the%20treatment%20group%20%28participants%20on%20the%20deliberative%20weekend%29%20and%20the%20control%20group.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%203%3B%20printed%20p.%202002%3B%20America%20in%20One%20Room%20section%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22supports_fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22arm%20identity%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22review_note%22%3A%20%22The%20article%20supports%20523%20as%20the%20number%20gathered%20for%20the%20event%20and%20identifies%20these%20people%20as%20the%20treatment%20group%2C%20but%20it%20does%20not%20report%20an%20allocated%20count%20or%20connect%20that%20count%20to%20randomized%20arm%20assignment.%22%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22exp1-followup-participant%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22follow_up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Participant%20group%20%28treatment%20group%3B%20participants%20on%20the%20deliberative%20weekend%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22The%20main%20article%20reports%20multiple%20voting-intention%2C%20vote-recollection%2C%20verified-vote%2C%20policy%2C%20and%20mediator%20outcomes%20but%20does%20not%20designate%20one%20primary%20outcome.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_lost_to_follow_up_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Arm-specific%20loss%20to%20follow-up%20for%20a%20designated%20primary%20outcome%20is%20not%20reported.%20Only%20combined%20participant-plus-control%20wave%20totals%20are%20supplied.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22reasons_for_losses%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22No%20arm-specific%20reasons%20for%20loss%20to%20follow-up%20are%20reported%20in%20the%20main%20article.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P003-main-article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Observations%20%7C%201367%20%7C%201267%20%7C%201173%20%7C%201150%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2010%3B%20printed%20p.%202009%3B%20Table%203%2C%20row%20%E2%80%98Observations%2C%E2%80%99%20columns%20%E2%80%98T1%20sample%2C%E2%80%99%20%E2%80%98T3%20sample%2C%E2%80%99%20%E2%80%98T4%20sample%2C%E2%80%99%20and%20%E2%80%98T5%20sample%E2%80%99%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22supports_fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22context%20only%3A%20combined%20wave%20totals%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P003-main-article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22The%20number%20of%20observations%20in%20each%20sample%20includes%20the%20participant%20and%20control%20group%20samples.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2010%3B%20printed%20p.%202009%3B%20Table%203%20note%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22supports_fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22context%20only%3A%20totals%20are%20not%20arm-specific%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P003-main-article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22The%20dramatic%20differences%20in%20voting%20intention%20we%20saw%20in%20Table%202%20thus%20cannot%20be%20attributed%20to%20differential%20attrition%20in%20either%20the%20participant%20group%20or%20the%20control%20group%20in%20the%20survey%20waves%20collected%20either%20before%20or%20after%20the%20election.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%209%3B%20printed%20p.%202008%3B%20paragraph%20discussing%20Table%203%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22supports_fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22context%20only%3A%20attrition%20discussed%20without%20arm-specific%20counts%20or%20reasons%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22review_note%22%3A%20%22Not%20reported.%20Pages%201%E2%80%9321%20and%20all%20displays%20were%20reviewed%3B%20Table%203%20gives%20only%20combined%20wave%20totals%2C%20and%20the%20attrition%20discussion%20gives%20neither%20arm-specific%20counts%20nor%20reasons.%22%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22exp1-analysis-participant%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Participant%20group%20%28treatment%20group%3B%20participants%20on%20the%20deliberative%20weekend%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22No%20single%20primary%20outcome%20is%20designated%20in%20the%20main%20article.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_analyzed_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22No%20participant-arm%20analysis%20count%20is%20reported%20for%20a%20designated%20primary%20outcome%3B%20model%20observation%20counts%20combine%20both%20arms%20and%20differ%20by%20outcome/model.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_excluded_from_analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22No%20participant-arm%20count%20excluded%20from%20the%20primary%20analysis%20is%20reported.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22reasons_for_analysis_exclusions%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22No%20participant-arm%20reasons%20for%20analysis%20exclusion%20are%20reported.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P003-main-article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Observations%20%7C%201145%20%7C%201000%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2016%3B%20printed%20p.%202015%3B%20Table%204%2C%20row%20%E2%80%98Observations%2C%E2%80%99%20columns%20%E2%80%98Vote%20at%20all%20%28t4%29%E2%80%99%20and%20%E2%80%98Vote%20for%20Biden%20%28t4%29%E2%80%99%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22supports_fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22context%20only%3A%20outcome-specific%20combined%20model%20counts%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P003-main-article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Observations%20include%20participants%20and%20control%20groups%20members.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2016%3B%20printed%20p.%202015%3B%20Table%204%20note%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22supports_fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22context%20only%3A%20model%20counts%20are%20not%20arm-specific%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22review_note%22%3A%20%22Not%20reported.%20The%20main%20article%20provides%20several%20combined%20model-specific%20observation%20counts%2C%20not%20a%20participant-arm%20primary-analysis%20denominator%20or%20exclusions%20accounting.%22%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22exp1-allocation-control%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Control%20group%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_allocated%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22No%20main-article%20passage%20reports%20how%20many%20were%20assigned%20to%20the%20control%20arm.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_received_allocated_intervention%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20844%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P003-main-article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22A%20control%20group%20of%20844%20was%20also%20recruited%20by%20NORC%20and%20took%20essentially%20the%20same%20questionnaires%20in%20parallel%20with%20the%20experiment%20participants.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%202%3B%20printed%20p.%202001%3B%20America%20in%20One%20Room%20section%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22supports_fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22number_received_allocated_intervention%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22review_note%22%3A%20%22The%20article%20directly%20supports%20844%20controls%20receiving%20the%20parallel%20questionnaire%20condition%2C%20but%20it%20does%20not%20report%20an%20allocated%20count%20or%20randomized%20assignment%20to%20this%20arm.%22%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22exp1-followup-control%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22follow_up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Control%20group%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22The%20main%20article%20does%20not%20designate%20one%20primary%20outcome.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_lost_to_follow_up_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Arm-specific%20loss%20to%20follow-up%20for%20a%20designated%20primary%20outcome%20is%20not%20reported.%20Only%20combined%20participant-plus-control%20wave%20totals%20are%20supplied.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22reasons_for_losses%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22No%20arm-specific%20reasons%20for%20loss%20to%20follow-up%20are%20reported%20in%20the%20main%20article.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P003-main-article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Observations%20%7C%201367%20%7C%201267%20%7C%201173%20%7C%201150%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2010%3B%20printed%20p.%202009%3B%20Table%203%2C%20row%20%E2%80%98Observations%2C%E2%80%99%20columns%20%E2%80%98T1%20sample%2C%E2%80%99%20%E2%80%98T3%20sample%2C%E2%80%99%20%E2%80%98T4%20sample%2C%E2%80%99%20and%20%E2%80%98T5%20sample%E2%80%99%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22supports_fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22context%20only%3A%20combined%20wave%20totals%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P003-main-article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22The%20number%20of%20observations%20in%20each%20sample%20includes%20the%20participant%20and%20control%20group%20samples.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2010%3B%20printed%20p.%202009%3B%20Table%203%20note%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22supports_fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22context%20only%3A%20totals%20are%20not%20arm-specific%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P003-main-article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22The%20dramatic%20differences%20in%20voting%20intention%20we%20saw%20in%20Table%202%20thus%20cannot%20be%20attributed%20to%20differential%20attrition%20in%20either%20the%20participant%20group%20or%20the%20control%20group%20in%20the%20survey%20waves%20collected%20either%20before%20or%20after%20the%20election.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%209%3B%20printed%20p.%202008%3B%20paragraph%20discussing%20Table%203%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22supports_fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22context%20only%3A%20attrition%20discussed%20without%20arm-specific%20counts%20or%20reasons%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22review_note%22%3A%20%22Not%20reported.%20Pages%201%E2%80%9321%20and%20all%20displays%20were%20reviewed%3B%20Table%203%20gives%20only%20combined%20wave%20totals%2C%20and%20the%20attrition%20discussion%20gives%20neither%20arm-specific%20counts%20nor%20reasons.%22%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22exp1-analysis-control%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Control%20group%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22No%20single%20primary%20outcome%20is%20designated%20in%20the%20main%20article.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_analyzed_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22No%20control-arm%20analysis%20count%20is%20reported%20for%20a%20designated%20primary%20outcome%3B%20model%20observation%20counts%20combine%20both%20arms%20and%20differ%20by%20outcome/model.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_excluded_from_analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22No%20control-arm%20count%20excluded%20from%20the%20primary%20analysis%20is%20reported.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22reasons_for_analysis_exclusions%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22No%20control-arm%20reasons%20for%20analysis%20exclusion%20are%20reported.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P003-main-article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Observations%20%7C%201145%20%7C%201000%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2016%3B%20printed%20p.%202015%3B%20Table%204%2C%20row%20%E2%80%98Observations%2C%E2%80%99%20columns%20%E2%80%98Vote%20at%20all%20%28t4%29%E2%80%99%20and%20%E2%80%98Vote%20for%20Biden%20%28t4%29%E2%80%99%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22supports_fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22context%20only%3A%20outcome-specific%20combined%20model%20counts%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P003-main-article%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Observations%20include%20participants%20and%20control%20groups%20members.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2016%3B%20printed%20p.%202015%3B%20Table%204%20note%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22supports_fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22context%20only%3A%20model%20counts%20are%20not%20arm-specific%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22review_note%22%3A%20%22Not%20reported.%20The%20main%20article%20provides%20several%20combined%20model-specific%20observation%20counts%2C%20not%20a%20control-arm%20primary-analysis%20denominator%20or%20exclusions%20accounting.%22%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%22completion%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%22numerator%22%3A%201%2C%0A%20%20%20%20%20%20%20%20%22denominator%22%3A%208%2C%0A%20%20%20%20%20%20%20%20%22percentage%22%3A%2012.5%2C%0A%20%20%20%20%20%20%20%20%22missing_fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%22Randomized%3A%20total%20randomized%20between%20the%20participant%20and%20control%20arms%20%28random%20arm%20assignment%20is%20not%20directly%20reported%29.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Participant%20allocation%3A%20number%20allocated.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Control%20allocation%3A%20number%20allocated.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Participant%20follow-up%3A%20designated%20primary%20outcome%2C%20number%20lost%2C%20and%20reasons%20for%20any%20losses.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Control%20follow-up%3A%20designated%20primary%20outcome%2C%20number%20lost%2C%20and%20reasons%20for%20any%20losses.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Participant%20analysis%3A%20designated%20primary%20outcome%2C%20number%20analyzed%2C%20number%20excluded%2C%20and%20reasons%20for%20any%20exclusions.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Control%20analysis%3A%20designated%20primary%20outcome%2C%20number%20analyzed%2C%20number%20excluded%2C%20and%20reasons%20for%20any%20exclusions.%22%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%0A%20%20%5D%0A%7D" download="report.json">Download JSON</a>
+</nav>
+<main>
+<section id="scope">
+  <h2>Source scope</h2>
+  <div class="scope">Published main article only, including its tables, figures, notes, and footnotes. Supplementary material, appendices, preregistrations, registries, replication files, code, external references, the web, and prior reviews were excluded. Pointers to excluded materials were not treated as evidence.</div>
+  <p><strong>Reviewed:</strong> <code>article.pdf</code>, PDF pages 1–21 (printed pages 2000–2020), including all main-text paragraphs, Tables 1–8 and notes, Figures 1–11 and notes, and footnotes 1–12. The supplied PDF contains the 21-page main article. Mentions of supplementary material, appendix displays, and Dataverse files were not followed and do not supply missing information.</p>
+</section>
+<section id="exp1">
+  <h2>Experiment 1 — America in One Room (A1R)</h2>
+  <p>The main article describes one national experiment in public deliberation and consistently labels two study groups: the <strong>participant/treatment group</strong> (participants on the deliberative weekend) and the <strong>control group</strong>. The diagram retains those article labels.</p>
+  <div class="summary" id="completion">
+    <div class="score"><span>Completion</span><strong>1 of 8 blocks</strong><span>12.5% complete</span></div>
+    <div class="summary-details"><p><strong>Why not complete?</strong> Direct main-article support is absent for randomized assignment between arms, both allocated counts, arm-specific primary-outcome follow-up counts/reasons, and arm-specific primary-analysis counts/exclusions. The article also does not designate a single primary outcome.</p><details><summary>Fields preventing full completion</summary><ul><li>Randomized: total randomized between the participant and control arms (random arm assignment is not directly reported).</li><li>Participant allocation: number allocated.</li><li>Control allocation: number allocated.</li><li>Participant follow-up: designated primary outcome, number lost, and reasons for any losses.</li><li>Control follow-up: designated primary outcome, number lost, and reasons for any losses.</li><li>Participant analysis: designated primary outcome, number analyzed, number excluded, and reasons for any exclusions.</li><li>Control analysis: designated primary outcome, number analyzed, number excluded, and reasons for any exclusions.</li></ul></details></div>
+  </div>
+  <h3 id="diagram-exp1">Participant-flow diagram</h3>
+  <p>Every block is clickable and links to its evidence-table row. Green denotes a complete required block; orange denotes an incomplete block. “Received” counts are not treated as allocation counts.</p>
+  <div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 960 890" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg">
+      <title id="flow-title">Participant flow for America in One Room</title>
+      <desc id="flow-desc">Eligibility and randomization lead to participant and control branches, each with allocation, follow-up, and analysis blocks. Only eligibility is complete. Each block links to its evidence-table row.</desc>
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#536171"/></marker></defs>
+      <style>.flow-svg text{font:16px system-ui,sans-serif;fill:#17202a}.flow-svg .node-title{font-weight:700;font-size:18px}.flow-svg .node-status{font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase}.flow-svg a:focus rect{stroke:#174ea6;stroke-width:4px}.flow-svg a:hover rect{filter:brightness(.97)}</style>
+      <path d="M480 116 V160" fill="none" stroke="#536171" stroke-width="2.5" marker-end="url(#arrow)"/><path d="M480 272 V300 H238 V330" fill="none" stroke="#536171" stroke-width="2.5" marker-end="url(#arrow)"/><path d="M480 300 H722 V330" fill="none" stroke="#536171" stroke-width="2.5" marker-end="url(#arrow)"/><path d="M238 462 V520" fill="none" stroke="#536171" stroke-width="2.5" marker-end="url(#arrow)"/><path d="M238 652 V710" fill="none" stroke="#536171" stroke-width="2.5" marker-end="url(#arrow)"/><path d="M722 462 V520" fill="none" stroke="#536171" stroke-width="2.5" marker-end="url(#arrow)"/><path d="M722 652 V710" fill="none" stroke="#536171" stroke-width="2.5" marker-end="url(#arrow)"/>
+      <a href="#evidence-exp1-eligibility" aria-label="Eligibility: Complete. Open evidence row.">
+      <rect x="250" y="24" width="460" height="92" rx="12" fill="#eaf7ee" stroke="#1f7a42" stroke-width="2"/>
+      <text x="268" y="52"><tspan x="268" dy="0" class="node-title">Eligibility</tspan><tspan x="268" dy="23" class="node-status">Complete</tspan><tspan x="268" dy="21">Registered voters from AmeriSpeak panel</tspan></text>
+    </a><a href="#evidence-exp1-randomized" aria-label="Randomized: Incomplete. Open evidence row.">
+      <rect x="250" y="160" width="460" height="112" rx="12" fill="#fff2ea" stroke="#a9431d" stroke-width="2"/>
+      <text x="268" y="188"><tspan x="268" dy="0" class="node-title">Randomized</tspan><tspan x="268" dy="23" class="node-status">Incomplete</tspan><tspan x="268" dy="21">Unclear: 1,367 at T1</tspan><tspan x="268" dy="21">No random arm-assignment statement</tspan></text>
+    </a><a href="#evidence-exp1-allocation-participant" aria-label="Allocation — Participant group: Incomplete. Open evidence row.">
+      <rect x="28" y="330" width="420" height="132" rx="12" fill="#fff2ea" stroke="#a9431d" stroke-width="2"/>
+      <text x="46" y="358"><tspan x="46" dy="0" class="node-title">Allocation — Participant group</tspan><tspan x="46" dy="23" class="node-status">Incomplete</tspan><tspan x="46" dy="21">Allocated: Not reported</tspan><tspan x="46" dy="21">Received deliberative weekend: 523</tspan></text>
+    </a><a href="#evidence-exp1-allocation-control" aria-label="Allocation — Control group: Incomplete. Open evidence row.">
+      <rect x="512" y="330" width="420" height="132" rx="12" fill="#fff2ea" stroke="#a9431d" stroke-width="2"/>
+      <text x="530" y="358"><tspan x="530" dy="0" class="node-title">Allocation — Control group</tspan><tspan x="530" dy="23" class="node-status">Incomplete</tspan><tspan x="530" dy="21">Allocated: Not reported</tspan><tspan x="530" dy="21">Received questionnaire condition: 844</tspan></text>
+    </a><a href="#evidence-exp1-followup-participant" aria-label="Follow-up — Participant group: Incomplete. Open evidence row.">
+      <rect x="28" y="520" width="420" height="132" rx="12" fill="#fff2ea" stroke="#a9431d" stroke-width="2"/>
+      <text x="46" y="548"><tspan x="46" dy="0" class="node-title">Follow-up — Participant group</tspan><tspan x="46" dy="23" class="node-status">Incomplete</tspan><tspan x="46" dy="21">Primary outcome: Not reported</tspan><tspan x="46" dy="21">Losses and reasons: Not reported</tspan></text>
+    </a><a href="#evidence-exp1-followup-control" aria-label="Follow-up — Control group: Incomplete. Open evidence row.">
+      <rect x="512" y="520" width="420" height="132" rx="12" fill="#fff2ea" stroke="#a9431d" stroke-width="2"/>
+      <text x="530" y="548"><tspan x="530" dy="0" class="node-title">Follow-up — Control group</tspan><tspan x="530" dy="23" class="node-status">Incomplete</tspan><tspan x="530" dy="21">Primary outcome: Not reported</tspan><tspan x="530" dy="21">Losses and reasons: Not reported</tspan></text>
+    </a><a href="#evidence-exp1-analysis-participant" aria-label="Analysis — Participant group: Incomplete. Open evidence row.">
+      <rect x="28" y="710" width="420" height="150" rx="12" fill="#fff2ea" stroke="#a9431d" stroke-width="2"/>
+      <text x="46" y="738"><tspan x="46" dy="0" class="node-title">Analysis — Participant group</tspan><tspan x="46" dy="23" class="node-status">Incomplete</tspan><tspan x="46" dy="21">Primary outcome/analyzed: Not reported</tspan><tspan x="46" dy="21">Excluded and reasons: Not reported</tspan></text>
+    </a><a href="#evidence-exp1-analysis-control" aria-label="Analysis — Control group: Incomplete. Open evidence row.">
+      <rect x="512" y="710" width="420" height="150" rx="12" fill="#fff2ea" stroke="#a9431d" stroke-width="2"/>
+      <text x="530" y="738"><tspan x="530" dy="0" class="node-title">Analysis — Control group</tspan><tspan x="530" dy="23" class="node-status">Incomplete</tspan><tspan x="530" dy="21">Primary outcome/analyzed: Not reported</tspan><tspan x="530" dy="21">Excluded and reasons: Not reported</tspan></text>
+    </a>
+    </svg></div>
+  <div class="legend" aria-label="Diagram legend"><span class="key"><span class="swatch complete"></span>Complete</span><span class="key"><span class="swatch incomplete"></span>Incomplete</span></div>
+  <details><summary>Mermaid source (reproducibility)</summary><pre>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;Registered voters from the AmeriSpeak panel&quot;] --&gt; R[&quot;Randomized&lt;br/&gt;Unclear: 1,367 at T1, but no arm-randomization statement&quot;]
+  R --&gt; AP[&quot;Allocation — Participant group&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received deliberative weekend: 523&quot;]
+  R --&gt; AC[&quot;Allocation — Control group&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received parallel questionnaire condition: 844&quot;]
+  AP --&gt; FP[&quot;Follow-up — Participant group&lt;br/&gt;Primary-outcome losses/reasons: Not reported&quot;]
+  FP --&gt; XP[&quot;Analysis — Participant group&lt;br/&gt;Analyzed/excluded/reasons: Not reported&quot;]
+  AC --&gt; FC[&quot;Follow-up — Control group&lt;br/&gt;Primary-outcome losses/reasons: Not reported&quot;]
+  FC --&gt; XC[&quot;Analysis — Control group&lt;br/&gt;Analyzed/excluded/reasons: Not reported&quot;]
+  click E href &quot;#evidence-exp1-eligibility&quot; &quot;View evidence&quot;
+  click R href &quot;#evidence-exp1-randomized&quot; &quot;View evidence&quot;
+  click AP href &quot;#evidence-exp1-allocation-participant&quot; &quot;View evidence&quot;
+  click FP href &quot;#evidence-exp1-followup-participant&quot; &quot;View evidence&quot;
+  click XP href &quot;#evidence-exp1-analysis-participant&quot; &quot;View evidence&quot;
+  click AC href &quot;#evidence-exp1-allocation-control&quot; &quot;View evidence&quot;
+  click FC href &quot;#evidence-exp1-followup-control&quot; &quot;View evidence&quot;
+  click XC href &quot;#evidence-exp1-analysis-control&quot; &quot;View evidence&quot;
+  classDef complete fill:#e8f6ed,stroke:#19733b,color:#102819,stroke-width:2px
+  classDef incomplete fill:#fff1e8,stroke:#a33a16,color:#3d1a0d,stroke-width:2px
+  class E complete
+  class R,AP,FP,XP,AC,FC,XC incomplete</pre></details>
+</section>
+<section id="evidence">
+  <h2>Block-level evidence</h2>
+  <p>Quotations and table entries are verbatim from the main article. A contextual quote is not counted as support for a missing field. Where no direct passage supplies a required arm-specific value, the field is marked <strong>Not reported</strong>; where the available evidence permits competing interpretations, it is marked <strong>Unclear</strong>.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Displayed block</th><th>Fields and assessment</th><th>Exact evidence and locator</th></tr></thead>
+    <tbody><tr id="evidence-exp1-eligibility">
+      <td><a class="back-link" href="#diagram-exp1" aria-label="Back to diagram">↥</a><strong>Eligibility</strong><br><span class="muted">Shared</span><br><span class="badge complete">Complete</span></td>
+      <td><ul class="fields"><li><span class="field-name">eligibility criteria:</span> Registered voters; both samples were sourced from NORC&#x27;s probability-based, nationally representative AmeriSpeak panel.</li><li><span class="field-name">number assessed for eligibility:</span> <strong>Not reported.</strong><div class="missing">Optional field; the number assessed for eligibility is not reported in the main article.</div></li></ul><p class="review-note"><strong>Assessment:</strong> The main article identifies registered-voter status and the sampling frame. It says recruitment and representativeness are discussed in excluded supplementary material; that pointer was not treated as evidence. The optional assessed count is omitted from scoring.</p></td>
+      <td><blockquote>“The event, entitled ‘America in One Room,’ gathered a stratified random sample of 523 registered voters from around the country, recruited by NORC at the University of Chicago. A control group of 844 was also recruited by NORC and took essentially the same questionnaires in parallel with the experiment participants. The registered voter samples for both the participant and control groups were sourced from NORC’s probability-based and nationally representative AmeriSpeak panel.”</blockquote><div class="locator"><strong>Locator:</strong> PDF pp. 2–3; printed pp. 2001–2002; America in One Room section (sentence continues across the page break)<br><strong>Relevant to:</strong> eligibility_criteria</div></td>
+    </tr><tr id="evidence-exp1-randomized">
+      <td><a class="back-link" href="#diagram-exp1" aria-label="Back to diagram">↥</a><strong>Randomized</strong><br><span class="muted">Shared</span><br><span class="badge incomplete">Incomplete</span></td>
+      <td><ul class="fields"><li><span class="field-name">total number randomized:</span> <strong>Unclear.</strong> Unclear (1,367 observations at T1, comprising 523 participants and 844 controls; the article does not say these people were randomly assigned between arms).<div class="missing">A random sample is described, and participant small groups were randomly assigned, but no passage directly reports random assignment to the participant versus control arms or a total randomized between those arms.</div></li></ul><p class="review-note"><strong>Assessment:</strong> Unclear. The arithmetic 523 + 844 = 1,367 matches Table 3&#x27;s combined T1 count, but neither arithmetic nor random sampling establishes randomized allocation between the two study arms.</p></td>
+      <td><blockquote>“The event, entitled ‘America in One Room,’ gathered a stratified random sample of 523 registered voters from around the country, recruited by NORC at the University of Chicago. A control group of 844 was also recruited by NORC and took essentially the same questionnaires in parallel with the experiment participants.”</blockquote><div class="locator"><strong>Locator:</strong> PDF p. 2; printed p. 2001; America in One Room section<br><strong>Relevant to:</strong> total_number_randomized (relevant recruitment counts, not random assignment)</div><blockquote>“Observations | 1367 | 1267 | 1173 | 1150”</blockquote><div class="locator"><strong>Locator:</strong> PDF p. 10; printed p. 2009; Table 3, row ‘Observations,’ columns ‘T1 sample,’ ‘T3 sample,’ ‘T4 sample,’ and ‘T5 sample’<br><strong>Relevant to:</strong> total_number_randomized (T1 combined count only)</div><blockquote>“They are randomly assigned to moderated small group discussions”</blockquote><div class="locator"><strong>Locator:</strong> PDF p. 3; printed p. 2002; America in One Room section<br><strong>Relevant to:</strong> clarifies that reported random assignment concerns small discussion groups, not participant-versus-control allocation</div></td>
+    </tr><tr id="evidence-exp1-allocation-participant">
+      <td><a class="back-link" href="#diagram-exp1" aria-label="Back to diagram">↥</a><strong>Allocation</strong><br><span class="muted">Participant group (treatment group; participants on the deliberative weekend)</span><br><span class="badge incomplete">Incomplete</span></td>
+      <td><ul class="fields"><li><span class="field-name">number allocated:</span> <strong>Not reported.</strong><div class="missing">No main-article passage reports how many were assigned to the participant/treatment arm.</div></li><li><span class="field-name">number received allocated intervention:</span> 523</li></ul><p class="review-note"><strong>Assessment:</strong> The article supports 523 as the number gathered for the event and identifies these people as the treatment group, but it does not report an allocated count or connect that count to randomized arm assignment.</p></td>
+      <td><blockquote>“The event, entitled ‘America in One Room,’ gathered a stratified random sample of 523 registered voters from around the country”</blockquote><div class="locator"><strong>Locator:</strong> PDF p. 2; printed p. 2001; America in One Room section<br><strong>Relevant to:</strong> number_received_allocated_intervention</div><blockquote>“All of these waves included both the treatment group (participants on the deliberative weekend) and the control group.”</blockquote><div class="locator"><strong>Locator:</strong> PDF p. 3; printed p. 2002; America in One Room section<br><strong>Relevant to:</strong> arm identity</div></td>
+    </tr><tr id="evidence-exp1-followup-participant">
+      <td><a class="back-link" href="#diagram-exp1" aria-label="Back to diagram">↥</a><strong>Follow Up</strong><br><span class="muted">Participant group (treatment group; participants on the deliberative weekend)</span><br><span class="badge incomplete">Incomplete</span></td>
+      <td><ul class="fields"><li><span class="field-name">primary outcome:</span> <strong>Not reported.</strong><div class="missing">The main article reports multiple voting-intention, vote-recollection, verified-vote, policy, and mediator outcomes but does not designate one primary outcome.</div></li><li><span class="field-name">number lost to follow up for primary outcome:</span> <strong>Not reported.</strong><div class="missing">Arm-specific loss to follow-up for a designated primary outcome is not reported. Only combined participant-plus-control wave totals are supplied.</div></li><li><span class="field-name">reasons for losses:</span> <strong>Not reported.</strong><div class="missing">No arm-specific reasons for loss to follow-up are reported in the main article.</div></li></ul><p class="review-note"><strong>Assessment:</strong> Not reported. Pages 1–21 and all displays were reviewed; Table 3 gives only combined wave totals, and the attrition discussion gives neither arm-specific counts nor reasons.</p></td>
+      <td><blockquote>“Observations | 1367 | 1267 | 1173 | 1150”</blockquote><div class="locator"><strong>Locator:</strong> PDF p. 10; printed p. 2009; Table 3, row ‘Observations,’ columns ‘T1 sample,’ ‘T3 sample,’ ‘T4 sample,’ and ‘T5 sample’<br><strong>Relevant to:</strong> context only: combined wave totals</div><blockquote>“The number of observations in each sample includes the participant and control group samples.”</blockquote><div class="locator"><strong>Locator:</strong> PDF p. 10; printed p. 2009; Table 3 note<br><strong>Relevant to:</strong> context only: totals are not arm-specific</div><blockquote>“The dramatic differences in voting intention we saw in Table 2 thus cannot be attributed to differential attrition in either the participant group or the control group in the survey waves collected either before or after the election.”</blockquote><div class="locator"><strong>Locator:</strong> PDF p. 9; printed p. 2008; paragraph discussing Table 3<br><strong>Relevant to:</strong> context only: attrition discussed without arm-specific counts or reasons</div></td>
+    </tr><tr id="evidence-exp1-analysis-participant">
+      <td><a class="back-link" href="#diagram-exp1" aria-label="Back to diagram">↥</a><strong>Analysis</strong><br><span class="muted">Participant group (treatment group; participants on the deliberative weekend)</span><br><span class="badge incomplete">Incomplete</span></td>
+      <td><ul class="fields"><li><span class="field-name">primary outcome:</span> <strong>Not reported.</strong><div class="missing">No single primary outcome is designated in the main article.</div></li><li><span class="field-name">number analyzed for primary outcome:</span> <strong>Not reported.</strong><div class="missing">No participant-arm analysis count is reported for a designated primary outcome; model observation counts combine both arms and differ by outcome/model.</div></li><li><span class="field-name">number excluded from analysis:</span> <strong>Not reported.</strong><div class="missing">No participant-arm count excluded from the primary analysis is reported.</div></li><li><span class="field-name">reasons for analysis exclusions:</span> <strong>Not reported.</strong><div class="missing">No participant-arm reasons for analysis exclusion are reported.</div></li></ul><p class="review-note"><strong>Assessment:</strong> Not reported. The main article provides several combined model-specific observation counts, not a participant-arm primary-analysis denominator or exclusions accounting.</p></td>
+      <td><blockquote>“Observations | 1145 | 1000”</blockquote><div class="locator"><strong>Locator:</strong> PDF p. 16; printed p. 2015; Table 4, row ‘Observations,’ columns ‘Vote at all (t4)’ and ‘Vote for Biden (t4)’<br><strong>Relevant to:</strong> context only: outcome-specific combined model counts</div><blockquote>“Observations include participants and control groups members.”</blockquote><div class="locator"><strong>Locator:</strong> PDF p. 16; printed p. 2015; Table 4 note<br><strong>Relevant to:</strong> context only: model counts are not arm-specific</div></td>
+    </tr><tr id="evidence-exp1-allocation-control">
+      <td><a class="back-link" href="#diagram-exp1" aria-label="Back to diagram">↥</a><strong>Allocation</strong><br><span class="muted">Control group</span><br><span class="badge incomplete">Incomplete</span></td>
+      <td><ul class="fields"><li><span class="field-name">number allocated:</span> <strong>Not reported.</strong><div class="missing">No main-article passage reports how many were assigned to the control arm.</div></li><li><span class="field-name">number received allocated intervention:</span> 844</li></ul><p class="review-note"><strong>Assessment:</strong> The article directly supports 844 controls receiving the parallel questionnaire condition, but it does not report an allocated count or randomized assignment to this arm.</p></td>
+      <td><blockquote>“A control group of 844 was also recruited by NORC and took essentially the same questionnaires in parallel with the experiment participants.”</blockquote><div class="locator"><strong>Locator:</strong> PDF p. 2; printed p. 2001; America in One Room section<br><strong>Relevant to:</strong> number_received_allocated_intervention</div></td>
+    </tr><tr id="evidence-exp1-followup-control">
+      <td><a class="back-link" href="#diagram-exp1" aria-label="Back to diagram">↥</a><strong>Follow Up</strong><br><span class="muted">Control group</span><br><span class="badge incomplete">Incomplete</span></td>
+      <td><ul class="fields"><li><span class="field-name">primary outcome:</span> <strong>Not reported.</strong><div class="missing">The main article does not designate one primary outcome.</div></li><li><span class="field-name">number lost to follow up for primary outcome:</span> <strong>Not reported.</strong><div class="missing">Arm-specific loss to follow-up for a designated primary outcome is not reported. Only combined participant-plus-control wave totals are supplied.</div></li><li><span class="field-name">reasons for losses:</span> <strong>Not reported.</strong><div class="missing">No arm-specific reasons for loss to follow-up are reported in the main article.</div></li></ul><p class="review-note"><strong>Assessment:</strong> Not reported. Pages 1–21 and all displays were reviewed; Table 3 gives only combined wave totals, and the attrition discussion gives neither arm-specific counts nor reasons.</p></td>
+      <td><blockquote>“Observations | 1367 | 1267 | 1173 | 1150”</blockquote><div class="locator"><strong>Locator:</strong> PDF p. 10; printed p. 2009; Table 3, row ‘Observations,’ columns ‘T1 sample,’ ‘T3 sample,’ ‘T4 sample,’ and ‘T5 sample’<br><strong>Relevant to:</strong> context only: combined wave totals</div><blockquote>“The number of observations in each sample includes the participant and control group samples.”</blockquote><div class="locator"><strong>Locator:</strong> PDF p. 10; printed p. 2009; Table 3 note<br><strong>Relevant to:</strong> context only: totals are not arm-specific</div><blockquote>“The dramatic differences in voting intention we saw in Table 2 thus cannot be attributed to differential attrition in either the participant group or the control group in the survey waves collected either before or after the election.”</blockquote><div class="locator"><strong>Locator:</strong> PDF p. 9; printed p. 2008; paragraph discussing Table 3<br><strong>Relevant to:</strong> context only: attrition discussed without arm-specific counts or reasons</div></td>
+    </tr><tr id="evidence-exp1-analysis-control">
+      <td><a class="back-link" href="#diagram-exp1" aria-label="Back to diagram">↥</a><strong>Analysis</strong><br><span class="muted">Control group</span><br><span class="badge incomplete">Incomplete</span></td>
+      <td><ul class="fields"><li><span class="field-name">primary outcome:</span> <strong>Not reported.</strong><div class="missing">No single primary outcome is designated in the main article.</div></li><li><span class="field-name">number analyzed for primary outcome:</span> <strong>Not reported.</strong><div class="missing">No control-arm analysis count is reported for a designated primary outcome; model observation counts combine both arms and differ by outcome/model.</div></li><li><span class="field-name">number excluded from analysis:</span> <strong>Not reported.</strong><div class="missing">No control-arm count excluded from the primary analysis is reported.</div></li><li><span class="field-name">reasons for analysis exclusions:</span> <strong>Not reported.</strong><div class="missing">No control-arm reasons for analysis exclusion are reported.</div></li></ul><p class="review-note"><strong>Assessment:</strong> Not reported. The main article provides several combined model-specific observation counts, not a control-arm primary-analysis denominator or exclusions accounting.</p></td>
+      <td><blockquote>“Observations | 1145 | 1000”</blockquote><div class="locator"><strong>Locator:</strong> PDF p. 16; printed p. 2015; Table 4, row ‘Observations,’ columns ‘Vote at all (t4)’ and ‘Vote for Biden (t4)’<br><strong>Relevant to:</strong> context only: outcome-specific combined model counts</div><blockquote>“Observations include participants and control groups members.”</blockquote><div class="locator"><strong>Locator:</strong> PDF p. 16; printed p. 2015; Table 4 note<br><strong>Relevant to:</strong> context only: model counts are not arm-specific</div></td>
+    </tr></tbody>
+  </table></div>
+  <div class="method-note"><strong>Scoring decision.</strong> The denominator is 2 + 3 × 2 arms = 8 required blocks. Eligibility is complete. Randomization is incomplete because “stratified random sample” describes sampling, while the only explicit random assignment is to moderated small discussion groups; neither states assignment between the participant and control arms. Each allocation block is incomplete because its allocated count is missing even though a received-condition count is supported. Follow-up and analysis blocks are incomplete because primary-outcome arm counts are absent and no single primary outcome is designated. Optional assessed-for-eligibility and pre-randomization-exclusion fields do not affect the score.</div>
+</section>
+</main>
+<footer>Prepared from the published main article only. Machine-readable data are embedded below and are identical to the downloadable <code>report.json</code>.</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "P003",
+  "paper_title": "Can Deliberation Have Lasting Effects?",
+  "source_scope": "Published main article only, including its tables, figures, notes, and footnotes. Supplementary material, appendices, preregistrations, registries, replication files, code, external references, the web, and prior reviews were excluded. Pointers to excluded materials were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "P003-main-article",
+      "file": "article.pdf",
+      "reviewed_page_ranges": "PDF pages 1–21; printed pages 2000–2020.",
+      "reviewed_paragraph_ranges": "All main-text paragraphs, Tables 1–8 and their notes, Figures 1–11 and their notes, and footnotes 1–12 across the full article.",
+      "excluded_material": "No appendix or supplementary content was consulted. The PDF contains the 21-page main article; references to supplementary tables, appendix tables/figures, and the APSR Dataverse were treated only as pointers and were not followed."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "America in One Room (A1R) national experiment in public deliberation",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>Registered voters from the AmeriSpeak panel\"] --> R[\"Randomized<br/>Unclear: 1,367 at T1, but no arm-randomization statement\"]\n  R --> AP[\"Allocation — Participant group<br/>Allocated: Not reported<br/>Received deliberative weekend: 523\"]\n  R --> AC[\"Allocation — Control group<br/>Allocated: Not reported<br/>Received parallel questionnaire condition: 844\"]\n  AP --> FP[\"Follow-up — Participant group<br/>Primary-outcome losses/reasons: Not reported\"]\n  FP --> XP[\"Analysis — Participant group<br/>Analyzed/excluded/reasons: Not reported\"]\n  AC --> FC[\"Follow-up — Control group<br/>Primary-outcome losses/reasons: Not reported\"]\n  FC --> XC[\"Analysis — Control group<br/>Analyzed/excluded/reasons: Not reported\"]\n  click E href \"#evidence-exp1-eligibility\" \"View evidence\"\n  click R href \"#evidence-exp1-randomized\" \"View evidence\"\n  click AP href \"#evidence-exp1-allocation-participant\" \"View evidence\"\n  click FP href \"#evidence-exp1-followup-participant\" \"View evidence\"\n  click XP href \"#evidence-exp1-analysis-participant\" \"View evidence\"\n  click AC href \"#evidence-exp1-allocation-control\" \"View evidence\"\n  click FC href \"#evidence-exp1-followup-control\" \"View evidence\"\n  click XC href \"#evidence-exp1-analysis-control\" \"View evidence\"\n  classDef complete fill:#e8f6ed,stroke:#19733b,color:#102819,stroke-width:2px\n  classDef incomplete fill:#fff1e8,stroke:#a33a16,color:#3d1a0d,stroke-width:2px\n  class E complete\n  class R,AP,FP,XP,AC,FC,XC incomplete",
+      "arms": [
+        "Participant group (treatment group; participants on the deliberative weekend)",
+        "Control group"
+      ],
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Registered voters; both samples were sourced from NORC's probability-based, nationally representative AmeriSpeak panel.",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_assessed_for_eligibility",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Optional field; the number assessed for eligibility is not reported in the main article."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P003-main-article",
+              "quote": "The event, entitled ‘America in One Room,’ gathered a stratified random sample of 523 registered voters from around the country, recruited by NORC at the University of Chicago. A control group of 844 was also recruited by NORC and took essentially the same questionnaires in parallel with the experiment participants. The registered voter samples for both the participant and control groups were sourced from NORC’s probability-based and nationally representative AmeriSpeak panel.",
+              "locator": "PDF pp. 2–3; printed pp. 2001–2002; America in One Room section (sentence continues across the page break)",
+              "supports_fields": [
+                "eligibility_criteria"
+              ]
+            }
+          ],
+          "review_note": "The main article identifies registered-voter status and the sampling frame. It says recruitment and representativeness are discussed in excluded supplementary material; that pointer was not treated as evidence. The optional assessed count is omitted from scoring."
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_number_randomized",
+              "value": "Unclear (1,367 observations at T1, comprising 523 participants and 844 controls; the article does not say these people were randomly assigned between arms).",
+              "status": "unclear",
+              "missing_information": "A random sample is described, and participant small groups were randomly assigned, but no passage directly reports random assignment to the participant versus control arms or a total randomized between those arms."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P003-main-article",
+              "quote": "The event, entitled ‘America in One Room,’ gathered a stratified random sample of 523 registered voters from around the country, recruited by NORC at the University of Chicago. A control group of 844 was also recruited by NORC and took essentially the same questionnaires in parallel with the experiment participants.",
+              "locator": "PDF p. 2; printed p. 2001; America in One Room section",
+              "supports_fields": [
+                "total_number_randomized (relevant recruitment counts, not random assignment)"
+              ]
+            },
+            {
+              "source_id": "P003-main-article",
+              "quote": "Observations | 1367 | 1267 | 1173 | 1150",
+              "locator": "PDF p. 10; printed p. 2009; Table 3, row ‘Observations,’ columns ‘T1 sample,’ ‘T3 sample,’ ‘T4 sample,’ and ‘T5 sample’",
+              "supports_fields": [
+                "total_number_randomized (T1 combined count only)"
+              ]
+            },
+            {
+              "source_id": "P003-main-article",
+              "quote": "They are randomly assigned to moderated small group discussions",
+              "locator": "PDF p. 3; printed p. 2002; America in One Room section",
+              "supports_fields": [
+                "clarifies that reported random assignment concerns small discussion groups, not participant-versus-control allocation"
+              ]
+            }
+          ],
+          "review_note": "Unclear. The arithmetic 523 + 844 = 1,367 matches Table 3's combined T1 count, but neither arithmetic nor random sampling establishes randomized allocation between the two study arms."
+        },
+        {
+          "block_id": "exp1-allocation-participant",
+          "type": "allocation",
+          "arm": "Participant group (treatment group; participants on the deliberative weekend)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No main-article passage reports how many were assigned to the participant/treatment arm."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 523,
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P003-main-article",
+              "quote": "The event, entitled ‘America in One Room,’ gathered a stratified random sample of 523 registered voters from around the country",
+              "locator": "PDF p. 2; printed p. 2001; America in One Room section",
+              "supports_fields": [
+                "number_received_allocated_intervention"
+              ]
+            },
+            {
+              "source_id": "P003-main-article",
+              "quote": "All of these waves included both the treatment group (participants on the deliberative weekend) and the control group.",
+              "locator": "PDF p. 3; printed p. 2002; America in One Room section",
+              "supports_fields": [
+                "arm identity"
+              ]
+            }
+          ],
+          "review_note": "The article supports 523 as the number gathered for the event and identifies these people as the treatment group, but it does not report an allocated count or connect that count to randomized arm assignment."
+        },
+        {
+          "block_id": "exp1-followup-participant",
+          "type": "follow_up",
+          "arm": "Participant group (treatment group; participants on the deliberative weekend)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The main article reports multiple voting-intention, vote-recollection, verified-vote, policy, and mediator outcomes but does not designate one primary outcome."
+            },
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Arm-specific loss to follow-up for a designated primary outcome is not reported. Only combined participant-plus-control wave totals are supplied."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific reasons for loss to follow-up are reported in the main article."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P003-main-article",
+              "quote": "Observations | 1367 | 1267 | 1173 | 1150",
+              "locator": "PDF p. 10; printed p. 2009; Table 3, row ‘Observations,’ columns ‘T1 sample,’ ‘T3 sample,’ ‘T4 sample,’ and ‘T5 sample’",
+              "supports_fields": [
+                "context only: combined wave totals"
+              ]
+            },
+            {
+              "source_id": "P003-main-article",
+              "quote": "The number of observations in each sample includes the participant and control group samples.",
+              "locator": "PDF p. 10; printed p. 2009; Table 3 note",
+              "supports_fields": [
+                "context only: totals are not arm-specific"
+              ]
+            },
+            {
+              "source_id": "P003-main-article",
+              "quote": "The dramatic differences in voting intention we saw in Table 2 thus cannot be attributed to differential attrition in either the participant group or the control group in the survey waves collected either before or after the election.",
+              "locator": "PDF p. 9; printed p. 2008; paragraph discussing Table 3",
+              "supports_fields": [
+                "context only: attrition discussed without arm-specific counts or reasons"
+              ]
+            }
+          ],
+          "review_note": "Not reported. Pages 1–21 and all displays were reviewed; Table 3 gives only combined wave totals, and the attrition discussion gives neither arm-specific counts nor reasons."
+        },
+        {
+          "block_id": "exp1-analysis-participant",
+          "type": "analysis",
+          "arm": "Participant group (treatment group; participants on the deliberative weekend)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No single primary outcome is designated in the main article."
+            },
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No participant-arm analysis count is reported for a designated primary outcome; model observation counts combine both arms and differ by outcome/model."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No participant-arm count excluded from the primary analysis is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No participant-arm reasons for analysis exclusion are reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P003-main-article",
+              "quote": "Observations | 1145 | 1000",
+              "locator": "PDF p. 16; printed p. 2015; Table 4, row ‘Observations,’ columns ‘Vote at all (t4)’ and ‘Vote for Biden (t4)’",
+              "supports_fields": [
+                "context only: outcome-specific combined model counts"
+              ]
+            },
+            {
+              "source_id": "P003-main-article",
+              "quote": "Observations include participants and control groups members.",
+              "locator": "PDF p. 16; printed p. 2015; Table 4 note",
+              "supports_fields": [
+                "context only: model counts are not arm-specific"
+              ]
+            }
+          ],
+          "review_note": "Not reported. The main article provides several combined model-specific observation counts, not a participant-arm primary-analysis denominator or exclusions accounting."
+        },
+        {
+          "block_id": "exp1-allocation-control",
+          "type": "allocation",
+          "arm": "Control group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No main-article passage reports how many were assigned to the control arm."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 844,
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P003-main-article",
+              "quote": "A control group of 844 was also recruited by NORC and took essentially the same questionnaires in parallel with the experiment participants.",
+              "locator": "PDF p. 2; printed p. 2001; America in One Room section",
+              "supports_fields": [
+                "number_received_allocated_intervention"
+              ]
+            }
+          ],
+          "review_note": "The article directly supports 844 controls receiving the parallel questionnaire condition, but it does not report an allocated count or randomized assignment to this arm."
+        },
+        {
+          "block_id": "exp1-followup-control",
+          "type": "follow_up",
+          "arm": "Control group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The main article does not designate one primary outcome."
+            },
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Arm-specific loss to follow-up for a designated primary outcome is not reported. Only combined participant-plus-control wave totals are supplied."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific reasons for loss to follow-up are reported in the main article."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P003-main-article",
+              "quote": "Observations | 1367 | 1267 | 1173 | 1150",
+              "locator": "PDF p. 10; printed p. 2009; Table 3, row ‘Observations,’ columns ‘T1 sample,’ ‘T3 sample,’ ‘T4 sample,’ and ‘T5 sample’",
+              "supports_fields": [
+                "context only: combined wave totals"
+              ]
+            },
+            {
+              "source_id": "P003-main-article",
+              "quote": "The number of observations in each sample includes the participant and control group samples.",
+              "locator": "PDF p. 10; printed p. 2009; Table 3 note",
+              "supports_fields": [
+                "context only: totals are not arm-specific"
+              ]
+            },
+            {
+              "source_id": "P003-main-article",
+              "quote": "The dramatic differences in voting intention we saw in Table 2 thus cannot be attributed to differential attrition in either the participant group or the control group in the survey waves collected either before or after the election.",
+              "locator": "PDF p. 9; printed p. 2008; paragraph discussing Table 3",
+              "supports_fields": [
+                "context only: attrition discussed without arm-specific counts or reasons"
+              ]
+            }
+          ],
+          "review_note": "Not reported. Pages 1–21 and all displays were reviewed; Table 3 gives only combined wave totals, and the attrition discussion gives neither arm-specific counts nor reasons."
+        },
+        {
+          "block_id": "exp1-analysis-control",
+          "type": "analysis",
+          "arm": "Control group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No single primary outcome is designated in the main article."
+            },
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No control-arm analysis count is reported for a designated primary outcome; model observation counts combine both arms and differ by outcome/model."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No control-arm count excluded from the primary analysis is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No control-arm reasons for analysis exclusion are reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P003-main-article",
+              "quote": "Observations | 1145 | 1000",
+              "locator": "PDF p. 16; printed p. 2015; Table 4, row ‘Observations,’ columns ‘Vote at all (t4)’ and ‘Vote for Biden (t4)’",
+              "supports_fields": [
+                "context only: outcome-specific combined model counts"
+              ]
+            },
+            {
+              "source_id": "P003-main-article",
+              "quote": "Observations include participants and control groups members.",
+              "locator": "PDF p. 16; printed p. 2015; Table 4 note",
+              "supports_fields": [
+                "context only: model counts are not arm-specific"
+              ]
+            }
+          ],
+          "review_note": "Not reported. The main article provides several combined model-specific observation counts, not a control-arm primary-analysis denominator or exclusions accounting."
+        }
+      ],
+      "completion": {
+        "numerator": 1,
+        "denominator": 8,
+        "percentage": 12.5,
+        "missing_fields": [
+          "Randomized: total randomized between the participant and control arms (random arm assignment is not directly reported).",
+          "Participant allocation: number allocated.",
+          "Control allocation: number allocated.",
+          "Participant follow-up: designated primary outcome, number lost, and reasons for any losses.",
+          "Control follow-up: designated primary outcome, number lost, and reasons for any losses.",
+          "Participant analysis: designated primary outcome, number analyzed, number excluded, and reasons for any exclusions.",
+          "Control analysis: designated primary outcome, number analyzed, number excluded, and reasons for any exclusions."
+        ]
+      }
+    }
+  ]
+}</script>
+</body>
+</html>

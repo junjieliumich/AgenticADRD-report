@@ -1,0 +1,1193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AJPS021 participant-flow review</title>
+<style>
+:root { color-scheme: light dark; --bg:#f7f8fa; --paper:#fff; --text:#172033; --muted:#586174; --line:#ccd3df; --blue:#1d4ed8; --blue-soft:#e8f0fe; --green:#047857; --green-soft:#ecfdf5; --warn:#8a4b08; --warn-bg:#fff4da; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; color:var(--text); background:var(--bg); }
+main { max-width:1260px; margin:auto; padding:28px 22px 64px; }
+h1 { font-size:clamp(1.8rem,4vw,2.8rem); line-height:1.12; margin:.2rem 0 .6rem; }
+h2 { margin:2.2rem 0 .6rem; font-size:1.55rem; }
+h3 { margin:1.8rem 0 .5rem; font-size:1.15rem; }
+p { margin:.45rem 0; }
+.eyebrow { color:var(--blue); font-weight:750; letter-spacing:.06em; text-transform:uppercase; font-size:.78rem; }
+.notice { margin:1.3rem 0; padding:15px 18px; border-left:6px solid #d97706; background:var(--warn-bg); color:#572f07; font-size:1.05rem; font-weight:700; }
+.scope,.summary,.diagram-card,.source-card { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:18px; }
+.nav { display:flex; flex-wrap:wrap; gap:9px; margin:1.4rem 0; }
+.nav a,.download { display:inline-block; border:1px solid var(--blue); color:var(--blue); padding:8px 12px; border-radius:8px; text-decoration:none; font-weight:650; background:transparent; }
+.download { background:var(--blue); color:white; }
+.summary { border-left:6px solid var(--green); margin:1rem 0; }
+.score { font-size:1.28rem; font-weight:800; color:var(--green); }
+.diagram-card { padding:12px; }
+.diagram-scroll { overflow-x:auto; padding:8px; background:var(--paper); }
+.flow-svg { display:block; width:1450px; height:auto; margin:auto; }
+.flow-svg .edges path { fill:none; stroke:#78859b; stroke-width:2; marker-end:url(#arrow); }
+.flow-svg marker path { fill:#78859b; }
+.flow-svg .node rect { stroke-width:1.7; }
+.flow-svg .node.shared rect { fill:#e8f0fe; stroke:#1d4ed8; }
+.flow-svg .node.arm rect { fill:#ecfdf5; stroke:#047857; }
+.flow-svg text { fill:#172033; font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; pointer-events:none; }
+.flow-svg .node-title { font-weight:750; font-size:14px; }
+.flow-svg .node-line { font-size:12.5px; }
+.flow-svg a:hover rect,.flow-svg a:focus rect { stroke-width:4; }
+details { margin-top:12px; }
+summary { font-weight:700; color:var(--blue); }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#111827; color:#e5e7eb; padding:14px; border-radius:8px; font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace; }
+.table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:var(--paper); }
+table { width:100%; border-collapse:collapse; min-width:900px; }
+thead th { position:sticky; top:0; background:#e9edf5; color:#1d2638; text-align:left; z-index:1; }
+th,td { padding:13px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+tbody th { width:19%; text-align:left; }
+tbody td:nth-child(2) { width:26%; }
+q { display:block; margin-bottom:5px; }
+.locator { color:var(--muted); font-size:.86rem; }
+.status { display:inline-block; padding:2px 8px; border-radius:999px; font-size:.78rem; font-weight:750; }
+.status.complete { color:#065f46; background:#d1fae5; }
+.fields { margin-top:8px; }
+.derivation { color:var(--muted); font-size:.86rem; margin-top:4px; }
+.anchor { color:inherit; text-decoration:none; }
+.reviewer-note { padding:13px 15px; border-left:4px solid var(--blue); background:var(--blue-soft); color:#172554; margin:1rem 0; }
+.small { color:var(--muted); font-size:.88rem; }
+footer { margin-top:2.5rem; border-top:1px solid var(--line); padding-top:1rem; color:var(--muted); }
+@media (max-width:650px) { main { padding:18px 12px 48px; } .scope,.summary,.diagram-card,.source-card { padding:13px; } .notice { padding:12px; } .nav a,.download { width:100%; text-align:center; } }
+@media (prefers-color-scheme:dark) { :root { --bg:#101622; --paper:#182131; --text:#e8edf7; --muted:#b1bbcc; --line:#3c485d; --blue:#8ab4ff; --blue-soft:#202f4d; --green:#58d5a3; --green-soft:#173a32; --warn-bg:#493712; } .notice { color:#ffe5a7; } .download { color:#101622; } thead th { background:#283347; color:#edf2fa; } .flow-svg text { fill:#172033; } .reviewer-note { color:#dbe8ff; } }
+@media print { @page { size:landscape; margin:10mm; } body { background:white; color:black; font-size:10pt; } main { max-width:none; padding:0; } .nav,.download { display:none; } .notice,.scope,.summary,.diagram-card,.source-card,.table-wrap { border-color:#999; box-shadow:none; } .diagram-scroll { overflow:visible; } .flow-svg { width:100%; } table { min-width:0; } thead th { position:static; } tr { break-inside:avoid; } details { display:block; } details > summary { display:none; } details > pre { display:block; } a { color:inherit; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<main>
+<header>
+<div class="eyebrow">AJPS021 · Independent experimental-reporting review</div>
+<h1>Political Determinants of Economic Exchange: Evidence from a Business Experiment in Senegal</h1>
+<div class="notice" role="alert">AI-generated review — awaits human verification before use or citation.</div>
+<div class="scope"><strong>Source scope.</strong> Published main article only, including its tables, figures, notes, and footnotes. Online appendices, verification materials, preregistration, code, data, external references, and all linked or cited excluded materials were not consulted; pointers to them were not treated as evidence. <p class="small">Reviewed: the complete 18-page main article (PDF pp. 1–18; printed pp. 835–852), with detailed inspection of the experiment, displays, and notes on PDF pp. 7–13 (printed pp. 841–847).</p></div>
+<nav class="nav" aria-label="Report navigation"><a href="#experiment-1">Experiment 1</a><a href="#evidence">Evidence table</a><a href="#source-review">Source review</a><a class="download" id="download-json" href="AJPS021.json" download="report.json">Download JSON</a></nav>
+</header>
+
+<section id="experiment-1">
+<h2>Experiment 1: Door-to-door mobile phone credit factorial field experiment</h2>
+<div class="summary"><div class="score">20 of 20 required blocks complete (100%)</div><p>Denominator: eligibility + randomization + allocation, follow-up, and analysis for each of six arms = 2 + 3 × 6 = 20. No required field prevented full completion.</p></div>
+<div class="reviewer-note"><strong>Primary-outcome follow-up judgment.</strong> The article reports 1,422 completed endline surveys, but purchase outcomes were collected during transactions and Table 5 contains all 1,458 randomized buyers in every primary-outcome specification. Accordingly, primary-outcome loss is 0 in each arm. Counts of 243 per arm follow exactly from 1,458 buyers divided across six-household blocks in which all six groups were represented.</div>
+
+<h3>Participant-flow diagram</h3>
+<p class="small">Units are buyers / households throughout (one person was offered the deal per household). Select any diagram block to jump to its evidence row.</p>
+<div class="diagram-card"><div class="diagram-scroll"><svg class="flow-svg" viewBox="0 0 1510 720" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant flow for the factorial field experiment</title><desc id="flow-desc">Eligibility led to 1,458 randomized buyers, then six equal groups of 243; every group had zero primary-outcome loss and 243 analyzed.</desc><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" /></marker></defs><g class="edges"><path d="M755 91 L755 125" /><path d="M755 231 L755 250 L130.0 250 L130.0 284" /><path d="M130.0 390 L130.0 430" /><path d="M130.0 536 L130.0 576" /><path d="M755 231 L755 250 L380.0 250 L380.0 284" /><path d="M380.0 390 L380.0 430" /><path d="M380.0 536 L380.0 576" /><path d="M755 231 L755 250 L630.0 250 L630.0 284" /><path d="M630.0 390 L630.0 430" /><path d="M630.0 536 L630.0 576" /><path d="M755 231 L755 250 L880.0 250 L880.0 284" /><path d="M880.0 390 L880.0 430" /><path d="M880.0 536 L880.0 576" /><path d="M755 231 L755 250 L1130.0 250 L1130.0 284" /><path d="M1130.0 390 L1130.0 430" /><path d="M1130.0 536 L1130.0 576" /><path d="M755 231 L755 250 L1380.0 250 L1380.0 284" /><path d="M1380.0 390 L1380.0 430" /><path d="M1380.0 536 L1380.0 576" /></g><a href="#evidence-eligibility" aria-label="Eligibility; view supporting evidence"><g class="node shared"><rect x="570" y="5" width="370" height="86" rx="10" /><text x="755.0" y="32" class="node-title" text-anchor="middle">Eligibility</text><text x="755.0" y="52" class="node-line" text-anchor="middle">Reported commune, household &amp; screening criteria</text></g></a><a href="#evidence-randomized" aria-label="Randomized; view supporting evidence"><g class="node shared"><rect x="570" y="125" width="370" height="106" rx="10" /><text x="755.0" y="152" class="node-title" text-anchor="middle">Randomized</text><text x="755.0" y="172" class="node-line" text-anchor="middle">1,458 buyers / households</text><text x="755.0" y="192" class="node-line" text-anchor="middle">Six groups within every block</text></g></a><a href="#evidence-allocation-pure-control" aria-label="Allocation, Pure control; view supporting evidence"><g class="node arm"><rect x="20" y="284" width="220" height="106" rx="10" /><text x="130.0" y="311" class="node-title" text-anchor="middle">Allocation — Pure control</text><text x="130.0" y="331" class="node-line" text-anchor="middle">Allocated 243; received 243</text></g></a><a href="#evidence-follow-up-pure-control" aria-label="Follow-up, Pure control; view supporting evidence"><g class="node arm"><rect x="20" y="430" width="220" height="106" rx="10" /><text x="130.0" y="457" class="node-title" text-anchor="middle">Follow-up — Pure control</text><text x="130.0" y="477" class="node-line" text-anchor="middle">Lost for primary outcome: 0</text></g></a><a href="#evidence-analysis-pure-control" aria-label="Analysis, Pure control; view supporting evidence"><g class="node arm"><rect x="20" y="576" width="220" height="106" rx="10" /><text x="130.0" y="603" class="node-title" text-anchor="middle">Analysis — Pure control</text><text x="130.0" y="623" class="node-line" text-anchor="middle">Analyzed 243; excluded 0</text></g></a><a href="#evidence-allocation-required-contract" aria-label="Allocation, Required contract; view supporting evidence"><g class="node arm"><rect x="270" y="284" width="220" height="106" rx="10" /><text x="380.0" y="311" class="node-title" text-anchor="middle">Allocation — Required contract</text><text x="380.0" y="331" class="node-line" text-anchor="middle">Allocated 243; received 243</text></g></a><a href="#evidence-follow-up-required-contract" aria-label="Follow-up, Required contract; view supporting evidence"><g class="node arm"><rect x="270" y="430" width="220" height="106" rx="10" /><text x="380.0" y="457" class="node-title" text-anchor="middle">Follow-up — Required contract</text><text x="380.0" y="477" class="node-line" text-anchor="middle">Lost for primary outcome: 0</text></g></a><a href="#evidence-analysis-required-contract" aria-label="Analysis, Required contract; view supporting evidence"><g class="node arm"><rect x="270" y="576" width="220" height="106" rx="10" /><text x="380.0" y="603" class="node-title" text-anchor="middle">Analysis — Required contract</text><text x="380.0" y="623" class="node-line" text-anchor="middle">Analyzed 243; excluded 0</text></g></a><a href="#evidence-allocation-optional-contract" aria-label="Allocation, Optional contract; view supporting evidence"><g class="node arm"><rect x="520" y="284" width="220" height="106" rx="10" /><text x="630.0" y="311" class="node-title" text-anchor="middle">Allocation — Optional contract</text><text x="630.0" y="331" class="node-line" text-anchor="middle">Allocated 243; received 243</text></g></a><a href="#evidence-follow-up-optional-contract" aria-label="Follow-up, Optional contract; view supporting evidence"><g class="node arm"><rect x="520" y="430" width="220" height="106" rx="10" /><text x="630.0" y="457" class="node-title" text-anchor="middle">Follow-up — Optional contract</text><text x="630.0" y="477" class="node-line" text-anchor="middle">Lost for primary outcome: 0</text></g></a><a href="#evidence-analysis-optional-contract" aria-label="Analysis, Optional contract; view supporting evidence"><g class="node arm"><rect x="520" y="576" width="220" height="106" rx="10" /><text x="630.0" y="603" class="node-title" text-anchor="middle">Analysis — Optional contract</text><text x="630.0" y="623" class="node-line" text-anchor="middle">Analyzed 243; excluded 0</text></g></a><a href="#evidence-allocation-connection" aria-label="Allocation, Connection; view supporting evidence"><g class="node arm"><rect x="770" y="284" width="220" height="106" rx="10" /><text x="880.0" y="311" class="node-title" text-anchor="middle">Allocation — Connection</text><text x="880.0" y="331" class="node-line" text-anchor="middle">Allocated 243; received 243</text></g></a><a href="#evidence-follow-up-connection" aria-label="Follow-up, Connection; view supporting evidence"><g class="node arm"><rect x="770" y="430" width="220" height="106" rx="10" /><text x="880.0" y="457" class="node-title" text-anchor="middle">Follow-up — Connection</text><text x="880.0" y="477" class="node-line" text-anchor="middle">Lost for primary outcome: 0</text></g></a><a href="#evidence-analysis-connection" aria-label="Analysis, Connection; view supporting evidence"><g class="node arm"><rect x="770" y="576" width="220" height="106" rx="10" /><text x="880.0" y="603" class="node-title" text-anchor="middle">Analysis — Connection</text><text x="880.0" y="623" class="node-line" text-anchor="middle">Analyzed 243; excluded 0</text></g></a><a href="#evidence-allocation-connection-required" aria-label="Allocation, Connection + required contract; view supporting evidence"><g class="node arm"><rect x="1020" y="284" width="220" height="106" rx="10" /><text x="1130.0" y="311" class="node-title" text-anchor="middle">Allocation — Connection +</text><text x="1130.0" y="331" class="node-line" text-anchor="middle">required contract</text><text x="1130.0" y="351" class="node-line" text-anchor="middle">Allocated 243; received 243</text></g></a><a href="#evidence-follow-up-connection-required" aria-label="Follow-up, Connection + required contract; view supporting evidence"><g class="node arm"><rect x="1020" y="430" width="220" height="106" rx="10" /><text x="1130.0" y="457" class="node-title" text-anchor="middle">Follow-up — Connection +</text><text x="1130.0" y="477" class="node-line" text-anchor="middle">required contract</text><text x="1130.0" y="497" class="node-line" text-anchor="middle">Lost for primary outcome: 0</text></g></a><a href="#evidence-analysis-connection-required" aria-label="Analysis, Connection + required contract; view supporting evidence"><g class="node arm"><rect x="1020" y="576" width="220" height="106" rx="10" /><text x="1130.0" y="603" class="node-title" text-anchor="middle">Analysis — Connection +</text><text x="1130.0" y="623" class="node-line" text-anchor="middle">required contract</text><text x="1130.0" y="643" class="node-line" text-anchor="middle">Analyzed 243; excluded 0</text></g></a><a href="#evidence-allocation-connection-optional" aria-label="Allocation, Connection + optional contract; view supporting evidence"><g class="node arm"><rect x="1270" y="284" width="220" height="106" rx="10" /><text x="1380.0" y="311" class="node-title" text-anchor="middle">Allocation — Connection +</text><text x="1380.0" y="331" class="node-line" text-anchor="middle">optional contract</text><text x="1380.0" y="351" class="node-line" text-anchor="middle">Allocated 243; received 243</text></g></a><a href="#evidence-follow-up-connection-optional" aria-label="Follow-up, Connection + optional contract; view supporting evidence"><g class="node arm"><rect x="1270" y="430" width="220" height="106" rx="10" /><text x="1380.0" y="457" class="node-title" text-anchor="middle">Follow-up — Connection +</text><text x="1380.0" y="477" class="node-line" text-anchor="middle">optional contract</text><text x="1380.0" y="497" class="node-line" text-anchor="middle">Lost for primary outcome: 0</text></g></a><a href="#evidence-analysis-connection-optional" aria-label="Analysis, Connection + optional contract; view supporting evidence"><g class="node arm"><rect x="1270" y="576" width="220" height="106" rx="10" /><text x="1380.0" y="603" class="node-title" text-anchor="middle">Analysis — Connection +</text><text x="1380.0" y="623" class="node-line" text-anchor="middle">optional contract</text><text x="1380.0" y="643" class="node-line" text-anchor="middle">Analyzed 243; excluded 0</text></g></a></svg></div>
+<details><summary>Mermaid source (reproducibility)</summary><pre>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;Reported commune, household, and screening criteria&quot;]
+  R[&quot;Randomized&lt;br/&gt;1,458 buyers / households&quot;]
+  E --&gt; R
+  R --&gt; A1[&quot;Allocation — Pure control&lt;br/&gt;Allocated 243; received 243&quot;]
+  A1 --&gt; F1[&quot;Follow-up — Pure control&lt;br/&gt;Lost for primary outcome: 0&quot;]
+  F1 --&gt; N1[&quot;Analysis — Pure control&lt;br/&gt;Analyzed 243; excluded 0&quot;]
+  click A1 &quot;#evidence-allocation-pure-control&quot; &quot;View evidence&quot;
+  click F1 &quot;#evidence-follow-up-pure-control&quot; &quot;View evidence&quot;
+  click N1 &quot;#evidence-analysis-pure-control&quot; &quot;View evidence&quot;
+  R --&gt; A2[&quot;Allocation — Required contract&lt;br/&gt;Allocated 243; received 243&quot;]
+  A2 --&gt; F2[&quot;Follow-up — Required contract&lt;br/&gt;Lost for primary outcome: 0&quot;]
+  F2 --&gt; N2[&quot;Analysis — Required contract&lt;br/&gt;Analyzed 243; excluded 0&quot;]
+  click A2 &quot;#evidence-allocation-required-contract&quot; &quot;View evidence&quot;
+  click F2 &quot;#evidence-follow-up-required-contract&quot; &quot;View evidence&quot;
+  click N2 &quot;#evidence-analysis-required-contract&quot; &quot;View evidence&quot;
+  R --&gt; A3[&quot;Allocation — Optional contract&lt;br/&gt;Allocated 243; received 243&quot;]
+  A3 --&gt; F3[&quot;Follow-up — Optional contract&lt;br/&gt;Lost for primary outcome: 0&quot;]
+  F3 --&gt; N3[&quot;Analysis — Optional contract&lt;br/&gt;Analyzed 243; excluded 0&quot;]
+  click A3 &quot;#evidence-allocation-optional-contract&quot; &quot;View evidence&quot;
+  click F3 &quot;#evidence-follow-up-optional-contract&quot; &quot;View evidence&quot;
+  click N3 &quot;#evidence-analysis-optional-contract&quot; &quot;View evidence&quot;
+  R --&gt; A4[&quot;Allocation — Connection&lt;br/&gt;Allocated 243; received 243&quot;]
+  A4 --&gt; F4[&quot;Follow-up — Connection&lt;br/&gt;Lost for primary outcome: 0&quot;]
+  F4 --&gt; N4[&quot;Analysis — Connection&lt;br/&gt;Analyzed 243; excluded 0&quot;]
+  click A4 &quot;#evidence-allocation-connection&quot; &quot;View evidence&quot;
+  click F4 &quot;#evidence-follow-up-connection&quot; &quot;View evidence&quot;
+  click N4 &quot;#evidence-analysis-connection&quot; &quot;View evidence&quot;
+  R --&gt; A5[&quot;Allocation — Connection + required contract&lt;br/&gt;Allocated 243; received 243&quot;]
+  A5 --&gt; F5[&quot;Follow-up — Connection + required contract&lt;br/&gt;Lost for primary outcome: 0&quot;]
+  F5 --&gt; N5[&quot;Analysis — Connection + required contract&lt;br/&gt;Analyzed 243; excluded 0&quot;]
+  click A5 &quot;#evidence-allocation-connection-required&quot; &quot;View evidence&quot;
+  click F5 &quot;#evidence-follow-up-connection-required&quot; &quot;View evidence&quot;
+  click N5 &quot;#evidence-analysis-connection-required&quot; &quot;View evidence&quot;
+  R --&gt; A6[&quot;Allocation — Connection + optional contract&lt;br/&gt;Allocated 243; received 243&quot;]
+  A6 --&gt; F6[&quot;Follow-up — Connection + optional contract&lt;br/&gt;Lost for primary outcome: 0&quot;]
+  F6 --&gt; N6[&quot;Analysis — Connection + optional contract&lt;br/&gt;Analyzed 243; excluded 0&quot;]
+  click A6 &quot;#evidence-allocation-connection-optional&quot; &quot;View evidence&quot;
+  click F6 &quot;#evidence-follow-up-connection-optional&quot; &quot;View evidence&quot;
+  click N6 &quot;#evidence-analysis-connection-optional&quot; &quot;View evidence&quot;
+  click E &quot;#evidence-eligibility&quot; &quot;View evidence&quot;
+  click R &quot;#evidence-randomized&quot; &quot;View evidence&quot;
+  classDef shared fill:#e8f0fe,stroke:#1d4ed8,color:#172554,stroke-width:2px;
+  classDef arm fill:#ecfdf5,stroke:#047857,color:#064e3b,stroke-width:1.5px;
+  class E,R shared;
+  class A1,A2,A3,A4,A5,A6,F1,F2,F3,F4,F5,F6,N1,N2,N3,N4,N5,N6 arm;</pre></details></div>
+
+<h3 id="evidence">Evidence by displayed block</h3>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Displayed block</th><th scope="col">Fields and completion</th><th scope="col">Exact main-article evidence</th></tr></thead>
+<tbody><tr id="evidence-eligibility"><th scope="row"><a class="anchor" href="#evidence-eligibility">Eligibility</a></th><td><span class="status complete">Complete</span><div class="fields"><div><strong>Eligibility criteria:</strong> Sample households were in selected densely populated, primarily middle- to lower-income communes with expected adequate take-up, straightforward household access, and commonplace household sales; one person was offered the deal per household. An initial screen asked about cell-phone ownership and interest in discounted phone credit (over 99% answered affirmatively).</div></div></td><td><ol><li><q>Because sellers had to work at the councils of the communes in which I implemented the experiment, I met with government administrators at communes that fit the following criteria: (1) densely populated communes inhabited primarily by middle- to lower income workers for whom baseline takeup of discounted mobile credit would be sufficiently high; 2) communes where household access would be relatively straightforward (e.g., not obstructed by large gates, as is common in the more affluent neighborhoods of Dakar); and (3) communes where household sales are commonplace enough such that door-to-door transactions would not be perceived as unusual.</q><div class="locator">PDF p. 8; printed p. 842; Sample Selection and Partner Municipal Councils · Source: AJPS021-main</div></li><li><q>Enumerators offered the deal to only one person per household to avoid within-household spillovers.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>During an initial screening step, over 99% of respondents said they had a cell phone and were interested in discounted phone credit, and thus these logistical constraints are unlikely to affect the interpretation of results.</q><div class="locator">PDF p. 9; printed p. 843; footnote 17 · Source: AJPS021-main</div></li></ol></td></tr><tr id="evidence-randomized"><th scope="row"><a class="anchor" href="#evidence-randomized">Randomized</a></th><td><span class="status complete">Complete</span><div class="fields"><div><strong>Total randomized:</strong> 1458</div></div></td><td><ol><li><q>I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li></ol></td></tr><tr id="evidence-allocation-pure-control"><th scope="row"><a class="anchor" href="#evidence-allocation-pure-control">Allocation — Pure control</a></th><td><span class="status complete">Complete</span><div class="fields"><div><strong>Number allocated:</strong> 243</div><div class="derivation"><strong>Derivation:</strong> 1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups.</div><div><strong>Number received allocated intervention:</strong> 243</div><div class="derivation"><strong>Derivation:</strong> 1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups. The reported 1,458 transactions equal the full randomized sample.</div></div></td><td><ol><li><q>TABLE 2 Treatment Groups
+Contract availability
+No contract    Contract (required)    Contract (optional)
+Signaled connections
+No    Pure control    Required contract    Optional contract
+Yes    Connection    Connection + required contract    Connection + optional contract</q><div class="locator">PDF p. 9; printed p. 843; Table 2, Treatment Groups; verbatim title, column labels, row labels, and entries · Source: AJPS021-main</div></li><li><q>I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>During the transaction stage, sellers followed the randomization scheme as described in the next subsection and conducted door-to-door sales in the three sample communes.</q><div class="locator">PDF p. 9; printed p. 843; Data Collection · Source: AJPS021-main</div></li><li><q>In total, sellers conducted transactions with 1,458 respondents.</q><div class="locator">PDF p. 9; printed p. 843; Data Collection · Source: AJPS021-main</div></li></ol></td></tr><tr id="evidence-follow-up-pure-control"><th scope="row"><a class="anchor" href="#evidence-follow-up-pure-control">Follow Up — Pure control</a></th><td><span class="status complete">Complete</span><div class="fields"><div><strong>Number lost to follow up for primary outcome:</strong> 0</div><div class="derivation"><strong>Derivation:</strong> The primary-outcome models contain all 1,458 randomized buyers, so none was lost for the primary outcomes.</div><div><strong>Reasons for losses:</strong> Not applicable; zero primary-outcome losses</div></div></td><td><ol><li><q>I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>Observations 1,458 1,458 1,458 1,458</q><div class="locator">PDF p. 13; printed p. 847; Table 5, Average Treatment Effects; row ‘Observations’ under Purchased at all—Unpooled (1), Pooled (2), and Purchased with delay—Unpooled (3), Pooled (4) · Source: AJPS021-main</div></li><li><q>The two outcomes are binary indicators for whether a buyer purchased any phone credit option or an option with delayed delivery.</q><div class="locator">PDF p. 13; printed p. 847; Table 5 note · Source: AJPS021-main</div></li><li><q>Of the 1,458 buyers who participated in transactions, enumerators conducted the endline survey with 1,422 respondents.</q><div class="locator">PDF p. 9; printed p. 843; Data Collection · Source: AJPS021-main</div></li><li><q>Covariates for missing respondents at endline were imputed using sample means; results throughout are robust to excluding these missing respondents.</q><div class="locator">PDF p. 9; printed p. 843; footnote 13 · Source: AJPS021-main</div></li></ol></td></tr><tr id="evidence-analysis-pure-control"><th scope="row"><a class="anchor" href="#evidence-analysis-pure-control">Analysis — Pure control</a></th><td><span class="status complete">Complete</span><div class="fields"><div><strong>Number analyzed for primary outcome:</strong> 243</div><div class="derivation"><strong>Derivation:</strong> 1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups. Table 5 reports all 1,458 buyers in the primary-outcome models.</div><div><strong>Number excluded from analysis:</strong> 0</div><div class="derivation"><strong>Derivation:</strong> The randomized total and Table 5 observation count are both 1,458.</div><div><strong>Reasons for exclusions:</strong> Not applicable; zero analysis exclusions</div></div></td><td><ol><li><q>I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>Observations 1,458 1,458 1,458 1,458</q><div class="locator">PDF p. 13; printed p. 847; Table 5, Average Treatment Effects; row ‘Observations’ under Purchased at all—Unpooled (1), Pooled (2), and Purchased with delay—Unpooled (3), Pooled (4) · Source: AJPS021-main</div></li><li><q>The two outcomes are binary indicators for whether a buyer purchased any phone credit option or an option with delayed delivery.</q><div class="locator">PDF p. 13; printed p. 847; Table 5 note · Source: AJPS021-main</div></li></ol></td></tr><tr id="evidence-allocation-required-contract"><th scope="row"><a class="anchor" href="#evidence-allocation-required-contract">Allocation — Required contract</a></th><td><span class="status complete">Complete</span><div class="fields"><div><strong>Number allocated:</strong> 243</div><div class="derivation"><strong>Derivation:</strong> 1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups.</div><div><strong>Number received allocated intervention:</strong> 243</div><div class="derivation"><strong>Derivation:</strong> 1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups. The reported 1,458 transactions equal the full randomized sample.</div></div></td><td><ol><li><q>TABLE 2 Treatment Groups
+Contract availability
+No contract    Contract (required)    Contract (optional)
+Signaled connections
+No    Pure control    Required contract    Optional contract
+Yes    Connection    Connection + required contract    Connection + optional contract</q><div class="locator">PDF p. 9; printed p. 843; Table 2, Treatment Groups; verbatim title, column labels, row labels, and entries · Source: AJPS021-main</div></li><li><q>I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>During the transaction stage, sellers followed the randomization scheme as described in the next subsection and conducted door-to-door sales in the three sample communes.</q><div class="locator">PDF p. 9; printed p. 843; Data Collection · Source: AJPS021-main</div></li><li><q>In total, sellers conducted transactions with 1,458 respondents.</q><div class="locator">PDF p. 9; printed p. 843; Data Collection · Source: AJPS021-main</div></li></ol></td></tr><tr id="evidence-follow-up-required-contract"><th scope="row"><a class="anchor" href="#evidence-follow-up-required-contract">Follow Up — Required contract</a></th><td><span class="status complete">Complete</span><div class="fields"><div><strong>Number lost to follow up for primary outcome:</strong> 0</div><div class="derivation"><strong>Derivation:</strong> The primary-outcome models contain all 1,458 randomized buyers, so none was lost for the primary outcomes.</div><div><strong>Reasons for losses:</strong> Not applicable; zero primary-outcome losses</div></div></td><td><ol><li><q>I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>Observations 1,458 1,458 1,458 1,458</q><div class="locator">PDF p. 13; printed p. 847; Table 5, Average Treatment Effects; row ‘Observations’ under Purchased at all—Unpooled (1), Pooled (2), and Purchased with delay—Unpooled (3), Pooled (4) · Source: AJPS021-main</div></li><li><q>The two outcomes are binary indicators for whether a buyer purchased any phone credit option or an option with delayed delivery.</q><div class="locator">PDF p. 13; printed p. 847; Table 5 note · Source: AJPS021-main</div></li><li><q>Of the 1,458 buyers who participated in transactions, enumerators conducted the endline survey with 1,422 respondents.</q><div class="locator">PDF p. 9; printed p. 843; Data Collection · Source: AJPS021-main</div></li><li><q>Covariates for missing respondents at endline were imputed using sample means; results throughout are robust to excluding these missing respondents.</q><div class="locator">PDF p. 9; printed p. 843; footnote 13 · Source: AJPS021-main</div></li></ol></td></tr><tr id="evidence-analysis-required-contract"><th scope="row"><a class="anchor" href="#evidence-analysis-required-contract">Analysis — Required contract</a></th><td><span class="status complete">Complete</span><div class="fields"><div><strong>Number analyzed for primary outcome:</strong> 243</div><div class="derivation"><strong>Derivation:</strong> 1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups. Table 5 reports all 1,458 buyers in the primary-outcome models.</div><div><strong>Number excluded from analysis:</strong> 0</div><div class="derivation"><strong>Derivation:</strong> The randomized total and Table 5 observation count are both 1,458.</div><div><strong>Reasons for exclusions:</strong> Not applicable; zero analysis exclusions</div></div></td><td><ol><li><q>I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>Observations 1,458 1,458 1,458 1,458</q><div class="locator">PDF p. 13; printed p. 847; Table 5, Average Treatment Effects; row ‘Observations’ under Purchased at all—Unpooled (1), Pooled (2), and Purchased with delay—Unpooled (3), Pooled (4) · Source: AJPS021-main</div></li><li><q>The two outcomes are binary indicators for whether a buyer purchased any phone credit option or an option with delayed delivery.</q><div class="locator">PDF p. 13; printed p. 847; Table 5 note · Source: AJPS021-main</div></li></ol></td></tr><tr id="evidence-allocation-optional-contract"><th scope="row"><a class="anchor" href="#evidence-allocation-optional-contract">Allocation — Optional contract</a></th><td><span class="status complete">Complete</span><div class="fields"><div><strong>Number allocated:</strong> 243</div><div class="derivation"><strong>Derivation:</strong> 1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups.</div><div><strong>Number received allocated intervention:</strong> 243</div><div class="derivation"><strong>Derivation:</strong> 1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups. The reported 1,458 transactions equal the full randomized sample.</div></div></td><td><ol><li><q>TABLE 2 Treatment Groups
+Contract availability
+No contract    Contract (required)    Contract (optional)
+Signaled connections
+No    Pure control    Required contract    Optional contract
+Yes    Connection    Connection + required contract    Connection + optional contract</q><div class="locator">PDF p. 9; printed p. 843; Table 2, Treatment Groups; verbatim title, column labels, row labels, and entries · Source: AJPS021-main</div></li><li><q>I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>During the transaction stage, sellers followed the randomization scheme as described in the next subsection and conducted door-to-door sales in the three sample communes.</q><div class="locator">PDF p. 9; printed p. 843; Data Collection · Source: AJPS021-main</div></li><li><q>In total, sellers conducted transactions with 1,458 respondents.</q><div class="locator">PDF p. 9; printed p. 843; Data Collection · Source: AJPS021-main</div></li></ol></td></tr><tr id="evidence-follow-up-optional-contract"><th scope="row"><a class="anchor" href="#evidence-follow-up-optional-contract">Follow Up — Optional contract</a></th><td><span class="status complete">Complete</span><div class="fields"><div><strong>Number lost to follow up for primary outcome:</strong> 0</div><div class="derivation"><strong>Derivation:</strong> The primary-outcome models contain all 1,458 randomized buyers, so none was lost for the primary outcomes.</div><div><strong>Reasons for losses:</strong> Not applicable; zero primary-outcome losses</div></div></td><td><ol><li><q>I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>Observations 1,458 1,458 1,458 1,458</q><div class="locator">PDF p. 13; printed p. 847; Table 5, Average Treatment Effects; row ‘Observations’ under Purchased at all—Unpooled (1), Pooled (2), and Purchased with delay—Unpooled (3), Pooled (4) · Source: AJPS021-main</div></li><li><q>The two outcomes are binary indicators for whether a buyer purchased any phone credit option or an option with delayed delivery.</q><div class="locator">PDF p. 13; printed p. 847; Table 5 note · Source: AJPS021-main</div></li><li><q>Of the 1,458 buyers who participated in transactions, enumerators conducted the endline survey with 1,422 respondents.</q><div class="locator">PDF p. 9; printed p. 843; Data Collection · Source: AJPS021-main</div></li><li><q>Covariates for missing respondents at endline were imputed using sample means; results throughout are robust to excluding these missing respondents.</q><div class="locator">PDF p. 9; printed p. 843; footnote 13 · Source: AJPS021-main</div></li></ol></td></tr><tr id="evidence-analysis-optional-contract"><th scope="row"><a class="anchor" href="#evidence-analysis-optional-contract">Analysis — Optional contract</a></th><td><span class="status complete">Complete</span><div class="fields"><div><strong>Number analyzed for primary outcome:</strong> 243</div><div class="derivation"><strong>Derivation:</strong> 1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups. Table 5 reports all 1,458 buyers in the primary-outcome models.</div><div><strong>Number excluded from analysis:</strong> 0</div><div class="derivation"><strong>Derivation:</strong> The randomized total and Table 5 observation count are both 1,458.</div><div><strong>Reasons for exclusions:</strong> Not applicable; zero analysis exclusions</div></div></td><td><ol><li><q>I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>Observations 1,458 1,458 1,458 1,458</q><div class="locator">PDF p. 13; printed p. 847; Table 5, Average Treatment Effects; row ‘Observations’ under Purchased at all—Unpooled (1), Pooled (2), and Purchased with delay—Unpooled (3), Pooled (4) · Source: AJPS021-main</div></li><li><q>The two outcomes are binary indicators for whether a buyer purchased any phone credit option or an option with delayed delivery.</q><div class="locator">PDF p. 13; printed p. 847; Table 5 note · Source: AJPS021-main</div></li></ol></td></tr><tr id="evidence-allocation-connection"><th scope="row"><a class="anchor" href="#evidence-allocation-connection">Allocation — Connection</a></th><td><span class="status complete">Complete</span><div class="fields"><div><strong>Number allocated:</strong> 243</div><div class="derivation"><strong>Derivation:</strong> 1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups.</div><div><strong>Number received allocated intervention:</strong> 243</div><div class="derivation"><strong>Derivation:</strong> 1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups. The reported 1,458 transactions equal the full randomized sample.</div></div></td><td><ol><li><q>TABLE 2 Treatment Groups
+Contract availability
+No contract    Contract (required)    Contract (optional)
+Signaled connections
+No    Pure control    Required contract    Optional contract
+Yes    Connection    Connection + required contract    Connection + optional contract</q><div class="locator">PDF p. 9; printed p. 843; Table 2, Treatment Groups; verbatim title, column labels, row labels, and entries · Source: AJPS021-main</div></li><li><q>I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>During the transaction stage, sellers followed the randomization scheme as described in the next subsection and conducted door-to-door sales in the three sample communes.</q><div class="locator">PDF p. 9; printed p. 843; Data Collection · Source: AJPS021-main</div></li><li><q>In total, sellers conducted transactions with 1,458 respondents.</q><div class="locator">PDF p. 9; printed p. 843; Data Collection · Source: AJPS021-main</div></li></ol></td></tr><tr id="evidence-follow-up-connection"><th scope="row"><a class="anchor" href="#evidence-follow-up-connection">Follow Up — Connection</a></th><td><span class="status complete">Complete</span><div class="fields"><div><strong>Number lost to follow up for primary outcome:</strong> 0</div><div class="derivation"><strong>Derivation:</strong> The primary-outcome models contain all 1,458 randomized buyers, so none was lost for the primary outcomes.</div><div><strong>Reasons for losses:</strong> Not applicable; zero primary-outcome losses</div></div></td><td><ol><li><q>I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>Observations 1,458 1,458 1,458 1,458</q><div class="locator">PDF p. 13; printed p. 847; Table 5, Average Treatment Effects; row ‘Observations’ under Purchased at all—Unpooled (1), Pooled (2), and Purchased with delay—Unpooled (3), Pooled (4) · Source: AJPS021-main</div></li><li><q>The two outcomes are binary indicators for whether a buyer purchased any phone credit option or an option with delayed delivery.</q><div class="locator">PDF p. 13; printed p. 847; Table 5 note · Source: AJPS021-main</div></li><li><q>Of the 1,458 buyers who participated in transactions, enumerators conducted the endline survey with 1,422 respondents.</q><div class="locator">PDF p. 9; printed p. 843; Data Collection · Source: AJPS021-main</div></li><li><q>Covariates for missing respondents at endline were imputed using sample means; results throughout are robust to excluding these missing respondents.</q><div class="locator">PDF p. 9; printed p. 843; footnote 13 · Source: AJPS021-main</div></li></ol></td></tr><tr id="evidence-analysis-connection"><th scope="row"><a class="anchor" href="#evidence-analysis-connection">Analysis — Connection</a></th><td><span class="status complete">Complete</span><div class="fields"><div><strong>Number analyzed for primary outcome:</strong> 243</div><div class="derivation"><strong>Derivation:</strong> 1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups. Table 5 reports all 1,458 buyers in the primary-outcome models.</div><div><strong>Number excluded from analysis:</strong> 0</div><div class="derivation"><strong>Derivation:</strong> The randomized total and Table 5 observation count are both 1,458.</div><div><strong>Reasons for exclusions:</strong> Not applicable; zero analysis exclusions</div></div></td><td><ol><li><q>I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>Observations 1,458 1,458 1,458 1,458</q><div class="locator">PDF p. 13; printed p. 847; Table 5, Average Treatment Effects; row ‘Observations’ under Purchased at all—Unpooled (1), Pooled (2), and Purchased with delay—Unpooled (3), Pooled (4) · Source: AJPS021-main</div></li><li><q>The two outcomes are binary indicators for whether a buyer purchased any phone credit option or an option with delayed delivery.</q><div class="locator">PDF p. 13; printed p. 847; Table 5 note · Source: AJPS021-main</div></li></ol></td></tr><tr id="evidence-allocation-connection-required"><th scope="row"><a class="anchor" href="#evidence-allocation-connection-required">Allocation — Connection + required contract</a></th><td><span class="status complete">Complete</span><div class="fields"><div><strong>Number allocated:</strong> 243</div><div class="derivation"><strong>Derivation:</strong> 1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups.</div><div><strong>Number received allocated intervention:</strong> 243</div><div class="derivation"><strong>Derivation:</strong> 1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups. The reported 1,458 transactions equal the full randomized sample.</div></div></td><td><ol><li><q>TABLE 2 Treatment Groups
+Contract availability
+No contract    Contract (required)    Contract (optional)
+Signaled connections
+No    Pure control    Required contract    Optional contract
+Yes    Connection    Connection + required contract    Connection + optional contract</q><div class="locator">PDF p. 9; printed p. 843; Table 2, Treatment Groups; verbatim title, column labels, row labels, and entries · Source: AJPS021-main</div></li><li><q>I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>During the transaction stage, sellers followed the randomization scheme as described in the next subsection and conducted door-to-door sales in the three sample communes.</q><div class="locator">PDF p. 9; printed p. 843; Data Collection · Source: AJPS021-main</div></li><li><q>In total, sellers conducted transactions with 1,458 respondents.</q><div class="locator">PDF p. 9; printed p. 843; Data Collection · Source: AJPS021-main</div></li></ol></td></tr><tr id="evidence-follow-up-connection-required"><th scope="row"><a class="anchor" href="#evidence-follow-up-connection-required">Follow Up — Connection + required contract</a></th><td><span class="status complete">Complete</span><div class="fields"><div><strong>Number lost to follow up for primary outcome:</strong> 0</div><div class="derivation"><strong>Derivation:</strong> The primary-outcome models contain all 1,458 randomized buyers, so none was lost for the primary outcomes.</div><div><strong>Reasons for losses:</strong> Not applicable; zero primary-outcome losses</div></div></td><td><ol><li><q>I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>Observations 1,458 1,458 1,458 1,458</q><div class="locator">PDF p. 13; printed p. 847; Table 5, Average Treatment Effects; row ‘Observations’ under Purchased at all—Unpooled (1), Pooled (2), and Purchased with delay—Unpooled (3), Pooled (4) · Source: AJPS021-main</div></li><li><q>The two outcomes are binary indicators for whether a buyer purchased any phone credit option or an option with delayed delivery.</q><div class="locator">PDF p. 13; printed p. 847; Table 5 note · Source: AJPS021-main</div></li><li><q>Of the 1,458 buyers who participated in transactions, enumerators conducted the endline survey with 1,422 respondents.</q><div class="locator">PDF p. 9; printed p. 843; Data Collection · Source: AJPS021-main</div></li><li><q>Covariates for missing respondents at endline were imputed using sample means; results throughout are robust to excluding these missing respondents.</q><div class="locator">PDF p. 9; printed p. 843; footnote 13 · Source: AJPS021-main</div></li></ol></td></tr><tr id="evidence-analysis-connection-required"><th scope="row"><a class="anchor" href="#evidence-analysis-connection-required">Analysis — Connection + required contract</a></th><td><span class="status complete">Complete</span><div class="fields"><div><strong>Number analyzed for primary outcome:</strong> 243</div><div class="derivation"><strong>Derivation:</strong> 1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups. Table 5 reports all 1,458 buyers in the primary-outcome models.</div><div><strong>Number excluded from analysis:</strong> 0</div><div class="derivation"><strong>Derivation:</strong> The randomized total and Table 5 observation count are both 1,458.</div><div><strong>Reasons for exclusions:</strong> Not applicable; zero analysis exclusions</div></div></td><td><ol><li><q>I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>Observations 1,458 1,458 1,458 1,458</q><div class="locator">PDF p. 13; printed p. 847; Table 5, Average Treatment Effects; row ‘Observations’ under Purchased at all—Unpooled (1), Pooled (2), and Purchased with delay—Unpooled (3), Pooled (4) · Source: AJPS021-main</div></li><li><q>The two outcomes are binary indicators for whether a buyer purchased any phone credit option or an option with delayed delivery.</q><div class="locator">PDF p. 13; printed p. 847; Table 5 note · Source: AJPS021-main</div></li></ol></td></tr><tr id="evidence-allocation-connection-optional"><th scope="row"><a class="anchor" href="#evidence-allocation-connection-optional">Allocation — Connection + optional contract</a></th><td><span class="status complete">Complete</span><div class="fields"><div><strong>Number allocated:</strong> 243</div><div class="derivation"><strong>Derivation:</strong> 1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups.</div><div><strong>Number received allocated intervention:</strong> 243</div><div class="derivation"><strong>Derivation:</strong> 1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups. The reported 1,458 transactions equal the full randomized sample.</div></div></td><td><ol><li><q>TABLE 2 Treatment Groups
+Contract availability
+No contract    Contract (required)    Contract (optional)
+Signaled connections
+No    Pure control    Required contract    Optional contract
+Yes    Connection    Connection + required contract    Connection + optional contract</q><div class="locator">PDF p. 9; printed p. 843; Table 2, Treatment Groups; verbatim title, column labels, row labels, and entries · Source: AJPS021-main</div></li><li><q>I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>During the transaction stage, sellers followed the randomization scheme as described in the next subsection and conducted door-to-door sales in the three sample communes.</q><div class="locator">PDF p. 9; printed p. 843; Data Collection · Source: AJPS021-main</div></li><li><q>In total, sellers conducted transactions with 1,458 respondents.</q><div class="locator">PDF p. 9; printed p. 843; Data Collection · Source: AJPS021-main</div></li></ol></td></tr><tr id="evidence-follow-up-connection-optional"><th scope="row"><a class="anchor" href="#evidence-follow-up-connection-optional">Follow Up — Connection + optional contract</a></th><td><span class="status complete">Complete</span><div class="fields"><div><strong>Number lost to follow up for primary outcome:</strong> 0</div><div class="derivation"><strong>Derivation:</strong> The primary-outcome models contain all 1,458 randomized buyers, so none was lost for the primary outcomes.</div><div><strong>Reasons for losses:</strong> Not applicable; zero primary-outcome losses</div></div></td><td><ol><li><q>I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>Observations 1,458 1,458 1,458 1,458</q><div class="locator">PDF p. 13; printed p. 847; Table 5, Average Treatment Effects; row ‘Observations’ under Purchased at all—Unpooled (1), Pooled (2), and Purchased with delay—Unpooled (3), Pooled (4) · Source: AJPS021-main</div></li><li><q>The two outcomes are binary indicators for whether a buyer purchased any phone credit option or an option with delayed delivery.</q><div class="locator">PDF p. 13; printed p. 847; Table 5 note · Source: AJPS021-main</div></li><li><q>Of the 1,458 buyers who participated in transactions, enumerators conducted the endline survey with 1,422 respondents.</q><div class="locator">PDF p. 9; printed p. 843; Data Collection · Source: AJPS021-main</div></li><li><q>Covariates for missing respondents at endline were imputed using sample means; results throughout are robust to excluding these missing respondents.</q><div class="locator">PDF p. 9; printed p. 843; footnote 13 · Source: AJPS021-main</div></li></ol></td></tr><tr id="evidence-analysis-connection-optional"><th scope="row"><a class="anchor" href="#evidence-analysis-connection-optional">Analysis — Connection + optional contract</a></th><td><span class="status complete">Complete</span><div class="fields"><div><strong>Number analyzed for primary outcome:</strong> 243</div><div class="derivation"><strong>Derivation:</strong> 1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups. Table 5 reports all 1,458 buyers in the primary-outcome models.</div><div><strong>Number excluded from analysis:</strong> 0</div><div class="derivation"><strong>Derivation:</strong> The randomized total and Table 5 observation count are both 1,458.</div><div><strong>Reasons for exclusions:</strong> Not applicable; zero analysis exclusions</div></div></td><td><ol><li><q>I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.</q><div class="locator">PDF p. 9; printed p. 843; Randomization · Source: AJPS021-main</div></li><li><q>Observations 1,458 1,458 1,458 1,458</q><div class="locator">PDF p. 13; printed p. 847; Table 5, Average Treatment Effects; row ‘Observations’ under Purchased at all—Unpooled (1), Pooled (2), and Purchased with delay—Unpooled (3), Pooled (4) · Source: AJPS021-main</div></li><li><q>The two outcomes are binary indicators for whether a buyer purchased any phone credit option or an option with delayed delivery.</q><div class="locator">PDF p. 13; printed p. 847; Table 5 note · Source: AJPS021-main</div></li></ol></td></tr></tbody>
+</table></div>
+</section>
+
+<section id="source-review">
+<h2>Source review and interpretation boundary</h2>
+<div class="source-card"><p><strong>Source ID:</strong> AJPS021-main</p><p><strong>Reviewed ranges:</strong> PDF pp. 1–18 (printed pp. 835–852), full main article; detailed original-display review on PDF pp. 7–13 (printed pp. 841–847), including Table 2, Figure 3, Tables 4–5, their notes, and footnotes 13 and 17.</p><p><strong>Excluded:</strong> Online appendices and verification materials. The main article’s pointers to those sources were read only as text appearing in the article and were not treated as supplying the referenced information.</p></div>
+</section>
+
+<footer>Generated from the same structured records used for the diagram, evidence table, completion calculation, and downloadable JSON. Human verification remains required.</footer>
+
+<script id="report-data" type="application/json">{
+  "paper_id": "AJPS021",
+  "title": "Political Determinants of Economic Exchange: Evidence from a Business Experiment in Senegal",
+  "source_scope": "Published main article only, including its tables, figures, notes, and footnotes. Online appendices, verification materials, preregistration, code, data, external references, and all linked or cited excluded materials were not consulted; pointers to them were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "AJPS021-main",
+      "description": "article.pdf — published main article",
+      "reviewed_page_ranges": [
+        "PDF pp. 1–18 (printed pp. 835–852): full main article reviewed",
+        "PDF pp. 7–13 (printed pp. 841–847): original methods, treatment, randomization, outcome, Figure 3, and Tables 2–5 displays inspected in detail"
+      ],
+      "excluded_pointers": "All Online Appendix and verification-material pointers appearing in the main article were excluded as evidence."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "experiment-1",
+      "name": "Door-to-door mobile phone credit factorial field experiment",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>Reported commune, household, and screening criteria\"]\n  R[\"Randomized<br/>1,458 buyers / households\"]\n  E --> R\n  R --> A1[\"Allocation — Pure control<br/>Allocated 243; received 243\"]\n  A1 --> F1[\"Follow-up — Pure control<br/>Lost for primary outcome: 0\"]\n  F1 --> N1[\"Analysis — Pure control<br/>Analyzed 243; excluded 0\"]\n  click A1 \"#evidence-allocation-pure-control\" \"View evidence\"\n  click F1 \"#evidence-follow-up-pure-control\" \"View evidence\"\n  click N1 \"#evidence-analysis-pure-control\" \"View evidence\"\n  R --> A2[\"Allocation — Required contract<br/>Allocated 243; received 243\"]\n  A2 --> F2[\"Follow-up — Required contract<br/>Lost for primary outcome: 0\"]\n  F2 --> N2[\"Analysis — Required contract<br/>Analyzed 243; excluded 0\"]\n  click A2 \"#evidence-allocation-required-contract\" \"View evidence\"\n  click F2 \"#evidence-follow-up-required-contract\" \"View evidence\"\n  click N2 \"#evidence-analysis-required-contract\" \"View evidence\"\n  R --> A3[\"Allocation — Optional contract<br/>Allocated 243; received 243\"]\n  A3 --> F3[\"Follow-up — Optional contract<br/>Lost for primary outcome: 0\"]\n  F3 --> N3[\"Analysis — Optional contract<br/>Analyzed 243; excluded 0\"]\n  click A3 \"#evidence-allocation-optional-contract\" \"View evidence\"\n  click F3 \"#evidence-follow-up-optional-contract\" \"View evidence\"\n  click N3 \"#evidence-analysis-optional-contract\" \"View evidence\"\n  R --> A4[\"Allocation — Connection<br/>Allocated 243; received 243\"]\n  A4 --> F4[\"Follow-up — Connection<br/>Lost for primary outcome: 0\"]\n  F4 --> N4[\"Analysis — Connection<br/>Analyzed 243; excluded 0\"]\n  click A4 \"#evidence-allocation-connection\" \"View evidence\"\n  click F4 \"#evidence-follow-up-connection\" \"View evidence\"\n  click N4 \"#evidence-analysis-connection\" \"View evidence\"\n  R --> A5[\"Allocation — Connection + required contract<br/>Allocated 243; received 243\"]\n  A5 --> F5[\"Follow-up — Connection + required contract<br/>Lost for primary outcome: 0\"]\n  F5 --> N5[\"Analysis — Connection + required contract<br/>Analyzed 243; excluded 0\"]\n  click A5 \"#evidence-allocation-connection-required\" \"View evidence\"\n  click F5 \"#evidence-follow-up-connection-required\" \"View evidence\"\n  click N5 \"#evidence-analysis-connection-required\" \"View evidence\"\n  R --> A6[\"Allocation — Connection + optional contract<br/>Allocated 243; received 243\"]\n  A6 --> F6[\"Follow-up — Connection + optional contract<br/>Lost for primary outcome: 0\"]\n  F6 --> N6[\"Analysis — Connection + optional contract<br/>Analyzed 243; excluded 0\"]\n  click A6 \"#evidence-allocation-connection-optional\" \"View evidence\"\n  click F6 \"#evidence-follow-up-connection-optional\" \"View evidence\"\n  click N6 \"#evidence-analysis-connection-optional\" \"View evidence\"\n  click E \"#evidence-eligibility\" \"View evidence\"\n  click R \"#evidence-randomized\" \"View evidence\"\n  classDef shared fill:#e8f0fe,stroke:#1d4ed8,color:#172554,stroke-width:2px;\n  classDef arm fill:#ecfdf5,stroke:#047857,color:#064e3b,stroke-width:1.5px;\n  class E,R shared;\n  class A1,A2,A3,A4,A5,A6,F1,F2,F3,F4,F5,F6,N1,N2,N3,N4,N5,N6 arm;",
+      "arms": [
+        "Pure control",
+        "Required contract",
+        "Optional contract",
+        "Connection",
+        "Connection + required contract",
+        "Connection + optional contract"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Sample households were in selected densely populated, primarily middle- to lower-income communes with expected adequate take-up, straightforward household access, and commonplace household sales; one person was offered the deal per household. An initial screen asked about cell-phone ownership and interest in discounted phone credit (over 99% answered affirmatively).",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS021-main",
+              "quote": "Because sellers had to work at the councils of the communes in which I implemented the experiment, I met with government administrators at communes that fit the following criteria: (1) densely populated communes inhabited primarily by middle- to lower income workers for whom baseline takeup of discounted mobile credit would be sufficiently high; 2) communes where household access would be relatively straightforward (e.g., not obstructed by large gates, as is common in the more affluent neighborhoods of Dakar); and (3) communes where household sales are commonplace enough such that door-to-door transactions would not be perceived as unusual.",
+              "locator": "PDF p. 8; printed p. 842; Sample Selection and Partner Municipal Councils"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "Enumerators offered the deal to only one person per household to avoid within-household spillovers.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "During an initial screening step, over 99% of respondents said they had a cell phone and were interested in discounted phone credit, and thus these logistical constraints are unlikely to affect the interpretation of results.",
+              "locator": "PDF p. 9; printed p. 843; footnote 17"
+            }
+          ]
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 1458,
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS021-main",
+              "quote": "I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-pure-control",
+          "type": "allocation",
+          "arm": "Pure control",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 243,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 243,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups. The reported 1,458 transactions equal the full randomized sample."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS021-main",
+              "quote": "TABLE 2 Treatment Groups\nContract availability\nNo contract    Contract (required)    Contract (optional)\nSignaled connections\nNo    Pure control    Required contract    Optional contract\nYes    Connection    Connection + required contract    Connection + optional contract",
+              "locator": "PDF p. 9; printed p. 843; Table 2, Treatment Groups; verbatim title, column labels, row labels, and entries"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "During the transaction stage, sellers followed the randomization scheme as described in the next subsection and conducted door-to-door sales in the three sample communes.",
+              "locator": "PDF p. 9; printed p. 843; Data Collection"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "In total, sellers conducted transactions with 1,458 respondents.",
+              "locator": "PDF p. 9; printed p. 843; Data Collection"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-pure-control",
+          "type": "follow_up",
+          "arm": "Pure control",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "The primary-outcome models contain all 1,458 randomized buyers, so none was lost for the primary outcomes."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "Not applicable; zero primary-outcome losses",
+              "status": "not_applicable",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS021-main",
+              "quote": "I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "Observations 1,458 1,458 1,458 1,458",
+              "locator": "PDF p. 13; printed p. 847; Table 5, Average Treatment Effects; row ‘Observations’ under Purchased at all—Unpooled (1), Pooled (2), and Purchased with delay—Unpooled (3), Pooled (4)"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "The two outcomes are binary indicators for whether a buyer purchased any phone credit option or an option with delayed delivery.",
+              "locator": "PDF p. 13; printed p. 847; Table 5 note"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "Of the 1,458 buyers who participated in transactions, enumerators conducted the endline survey with 1,422 respondents.",
+              "locator": "PDF p. 9; printed p. 843; Data Collection"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "Covariates for missing respondents at endline were imputed using sample means; results throughout are robust to excluding these missing respondents.",
+              "locator": "PDF p. 9; printed p. 843; footnote 13"
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-pure-control",
+          "type": "analysis",
+          "arm": "Pure control",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": 243,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups. Table 5 reports all 1,458 buyers in the primary-outcome models."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "The randomized total and Table 5 observation count are both 1,458."
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": "Not applicable; zero analysis exclusions",
+              "status": "not_applicable",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS021-main",
+              "quote": "I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "Observations 1,458 1,458 1,458 1,458",
+              "locator": "PDF p. 13; printed p. 847; Table 5, Average Treatment Effects; row ‘Observations’ under Purchased at all—Unpooled (1), Pooled (2), and Purchased with delay—Unpooled (3), Pooled (4)"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "The two outcomes are binary indicators for whether a buyer purchased any phone credit option or an option with delayed delivery.",
+              "locator": "PDF p. 13; printed p. 847; Table 5 note"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-required-contract",
+          "type": "allocation",
+          "arm": "Required contract",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 243,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 243,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups. The reported 1,458 transactions equal the full randomized sample."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS021-main",
+              "quote": "TABLE 2 Treatment Groups\nContract availability\nNo contract    Contract (required)    Contract (optional)\nSignaled connections\nNo    Pure control    Required contract    Optional contract\nYes    Connection    Connection + required contract    Connection + optional contract",
+              "locator": "PDF p. 9; printed p. 843; Table 2, Treatment Groups; verbatim title, column labels, row labels, and entries"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "During the transaction stage, sellers followed the randomization scheme as described in the next subsection and conducted door-to-door sales in the three sample communes.",
+              "locator": "PDF p. 9; printed p. 843; Data Collection"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "In total, sellers conducted transactions with 1,458 respondents.",
+              "locator": "PDF p. 9; printed p. 843; Data Collection"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-required-contract",
+          "type": "follow_up",
+          "arm": "Required contract",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "The primary-outcome models contain all 1,458 randomized buyers, so none was lost for the primary outcomes."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "Not applicable; zero primary-outcome losses",
+              "status": "not_applicable",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS021-main",
+              "quote": "I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "Observations 1,458 1,458 1,458 1,458",
+              "locator": "PDF p. 13; printed p. 847; Table 5, Average Treatment Effects; row ‘Observations’ under Purchased at all—Unpooled (1), Pooled (2), and Purchased with delay—Unpooled (3), Pooled (4)"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "The two outcomes are binary indicators for whether a buyer purchased any phone credit option or an option with delayed delivery.",
+              "locator": "PDF p. 13; printed p. 847; Table 5 note"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "Of the 1,458 buyers who participated in transactions, enumerators conducted the endline survey with 1,422 respondents.",
+              "locator": "PDF p. 9; printed p. 843; Data Collection"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "Covariates for missing respondents at endline were imputed using sample means; results throughout are robust to excluding these missing respondents.",
+              "locator": "PDF p. 9; printed p. 843; footnote 13"
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-required-contract",
+          "type": "analysis",
+          "arm": "Required contract",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": 243,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups. Table 5 reports all 1,458 buyers in the primary-outcome models."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "The randomized total and Table 5 observation count are both 1,458."
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": "Not applicable; zero analysis exclusions",
+              "status": "not_applicable",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS021-main",
+              "quote": "I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "Observations 1,458 1,458 1,458 1,458",
+              "locator": "PDF p. 13; printed p. 847; Table 5, Average Treatment Effects; row ‘Observations’ under Purchased at all—Unpooled (1), Pooled (2), and Purchased with delay—Unpooled (3), Pooled (4)"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "The two outcomes are binary indicators for whether a buyer purchased any phone credit option or an option with delayed delivery.",
+              "locator": "PDF p. 13; printed p. 847; Table 5 note"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-optional-contract",
+          "type": "allocation",
+          "arm": "Optional contract",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 243,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 243,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups. The reported 1,458 transactions equal the full randomized sample."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS021-main",
+              "quote": "TABLE 2 Treatment Groups\nContract availability\nNo contract    Contract (required)    Contract (optional)\nSignaled connections\nNo    Pure control    Required contract    Optional contract\nYes    Connection    Connection + required contract    Connection + optional contract",
+              "locator": "PDF p. 9; printed p. 843; Table 2, Treatment Groups; verbatim title, column labels, row labels, and entries"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "During the transaction stage, sellers followed the randomization scheme as described in the next subsection and conducted door-to-door sales in the three sample communes.",
+              "locator": "PDF p. 9; printed p. 843; Data Collection"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "In total, sellers conducted transactions with 1,458 respondents.",
+              "locator": "PDF p. 9; printed p. 843; Data Collection"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-optional-contract",
+          "type": "follow_up",
+          "arm": "Optional contract",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "The primary-outcome models contain all 1,458 randomized buyers, so none was lost for the primary outcomes."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "Not applicable; zero primary-outcome losses",
+              "status": "not_applicable",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS021-main",
+              "quote": "I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "Observations 1,458 1,458 1,458 1,458",
+              "locator": "PDF p. 13; printed p. 847; Table 5, Average Treatment Effects; row ‘Observations’ under Purchased at all—Unpooled (1), Pooled (2), and Purchased with delay—Unpooled (3), Pooled (4)"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "The two outcomes are binary indicators for whether a buyer purchased any phone credit option or an option with delayed delivery.",
+              "locator": "PDF p. 13; printed p. 847; Table 5 note"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "Of the 1,458 buyers who participated in transactions, enumerators conducted the endline survey with 1,422 respondents.",
+              "locator": "PDF p. 9; printed p. 843; Data Collection"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "Covariates for missing respondents at endline were imputed using sample means; results throughout are robust to excluding these missing respondents.",
+              "locator": "PDF p. 9; printed p. 843; footnote 13"
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-optional-contract",
+          "type": "analysis",
+          "arm": "Optional contract",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": 243,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups. Table 5 reports all 1,458 buyers in the primary-outcome models."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "The randomized total and Table 5 observation count are both 1,458."
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": "Not applicable; zero analysis exclusions",
+              "status": "not_applicable",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS021-main",
+              "quote": "I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "Observations 1,458 1,458 1,458 1,458",
+              "locator": "PDF p. 13; printed p. 847; Table 5, Average Treatment Effects; row ‘Observations’ under Purchased at all—Unpooled (1), Pooled (2), and Purchased with delay—Unpooled (3), Pooled (4)"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "The two outcomes are binary indicators for whether a buyer purchased any phone credit option or an option with delayed delivery.",
+              "locator": "PDF p. 13; printed p. 847; Table 5 note"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-connection",
+          "type": "allocation",
+          "arm": "Connection",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 243,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 243,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups. The reported 1,458 transactions equal the full randomized sample."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS021-main",
+              "quote": "TABLE 2 Treatment Groups\nContract availability\nNo contract    Contract (required)    Contract (optional)\nSignaled connections\nNo    Pure control    Required contract    Optional contract\nYes    Connection    Connection + required contract    Connection + optional contract",
+              "locator": "PDF p. 9; printed p. 843; Table 2, Treatment Groups; verbatim title, column labels, row labels, and entries"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "During the transaction stage, sellers followed the randomization scheme as described in the next subsection and conducted door-to-door sales in the three sample communes.",
+              "locator": "PDF p. 9; printed p. 843; Data Collection"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "In total, sellers conducted transactions with 1,458 respondents.",
+              "locator": "PDF p. 9; printed p. 843; Data Collection"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-connection",
+          "type": "follow_up",
+          "arm": "Connection",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "The primary-outcome models contain all 1,458 randomized buyers, so none was lost for the primary outcomes."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "Not applicable; zero primary-outcome losses",
+              "status": "not_applicable",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS021-main",
+              "quote": "I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "Observations 1,458 1,458 1,458 1,458",
+              "locator": "PDF p. 13; printed p. 847; Table 5, Average Treatment Effects; row ‘Observations’ under Purchased at all—Unpooled (1), Pooled (2), and Purchased with delay—Unpooled (3), Pooled (4)"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "The two outcomes are binary indicators for whether a buyer purchased any phone credit option or an option with delayed delivery.",
+              "locator": "PDF p. 13; printed p. 847; Table 5 note"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "Of the 1,458 buyers who participated in transactions, enumerators conducted the endline survey with 1,422 respondents.",
+              "locator": "PDF p. 9; printed p. 843; Data Collection"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "Covariates for missing respondents at endline were imputed using sample means; results throughout are robust to excluding these missing respondents.",
+              "locator": "PDF p. 9; printed p. 843; footnote 13"
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-connection",
+          "type": "analysis",
+          "arm": "Connection",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": 243,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups. Table 5 reports all 1,458 buyers in the primary-outcome models."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "The randomized total and Table 5 observation count are both 1,458."
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": "Not applicable; zero analysis exclusions",
+              "status": "not_applicable",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS021-main",
+              "quote": "I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "Observations 1,458 1,458 1,458 1,458",
+              "locator": "PDF p. 13; printed p. 847; Table 5, Average Treatment Effects; row ‘Observations’ under Purchased at all—Unpooled (1), Pooled (2), and Purchased with delay—Unpooled (3), Pooled (4)"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "The two outcomes are binary indicators for whether a buyer purchased any phone credit option or an option with delayed delivery.",
+              "locator": "PDF p. 13; printed p. 847; Table 5 note"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-connection-required",
+          "type": "allocation",
+          "arm": "Connection + required contract",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 243,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 243,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups. The reported 1,458 transactions equal the full randomized sample."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS021-main",
+              "quote": "TABLE 2 Treatment Groups\nContract availability\nNo contract    Contract (required)    Contract (optional)\nSignaled connections\nNo    Pure control    Required contract    Optional contract\nYes    Connection    Connection + required contract    Connection + optional contract",
+              "locator": "PDF p. 9; printed p. 843; Table 2, Treatment Groups; verbatim title, column labels, row labels, and entries"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "During the transaction stage, sellers followed the randomization scheme as described in the next subsection and conducted door-to-door sales in the three sample communes.",
+              "locator": "PDF p. 9; printed p. 843; Data Collection"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "In total, sellers conducted transactions with 1,458 respondents.",
+              "locator": "PDF p. 9; printed p. 843; Data Collection"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-connection-required",
+          "type": "follow_up",
+          "arm": "Connection + required contract",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "The primary-outcome models contain all 1,458 randomized buyers, so none was lost for the primary outcomes."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "Not applicable; zero primary-outcome losses",
+              "status": "not_applicable",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS021-main",
+              "quote": "I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "Observations 1,458 1,458 1,458 1,458",
+              "locator": "PDF p. 13; printed p. 847; Table 5, Average Treatment Effects; row ‘Observations’ under Purchased at all—Unpooled (1), Pooled (2), and Purchased with delay—Unpooled (3), Pooled (4)"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "The two outcomes are binary indicators for whether a buyer purchased any phone credit option or an option with delayed delivery.",
+              "locator": "PDF p. 13; printed p. 847; Table 5 note"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "Of the 1,458 buyers who participated in transactions, enumerators conducted the endline survey with 1,422 respondents.",
+              "locator": "PDF p. 9; printed p. 843; Data Collection"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "Covariates for missing respondents at endline were imputed using sample means; results throughout are robust to excluding these missing respondents.",
+              "locator": "PDF p. 9; printed p. 843; footnote 13"
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-connection-required",
+          "type": "analysis",
+          "arm": "Connection + required contract",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": 243,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups. Table 5 reports all 1,458 buyers in the primary-outcome models."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "The randomized total and Table 5 observation count are both 1,458."
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": "Not applicable; zero analysis exclusions",
+              "status": "not_applicable",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS021-main",
+              "quote": "I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "Observations 1,458 1,458 1,458 1,458",
+              "locator": "PDF p. 13; printed p. 847; Table 5, Average Treatment Effects; row ‘Observations’ under Purchased at all—Unpooled (1), Pooled (2), and Purchased with delay—Unpooled (3), Pooled (4)"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "The two outcomes are binary indicators for whether a buyer purchased any phone credit option or an option with delayed delivery.",
+              "locator": "PDF p. 13; printed p. 847; Table 5 note"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-connection-optional",
+          "type": "allocation",
+          "arm": "Connection + optional contract",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 243,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 243,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups. The reported 1,458 transactions equal the full randomized sample."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS021-main",
+              "quote": "TABLE 2 Treatment Groups\nContract availability\nNo contract    Contract (required)    Contract (optional)\nSignaled connections\nNo    Pure control    Required contract    Optional contract\nYes    Connection    Connection + required contract    Connection + optional contract",
+              "locator": "PDF p. 9; printed p. 843; Table 2, Treatment Groups; verbatim title, column labels, row labels, and entries"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "During the transaction stage, sellers followed the randomization scheme as described in the next subsection and conducted door-to-door sales in the three sample communes.",
+              "locator": "PDF p. 9; printed p. 843; Data Collection"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "In total, sellers conducted transactions with 1,458 respondents.",
+              "locator": "PDF p. 9; printed p. 843; Data Collection"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-connection-optional",
+          "type": "follow_up",
+          "arm": "Connection + optional contract",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "The primary-outcome models contain all 1,458 randomized buyers, so none was lost for the primary outcomes."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "Not applicable; zero primary-outcome losses",
+              "status": "not_applicable",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS021-main",
+              "quote": "I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "Observations 1,458 1,458 1,458 1,458",
+              "locator": "PDF p. 13; printed p. 847; Table 5, Average Treatment Effects; row ‘Observations’ under Purchased at all—Unpooled (1), Pooled (2), and Purchased with delay—Unpooled (3), Pooled (4)"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "The two outcomes are binary indicators for whether a buyer purchased any phone credit option or an option with delayed delivery.",
+              "locator": "PDF p. 13; printed p. 847; Table 5 note"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "Of the 1,458 buyers who participated in transactions, enumerators conducted the endline survey with 1,422 respondents.",
+              "locator": "PDF p. 9; printed p. 843; Data Collection"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "Covariates for missing respondents at endline were imputed using sample means; results throughout are robust to excluding these missing respondents.",
+              "locator": "PDF p. 9; printed p. 843; footnote 13"
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-connection-optional",
+          "type": "analysis",
+          "arm": "Connection + optional contract",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": 243,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "1,458 buyers ÷ 6 treatment groups = 243 per arm; the article states that every six-household block contained all six groups. Table 5 reports all 1,458 buyers in the primary-outcome models."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null,
+              "derivation": "The randomized total and Table 5 observation count are both 1,458."
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": "Not applicable; zero analysis exclusions",
+              "status": "not_applicable",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS021-main",
+              "quote": "I implemented a block randomized design wherein six geographically sequential sample households constituted a block, with all six treatment groups represented in each block.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "With 486 sample households in each of the three sample communes, the total sample consisted of 1,458 buyers.",
+              "locator": "PDF p. 9; printed p. 843; Randomization"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "Observations 1,458 1,458 1,458 1,458",
+              "locator": "PDF p. 13; printed p. 847; Table 5, Average Treatment Effects; row ‘Observations’ under Purchased at all—Unpooled (1), Pooled (2), and Purchased with delay—Unpooled (3), Pooled (4)"
+            },
+            {
+              "source_id": "AJPS021-main",
+              "quote": "The two outcomes are binary indicators for whether a buyer purchased any phone credit option or an option with delayed delivery.",
+              "locator": "PDF p. 13; printed p. 847; Table 5 note"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 20,
+        "denominator": 20,
+        "percentage": 100.0,
+        "missing_fields": []
+      },
+      "reviewer_note": "The main article reports 36 missing endline surveys (1,422 of 1,458), but the purchase outcomes were recorded during transactions and Table 5 reports 1,458 observations for every primary-outcome specification. Therefore the endline shortfall is not counted as loss to follow-up for the primary outcome. Per-arm counts are exact arithmetic consequences of the stated six-household blocks containing all six groups."
+    }
+  ]
+}</script>
+<script>
+(function () {
+  const link = document.getElementById('download-json');
+  const payload = document.getElementById('report-data').textContent;
+  try {
+    const blob = new Blob([payload + '\n'], {type:'application/json'});
+    link.href = URL.createObjectURL(blob);
+  } catch (e) {
+    link.href = 'AJPS021.json';
+  }
+})();
+</script>
+</main>
+</body>
+</html>

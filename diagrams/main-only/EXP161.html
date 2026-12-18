@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP161 participant-flow review</title>
+<style>
+:root{--ink:#17222d;--muted:#52606d;--paper:#fbfaf7;--panel:#fff;--line:#d8dee4;--green:#176b4d;--green-bg:#e8f3ee;--amber:#9a5b00;--amber-bg:#fff3df;--blue:#174c78;--blue-bg:#eaf2f8;--red:#8d2c2c;--red-bg:#fff0f0}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:var(--blue);text-underline-offset:3px} .wrap{width:min(1180px,calc(100% - 32px));margin:auto} header.hero{padding:52px 0 34px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,#eef5f3,#f7f3e9)}
+.kicker,.eyebrow{margin:0 0 7px;color:var(--green);font-size:.78rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase} h1{max-width:900px;margin:0;font:700 clamp(2rem,5vw,3.5rem)/1.08 Georgia,serif} .subtitle{max-width:850px;margin:16px 0 0;color:var(--muted);font-size:1.05rem}
+.notice{margin:24px 0 0;padding:15px 18px;border:2px solid var(--red);border-radius:10px;background:var(--red-bg);color:#5f1f1f;font-weight:750} nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px} nav a{padding:8px 12px;border:1px solid #aac0d1;border-radius:999px;background:#fff;text-decoration:none;font-size:.9rem}
+main{padding:32px 0 70px} .scope,.experiment{margin-bottom:28px;padding:clamp(18px,3vw,34px);border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:0 7px 22px rgba(24,34,45,.05)} h2,h3{font-family:Georgia,serif} h2{margin:0;font-size:clamp(1.55rem,3vw,2.15rem);line-height:1.2} h3{margin:32px 0 12px;font-size:1.25rem} .scope h2{font-size:1.45rem} .scope p{margin:.6rem 0}
+.experiment-header{padding-bottom:18px;border-bottom:1px solid var(--line)} .section-heading{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap} .section-heading h3{margin-right:auto} .key{color:var(--muted);font-size:.83rem} .key i{display:inline-block;width:12px;height:12px;margin-right:5px;border:2px solid var(--green);border-radius:3px;background:var(--green-bg);vertical-align:-1px} .missing-key i{border-color:var(--amber);background:var(--amber-bg)}
+.diagram{overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#fcfcfb} .flow-svg{display:block;width:100%;height:auto;min-width:0} .node{stroke-width:2} .node.reported{fill:var(--green-bg);stroke:var(--green)} .node.missing{fill:var(--amber-bg);stroke:var(--amber)} .node-title{fill:var(--ink);font:700 17px system-ui,sans-serif} .node-line{fill:#344451;font:14px system-ui,sans-serif} .flow-svg a:focus rect{stroke-width:5}
+.mermaid-source{margin-top:12px} summary{font-weight:700;color:var(--blue);cursor:pointer} pre{overflow:auto;padding:15px;border-radius:8px;background:#16212c;color:#f4f7f8;font-size:.82rem;line-height:1.45} .completion{margin-top:28px;padding:20px;border-left:5px solid var(--amber);background:var(--amber-bg)} .completion h3{margin-top:0} .completion-result{margin:.2rem 0;font-size:1.25rem;font-weight:800} code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.table-wrap{overflow-x:auto} table{width:100%;border-collapse:collapse;font-size:.9rem} th,td{padding:13px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top} thead th{background:#edf2f5;color:#283844;position:sticky;top:0} tbody th{width:20%;min-width:180px} tbody th span{display:block;margin-top:5px;color:var(--muted);font-size:.78rem;font-weight:500} tbody td:nth-child(2){width:29%;min-width:260px} tbody td:nth-child(3){min-width:400px} blockquote{margin:0 0 11px;padding:0 0 0 12px;border-left:3px solid #a9b6c0} cite{display:block;margin-top:4px;color:var(--muted);font-size:.8rem;font-style:normal} .status{display:inline-block;margin:1px 4px 4px 0;padding:1px 7px;border-radius:999px;background:var(--blue-bg);color:var(--blue);font-size:.74rem;font-weight:800} .status-unclear,.status-not-reported{background:var(--amber-bg);color:#6b4100} .missing-info,.no-evidence{margin-top:5px;color:#5d4630;font-size:.84rem} .back-link{font-weight:800} .top-link{text-align:right}
+.download-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px} .download{display:inline-block;padding:9px 14px;border:0;border-radius:7px;background:var(--blue);color:#fff;font-weight:750;text-decoration:none} .download-note{color:var(--muted);font-size:.84rem}
+@media(max-width:650px){.wrap{width:min(100% - 20px,1180px)} header.hero{padding-top:32px} .scope,.experiment{padding:16px;border-radius:11px} .diagram{overflow-x:auto} .flow-svg{min-width:650px} nav{display:grid} nav a{border-radius:8px}}
+@media print{@page{size:landscape;margin:12mm} body{background:#fff;font-size:10pt} header.hero{padding:0 0 12px;background:#fff} .wrap{width:100%} .notice{border-width:1px} nav,.download-row,.top-link,summary{display:none} .scope,.experiment{box-shadow:none;border:0;padding:0;margin:0 0 20px;break-after:page} .experiment section{break-inside:avoid} .diagram{border:0} .mermaid-source pre{display:block;white-space:pre-wrap;color:#111;background:#f4f4f4} table{font-size:7.5pt} th,td{padding:5px} a{color:inherit;text-decoration:none}}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body id="top"><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<header class="hero"><div class="wrap">
+  <p class="kicker">Independent experimental-reporting review · EXP161</p>
+  <h1>Investing with the Government: A Field Experiment in China</h1>
+  <p class="subtitle">Participant-flow reporting in the published main article</p>
+  <div class="notice" role="alert">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION</div>
+  <nav aria-label="Experiment navigation"><a href="#exp-gp-rates-lp">1. Experimental survey of GP preferences for synthetic LP profiles</a><a href="#exp-lp-rates-gp">2. Experimental survey of LP preferences for synthetic GP profiles</a></nav>
+</div></header>
+<main class="wrap">
+  <section class="scope" aria-labelledby="scope-title">
+    <h2 id="scope-title">Source scope and decision rule</h2>
+    <p>Only the published main article in article.pdf was used, including its main-text tables, notes, and footnotes. Online appendices, supplementary tables and figures, preregistrations, registries, code, replication files, external references, the web, prior reviews, and prior conversations were excluded. Pointers to online appendix material were treated only as pointers and not as evidence.</p><p><strong>Reviewed:</strong> The full main article was text-reviewed (PDF pages 1–47; printed pages 248–294). The flow assessment focused on section III.C (PDF 12; printed 259), section IV (PDF 18–24; printed 265–271), section V (PDF 25–30; printed 272–277), table 5 (PDF 27; printed 274), table 6 (PDF 30; printed 277), and footnote 9 (PDF 12; printed 259). Original page images were inspected for PDF pages 12, 25, 27, 29, and 30.</p>
+    <p><strong>Arm-enumeration finding:</strong> both experiments randomize multiple synthetic-profile components rather than identifying a finite set of mutually exclusive arms in the main article. Consequently, the required denominator <code>2 + 3 × number of arms</code> cannot be formed, and all completion numbers are <code>null</code>.</p>
+    <div class="download-row"><a class="download" id="json-download" download="report.json" href="#">Download report.json</a><span class="download-note">The embedded JSON drives the diagrams, evidence rows, and summaries in this report.</span></div>
+  </section>
+  
+    <article class="experiment" id="exp-gp-rates-lp">
+      <header class="experiment-header">
+        <p class="eyebrow">Experiment 1</p>
+        <h2>Experimental survey of GP preferences for synthetic LP profiles</h2>
+      </header>
+      <section aria-labelledby="exp-gp-rates-lp-diagram-title">
+        <div class="section-heading">
+          <h3 id="exp-gp-rates-lp-diagram-title">Participant-flow diagram</h3>
+          <span class="key"><i></i> Supported complete block</span><span class="key missing-key"><i></i> Incomplete or unclear block</span>
+        </div>
+        <div class="diagram" id="exp-gp-rates-lp-diagram"><svg class="flow-svg" viewBox="0 0 920 764" role="img" aria-labelledby="svg-title-exp-gp-rates-lp"><title id="svg-title-exp-gp-rates-lp">Participant flow for Experimental survey of GP preferences for synthetic LP profiles</title><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#52606d"/></marker></defs><line x1="460" y1="136" x2="460" y2="170" stroke="#52606d" stroke-width="3" marker-end="url(#arrow)"/><line x1="460" y1="286" x2="460" y2="320" stroke="#52606d" stroke-width="3" marker-end="url(#arrow)"/><line x1="460" y1="436" x2="460" y2="470" stroke="#52606d" stroke-width="3" marker-end="url(#arrow)"/><line x1="460" y1="586" x2="460" y2="620" stroke="#52606d" stroke-width="3" marker-end="url(#arrow)"/><a href="#gp-eligibility" aria-label="View evidence for Eligibility"><rect class="node missing" x="90" y="28" width="740" height="108" rx="12"/><text class="node-title" x="114" y="55">Eligibility</text><text class="node-line" x="114" y="80">Active formal-business GPs</text><text class="node-line" x="114" y="100">1+ investment in 2015–19; high data-quality confidence</text><text class="node-line" x="114" y="120">Invitee selection from 6,308 active GPs: Unclear</text></a><a href="#gp-randomized" aria-label="View evidence for Randomized"><rect class="node reported" x="90" y="178" width="740" height="108" rx="12"/><text class="node-title" x="114" y="205">Randomized</text><text class="node-line" x="114" y="230">32,000 synthetic LP profiles</text><text class="node-line" x="114" y="250">randomly generated/drawn for surveys sent to 1,600 GPs</text></a><a href="#gp-allocation" aria-label="View evidence for Allocation by randomized arm"><rect class="node missing" x="90" y="328" width="740" height="108" rx="12"/><text class="node-title" x="114" y="355">Allocation by randomized arm</text><text class="node-line" x="114" y="380">Unclear</text><text class="node-line" x="114" y="400">Multiple independently randomized profile components</text><text class="node-line" x="114" y="420">No arm-specific allocated/received counts in main article</text></a><a href="#gp-follow-up" aria-label="View evidence for Follow-up by randomized arm"><rect class="node missing" x="90" y="478" width="740" height="108" rx="12"/><text class="node-title" x="114" y="505">Follow-up by randomized arm</text><text class="node-line" x="114" y="530">Not reported</text><text class="node-line" x="114" y="550">No arm-specific primary-outcome follow-up losses or reasons</text></a><a href="#gp-analysis" aria-label="View evidence for Aggregate primary analysis (not arm-specific)"><rect class="node missing" x="90" y="628" width="740" height="108" rx="12"/><text class="node-title" x="114" y="655">Aggregate primary analysis (not arm-specific)</text><text class="node-line" x="114" y="680">13,375 profile ratings; 679 unique GPs</text><text class="node-line" x="114" y="700">Exclusions: Unclear (published counts conflict)</text><text class="node-line" x="114" y="720">No arm-specific analysis counts</text></a></svg></div>
+        <details class="mermaid-source"><summary>Mermaid source</summary><pre><code>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;Active formal-business GPs&lt;br/&gt;1+ investment in 2015–19; high data-quality confidence&lt;br/&gt;Invitee selection from 6,308 active GPs: Unclear&quot;]
+  R[&quot;Randomized&lt;br/&gt;32,000 synthetic LP profiles&lt;br/&gt;randomly generated/drawn for surveys sent to 1,600 GPs&quot;]
+  A[&quot;Allocation by randomized arm&lt;br/&gt;Unclear&lt;br/&gt;Multiple independently randomized profile components&lt;br/&gt;No arm-specific allocated/received counts in main article&quot;]
+  F[&quot;Follow-up by randomized arm&lt;br/&gt;Not reported&lt;br/&gt;No arm-specific primary-outcome follow-up losses or reasons&quot;]
+  N[&quot;Aggregate primary analysis (not arm-specific)&lt;br/&gt;13,375 profile ratings; 679 unique GPs&lt;br/&gt;Exclusions: Unclear (published counts conflict)&lt;br/&gt;No arm-specific analysis counts&quot;]
+  E --&gt; R
+  R --&gt; A
+  A --&gt; F
+  F --&gt; N
+  click E &quot;#gp-eligibility&quot; &quot;View evidence&quot;
+  click R &quot;#gp-randomized&quot; &quot;View evidence&quot;
+  click A &quot;#gp-allocation&quot; &quot;View evidence&quot;
+  click F &quot;#gp-follow-up&quot; &quot;View evidence&quot;
+  click N &quot;#gp-analysis&quot; &quot;View evidence&quot;
+  classDef reported fill:#e8f3ee,stroke:#176b4d,color:#123b2d
+  classDef missing fill:#fff3df,stroke:#9a5b00,color:#4a3210
+  class R reported
+  class E,A,F,N missing</code></pre></details>
+      </section>
+      <section class="completion" aria-labelledby="exp-gp-rates-lp-completion">
+        <h3 id="exp-gp-rates-lp-completion">Completion summary</h3>
+        <p class="completion-result">Percentage cannot be calculated.</p>
+        <p>The main article does not enumerate a finite set of randomized arms. Under the required contract, numerator, denominator, and percentage are therefore <code>null</code>. No percentage is inferred from the aggregate profile data.</p>
+        <ul><li>Completion cannot be calculated because the number of randomized arms is unclear.</li><li>Eligibility criteria for selecting the 1,600 invited GPs from the active-GP frame are unclear.</li><li>Arm names and arm-specific allocated, received, follow-up, and analysis counts are unavailable.</li><li>The aggregate number excluded from the primary analysis is unclear because footnote 9 and table 5 do not reconcile.</li></ul>
+      </section>
+      <section aria-labelledby="exp-gp-rates-lp-evidence">
+        <h3 id="exp-gp-rates-lp-evidence">Evidence table</h3>
+        <div class="table-wrap"><table><thead><tr><th>Displayed block</th><th>Fields and assessment</th><th>Exact evidence and locator</th></tr></thead><tbody><tr id="gp-eligibility"><th scope="row"><a class="back-link" href="#exp-gp-rates-lp-diagram">Eligibility</a><span>Shared / aggregate</span></th><td><div><span class="status status-unclear">Unclear</span> <strong>eligibility_criteria</strong>: Known frame: active formal-business GPs; active means at least one investment during 2015–19 and high data-quality confidence. Survey respondents were to be high-level employees. The rule used to select the 1,600 invitees from 6,308 active GPs is unclear.</div><div class="missing-info">The article reports the active-GP frame and intended respondent seniority, but not the criteria used to choose the invited subset.</div></td><td><blockquote>“The main starting administrative data sample we rely on throughout the paper consists of all GPs that are labeled ‘active’ by our partner and data provider, Zero2IPO, as of December 2019. This includes all GPs that have made at least one investment in the 5-year period 2015–19 and that Zero2IPO has flagged as GPs for which confidence regarding data quality is high. The data do not include individual investors, and so the focus is only formal business entities”<cite>article.pdf — PDF p. 12; printed p. 259; section III.C, first paragraph</cite></blockquote><blockquote>“Within this sample of active entities, Zero2IPO sent our main surveys to a total of 1,600 GPs and 790 LPs.”<cite>article.pdf — PDF p. 12; printed p. 259; section III.C, first paragraph</cite></blockquote><blockquote>“Zero2IPO placed special emphasis on making sure that only high-level employees of the organization directly responded to the survey.”<cite>article.pdf — PDF p. 25; printed p. 272; section IV.D</cite></blockquote><blockquote>“Our sampling procedure gives rise to three stages of selection: (i) one due to the initial restriction to active entities in the Zero2IPO database; (ii) one due to Zero2IPO reaching out to only a subset of the active entities for our surveys; and (iii) one due to the fact that only a fraction of the entities who receive the survey actually respond.”<cite>article.pdf — PDF p. 12; printed p. 259; section III.C, second paragraph</cite></blockquote></td></tr><tr id="gp-randomized"><th scope="row"><a class="back-link" href="#exp-gp-rates-lp-diagram">Randomized</a><span>Shared / aggregate</span></th><td><div><span class="status status-reported">Reported</span> <strong>total_randomized</strong>: 32000</div><div><span class="status status-reported">Reported</span> <strong>unit</strong>: synthetic LP profiles</div></td><td><blockquote>“Following the probability distribution in place, a program would randomly generate all possible profiles by putting together the randomly selected pieces of text for each component that is drawn to appear in a given profile. Second, we randomly draw from this pool the total number of profiles needed to generate the surveys that would be sent out to the potential respondents.”<cite>article.pdf — PDF p. 22; printed p. 269; section IV.B</cite></blockquote><blockquote>“Because our survey was sent to 1,600 GPs, a total of 32,000 profiles were created.”<cite>article.pdf — PDF p. 22; printed p. 269; section IV.B</cite></blockquote></td></tr><tr id="gp-allocation"><th scope="row"><a class="back-link" href="#exp-gp-rates-lp-diagram">Allocation by randomized arm</a><span>Shared / aggregate</span></th><td><div><span class="status status-unclear">Unclear</span> <strong>arm_names</strong>: —</div><div class="missing-info">No finite set of mutually exclusive randomized arms is enumerated in the main article; multiple profile components were independently randomized.</div><div><span class="status status-not-reported">Not reported</span> <strong>number_allocated_per_arm</strong>: —</div><div class="missing-info">Arm-specific allocation counts are not reported.</div><div><span class="status status-not-reported">Not reported</span> <strong>number_received_per_arm</strong>: —</div><div class="missing-info">Arm-specific receipt counts are not reported.</div></td><td><blockquote>“The parameters γm capture all other characteristics that we randomized in the synthetic LP profiles, as discussed in section IV.B.”<cite>article.pdf — PDF p. 25; printed p. 272; section V.A, equation (1) discussion</cite></blockquote><blockquote>“All regressors are indicator variables equal to 1 or 0, depending on the piece of text included in the synthetic profile, as indicated in tables A7 and A8.”<cite>article.pdf — PDF p. 26; printed p. 273; section V.A</cite></blockquote></td></tr><tr id="gp-follow-up"><th scope="row"><a class="back-link" href="#exp-gp-rates-lp-diagram">Follow-up by randomized arm</a><span>Shared / aggregate</span></th><td><div><span class="status status-not-reported">Not reported</span> <strong>lost_to_follow_up_for_primary_outcome_per_arm</strong>: —</div><div class="missing-info">No arm-specific primary-outcome follow-up loss count is reported.</div><div><span class="status status-not-reported">Not reported</span> <strong>reasons</strong>: —</div><div class="missing-info">No arm-specific follow-up-loss reasons are reported.</div></td><td><p class="no-evidence"><strong>No supporting passage.</strong> The full main article was text-reviewed (PDF pages 1–47; printed pages 248–294). The flow assessment focused on section III.C (PDF 12; printed 259), section IV (PDF 18–24; printed 265–271), section V (PDF 25–30; printed 272–277), table 5 (PDF 27; printed 274), table 6 (PDF 30; printed 277), and footnote 9 (PDF 12; printed 259). Original page images were inspected for PDF pages 12, 25, 27, 29, and 30. The article does not report this field.</p></td></tr><tr id="gp-analysis"><th scope="row"><a class="back-link" href="#exp-gp-rates-lp-diagram">Aggregate primary analysis (not arm-specific)</a><span>Shared / aggregate</span></th><td><div><span class="status status-reported">Reported</span> <strong>number_analyzed_for_primary_outcome</strong>: 13,375 profile ratings from 679 unique GPs</div><div><span class="status status-unclear">Unclear</span> <strong>number_excluded_from_analysis</strong>: —</div><div class="missing-info">Footnote 9 says 11 GPs were dropped for incomplete surveys, but table 5 reports 679 unique GPs from 688 responses; these published counts do not reconcile, and no arm-specific counts are available.</div><div><span class="status status-reported">Reported</span> <strong>reasons</strong>: did not fully complete the surveys</div></td><td><blockquote>“We obtained a total of 1,000 responses, 688 from GPs and 312 from LPs”<cite>article.pdf — PDF p. 12; printed p. 259; section III.C</cite></blockquote><blockquote>“Of these, we drop from the main analysis 11 GPs and 2 LPs that did not fully complete the surveys.”<cite>article.pdf — PDF p. 12; printed p. 259; footnote 9</cite></blockquote><blockquote>“Observations 13,375”<cite>article.pdf — PDF p. 27; printed p. 274; table 5, row ‘Observations,’ columns (1) and (2)</cite></blockquote><blockquote>“Unique GPs 679”<cite>article.pdf — PDF p. 27; printed p. 274; table 5, row ‘Unique GPs,’ columns (1) and (2)</cite></blockquote><blockquote>“The sample includes all GP respondents participating in the experiments who gave at least one valid answer to each question.”<cite>article.pdf — PDF p. 27; printed p. 274; table 5 note</cite></blockquote></td></tr></tbody></table></div>
+      </section>
+      <p class="top-link"><a href="#top">Back to top</a></p>
+    </article>
+    <article class="experiment" id="exp-lp-rates-gp">
+      <header class="experiment-header">
+        <p class="eyebrow">Experiment 2</p>
+        <h2>Experimental survey of LP preferences for synthetic GP profiles</h2>
+      </header>
+      <section aria-labelledby="exp-lp-rates-gp-diagram-title">
+        <div class="section-heading">
+          <h3 id="exp-lp-rates-gp-diagram-title">Participant-flow diagram</h3>
+          <span class="key"><i></i> Supported complete block</span><span class="key missing-key"><i></i> Incomplete or unclear block</span>
+        </div>
+        <div class="diagram" id="exp-lp-rates-gp-diagram"><svg class="flow-svg" viewBox="0 0 920 764" role="img" aria-labelledby="svg-title-exp-lp-rates-gp"><title id="svg-title-exp-lp-rates-gp">Participant flow for Experimental survey of LP preferences for synthetic GP profiles</title><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#52606d"/></marker></defs><line x1="460" y1="136" x2="460" y2="170" stroke="#52606d" stroke-width="3" marker-end="url(#arrow)"/><line x1="460" y1="286" x2="460" y2="320" stroke="#52606d" stroke-width="3" marker-end="url(#arrow)"/><line x1="460" y1="436" x2="460" y2="470" stroke="#52606d" stroke-width="3" marker-end="url(#arrow)"/><line x1="460" y1="586" x2="460" y2="620" stroke="#52606d" stroke-width="3" marker-end="url(#arrow)"/><a href="#lp-eligibility" aria-label="View evidence for Eligibility"><rect class="node missing" x="90" y="28" width="740" height="108" rx="12"/><text class="node-title" x="114" y="55">Eligibility</text><text class="node-line" x="114" y="80">Active formal-business LPs invested with an active GP</text><text class="node-line" x="114" y="100">Foreign LPs excluded</text><text class="node-line" x="114" y="120">Invitee selection from 7,974 active LPs: Unclear</text></a><a href="#lp-randomized" aria-label="View evidence for Randomized"><rect class="node missing" x="90" y="178" width="740" height="108" rx="12"/><text class="node-title" x="114" y="205">Randomized</text><text class="node-line" x="114" y="230">Synthetic GP profiles</text><text class="node-line" x="114" y="250">Total randomized: Not reported in main article</text></a><a href="#lp-allocation" aria-label="View evidence for Allocation by randomized arm"><rect class="node missing" x="90" y="328" width="740" height="108" rx="12"/><text class="node-title" x="114" y="355">Allocation by randomized arm</text><text class="node-line" x="114" y="380">Unclear</text><text class="node-line" x="114" y="400">Multiple randomized profile components</text><text class="node-line" x="114" y="420">No arm-specific allocated/received counts in main article</text></a><a href="#lp-follow-up" aria-label="View evidence for Follow-up by randomized arm"><rect class="node missing" x="90" y="478" width="740" height="108" rx="12"/><text class="node-title" x="114" y="505">Follow-up by randomized arm</text><text class="node-line" x="114" y="530">Not reported</text><text class="node-line" x="114" y="550">No arm-specific primary-outcome follow-up losses or reasons</text></a><a href="#lp-analysis" aria-label="View evidence for Aggregate primary analysis (not arm-specific)"><rect class="node missing" x="90" y="628" width="740" height="108" rx="12"/><text class="node-title" x="114" y="655">Aggregate primary analysis (not arm-specific)</text><text class="node-line" x="114" y="680">6,220 profile ratings; 311 unique LPs</text><text class="node-line" x="114" y="700">Exclusions: Unclear (published counts conflict)</text><text class="node-line" x="114" y="720">No arm-specific analysis counts</text></a></svg></div>
+        <details class="mermaid-source"><summary>Mermaid source</summary><pre><code>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;Active formal-business LPs invested with an active GP&lt;br/&gt;Foreign LPs excluded&lt;br/&gt;Invitee selection from 7,974 active LPs: Unclear&quot;]
+  R[&quot;Randomized&lt;br/&gt;Synthetic GP profiles&lt;br/&gt;Total randomized: Not reported in main article&quot;]
+  A[&quot;Allocation by randomized arm&lt;br/&gt;Unclear&lt;br/&gt;Multiple randomized profile components&lt;br/&gt;No arm-specific allocated/received counts in main article&quot;]
+  F[&quot;Follow-up by randomized arm&lt;br/&gt;Not reported&lt;br/&gt;No arm-specific primary-outcome follow-up losses or reasons&quot;]
+  N[&quot;Aggregate primary analysis (not arm-specific)&lt;br/&gt;6,220 profile ratings; 311 unique LPs&lt;br/&gt;Exclusions: Unclear (published counts conflict)&lt;br/&gt;No arm-specific analysis counts&quot;]
+  E --&gt; R
+  R --&gt; A
+  A --&gt; F
+  F --&gt; N
+  click E &quot;#lp-eligibility&quot; &quot;View evidence&quot;
+  click R &quot;#lp-randomized&quot; &quot;View evidence&quot;
+  click A &quot;#lp-allocation&quot; &quot;View evidence&quot;
+  click F &quot;#lp-follow-up&quot; &quot;View evidence&quot;
+  click N &quot;#lp-analysis&quot; &quot;View evidence&quot;
+  classDef reported fill:#e8f3ee,stroke:#176b4d,color:#123b2d
+  classDef missing fill:#fff3df,stroke:#9a5b00,color:#4a3210
+  class R reported
+  class E,A,F,N missing</code></pre></details>
+      </section>
+      <section class="completion" aria-labelledby="exp-lp-rates-gp-completion">
+        <h3 id="exp-lp-rates-gp-completion">Completion summary</h3>
+        <p class="completion-result">Percentage cannot be calculated.</p>
+        <p>The main article does not enumerate a finite set of randomized arms. Under the required contract, numerator, denominator, and percentage are therefore <code>null</code>. No percentage is inferred from the aggregate profile data.</p>
+        <ul><li>Completion cannot be calculated because the number of randomized arms is unclear.</li><li>Eligibility criteria for selecting the 790 invited LPs from the active-LP frame are unclear.</li><li>The total number of randomized synthetic GP profiles is not directly reported.</li><li>Arm names and arm-specific allocated, received, follow-up, and analysis counts are unavailable.</li><li>The aggregate number excluded from the primary analysis is unclear because footnote 9 and table 6 do not reconcile.</li></ul>
+      </section>
+      <section aria-labelledby="exp-lp-rates-gp-evidence">
+        <h3 id="exp-lp-rates-gp-evidence">Evidence table</h3>
+        <div class="table-wrap"><table><thead><tr><th>Displayed block</th><th>Fields and assessment</th><th>Exact evidence and locator</th></tr></thead><tbody><tr id="lp-eligibility"><th scope="row"><a class="back-link" href="#exp-lp-rates-gp-diagram">Eligibility</a><span>Shared / aggregate</span></th><td><div><span class="status status-unclear">Unclear</span> <strong>eligibility_criteria</strong>: Known frame: active formal-business LPs, defined as LPs that had ever invested in a fund managed by an active GP; foreign LPs were excluded. The rule used to select the 790 invitees from 7,974 active LPs is unclear.</div><div class="missing-info">The article reports the active-LP frame and foreign-LP exclusion, but not the criteria used to choose the invited subset.</div></td><td><blockquote>“We then define as ‘active’ all LPs that have ever invested in a fund managed by an active GP. We have a total of 7,974 active LPs, which also include all respondents to our survey.”<cite>article.pdf — PDF p. 12; printed p. 259; section III.C, first paragraph</cite></blockquote><blockquote>“Within this sample of active entities, Zero2IPO sent our main surveys to a total of 1,600 GPs and 790 LPs.”<cite>article.pdf — PDF p. 12; printed p. 259; section III.C, first paragraph</cite></blockquote><blockquote>“We excluded foreign LPs, and we were able to reach a total of 312 LPs.”<cite>article.pdf — PDF p. 29; printed p. 276; section V.C</cite></blockquote><blockquote>“Our sampling procedure gives rise to three stages of selection: (i) one due to the initial restriction to active entities in the Zero2IPO database; (ii) one due to Zero2IPO reaching out to only a subset of the active entities for our surveys; and (iii) one due to the fact that only a fraction of the entities who receive the survey actually respond.”<cite>article.pdf — PDF p. 12; printed p. 259; section III.C, second paragraph</cite></blockquote></td></tr><tr id="lp-randomized"><th scope="row"><a class="back-link" href="#exp-lp-rates-gp-diagram">Randomized</a><span>Shared / aggregate</span></th><td><div><span class="status status-not-reported">Not reported</span> <strong>total_randomized</strong>: —</div><div class="missing-info">The main article does not directly report the total number of synthetic GP profiles randomized/generated for the LP survey.</div><div><span class="status status-reported">Reported</span> <strong>unit</strong>: synthetic GP profiles</div></td><td><blockquote>“Then, respondents are asked to rate 20 synthetic profiles of potential investment partners along several dimensions.”<cite>article.pdf — PDF p. 20; printed p. 267; section IV.A</cite></blockquote><blockquote>“The survey, recruitment, and incentive structures are analogous to those in the survey of GPs. The profile components are slightly different, to reflect the different type of market participants.”<cite>article.pdf — PDF pp. 28–29; printed pp. 275–276; section V.C</cite></blockquote></td></tr><tr id="lp-allocation"><th scope="row"><a class="back-link" href="#exp-lp-rates-gp-diagram">Allocation by randomized arm</a><span>Shared / aggregate</span></th><td><div><span class="status status-unclear">Unclear</span> <strong>arm_names</strong>: —</div><div class="missing-info">No finite set of mutually exclusive randomized arms is enumerated in the main article; multiple profile components were randomized.</div><div><span class="status status-not-reported">Not reported</span> <strong>number_allocated_per_arm</strong>: —</div><div class="missing-info">Arm-specific allocation counts are not reported.</div><div><span class="status status-not-reported">Not reported</span> <strong>number_received_per_arm</strong>: —</div><div class="missing-info">Arm-specific receipt counts are not reported.</div></td><td><blockquote>“We report the details of the variables used in the analysis and the randomized components of synthetic GP profiles in tables A16 and A17, respectively.”<cite>article.pdf — PDF p. 29; printed p. 276; section V.C (pointer to excluded online appendix tables)</cite></blockquote><blockquote>“The sample includes all LP respondents participating in the experiments who gave at least one valid answer to each question. GovernmentInvestors is a dummy indicating whether the GP profile indicates that the GP already had government investors. Details of the remaining characteristics are illustrated in table A16.”<cite>article.pdf — PDF p. 30; printed p. 277; table 6 note (pointer to excluded online appendix table)</cite></blockquote></td></tr><tr id="lp-follow-up"><th scope="row"><a class="back-link" href="#exp-lp-rates-gp-diagram">Follow-up by randomized arm</a><span>Shared / aggregate</span></th><td><div><span class="status status-not-reported">Not reported</span> <strong>lost_to_follow_up_for_primary_outcome_per_arm</strong>: —</div><div class="missing-info">No arm-specific primary-outcome follow-up loss count is reported.</div><div><span class="status status-not-reported">Not reported</span> <strong>reasons</strong>: —</div><div class="missing-info">No arm-specific follow-up-loss reasons are reported.</div></td><td><p class="no-evidence"><strong>No supporting passage.</strong> The full main article was text-reviewed (PDF pages 1–47; printed pages 248–294). The flow assessment focused on section III.C (PDF 12; printed 259), section IV (PDF 18–24; printed 265–271), section V (PDF 25–30; printed 272–277), table 5 (PDF 27; printed 274), table 6 (PDF 30; printed 277), and footnote 9 (PDF 12; printed 259). Original page images were inspected for PDF pages 12, 25, 27, 29, and 30. The article does not report this field.</p></td></tr><tr id="lp-analysis"><th scope="row"><a class="back-link" href="#exp-lp-rates-gp-diagram">Aggregate primary analysis (not arm-specific)</a><span>Shared / aggregate</span></th><td><div><span class="status status-reported">Reported</span> <strong>number_analyzed_for_primary_outcome</strong>: 6,220 profile ratings from 311 unique LPs</div><div><span class="status status-unclear">Unclear</span> <strong>number_excluded_from_analysis</strong>: —</div><div class="missing-info">Footnote 9 says 2 LPs were dropped for incomplete surveys, but table 6 reports 311 unique LPs from 312 responses; these published counts do not reconcile, and no arm-specific counts are available.</div><div><span class="status status-reported">Reported</span> <strong>reasons</strong>: did not fully complete the surveys</div></td><td><blockquote>“We obtained a total of 1,000 responses, 688 from GPs and 312 from LPs”<cite>article.pdf — PDF p. 12; printed p. 259; section III.C</cite></blockquote><blockquote>“Of these, we drop from the main analysis 11 GPs and 2 LPs that did not fully complete the surveys.”<cite>article.pdf — PDF p. 12; printed p. 259; footnote 9</cite></blockquote><blockquote>“Observations 6,220”<cite>article.pdf — PDF p. 30; printed p. 277; table 6, row ‘Observations,’ columns (1) and (2)</cite></blockquote><blockquote>“Unique LPs 311”<cite>article.pdf — PDF p. 30; printed p. 277; table 6, row ‘Unique LPs,’ columns (1) and (2)</cite></blockquote><blockquote>“The sample includes all LP respondents participating in the experiments who gave at least one valid answer to each question.”<cite>article.pdf — PDF p. 30; printed p. 277; table 6 note</cite></blockquote></td></tr></tbody></table></div>
+      </section>
+      <p class="top-link"><a href="#top">Back to top</a></p>
+    </article>
+</main>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP161",
+  "paper_title": "Investing with the Government: A Field Experiment in China",
+  "source_scope": "Only the published main article in article.pdf was used, including its main-text tables, notes, and footnotes. Online appendices, supplementary tables and figures, preregistrations, registries, code, replication files, external references, the web, prior reviews, and prior conversations were excluded. Pointers to online appendix material were treated only as pointers and not as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "article.pdf",
+      "reviewed_page_paragraph_ranges": "The full main article was text-reviewed (PDF pages 1–47; printed pages 248–294). The flow assessment focused on section III.C (PDF 12; printed 259), section IV (PDF 18–24; printed 265–271), section V (PDF 25–30; printed 272–277), table 5 (PDF 27; printed 274), table 6 (PDF 30; printed 277), and footnote 9 (PDF 12; printed 259). Original page images were inspected for PDF pages 12, 25, 27, 29, and 30."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp-gp-rates-lp",
+      "name": "Experimental survey of GP preferences for synthetic LP profiles",
+      "arms": null,
+      "blocks": [
+        {
+          "block_id": "gp-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Known frame: active formal-business GPs; active means at least one investment during 2015–19 and high data-quality confidence. Survey respondents were to be high-level employees. The rule used to select the 1,600 invitees from 6,308 active GPs is unclear.",
+              "status": "Unclear",
+              "missing_information": "The article reports the active-GP frame and intended respondent seniority, but not the criteria used to choose the invited subset."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "The main starting administrative data sample we rely on throughout the paper consists of all GPs that are labeled ‘active’ by our partner and data provider, Zero2IPO, as of December 2019. This includes all GPs that have made at least one investment in the 5-year period 2015–19 and that Zero2IPO has flagged as GPs for which confidence regarding data quality is high. The data do not include individual investors, and so the focus is only formal business entities",
+              "locator": "PDF p. 12; printed p. 259; section III.C, first paragraph"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Within this sample of active entities, Zero2IPO sent our main surveys to a total of 1,600 GPs and 790 LPs.",
+              "locator": "PDF p. 12; printed p. 259; section III.C, first paragraph"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Zero2IPO placed special emphasis on making sure that only high-level employees of the organization directly responded to the survey.",
+              "locator": "PDF p. 25; printed p. 272; section IV.D"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Our sampling procedure gives rise to three stages of selection: (i) one due to the initial restriction to active entities in the Zero2IPO database; (ii) one due to Zero2IPO reaching out to only a subset of the active entities for our surveys; and (iii) one due to the fact that only a fraction of the entities who receive the survey actually respond.",
+              "locator": "PDF p. 12; printed p. 259; section III.C, second paragraph"
+            }
+          ],
+          "display": {
+            "label": "Eligibility",
+            "lines": [
+              "Active formal-business GPs",
+              "1+ investment in 2015–19; high data-quality confidence",
+              "Invitee selection from 6,308 active GPs: Unclear"
+            ]
+          }
+        },
+        {
+          "block_id": "gp-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 32000,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "unit",
+              "value": "synthetic LP profiles",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Following the probability distribution in place, a program would randomly generate all possible profiles by putting together the randomly selected pieces of text for each component that is drawn to appear in a given profile. Second, we randomly draw from this pool the total number of profiles needed to generate the surveys that would be sent out to the potential respondents.",
+              "locator": "PDF p. 22; printed p. 269; section IV.B"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Because our survey was sent to 1,600 GPs, a total of 32,000 profiles were created.",
+              "locator": "PDF p. 22; printed p. 269; section IV.B"
+            }
+          ],
+          "display": {
+            "label": "Randomized",
+            "lines": [
+              "32,000 synthetic LP profiles",
+              "randomly generated/drawn for surveys sent to 1,600 GPs"
+            ]
+          }
+        },
+        {
+          "block_id": "gp-allocation",
+          "type": "allocation",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "arm_names",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "No finite set of mutually exclusive randomized arms is enumerated in the main article; multiple profile components were independently randomized."
+            },
+            {
+              "name": "number_allocated_per_arm",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Arm-specific allocation counts are not reported."
+            },
+            {
+              "name": "number_received_per_arm",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Arm-specific receipt counts are not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "The parameters γm capture all other characteristics that we randomized in the synthetic LP profiles, as discussed in section IV.B.",
+              "locator": "PDF p. 25; printed p. 272; section V.A, equation (1) discussion"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "All regressors are indicator variables equal to 1 or 0, depending on the piece of text included in the synthetic profile, as indicated in tables A7 and A8.",
+              "locator": "PDF p. 26; printed p. 273; section V.A"
+            }
+          ],
+          "display": {
+            "label": "Allocation by randomized arm",
+            "lines": [
+              "Unclear",
+              "Multiple independently randomized profile components",
+              "No arm-specific allocated/received counts in main article"
+            ]
+          }
+        },
+        {
+          "block_id": "gp-follow-up",
+          "type": "follow_up",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_for_primary_outcome_per_arm",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific primary-outcome follow-up loss count is reported."
+            },
+            {
+              "name": "reasons",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific follow-up-loss reasons are reported."
+            }
+          ],
+          "evidence": [],
+          "display": {
+            "label": "Follow-up by randomized arm",
+            "lines": [
+              "Not reported",
+              "No arm-specific primary-outcome follow-up losses or reasons"
+            ]
+          }
+        },
+        {
+          "block_id": "gp-analysis",
+          "type": "analysis",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": "13,375 profile ratings from 679 unique GPs",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Footnote 9 says 11 GPs were dropped for incomplete surveys, but table 5 reports 679 unique GPs from 688 responses; these published counts do not reconcile, and no arm-specific counts are available."
+            },
+            {
+              "name": "reasons",
+              "value": "did not fully complete the surveys",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "We obtained a total of 1,000 responses, 688 from GPs and 312 from LPs",
+              "locator": "PDF p. 12; printed p. 259; section III.C"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Of these, we drop from the main analysis 11 GPs and 2 LPs that did not fully complete the surveys.",
+              "locator": "PDF p. 12; printed p. 259; footnote 9"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Observations 13,375",
+              "locator": "PDF p. 27; printed p. 274; table 5, row ‘Observations,’ columns (1) and (2)"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Unique GPs 679",
+              "locator": "PDF p. 27; printed p. 274; table 5, row ‘Unique GPs,’ columns (1) and (2)"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "The sample includes all GP respondents participating in the experiments who gave at least one valid answer to each question.",
+              "locator": "PDF p. 27; printed p. 274; table 5 note"
+            }
+          ],
+          "display": {
+            "label": "Aggregate primary analysis (not arm-specific)",
+            "lines": [
+              "13,375 profile ratings; 679 unique GPs",
+              "Exclusions: Unclear (published counts conflict)",
+              "No arm-specific analysis counts"
+            ]
+          }
+        }
+      ],
+      "completion": {
+        "numerator": null,
+        "denominator": null,
+        "percentage": null,
+        "missing_fields": [
+          "Completion cannot be calculated because the number of randomized arms is unclear.",
+          "Eligibility criteria for selecting the 1,600 invited GPs from the active-GP frame are unclear.",
+          "Arm names and arm-specific allocated, received, follow-up, and analysis counts are unavailable.",
+          "The aggregate number excluded from the primary analysis is unclear because footnote 9 and table 5 do not reconcile."
+        ]
+      },
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>Active formal-business GPs<br/>1+ investment in 2015–19; high data-quality confidence<br/>Invitee selection from 6,308 active GPs: Unclear\"]\n  R[\"Randomized<br/>32,000 synthetic LP profiles<br/>randomly generated/drawn for surveys sent to 1,600 GPs\"]\n  A[\"Allocation by randomized arm<br/>Unclear<br/>Multiple independently randomized profile components<br/>No arm-specific allocated/received counts in main article\"]\n  F[\"Follow-up by randomized arm<br/>Not reported<br/>No arm-specific primary-outcome follow-up losses or reasons\"]\n  N[\"Aggregate primary analysis (not arm-specific)<br/>13,375 profile ratings; 679 unique GPs<br/>Exclusions: Unclear (published counts conflict)<br/>No arm-specific analysis counts\"]\n  E --> R\n  R --> A\n  A --> F\n  F --> N\n  click E \"#gp-eligibility\" \"View evidence\"\n  click R \"#gp-randomized\" \"View evidence\"\n  click A \"#gp-allocation\" \"View evidence\"\n  click F \"#gp-follow-up\" \"View evidence\"\n  click N \"#gp-analysis\" \"View evidence\"\n  classDef reported fill:#e8f3ee,stroke:#176b4d,color:#123b2d\n  classDef missing fill:#fff3df,stroke:#9a5b00,color:#4a3210\n  class R reported\n  class E,A,F,N missing"
+    },
+    {
+      "experiment_id": "exp-lp-rates-gp",
+      "name": "Experimental survey of LP preferences for synthetic GP profiles",
+      "arms": null,
+      "blocks": [
+        {
+          "block_id": "lp-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Known frame: active formal-business LPs, defined as LPs that had ever invested in a fund managed by an active GP; foreign LPs were excluded. The rule used to select the 790 invitees from 7,974 active LPs is unclear.",
+              "status": "Unclear",
+              "missing_information": "The article reports the active-LP frame and foreign-LP exclusion, but not the criteria used to choose the invited subset."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "We then define as ‘active’ all LPs that have ever invested in a fund managed by an active GP. We have a total of 7,974 active LPs, which also include all respondents to our survey.",
+              "locator": "PDF p. 12; printed p. 259; section III.C, first paragraph"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Within this sample of active entities, Zero2IPO sent our main surveys to a total of 1,600 GPs and 790 LPs.",
+              "locator": "PDF p. 12; printed p. 259; section III.C, first paragraph"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "We excluded foreign LPs, and we were able to reach a total of 312 LPs.",
+              "locator": "PDF p. 29; printed p. 276; section V.C"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Our sampling procedure gives rise to three stages of selection: (i) one due to the initial restriction to active entities in the Zero2IPO database; (ii) one due to Zero2IPO reaching out to only a subset of the active entities for our surveys; and (iii) one due to the fact that only a fraction of the entities who receive the survey actually respond.",
+              "locator": "PDF p. 12; printed p. 259; section III.C, second paragraph"
+            }
+          ],
+          "display": {
+            "label": "Eligibility",
+            "lines": [
+              "Active formal-business LPs invested with an active GP",
+              "Foreign LPs excluded",
+              "Invitee selection from 7,974 active LPs: Unclear"
+            ]
+          }
+        },
+        {
+          "block_id": "lp-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The main article does not directly report the total number of synthetic GP profiles randomized/generated for the LP survey."
+            },
+            {
+              "name": "unit",
+              "value": "synthetic GP profiles",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Then, respondents are asked to rate 20 synthetic profiles of potential investment partners along several dimensions.",
+              "locator": "PDF p. 20; printed p. 267; section IV.A"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "The survey, recruitment, and incentive structures are analogous to those in the survey of GPs. The profile components are slightly different, to reflect the different type of market participants.",
+              "locator": "PDF pp. 28–29; printed pp. 275–276; section V.C"
+            }
+          ],
+          "display": {
+            "label": "Randomized",
+            "lines": [
+              "Synthetic GP profiles",
+              "Total randomized: Not reported in main article"
+            ]
+          }
+        },
+        {
+          "block_id": "lp-allocation",
+          "type": "allocation",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "arm_names",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "No finite set of mutually exclusive randomized arms is enumerated in the main article; multiple profile components were randomized."
+            },
+            {
+              "name": "number_allocated_per_arm",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Arm-specific allocation counts are not reported."
+            },
+            {
+              "name": "number_received_per_arm",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Arm-specific receipt counts are not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "We report the details of the variables used in the analysis and the randomized components of synthetic GP profiles in tables A16 and A17, respectively.",
+              "locator": "PDF p. 29; printed p. 276; section V.C (pointer to excluded online appendix tables)"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "The sample includes all LP respondents participating in the experiments who gave at least one valid answer to each question. GovernmentInvestors is a dummy indicating whether the GP profile indicates that the GP already had government investors. Details of the remaining characteristics are illustrated in table A16.",
+              "locator": "PDF p. 30; printed p. 277; table 6 note (pointer to excluded online appendix table)"
+            }
+          ],
+          "display": {
+            "label": "Allocation by randomized arm",
+            "lines": [
+              "Unclear",
+              "Multiple randomized profile components",
+              "No arm-specific allocated/received counts in main article"
+            ]
+          }
+        },
+        {
+          "block_id": "lp-follow-up",
+          "type": "follow_up",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_for_primary_outcome_per_arm",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific primary-outcome follow-up loss count is reported."
+            },
+            {
+              "name": "reasons",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific follow-up-loss reasons are reported."
+            }
+          ],
+          "evidence": [],
+          "display": {
+            "label": "Follow-up by randomized arm",
+            "lines": [
+              "Not reported",
+              "No arm-specific primary-outcome follow-up losses or reasons"
+            ]
+          }
+        },
+        {
+          "block_id": "lp-analysis",
+          "type": "analysis",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": "6,220 profile ratings from 311 unique LPs",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Footnote 9 says 2 LPs were dropped for incomplete surveys, but table 6 reports 311 unique LPs from 312 responses; these published counts do not reconcile, and no arm-specific counts are available."
+            },
+            {
+              "name": "reasons",
+              "value": "did not fully complete the surveys",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "We obtained a total of 1,000 responses, 688 from GPs and 312 from LPs",
+              "locator": "PDF p. 12; printed p. 259; section III.C"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Of these, we drop from the main analysis 11 GPs and 2 LPs that did not fully complete the surveys.",
+              "locator": "PDF p. 12; printed p. 259; footnote 9"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Observations 6,220",
+              "locator": "PDF p. 30; printed p. 277; table 6, row ‘Observations,’ columns (1) and (2)"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Unique LPs 311",
+              "locator": "PDF p. 30; printed p. 277; table 6, row ‘Unique LPs,’ columns (1) and (2)"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "The sample includes all LP respondents participating in the experiments who gave at least one valid answer to each question.",
+              "locator": "PDF p. 30; printed p. 277; table 6 note"
+            }
+          ],
+          "display": {
+            "label": "Aggregate primary analysis (not arm-specific)",
+            "lines": [
+              "6,220 profile ratings; 311 unique LPs",
+              "Exclusions: Unclear (published counts conflict)",
+              "No arm-specific analysis counts"
+            ]
+          }
+        }
+      ],
+      "completion": {
+        "numerator": null,
+        "denominator": null,
+        "percentage": null,
+        "missing_fields": [
+          "Completion cannot be calculated because the number of randomized arms is unclear.",
+          "Eligibility criteria for selecting the 790 invited LPs from the active-LP frame are unclear.",
+          "The total number of randomized synthetic GP profiles is not directly reported.",
+          "Arm names and arm-specific allocated, received, follow-up, and analysis counts are unavailable.",
+          "The aggregate number excluded from the primary analysis is unclear because footnote 9 and table 6 do not reconcile."
+        ]
+      },
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>Active formal-business LPs invested with an active GP<br/>Foreign LPs excluded<br/>Invitee selection from 7,974 active LPs: Unclear\"]\n  R[\"Randomized<br/>Synthetic GP profiles<br/>Total randomized: Not reported in main article\"]\n  A[\"Allocation by randomized arm<br/>Unclear<br/>Multiple randomized profile components<br/>No arm-specific allocated/received counts in main article\"]\n  F[\"Follow-up by randomized arm<br/>Not reported<br/>No arm-specific primary-outcome follow-up losses or reasons\"]\n  N[\"Aggregate primary analysis (not arm-specific)<br/>6,220 profile ratings; 311 unique LPs<br/>Exclusions: Unclear (published counts conflict)<br/>No arm-specific analysis counts\"]\n  E --> R\n  R --> A\n  A --> F\n  F --> N\n  click E \"#lp-eligibility\" \"View evidence\"\n  click R \"#lp-randomized\" \"View evidence\"\n  click A \"#lp-allocation\" \"View evidence\"\n  click F \"#lp-follow-up\" \"View evidence\"\n  click N \"#lp-analysis\" \"View evidence\"\n  classDef reported fill:#e8f3ee,stroke:#176b4d,color:#123b2d\n  classDef missing fill:#fff3df,stroke:#9a5b00,color:#4a3210\n  class R reported\n  class E,A,F,N missing"
+    }
+  ]
+}</script>
+<script>
+(function(){
+  const data = document.getElementById('report-data').textContent;
+  const blob = new Blob([data], {type:'application/json;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  document.getElementById('json-download').href = url;
+})();
+</script>
+</body></html>

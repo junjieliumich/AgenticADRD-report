@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP077 participant-flow review</title>
+<style>
+:root { --ink:#172033; --muted:#5b6474; --paper:#f6f8fb; --panel:#fff; --line:#cfd6e2; --accent:#275d8c; --accent2:#7b4f98; --warn:#8a3d13; --warn-bg:#fff2e8; --soft:#eaf2f8; --soft2:#f1ebf6; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:var(--paper); font:15px/1.55 ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+a { color:var(--accent); }
+.page { max-width:1240px; margin:auto; padding:24px; }
+header { background:linear-gradient(120deg,#173a5b,#275d8c); color:white; padding:28px; border-radius:18px; }
+header h1 { max-width:900px; margin:0 0 8px; font-size:clamp(1.7rem,4vw,2.7rem); line-height:1.12; }
+header p { margin:5px 0; max-width:920px; }
+.eyebrow { text-transform:uppercase; letter-spacing:.1em; font-weight:750; font-size:.78rem; opacity:.85; }
+.notice { margin:18px 0; padding:16px 18px; border:2px solid #e38143; border-radius:12px; background:var(--warn-bg); color:#57250c; font-size:1.05rem; font-weight:750; }
+.scope, section { background:var(--panel); border:1px solid var(--line); border-radius:16px; margin:18px 0; padding:22px; }
+.scope h2, section h2 { margin:0 0 10px; }
+nav { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+nav a, .download { display:inline-block; border:1px solid #adc0d1; border-radius:999px; padding:8px 14px; background:white; color:#173a5b; text-decoration:none; font-weight:700; font:inherit; }
+.download { cursor:pointer; }
+.summary { display:grid; grid-template-columns:minmax(190px,.35fr) 1fr; gap:20px; align-items:start; background:var(--soft); padding:18px; border-radius:12px; margin:18px 0; }
+.score strong { display:block; font-size:2rem; line-height:1; color:var(--warn); }
+.score span { color:var(--muted); }
+.summary p { margin:0; }
+.diagram-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:#fbfcfe; padding:10px; }
+.flow-svg { display:block; width:100%; min-width:720px; height:auto; }
+.flow-svg .node rect { fill:white; stroke:#77859a; stroke-width:2; }
+.flow-svg .node.treatment rect { fill:#eaf2f8; stroke:#275d8c; }
+.flow-svg .node.comparison rect { fill:#f1ebf6; stroke:#7b4f98; }
+.flow-svg a:hover rect, .flow-svg a:focus rect { stroke-width:5; }
+.flow-svg .node-title { font-size:19px; font-weight:750; fill:#172033; }
+.flow-svg .node-copy { font-size:15px; fill:#344054; }
+.edges path { fill:none; stroke:#667085; stroke-width:2.5; marker-end:url(#arrow); }
+.edges .treatment-edge { stroke:#275d8c; }
+.edges .comparison-edge { stroke:#7b4f98; }
+.edges marker path, marker path { fill:#667085; }
+.edge-label { font-size:13px; fill:#5b6474; }
+figcaption { margin-top:9px; color:var(--muted); }
+details { margin-top:14px; }
+summary { font-weight:700; cursor:pointer; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:14px; border-radius:10px; background:#101828; color:#e6edf5; font-size:.82rem; }
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; min-width:900px; }
+th, td { vertical-align:top; text-align:left; padding:14px; border-bottom:1px solid var(--line); }
+thead th { background:#edf1f6; }
+tbody th { width:170px; }
+tbody th span { display:block; font-weight:500; color:var(--muted); }
+.status { width:max-content; margin-top:8px; border-radius:999px; padding:2px 8px; font-size:.78rem; }
+.status.incomplete { color:#7a2f0c; background:#ffeadc; }
+.field { margin-bottom:11px; }
+.missing { color:var(--muted); font-size:.9rem; margin-top:3px; }
+blockquote { margin:0 0 12px; padding-left:14px; border-left:4px solid #b8cce0; }
+cite { display:block; margin-top:5px; color:var(--muted); font-style:normal; font-size:.88rem; }
+.review-note { background:#f5f7fa; border-radius:8px; padding:10px; font-size:.9rem; }
+.back-link { font-weight:750; }
+.missing-list { columns:2; column-gap:32px; }
+.missing-list li { break-inside:avoid; margin-bottom:7px; }
+footer { color:var(--muted); text-align:center; padding:12px; }
+@media (max-width:720px) { .page { padding:12px; } header,section,.scope { padding:16px; border-radius:12px; } .summary { grid-template-columns:1fr; } .missing-list { columns:1; } }
+@media print { @page { size:landscape; margin:10mm; } body { background:white; font-size:10pt; } .page { max-width:none; padding:0; } header { background:white; color:black; border:1px solid #888; } nav,.download { display:none; } section,.scope { border:0; padding:0; break-before:page; } .notice { break-inside:avoid; } .diagram-wrap { overflow:visible; } .flow-svg { min-width:0; max-height:165mm; } table { min-width:0; font-size:8.5pt; } tr { break-inside:avoid; } details { display:block; } details pre { display:none; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="page">
+<header>
+  <div class="eyebrow">Independent experimental-reporting review · EXP077</div>
+  <h1>Reduced fertility from better access to contraception may not improve women’s health</h1>
+  <p>Participant-flow assessment of the experiment described in the supplied main article.</p>
+  <nav aria-label="Report navigation"><a href="#scope">Source scope</a><a href="#exp1">Experiment 1</a><a href="#evidence-table">Evidence table</a><button id="download-json" class="download" type="button">Download report.json</button></nav>
+</header>
+<div class="notice" role="alert">AI-generated review — awaits human verification before use or citation.</div>
+<section class="scope" id="scope">
+  <h2>Source scope</h2>
+  <p>Published main article only (the supplied three-page commentary), including its body text, Table 1, notes, footnotes, and references. The companion article and all appendices, supplements, preregistrations, registries, replication files, code, external references, web sources, prior reviews, and prior conversations were excluded. A citation or pointer was not treated as evidence from the excluded source.</p>
+  <p><strong>Document reviewed:</strong> <code>article.pdf</code>, all three PDF pages (printed pp. 1–3 of 3), including Table 1, notes, footnotes, acknowledgments, and references.</p>
+  <p><strong>Important document identity:</strong> the supplied main article is a commentary. It points to a companion article, but that companion article is outside the permitted source and was not consulted. The review below covers only the quasi-experimental study as described in this commentary.</p>
+</section>
+<main>
+<section id="exp1">
+  <div class="eyebrow">Experiment 1</div>
+  <h2>Matlab MCH/FP quasi-experimental study described in the commentary</h2>
+  <p>The article clearly identifies two geographic groups—<strong>treatment area</strong> and <strong>comparison area</strong>—but explicitly says the study was not a randomized controlled trial. The denominator nevertheless follows the contract’s rule for two enumerated arms: 2 + 3 × 2 = 8 required blocks.</p>
+  <div class="summary" aria-label="Completion summary">
+    <div class="score"><strong>0%</strong><span>0 of 8 required blocks complete</span></div>
+    <p>No required block is fully supported. The population description lacks exact eligibility/cohort definitions; there is no randomized total; and neither arm has supported allocation, receipt, primary-outcome follow-up loss, analyzed, or analysis-exclusion counts. Loss/exclusion reasons cannot be assessed because their counts are not reported.</p>
+  </div>
+  <figure id="diagram-exp1">
+    <div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1120 990" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg">
+  <title id="flow-title">Participant flow for the Matlab MCH/FP quasi-experimental study</title>
+  <desc id="flow-desc">Eligibility and randomization lead to treatment-area and comparison-area allocation, follow-up, and analysis blocks. Every block links to its evidence table row.</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs>
+  <g class="edges">
+    <path d="M560 150 L560 200"/>
+    <path class="treatment-edge" d="M560 315 L560 345 L270 345 L270 390"/>
+    <path class="comparison-edge" d="M560 315 L560 345 L850 345 L850 390"/>
+    <path class="treatment-edge" d="M270 530 L270 600"/>
+    <path class="comparison-edge" d="M850 530 L850 600"/>
+    <path class="treatment-edge" d="M270 740 L270 810"/>
+    <path class="comparison-edge" d="M850 740 L850 810"/>
+  </g>
+  <text x="270" y="370" class="edge-label" text-anchor="middle">geographic group; not randomized</text>
+  <text x="850" y="370" class="edge-label" text-anchor="middle">geographic group; not randomized</text>
+  <a href="#evidence-exp1-eligibility" aria-label="View evidence for Eligibility — Unclear"><g class="node ">
+      <rect x="310" y="20" width="500" height="130" rx="14"/>
+      <text x="330" y="50" class="node-title">Eligibility — Unclear</text>
+      <text x="330" y="68" class="node-copy"><tspan x='330' dy='24'>Women of childbearing age at program start in study areas</tspan><tspan x='330' dy='24'>Exact criteria and three cohort definitions: Unclear</tspan></text>
+    </g></a><a href="#evidence-exp1-randomized" aria-label="View evidence for Total randomized"><g class="node ">
+      <rect x="310" y="200" width="500" height="115" rx="14"/>
+      <text x="330" y="230" class="node-title">Total randomized</text>
+      <text x="330" y="248" class="node-copy"><tspan x='330' dy='24'>Not applicable — article explicitly describes</tspan><tspan x='330' dy='24'>a quasi-experimental, nonrandomized design</tspan></text>
+    </g></a><a href="#evidence-exp1-allocation-treatment" aria-label="View evidence for Allocation — treatment area"><g class="node treatment">
+      <rect x="20" y="390" width="500" height="140" rx="14"/>
+      <text x="40" y="420" class="node-title">Allocation — treatment area</text>
+      <text x="40" y="438" class="node-copy"><tspan x='40' dy='24'>Allocated: Not reported</tspan><tspan x='40' dy='24'>Received MCH/FP: Not reported</tspan></text>
+    </g></a><a href="#evidence-exp1-allocation-comparison" aria-label="View evidence for Allocation — comparison area"><g class="node comparison">
+      <rect x="600" y="390" width="500" height="140" rx="14"/>
+      <text x="620" y="420" class="node-title">Allocation — comparison area</text>
+      <text x="620" y="438" class="node-copy"><tspan x='620' dy='24'>Allocated: Not reported</tspan><tspan x='620' dy='24'>Received comparison condition: Not reported</tspan></text>
+    </g></a><a href="#evidence-exp1-followup-treatment" aria-label="View evidence for Follow-up — treatment area"><g class="node treatment">
+      <rect x="20" y="600" width="500" height="140" rx="14"/>
+      <text x="40" y="630" class="node-title">Follow-up — treatment area</text>
+      <text x="40" y="648" class="node-copy"><tspan x='40' dy='24'>Lost for primary outcome: Not reported</tspan><tspan x='40' dy='24'>Reasons: Not assessable</tspan></text>
+    </g></a><a href="#evidence-exp1-followup-comparison" aria-label="View evidence for Follow-up — comparison area"><g class="node comparison">
+      <rect x="600" y="600" width="500" height="140" rx="14"/>
+      <text x="620" y="630" class="node-title">Follow-up — comparison area</text>
+      <text x="620" y="648" class="node-copy"><tspan x='620' dy='24'>Lost for primary outcome: Not reported</tspan><tspan x='620' dy='24'>Reasons: Not assessable</tspan></text>
+    </g></a><a href="#evidence-exp1-analysis-treatment" aria-label="View evidence for Analysis — treatment area"><g class="node treatment">
+      <rect x="20" y="810" width="500" height="155" rx="14"/>
+      <text x="40" y="840" class="node-title">Analysis — treatment area</text>
+      <text x="40" y="858" class="node-copy"><tspan x='40' dy='24'>Analyzed: Not reported</tspan><tspan x='40' dy='24'>Excluded: Not reported</tspan><tspan x='40' dy='24'>Reasons: Not assessable</tspan></text>
+    </g></a><a href="#evidence-exp1-analysis-comparison" aria-label="View evidence for Analysis — comparison area"><g class="node comparison">
+      <rect x="600" y="810" width="500" height="155" rx="14"/>
+      <text x="620" y="840" class="node-title">Analysis — comparison area</text>
+      <text x="620" y="858" class="node-copy"><tspan x='620' dy='24'>Analyzed: Not reported</tspan><tspan x='620' dy='24'>Excluded: Not reported</tspan><tspan x='620' dy='24'>Reasons: Not assessable</tspan></text>
+    </g></a>
+</svg></div>
+    <figcaption>Select any diagram block to jump to its evidence row. Counts refer to women unless the article’s quoted wording refers more broadly to households; no numerical participant counts are reported.</figcaption>
+  </figure>
+  <details><summary>Mermaid source for reproducibility</summary><pre>flowchart TD
+    E[&quot;Eligibility&lt;br/&gt;Women of childbearing age at program start in study areas&lt;br/&gt;Exact criteria/cohort definitions: Unclear&quot;]
+    R[&quot;Total randomized&lt;br/&gt;Not applicable — explicitly quasi-experimental, not randomized&quot;]
+    AT[&quot;Allocation — treatment area&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received MCH/FP: Not reported&quot;]
+    AC[&quot;Allocation — comparison area&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received comparison condition: Not reported&quot;]
+    FT[&quot;Follow-up — treatment area&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons: Not assessable&quot;]
+    FC[&quot;Follow-up — comparison area&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons: Not assessable&quot;]
+    NT[&quot;Analysis — treatment area&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not assessable&quot;]
+    NC[&quot;Analysis — comparison area&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not assessable&quot;]
+    E --&gt; R
+    R --&gt;|geographic group; not randomized| AT
+    R --&gt;|geographic group; not randomized| AC
+    AT --&gt; FT --&gt; NT
+    AC --&gt; FC --&gt; NC
+    click E &quot;#evidence-exp1-eligibility&quot; &quot;View eligibility evidence&quot;
+    click R &quot;#evidence-exp1-randomized&quot; &quot;View randomization evidence&quot;
+    click AT &quot;#evidence-exp1-allocation-treatment&quot; &quot;View treatment allocation evidence&quot;
+    click AC &quot;#evidence-exp1-allocation-comparison&quot; &quot;View comparison allocation evidence&quot;
+    click FT &quot;#evidence-exp1-followup-treatment&quot; &quot;View treatment follow-up evidence&quot;
+    click FC &quot;#evidence-exp1-followup-comparison&quot; &quot;View comparison follow-up evidence&quot;
+    click NT &quot;#evidence-exp1-analysis-treatment&quot; &quot;View treatment analysis evidence&quot;
+    click NC &quot;#evidence-exp1-analysis-comparison&quot; &quot;View comparison analysis evidence&quot;</pre></details>
+  <h3>Fields preventing full completion</h3>
+  <ul class="missing-list">
+    <li>Eligibility: exact criteria and definitions of the three cohorts.</li>
+    <li>Randomized: total randomized (the design was explicitly nonrandomized).</li>
+    <li>Treatment area allocation: allocated count and count receiving MCH/FP.</li>
+    <li>Comparison area allocation: allocated count and count receiving the comparison condition.</li>
+    <li>Each arm’s follow-up: primary-outcome loss count; reasons cannot be assessed.</li>
+    <li>Each arm’s analysis: analyzed and excluded counts; reasons cannot be assessed.</li>
+  </ul>
+  <h3 id="evidence-table">Block-level evidence</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Block / arm</th><th>Fields and assessment</th><th>Exact evidence and locator</th></tr></thead>
+      <tbody><tr id="evidence-exp1-eligibility">
+      <th scope="row"><a class="back-link" href="#diagram-exp1">Eligibility</a><span>Shared</span><span class="status incomplete">Incomplete</span></th>
+      <td><div class='field'><strong>Eligibility criteria:</strong> Unclear — Women described as being of childbearing age when MCH/FP began, in the treatment or comparison area; exact age bounds, the three cohort definitions, and any other eligibility criteria are unclear.<div class='missing'>The commentary gives only a descriptive population statement. It mentions three analyzed cohorts but does not define them or state complete eligibility criteria.</div></div></td>
+      <td><blockquote>“women who were childbearing age in the treatment area when the MCH/FP began ended up with 0.5 to 0.7 fewer births than women in the comparison area, depending on their age when the program began”<cite>EXP077-main-article; PDF p. 2; printed p. 2 of 3; body text, left column, paragraph beginning ‘Barham et al. show’</cite></blockquote><blockquote>“The authors find that the prevalence of being overweight increased in the treatment group for all three of the cohorts analyzed.”<cite>EXP077-main-article; PDF p. 2; printed p. 2 of 3; body text, left column, paragraph beginning ‘The obvious question’</cite></blockquote><p class="review-note"><strong>Assessment:</strong> Partial population description only; full eligibility criteria and cohort definitions are not reported.</p></td>
+    </tr><tr id="evidence-exp1-randomized">
+      <th scope="row"><a class="back-link" href="#diagram-exp1">Randomized</a><span>Shared</span><span class="status incomplete">Incomplete</span></th>
+      <td><div class='field'><strong>Total randomized:</strong> Not applicable (nonrandomized)<div class='missing'>No total was randomized: the article explicitly characterizes the design as quasi-experimental and not a randomized controlled trial.</div></div></td>
+      <td><blockquote>“While the MCH/FP was not a randomized controlled trial in the standard sense, it had a quasi-experimental design, which consisted of a geographically contiguous treatment area and a comparison area that included two areas adjacent to the treatment area (3).”<cite>EXP077-main-article; PDF p. 1; printed p. 1 of 3; body text, right column, paragraph beginning ‘While the MCH/FP’</cite></blockquote><p class="review-note"><strong>Assessment:</strong> The required randomized total cannot be populated because the described study was not randomized.</p></td>
+    </tr><tr id="evidence-exp1-allocation-treatment">
+      <th scope="row"><a class="back-link" href="#diagram-exp1">Allocation</a><span>treatment area</span><span class="status incomplete">Incomplete</span></th>
+      <td><div class='field'><strong>Number allocated to arm:</strong> Not reported<div class='missing'>No treatment-area allocation count is reported.</div></div><div class='field'><strong>Number received allocated intervention:</strong> Not reported<div class='missing'>No count receiving MCH/FP in the treatment area is reported.</div></div></td>
+      <td><blockquote>“the Matlab maternal and child health/family planning program (MCH/FP), introduced in the Matlab subdistrict of Bangladesh in 1977”<cite>EXP077-main-article; PDF p. 1; printed p. 1 of 3; body text, right column, paragraph beginning ‘The Barham et al. study’</cite></blockquote><p class="review-note"><strong>Assessment:</strong> No supporting count was found in the complete main article (PDF pp. 1–3; printed pp. 1–3 of 3), including all body text, Table 1 and its labels, author/article notes and footnotes, acknowledgments, and references. The quotation identifies the intervention, but supplies neither required count.</p></td>
+    </tr><tr id="evidence-exp1-allocation-comparison">
+      <th scope="row"><a class="back-link" href="#diagram-exp1">Allocation</a><span>comparison area</span><span class="status incomplete">Incomplete</span></th>
+      <td><div class='field'><strong>Number allocated to arm:</strong> Not reported<div class='missing'>No comparison-area allocation count is reported.</div></div><div class='field'><strong>Number received allocated condition:</strong> Not reported<div class='missing'>No count receiving or remaining in the comparison condition is reported.</div></div></td>
+      <td><blockquote>“a geographically contiguous treatment area and a comparison area that included two areas adjacent to the treatment area”<cite>EXP077-main-article; PDF p. 1; printed p. 1 of 3; body text, right column, paragraph beginning ‘While the MCH/FP’</cite></blockquote><p class="review-note"><strong>Assessment:</strong> No supporting count was found in the complete main article (PDF pp. 1–3; printed pp. 1–3 of 3), including all body text, Table 1 and its labels, author/article notes and footnotes, acknowledgments, and references. The quotation identifies the comparison area, but supplies neither required count.</p></td>
+    </tr><tr id="evidence-exp1-followup-treatment">
+      <th scope="row"><a class="back-link" href="#diagram-exp1">Follow Up</a><span>treatment area</span><span class="status incomplete">Incomplete</span></th>
+      <td><div class='field'><strong>Number lost to follow up for primary outcome:</strong> Not reported<div class='missing'>No treatment-area loss count is reported, and the commentary does not formally designate a primary outcome.</div></div><div class='field'><strong>Reasons for losses:</strong> Not assessable<div class='missing'>Because the loss count is not reported, it is unknown whether reasons were required; no reasons are reported.</div></div></td>
+      <td><blockquote>“Continued follow-up of households in the treatment and control areas has allowed researchers to look at the long-run impacts of the program.”<cite>EXP077-main-article; PDF pp. 1–2; printed pp. 1–2 of 3; sentence begins at bottom of p. 1, right column, and continues at top of p. 2, left column</cite></blockquote><p class="review-note"><strong>Assessment:</strong> No supporting count was found in the complete main article (PDF pp. 1–3; printed pp. 1–3 of 3), including all body text, Table 1 and its labels, author/article notes and footnotes, acknowledgments, and references. The quotation establishes continued follow-up only; it does not report losses or reasons.</p></td>
+    </tr><tr id="evidence-exp1-followup-comparison">
+      <th scope="row"><a class="back-link" href="#diagram-exp1">Follow Up</a><span>comparison area</span><span class="status incomplete">Incomplete</span></th>
+      <td><div class='field'><strong>Number lost to follow up for primary outcome:</strong> Not reported<div class='missing'>No comparison-area loss count is reported, and the commentary does not formally designate a primary outcome.</div></div><div class='field'><strong>Reasons for losses:</strong> Not assessable<div class='missing'>Because the loss count is not reported, it is unknown whether reasons were required; no reasons are reported.</div></div></td>
+      <td><blockquote>“Continued follow-up of households in the treatment and control areas has allowed researchers to look at the long-run impacts of the program.”<cite>EXP077-main-article; PDF pp. 1–2; printed pp. 1–2 of 3; sentence begins at bottom of p. 1, right column, and continues at top of p. 2, left column</cite></blockquote><p class="review-note"><strong>Assessment:</strong> No supporting count was found in the complete main article (PDF pp. 1–3; printed pp. 1–3 of 3), including all body text, Table 1 and its labels, author/article notes and footnotes, acknowledgments, and references. The article alternates ‘comparison’ and ‘control’ area terminology. The quotation establishes continued follow-up only; it does not report losses or reasons.</p></td>
+    </tr><tr id="evidence-exp1-analysis-treatment">
+      <th scope="row"><a class="back-link" href="#diagram-exp1">Analysis</a><span>treatment area</span><span class="status incomplete">Incomplete</span></th>
+      <td><div class='field'><strong>Number analyzed for primary outcome:</strong> Not reported<div class='missing'>No treatment-area analysis count is reported; a primary outcome is not formally designated.</div></div><div class='field'><strong>Number excluded from analysis:</strong> Not reported<div class='missing'>No treatment-area analysis-exclusion count is reported.</div></div><div class='field'><strong>Reasons for analysis exclusions:</strong> Not assessable<div class='missing'>Because the exclusion count is not reported, it is unknown whether reasons were required; no reasons are reported.</div></div></td>
+      <td><blockquote>“the estimated MCH/FP treatment effects on later adult health imply that women in the treatment area at the time of the program had 0.07 SD worse overall health 35 y later (P &lt; 0.05)”<cite>EXP077-main-article; PDF p. 2; printed p. 2 of 3; body text, left column, paragraph beginning ‘Barham et al. show’</cite></blockquote><p class="review-note"><strong>Assessment:</strong> No supporting count was found in the complete main article (PDF pp. 1–3; printed pp. 1–3 of 3), including all body text, Table 1 and its labels, author/article notes and footnotes, acknowledgments, and references. The quotation establishes an analysis involving the treatment area, but gives no analyzed or excluded count.</p></td>
+    </tr><tr id="evidence-exp1-analysis-comparison">
+      <th scope="row"><a class="back-link" href="#diagram-exp1">Analysis</a><span>comparison area</span><span class="status incomplete">Incomplete</span></th>
+      <td><div class='field'><strong>Number analyzed for primary outcome:</strong> Not reported<div class='missing'>No comparison-area analysis count is reported; a primary outcome is not formally designated.</div></div><div class='field'><strong>Number excluded from analysis:</strong> Not reported<div class='missing'>No comparison-area analysis-exclusion count is reported.</div></div><div class='field'><strong>Reasons for analysis exclusions:</strong> Not assessable<div class='missing'>Because the exclusion count is not reported, it is unknown whether reasons were required; no reasons are reported.</div></div></td>
+      <td><blockquote>“women who were in the treatment area do not have measurably better health than women in the comparison area 35 y later”<cite>EXP077-main-article; PDF p. 1; printed p. 1 of 3; body text, left column, paragraph beginning ‘Now that we are decades away’</cite></blockquote><p class="review-note"><strong>Assessment:</strong> No supporting count was found in the complete main article (PDF pp. 1–3; printed pp. 1–3 of 3), including all body text, Table 1 and its labels, author/article notes and footnotes, acknowledgments, and references. The quotation establishes a comparison in the analysis, but gives no analyzed or excluded count.</p></td>
+    </tr></tbody>
+    </table>
+  </div>
+</section>
+</main>
+<footer>Generated from one structured record shared by this HTML, its diagram, evidence table, completion summary, and the downloadable JSON.</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP077",
+  "paper_title": "Reduced fertility from better access to contraception may not improve women’s health",
+  "source_scope": "Published main article only (the supplied three-page commentary), including its body text, Table 1, notes, footnotes, and references. The companion article and all appendices, supplements, preregistrations, registries, replication files, code, external references, web sources, prior reviews, and prior conversations were excluded. A citation or pointer was not treated as evidence from the excluded source.",
+  "reviewed_sources": [
+    {
+      "source_id": "EXP077-main-article",
+      "file": "article.pdf",
+      "reviewed_ranges": "PDF pp. 1–3 in full; printed pp. 1–3 of 3; all body paragraphs, Table 1 with row/column labels, author/article notes and footnotes, acknowledgments, and references.",
+      "excluded_material": "The companion article named in the footnote/reference list was not opened or consulted. No appendix or supplement is bound into the supplied PDF."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "Matlab maternal and child health/family planning (MCH/FP) quasi-experimental study described in the commentary",
+      "mermaid": "flowchart TD\n    E[\"Eligibility<br/>Women of childbearing age at program start in study areas<br/>Exact criteria/cohort definitions: Unclear\"]\n    R[\"Total randomized<br/>Not applicable — explicitly quasi-experimental, not randomized\"]\n    AT[\"Allocation — treatment area<br/>Allocated: Not reported<br/>Received MCH/FP: Not reported\"]\n    AC[\"Allocation — comparison area<br/>Allocated: Not reported<br/>Received comparison condition: Not reported\"]\n    FT[\"Follow-up — treatment area<br/>Lost for primary outcome: Not reported<br/>Reasons: Not assessable\"]\n    FC[\"Follow-up — comparison area<br/>Lost for primary outcome: Not reported<br/>Reasons: Not assessable\"]\n    NT[\"Analysis — treatment area<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not assessable\"]\n    NC[\"Analysis — comparison area<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not assessable\"]\n    E --> R\n    R -->|geographic group; not randomized| AT\n    R -->|geographic group; not randomized| AC\n    AT --> FT --> NT\n    AC --> FC --> NC\n    click E \"#evidence-exp1-eligibility\" \"View eligibility evidence\"\n    click R \"#evidence-exp1-randomized\" \"View randomization evidence\"\n    click AT \"#evidence-exp1-allocation-treatment\" \"View treatment allocation evidence\"\n    click AC \"#evidence-exp1-allocation-comparison\" \"View comparison allocation evidence\"\n    click FT \"#evidence-exp1-followup-treatment\" \"View treatment follow-up evidence\"\n    click FC \"#evidence-exp1-followup-comparison\" \"View comparison follow-up evidence\"\n    click NT \"#evidence-exp1-analysis-treatment\" \"View treatment analysis evidence\"\n    click NC \"#evidence-exp1-analysis-comparison\" \"View comparison analysis evidence\"",
+      "arms": [
+        "treatment area",
+        "comparison area"
+      ],
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Women described as being of childbearing age when MCH/FP began, in the treatment or comparison area; exact age bounds, the three cohort definitions, and any other eligibility criteria are unclear.",
+              "status": "unclear",
+              "missing_information": "The commentary gives only a descriptive population statement. It mentions three analyzed cohorts but does not define them or state complete eligibility criteria."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP077-main-article",
+              "quote": "women who were childbearing age in the treatment area when the MCH/FP began ended up with 0.5 to 0.7 fewer births than women in the comparison area, depending on their age when the program began",
+              "locator": "PDF p. 2; printed p. 2 of 3; body text, left column, paragraph beginning ‘Barham et al. show’"
+            },
+            {
+              "source_id": "EXP077-main-article",
+              "quote": "The authors find that the prevalence of being overweight increased in the treatment group for all three of the cohorts analyzed.",
+              "locator": "PDF p. 2; printed p. 2 of 3; body text, left column, paragraph beginning ‘The obvious question’"
+            }
+          ],
+          "review_note": "Partial population description only; full eligibility criteria and cohort definitions are not reported."
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "not_applicable_nonrandomized",
+              "missing_information": "No total was randomized: the article explicitly characterizes the design as quasi-experimental and not a randomized controlled trial."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP077-main-article",
+              "quote": "While the MCH/FP was not a randomized controlled trial in the standard sense, it had a quasi-experimental design, which consisted of a geographically contiguous treatment area and a comparison area that included two areas adjacent to the treatment area (3).",
+              "locator": "PDF p. 1; printed p. 1 of 3; body text, right column, paragraph beginning ‘While the MCH/FP’"
+            }
+          ],
+          "review_note": "The required randomized total cannot be populated because the described study was not randomized."
+        },
+        {
+          "block_id": "exp1-allocation-treatment",
+          "type": "allocation",
+          "arm": "treatment area",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated_to_arm",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No treatment-area allocation count is reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No count receiving MCH/FP in the treatment area is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP077-main-article",
+              "quote": "the Matlab maternal and child health/family planning program (MCH/FP), introduced in the Matlab subdistrict of Bangladesh in 1977",
+              "locator": "PDF p. 1; printed p. 1 of 3; body text, right column, paragraph beginning ‘The Barham et al. study’"
+            }
+          ],
+          "review_note": "No supporting count was found in the complete main article (PDF pp. 1–3; printed pp. 1–3 of 3), including all body text, Table 1 and its labels, author/article notes and footnotes, acknowledgments, and references. The quotation identifies the intervention, but supplies neither required count."
+        },
+        {
+          "block_id": "exp1-allocation-comparison",
+          "type": "allocation",
+          "arm": "comparison area",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated_to_arm",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No comparison-area allocation count is reported."
+            },
+            {
+              "name": "number_received_allocated_condition",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No count receiving or remaining in the comparison condition is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP077-main-article",
+              "quote": "a geographically contiguous treatment area and a comparison area that included two areas adjacent to the treatment area",
+              "locator": "PDF p. 1; printed p. 1 of 3; body text, right column, paragraph beginning ‘While the MCH/FP’"
+            }
+          ],
+          "review_note": "No supporting count was found in the complete main article (PDF pp. 1–3; printed pp. 1–3 of 3), including all body text, Table 1 and its labels, author/article notes and footnotes, acknowledgments, and references. The quotation identifies the comparison area, but supplies neither required count."
+        },
+        {
+          "block_id": "exp1-followup-treatment",
+          "type": "follow_up",
+          "arm": "treatment area",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No treatment-area loss count is reported, and the commentary does not formally designate a primary outcome."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_assessable",
+              "missing_information": "Because the loss count is not reported, it is unknown whether reasons were required; no reasons are reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP077-main-article",
+              "quote": "Continued follow-up of households in the treatment and control areas has allowed researchers to look at the long-run impacts of the program.",
+              "locator": "PDF pp. 1–2; printed pp. 1–2 of 3; sentence begins at bottom of p. 1, right column, and continues at top of p. 2, left column"
+            }
+          ],
+          "review_note": "No supporting count was found in the complete main article (PDF pp. 1–3; printed pp. 1–3 of 3), including all body text, Table 1 and its labels, author/article notes and footnotes, acknowledgments, and references. The quotation establishes continued follow-up only; it does not report losses or reasons."
+        },
+        {
+          "block_id": "exp1-followup-comparison",
+          "type": "follow_up",
+          "arm": "comparison area",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No comparison-area loss count is reported, and the commentary does not formally designate a primary outcome."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_assessable",
+              "missing_information": "Because the loss count is not reported, it is unknown whether reasons were required; no reasons are reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP077-main-article",
+              "quote": "Continued follow-up of households in the treatment and control areas has allowed researchers to look at the long-run impacts of the program.",
+              "locator": "PDF pp. 1–2; printed pp. 1–2 of 3; sentence begins at bottom of p. 1, right column, and continues at top of p. 2, left column"
+            }
+          ],
+          "review_note": "No supporting count was found in the complete main article (PDF pp. 1–3; printed pp. 1–3 of 3), including all body text, Table 1 and its labels, author/article notes and footnotes, acknowledgments, and references. The article alternates ‘comparison’ and ‘control’ area terminology. The quotation establishes continued follow-up only; it does not report losses or reasons."
+        },
+        {
+          "block_id": "exp1-analysis-treatment",
+          "type": "analysis",
+          "arm": "treatment area",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No treatment-area analysis count is reported; a primary outcome is not formally designated."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No treatment-area analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_assessable",
+              "missing_information": "Because the exclusion count is not reported, it is unknown whether reasons were required; no reasons are reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP077-main-article",
+              "quote": "the estimated MCH/FP treatment effects on later adult health imply that women in the treatment area at the time of the program had 0.07 SD worse overall health 35 y later (P < 0.05)",
+              "locator": "PDF p. 2; printed p. 2 of 3; body text, left column, paragraph beginning ‘Barham et al. show’"
+            }
+          ],
+          "review_note": "No supporting count was found in the complete main article (PDF pp. 1–3; printed pp. 1–3 of 3), including all body text, Table 1 and its labels, author/article notes and footnotes, acknowledgments, and references. The quotation establishes an analysis involving the treatment area, but gives no analyzed or excluded count."
+        },
+        {
+          "block_id": "exp1-analysis-comparison",
+          "type": "analysis",
+          "arm": "comparison area",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No comparison-area analysis count is reported; a primary outcome is not formally designated."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No comparison-area analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_assessable",
+              "missing_information": "Because the exclusion count is not reported, it is unknown whether reasons were required; no reasons are reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP077-main-article",
+              "quote": "women who were in the treatment area do not have measurably better health than women in the comparison area 35 y later",
+              "locator": "PDF p. 1; printed p. 1 of 3; body text, left column, paragraph beginning ‘Now that we are decades away’"
+            }
+          ],
+          "review_note": "No supporting count was found in the complete main article (PDF pp. 1–3; printed pp. 1–3 of 3), including all body text, Table 1 and its labels, author/article notes and footnotes, acknowledgments, and references. The quotation establishes a comparison in the analysis, but gives no analyzed or excluded count."
+        }
+      ],
+      "completion": {
+        "numerator": 0,
+        "denominator": 8,
+        "percentage": 0,
+        "missing_fields": [
+          {
+            "block_id": "exp1-eligibility",
+            "arm": null,
+            "field": "eligibility_criteria",
+            "status": "unclear",
+            "detail": "The commentary gives only a descriptive population statement. It mentions three analyzed cohorts but does not define them or state complete eligibility criteria."
+          },
+          {
+            "block_id": "exp1-randomized",
+            "arm": null,
+            "field": "total_randomized",
+            "status": "not_applicable_nonrandomized",
+            "detail": "No total was randomized: the article explicitly characterizes the design as quasi-experimental and not a randomized controlled trial."
+          },
+          {
+            "block_id": "exp1-allocation-treatment",
+            "arm": "treatment area",
+            "field": "number_allocated_to_arm",
+            "status": "not_reported",
+            "detail": "No treatment-area allocation count is reported."
+          },
+          {
+            "block_id": "exp1-allocation-treatment",
+            "arm": "treatment area",
+            "field": "number_received_allocated_intervention",
+            "status": "not_reported",
+            "detail": "No count receiving MCH/FP in the treatment area is reported."
+          },
+          {
+            "block_id": "exp1-allocation-comparison",
+            "arm": "comparison area",
+            "field": "number_allocated_to_arm",
+            "status": "not_reported",
+            "detail": "No comparison-area allocation count is reported."
+          },
+          {
+            "block_id": "exp1-allocation-comparison",
+            "arm": "comparison area",
+            "field": "number_received_allocated_condition",
+            "status": "not_reported",
+            "detail": "No count receiving or remaining in the comparison condition is reported."
+          },
+          {
+            "block_id": "exp1-followup-treatment",
+            "arm": "treatment area",
+            "field": "number_lost_to_follow_up_for_primary_outcome",
+            "status": "not_reported",
+            "detail": "No treatment-area loss count is reported, and the commentary does not formally designate a primary outcome."
+          },
+          {
+            "block_id": "exp1-followup-comparison",
+            "arm": "comparison area",
+            "field": "number_lost_to_follow_up_for_primary_outcome",
+            "status": "not_reported",
+            "detail": "No comparison-area loss count is reported, and the commentary does not formally designate a primary outcome."
+          },
+          {
+            "block_id": "exp1-analysis-treatment",
+            "arm": "treatment area",
+            "field": "number_analyzed_for_primary_outcome",
+            "status": "not_reported",
+            "detail": "No treatment-area analysis count is reported; a primary outcome is not formally designated."
+          },
+          {
+            "block_id": "exp1-analysis-treatment",
+            "arm": "treatment area",
+            "field": "number_excluded_from_analysis",
+            "status": "not_reported",
+            "detail": "No treatment-area analysis-exclusion count is reported."
+          },
+          {
+            "block_id": "exp1-analysis-comparison",
+            "arm": "comparison area",
+            "field": "number_analyzed_for_primary_outcome",
+            "status": "not_reported",
+            "detail": "No comparison-area analysis count is reported; a primary outcome is not formally designated."
+          },
+          {
+            "block_id": "exp1-analysis-comparison",
+            "arm": "comparison area",
+            "field": "number_excluded_from_analysis",
+            "status": "not_reported",
+            "detail": "No comparison-area analysis-exclusion count is reported."
+          }
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function() {
+  const button = document.getElementById('download-json');
+  button.addEventListener('click', function() {
+    const data = document.getElementById('report-data').textContent;
+    const blob = new Blob([data], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'EXP077.json'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function() { URL.revokeObjectURL(url); }, 0);
+  });
+})();
+</script>
+</body>
+</html>

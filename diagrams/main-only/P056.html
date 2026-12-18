@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P056 participant-flow review</title>
+<style>
+:root { --ink:#17212b; --muted:#566575; --paper:#fff; --panel:#f5f8fb; --line:#ccd6df; --navy:#173f5f; --blue:#1e6f9f; --green:#16724a; --green-bg:#e7f6ee; --amber:#8a5200; --amber-bg:#fff2d6; --red:#9b2c2c; --red-bg:#fdeaea; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:#edf2f6; font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+a { color:#075e8d; text-underline-offset:2px; }
+.page { max-width:1280px; margin:0 auto; background:var(--paper); min-height:100vh; box-shadow:0 0 28px rgba(23,63,95,.13); }
+header { padding:34px clamp(20px,5vw,64px) 26px; color:#fff; background:linear-gradient(125deg,var(--navy),var(--blue)); }
+header h1 { margin:0 0 8px; max-width:1000px; font:700 clamp(28px,4vw,44px)/1.14 Georgia,serif; }
+header p { margin:5px 0; max-width:970px; }
+.notice { padding:16px clamp(20px,5vw,64px); background:#fff3cd; border-block:2px solid #e1aa25; font-weight:750; color:#5f4200; }
+nav { padding:12px clamp(20px,5vw,64px); border-bottom:1px solid var(--line); background:#f8fafc; display:flex; flex-wrap:wrap; gap:18px; }
+main { padding:30px clamp(20px,5vw,64px) 54px; }
+h2 { margin:36px 0 12px; font:700 28px/1.2 Georgia,serif; color:var(--navy); }
+h3 { margin:24px 0 10px; font-size:20px; color:var(--navy); }
+p { margin:8px 0 14px; }
+.scope,.summary,.interpretation { padding:18px 20px; background:var(--panel); border-left:5px solid var(--blue); margin:14px 0 24px; }
+.summary strong.big { display:block; font-size:24px; color:var(--navy); }
+.actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+button,.button { appearance:none; border:1px solid #0f547c; border-radius:7px; background:#0f638f; color:#fff; padding:10px 14px; font:600 14px system-ui,sans-serif; text-decoration:none; cursor:pointer; }
+.diagram-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:#fbfdff; padding:14px; }
+.flow-svg { display:block; width:100%; min-width:760px; height:auto; }
+.flow-svg .node rect { stroke-width:2.5; transition:filter .15s; }
+.flow-svg a:hover rect,.flow-svg a:focus rect { filter:drop-shadow(0 4px 5px rgba(0,0,0,.18)); stroke-width:4; }
+.flow-svg .complete rect { fill:var(--green-bg); stroke:var(--green); }
+.flow-svg .incomplete rect { fill:var(--amber-bg); stroke:var(--amber); }
+.node-title { font:700 20px system-ui,sans-serif; fill:var(--ink); }
+.node-line { font:15px system-ui,sans-serif; fill:#334150; }
+.connectors path { fill:none; stroke:#566575; stroke-width:3; marker-end:url(#arrow); }
+.connectors marker path { fill:#566575; }
+.legend { display:flex; gap:20px; flex-wrap:wrap; margin:12px 0; }
+.key::before { content:""; display:inline-block; width:14px; height:14px; border-radius:3px; margin-right:7px; vertical-align:-2px; }
+.key.complete::before { background:var(--green-bg); border:2px solid var(--green); }
+.key.incomplete::before { background:var(--amber-bg); border:2px solid var(--amber); }
+details { margin-top:14px; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:14px; border-radius:8px; background:#18232e; color:#eaf2f8; font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; }
+.table-wrap { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; min-width:920px; }
+th { background:var(--navy); color:#fff; text-align:left; }
+th,td { border:1px solid var(--line); padding:13px; vertical-align:top; }
+td:first-child { width:18%; } td:nth-child(2) { width:35%; }
+.field + .field { border-top:1px dashed var(--line); margin-top:10px; padding-top:10px; }
+.status,.complete-label,.incomplete-label { display:inline-block; margin:2px 4px 4px 0; padding:2px 7px; border-radius:999px; font-size:12px; font-weight:750; }
+.status.reported,.complete-label { color:var(--green); background:var(--green-bg); }
+.status.not_reported { color:var(--red); background:var(--red-bg); }
+.status.unclear,.incomplete-label { color:var(--amber); background:var(--amber-bg); }
+.missing,.locator { margin-top:5px; color:var(--muted); font-size:13px; }
+blockquote { margin:0 0 5px; padding-left:12px; border-left:3px solid #a8bac8; font-family:Georgia,serif; }
+.locator + blockquote { margin-top:14px; }
+footer { padding:22px clamp(20px,5vw,64px); border-top:1px solid var(--line); background:#f8fafc; color:var(--muted); }
+@media (max-width:720px) {
+  header { padding-top:26px; } main { padding-top:20px; }
+  .table-wrap { overflow:visible; } table,tbody,tr,td { display:block; min-width:0; width:100%; } thead { display:none; }
+  tr { margin:0 0 18px; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  td { border:0; border-bottom:1px solid var(--line); padding:12px; } td:last-child { border-bottom:0; }
+  td::before { content:attr(data-label); display:block; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; font-size:11px; font-weight:800; margin-bottom:5px; }
+}
+@media print {
+  @page { size:landscape; margin:12mm; }
+  body { background:#fff; font-size:10pt; } .page { box-shadow:none; max-width:none; }
+  header { background:#fff; color:#000; padding:0 0 10px; } nav,.actions { display:none; } .notice { padding:8px 0; border:2px solid #555; background:#fff; color:#000; }
+  main { padding:10px 0; } .diagram-wrap { overflow:visible; page-break-inside:avoid; } .flow-svg { min-width:0; max-height:180mm; }
+  table { min-width:0; font-size:8.5pt; } tr { page-break-inside:avoid; } a { color:#000; text-decoration:none; }
+  h2 { break-before:page; } #experiment-exp1 { break-before:auto; } details { display:block; } details > summary { display:none; }
+}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="page">
+<header>
+  <div>Independent experimental-reporting review · Paper P056</div>
+  <h1>Representation from Below: How Women’s Grassroots Party Activism Promotes Equal Political Participation</h1>
+  <p>Tanushree Goyal · <em>American Political Science Review</em> 118(3), 1415–1430</p>
+</header>
+<div class="notice" role="alert">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION. Counts, interpretations, quotations, and source locators should be checked against the published article before use.</div>
+<nav aria-label="Report navigation"><a href="#scope">Scope</a><a href="#experiment-exp1">Experiment 1</a><a href="#diagram-exp1">Diagram</a><a href="#evidence">Evidence</a><a href="#completion">Completion</a></nav>
+<main>
+<section id="scope">
+<h2>Source scope</h2>
+<div class="scope"><strong>Main article only.</strong> Published main article only. Reviewed the article text, tables, figures, table notes, figure notes, and footnotes. Supplementary Material and all external sources were excluded; main-article pointers to Supplementary Material were not treated as evidence.<p><strong>Reviewed:</strong> one-based PDF pages 1–16, printed pages 1415–1430, including the article’s tables, figures, notes, and footnotes. Main-text references to Supplementary Material were treated only as pointers and supplied no evidence.</p></div>
+<p>The article contains one supported randomized comparison: the natural experiment created by as-if-random 2017 gender-reservation assignment among Delhi MCD wards. The politician survey and party-activist survey are observational supporting evidence and are not separately diagrammed as randomized experiments.</p>
+<div class="actions"><button id="download-json" type="button">Download report.json</button><a class="button" href="#mermaid-source">View Mermaid source</a></div>
+</section>
+<section id="experiment-exp1">
+<h2>Experiment 1: Natural experiment of randomized gender quotas in Delhi’s MCD (2017)</h2>
+<div class="interpretation"><strong>Unit transition:</strong> assignment occurs at the ward/constituency level (272 wards); outcomes are measured among surveyed residents in 17 sampled wards (9 Reserved 2017; 8 Non-Reserved 2017). The diagram labels units where stages differ.</div>
+<h3 id="diagram-exp1">Participant-flow diagram</h3>
+<div class="legend" aria-label="Diagram legend"><span class="key complete">Complete required block</span><span class="key incomplete">Incomplete required block</span></div>
+<p>Select any block to jump to its evidence row.</p>
+<div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1200 980" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="flow-title">Participant flow for the Delhi MCD gender-quota natural experiment</title>
+<desc id="flow-desc">Eligibility and randomization are complete. Allocation, follow-up, and analysis blocks for both Reserved 2017 and Non-Reserved 2017 are incomplete.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z"/></marker></defs>
+<g class="connectors">
+<path d="M600 130 L600 180"/>
+<path d="M600 280 L600 325 L300 325 L300 370"/>
+<path d="M600 325 L900 325 L900 370"/>
+<path d="M300 500 L300 570"/>
+<path d="M300 700 L300 770"/>
+<path d="M900 500 L900 570"/>
+<path d="M900 700 L900 770"/>
+</g>
+<a href="#evidence-exp1-eligibility" aria-label="View evidence for Eligibility"><g class="node complete"><rect x="300" y="20" width="600" height="110" rx="12"/><text x="322" y="51" class="node-title">Eligibility</text><text x="322" y="77" class="node-line">2017 MCD wards; surveyed residents were</text><text x="322" y="99" class="node-line">low- to middle-income residents</text></g></a>
+<a href="#evidence-exp1-randomized" aria-label="View evidence for Randomized"><g class="node complete"><rect x="300" y="180" width="600" height="100" rx="12"/><text x="322" y="211" class="node-title">Randomized</text><text x="322" y="237" class="node-line">272 wards; as-if-random assignment</text></g></a>
+<a href="#evidence-exp1-allocation-reserved" aria-label="View evidence for Allocation — Reserved 2017"><g class="node incomplete"><rect x="55" y="370" width="490" height="130" rx="12"/><text x="77" y="401" class="node-title">Allocation — Reserved 2017</text><text x="77" y="427" class="node-line">Allocated: Unclear</text><text x="77" y="449" class="node-line">Received allocation: Not reported</text></g></a>
+<a href="#evidence-exp1-allocation-nonreserved" aria-label="View evidence for Allocation — Non-Reserved 2017"><g class="node incomplete"><rect x="655" y="370" width="490" height="130" rx="12"/><text x="677" y="401" class="node-title">Allocation — Non-Reserved 2017</text><text x="677" y="427" class="node-line">Allocated: Unclear</text><text x="677" y="449" class="node-line">Received allocation: Not reported</text></g></a>
+<a href="#evidence-exp1-follow-reserved" aria-label="View evidence for Follow-up — Reserved 2017"><g class="node incomplete"><rect x="55" y="570" width="490" height="130" rx="12"/><text x="77" y="601" class="node-title">Follow-up — Reserved 2017</text><text x="77" y="627" class="node-line">Lost: Not reported</text><text x="77" y="649" class="node-line">Reasons: Not reported</text></g></a>
+<a href="#evidence-exp1-follow-nonreserved" aria-label="View evidence for Follow-up — Non-Reserved 2017"><g class="node incomplete"><rect x="655" y="570" width="490" height="130" rx="12"/><text x="677" y="601" class="node-title">Follow-up — Non-Reserved 2017</text><text x="677" y="627" class="node-line">Lost: Not reported</text><text x="677" y="649" class="node-line">Reasons: Not reported</text></g></a>
+<a href="#evidence-exp1-analysis-reserved" aria-label="View evidence for Analysis — Reserved 2017"><g class="node incomplete"><rect x="55" y="770" width="490" height="155" rx="12"/><text x="77" y="801" class="node-title">Analysis — Reserved 2017</text><text x="77" y="827" class="node-line">Analyzed: Not reported by arm</text><text x="77" y="849" class="node-line">Excluded: Not reported</text><text x="77" y="871" class="node-line">Reasons: Not reported</text></g></a>
+<a href="#evidence-exp1-analysis-nonreserved" aria-label="View evidence for Analysis — Non-Reserved 2017"><g class="node incomplete"><rect x="655" y="770" width="490" height="155" rx="12"/><text x="677" y="801" class="node-title">Analysis — Non-Reserved 2017</text><text x="677" y="827" class="node-line">Analyzed: Not reported by arm</text><text x="677" y="849" class="node-line">Excluded: Not reported</text><text x="677" y="871" class="node-line">Reasons: Not reported</text></g></a>
+</svg></div>
+<details id="mermaid-source"><summary><strong>Mermaid source (reproducibility)</strong></summary><pre>flowchart TD
+    E[&quot;Eligibility&lt;br/&gt;2017 MCD wards; surveyed participants were low- to middle-income residents&quot;]
+    R[&quot;Randomized&lt;br/&gt;272 wards, as-if-random assignment&quot;]
+    AR[&quot;Allocation — Reserved 2017&lt;br/&gt;Allocated: Unclear&lt;br/&gt;Received: Not reported&quot;]
+    FR[&quot;Follow-up — Reserved 2017&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+    XR[&quot;Analysis — Reserved 2017&lt;br/&gt;Analyzed: Not reported by arm&lt;br/&gt;Excluded/reasons: Not reported&quot;]
+    AN[&quot;Allocation — Non-Reserved 2017&lt;br/&gt;Allocated: Unclear&lt;br/&gt;Received: Not reported&quot;]
+    FN[&quot;Follow-up — Non-Reserved 2017&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+    XN[&quot;Analysis — Non-Reserved 2017&lt;br/&gt;Analyzed: Not reported by arm&lt;br/&gt;Excluded/reasons: Not reported&quot;]
+    E --&gt; R
+    R --&gt; AR --&gt; FR --&gt; XR
+    R --&gt; AN --&gt; FN --&gt; XN
+    click E &quot;#evidence-exp1-eligibility&quot; &quot;View evidence&quot;
+    click R &quot;#evidence-exp1-randomized&quot; &quot;View evidence&quot;
+    click AR &quot;#evidence-exp1-allocation-reserved&quot; &quot;View evidence&quot;
+    click FR &quot;#evidence-exp1-follow-reserved&quot; &quot;View evidence&quot;
+    click XR &quot;#evidence-exp1-analysis-reserved&quot; &quot;View evidence&quot;
+    click AN &quot;#evidence-exp1-allocation-nonreserved&quot; &quot;View evidence&quot;
+    click FN &quot;#evidence-exp1-follow-nonreserved&quot; &quot;View evidence&quot;
+    click XN &quot;#evidence-exp1-analysis-nonreserved&quot; &quot;View evidence&quot;</pre></details>
+</section>
+<section id="evidence">
+<h2>Evidence table</h2>
+<p>Every displayed block has one row. Quotations are exact or verbatim table entries, with typographic line-break hyphenation removed. “Not reported” means the reviewed main article supplies no direct support for the required field.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Block</th><th>Fields and assessment</th><th>Direct evidence from the main article</th></tr></thead>
+<tbody><tr id="evidence-exp1-eligibility"><td data-label="Block"><strong>Eligibility</strong><div>Shared</div><span class="complete-label">Complete</span><div><a href="#diagram-exp1">Back to diagram</a></div></td><td data-label="Fields"><div class="field"><div><span class="status reported">Reported</span> <strong>Eligibility criteria</strong></div><div>Experimental units: 2017 Municipal Corporation of Delhi wards, each electing one councilor. Surveyed participants: low- to middle-income residents in sampled Delhi municipal constituencies.</div></div></td><td data-label="Evidence"><blockquote>“The MCD has 272 wards that each elect a single councilor every 5 years through plurality rules, as shown in Figure 1.”</blockquote><div class="locator">PDF p. 6; printed p. 1420; Context and Research Design, The Natural Experiment of Randomized Gender Quotas · Source: P056-main-article</div><blockquote>“The study surveyed 1,664 low- to middle-income residents in 51 neighborhoods and 183 polling stations across 17 randomly selected municipal constituencies in Delhi, 9 in reserved wards and 8 in non-reserved wards, approximately 18 months after the 2017 municipal elections.”</blockquote><div class="locator">PDF p. 6; printed p. 1420; Context and Research Design, Data · Source: P056-main-article</div></td></tr><tr id="evidence-exp1-randomized"><td data-label="Block"><strong>Randomized</strong><div>Shared</div><span class="complete-label">Complete</span><div><a href="#diagram-exp1">Back to diagram</a></div></td><td data-label="Fields"><div class="field"><div><span class="status reported">Reported</span> <strong>Total randomized</strong></div><div>272</div></div></td><td data-label="Evidence"><blockquote>“India’s gender reservation policy mandates that only women can contest elections in constituencies reserved for women, which are selected as-if-randomly. Unreserved constituencies are open to both men and women. The MCD has 272 wards that each elect a single councilor every 5 years through plurality rules, as shown in Figure 1.”</blockquote><div class="locator">PDF p. 6; printed p. 1420; Context and Research Design, The Natural Experiment of Randomized Gender Quotas · Source: P056-main-article</div><blockquote>“In 2017, half of the municipal constituencies were reserved for women through an as-if random process that involves reserving every second constituency from a serially ordered list of municipal constituencies; these serial numbers are in-turn as-if-randomly assigned.”</blockquote><div class="locator">PDF pp. 6–7; printed pp. 1420–1421; The Natural Experiment of Randomized Gender Quotas · Source: P056-main-article</div></td></tr><tr id="evidence-exp1-allocation-reserved"><td data-label="Block"><strong>Allocation</strong><div>Reserved 2017</div><span class="incomplete-label">Incomplete</span><div><a href="#diagram-exp1">Back to diagram</a></div></td><td data-label="Fields"><div class="field"><div><span class="status unclear">Unclear</span> <strong>Number allocated</strong></div><div>Unclear (136 implied by ‘half’ of 272; the article’s 134 non-reserved count implies 138 in the other arm)</div><div class="missing">A consistent exact arm allocation count is not supplied.</div></div><div class="field"><div><span class="status not_reported">Not reported</span> <strong>Number who received allocated intervention</strong></div><div>Not reported</div><div class="missing">No receipt/adherence count is reported for all wards assigned Reserved 2017.</div></div></td><td data-label="Evidence"><blockquote>“In 2017, half of the municipal constituencies were reserved for women through an as-if random process that involves reserving every second constituency from a serially ordered list of municipal constituencies; these serial numbers are in-turn as-if-randomly assigned.”</blockquote><div class="locator">PDF pp. 6–7; printed pp. 1420–1421; The Natural Experiment of Randomized Gender Quotas · Source: P056-main-article</div><blockquote>“First, all major parties nominate candidates in all 272 constituencies, and out of 134 non-reserved districts, only five women ran as major-party nominees.”</blockquote><div class="locator">PDF p. 7; printed p. 1421; Empirical Strategy · Source: P056-main-article</div><blockquote>“The study surveyed 1,664 low- to middle-income residents in 51 neighborhoods and 183 polling stations across 17 randomly selected municipal constituencies in Delhi, 9 in reserved wards and 8 in non-reserved wards, approximately 18 months after the 2017 municipal elections.”</blockquote><div class="locator">PDF p. 6; printed p. 1420; Data (the 9 sampled reserved wards are not an allocation count for all randomized wards) · Source: P056-main-article</div></td></tr><tr id="evidence-exp1-follow-reserved"><td data-label="Block"><strong>Follow Up</strong><div>Reserved 2017</div><span class="incomplete-label">Incomplete</span><div><a href="#diagram-exp1">Back to diagram</a></div></td><td data-label="Fields"><div class="field"><div><span class="status not_reported">Not reported</span> <strong>Number lost to follow-up for the primary outcome</strong></div><div>Not reported</div><div class="missing">No arm-specific follow-up loss count is reported.</div></div><div class="field"><div><span class="status not_reported">Not reported</span> <strong>Reasons for losses</strong></div><div>Not reported</div><div class="missing">No arm-specific loss reasons are reported; whether any losses occurred cannot be established.</div></div></td><td data-label="Evidence"><blockquote>“Note: For all variables, the data source is the first wave of the panel citizen survey (N = 1,664), except for the second variable and the third variable where the data source is the second wave (N = 1,304, re-interview rate =78%). All variables are dummies otherwise indicated and missing values are coded as missing.”</blockquote><div class="locator">PDF p. 8; printed p. 1422; Table 1 note. This pooled note does not give follow-up losses for Reserved 2017 or connect second-wave attrition to the Table 2 outcome. · Source: P056-main-article</div></td></tr><tr id="evidence-exp1-analysis-reserved"><td data-label="Block"><strong>Analysis</strong><div>Reserved 2017</div><span class="incomplete-label">Incomplete</span><div><a href="#diagram-exp1">Back to diagram</a></div></td><td data-label="Fields"><div class="field"><div><span class="status not_reported">Not reported</span> <strong>Number analyzed for the primary outcome</strong></div><div>Not reported</div><div class="missing">Table 2 gives pooled N = 1,601 for each outcome column but no Reserved 2017 respondent count; the article does not explicitly designate a primary outcome.</div></div><div class="field"><div><span class="status not_reported">Not reported</span> <strong>Number excluded from analysis</strong></div><div>Not reported</div><div class="missing">No arm-specific analysis-exclusion count is reported.</div></div><div class="field"><div><span class="status not_reported">Not reported</span> <strong>Reasons for exclusions</strong></div><div>Not reported</div><div class="missing">No arm-specific analysis-exclusion reasons are reported.</div></div></td><td data-label="Evidence"><blockquote>“TABLE 2. Women Party Activists Are More Likely to Contact Citizens in Reserved Constituencies — row ‘N’, columns (1)–(6): 1,601; 1,601; 1,601; 1,601; 1,601; 1,601.”</blockquote><div class="locator">PDF p. 9; printed p. 1423; Table 2, pooled across reservation arms · Source: P056-main-article</div><blockquote>“The study surveyed 1,664 low- to middle-income residents in 51 neighborhoods and 183 polling stations across 17 randomly selected municipal constituencies in Delhi, 9 in reserved wards and 8 in non-reserved wards, approximately 18 months after the 2017 municipal elections.”</blockquote><div class="locator">PDF p. 6; printed p. 1420; Data. The difference between 1,664 surveyed and Table 2 N = 1,601 is not reported as arm-specific exclusions. · Source: P056-main-article</div></td></tr><tr id="evidence-exp1-allocation-nonreserved"><td data-label="Block"><strong>Allocation</strong><div>Non-Reserved 2017</div><span class="incomplete-label">Incomplete</span><div><a href="#diagram-exp1">Back to diagram</a></div></td><td data-label="Fields"><div class="field"><div><span class="status unclear">Unclear</span> <strong>Number allocated</strong></div><div>Unclear (136 implied by ‘half’ of 272; a later passage reports 134 non-reserved districts)</div><div class="missing">The main article gives conflicting information for the arm count.</div></div><div class="field"><div><span class="status not_reported">Not reported</span> <strong>Number who received allocated intervention</strong></div><div>Not reported</div><div class="missing">No receipt/adherence count is reported for all wards assigned Non-Reserved 2017.</div></div></td><td data-label="Evidence"><blockquote>“In 2017, half of the municipal constituencies were reserved for women through an as-if random process that involves reserving every second constituency from a serially ordered list of municipal constituencies; these serial numbers are in-turn as-if-randomly assigned.”</blockquote><div class="locator">PDF pp. 6–7; printed pp. 1420–1421; The Natural Experiment of Randomized Gender Quotas · Source: P056-main-article</div><blockquote>“First, all major parties nominate candidates in all 272 constituencies, and out of 134 non-reserved districts, only five women ran as major-party nominees.”</blockquote><div class="locator">PDF p. 7; printed p. 1421; Empirical Strategy · Source: P056-main-article</div><blockquote>“The study surveyed 1,664 low- to middle-income residents in 51 neighborhoods and 183 polling stations across 17 randomly selected municipal constituencies in Delhi, 9 in reserved wards and 8 in non-reserved wards, approximately 18 months after the 2017 municipal elections.”</blockquote><div class="locator">PDF p. 6; printed p. 1420; Data (the 8 sampled non-reserved wards are not an allocation count for all randomized wards) · Source: P056-main-article</div></td></tr><tr id="evidence-exp1-follow-nonreserved"><td data-label="Block"><strong>Follow Up</strong><div>Non-Reserved 2017</div><span class="incomplete-label">Incomplete</span><div><a href="#diagram-exp1">Back to diagram</a></div></td><td data-label="Fields"><div class="field"><div><span class="status not_reported">Not reported</span> <strong>Number lost to follow-up for the primary outcome</strong></div><div>Not reported</div><div class="missing">No arm-specific follow-up loss count is reported.</div></div><div class="field"><div><span class="status not_reported">Not reported</span> <strong>Reasons for losses</strong></div><div>Not reported</div><div class="missing">No arm-specific loss reasons are reported; whether any losses occurred cannot be established.</div></div></td><td data-label="Evidence"><blockquote>“Note: For all variables, the data source is the first wave of the panel citizen survey (N = 1,664), except for the second variable and the third variable where the data source is the second wave (N = 1,304, re-interview rate =78%). All variables are dummies otherwise indicated and missing values are coded as missing.”</blockquote><div class="locator">PDF p. 8; printed p. 1422; Table 1 note. This pooled note does not give follow-up losses for Non-Reserved 2017 or connect second-wave attrition to the Table 2 outcome. · Source: P056-main-article</div></td></tr><tr id="evidence-exp1-analysis-nonreserved"><td data-label="Block"><strong>Analysis</strong><div>Non-Reserved 2017</div><span class="incomplete-label">Incomplete</span><div><a href="#diagram-exp1">Back to diagram</a></div></td><td data-label="Fields"><div class="field"><div><span class="status not_reported">Not reported</span> <strong>Number analyzed for the primary outcome</strong></div><div>Not reported</div><div class="missing">Table 2 gives pooled N = 1,601 for each outcome column but no Non-Reserved 2017 respondent count; the article does not explicitly designate a primary outcome.</div></div><div class="field"><div><span class="status not_reported">Not reported</span> <strong>Number excluded from analysis</strong></div><div>Not reported</div><div class="missing">No arm-specific analysis-exclusion count is reported.</div></div><div class="field"><div><span class="status not_reported">Not reported</span> <strong>Reasons for exclusions</strong></div><div>Not reported</div><div class="missing">No arm-specific analysis-exclusion reasons are reported.</div></div></td><td data-label="Evidence"><blockquote>“TABLE 2. Women Party Activists Are More Likely to Contact Citizens in Reserved Constituencies — row ‘N’, columns (1)–(6): 1,601; 1,601; 1,601; 1,601; 1,601; 1,601.”</blockquote><div class="locator">PDF p. 9; printed p. 1423; Table 2, pooled across reservation arms · Source: P056-main-article</div><blockquote>“The study surveyed 1,664 low- to middle-income residents in 51 neighborhoods and 183 polling stations across 17 randomly selected municipal constituencies in Delhi, 9 in reserved wards and 8 in non-reserved wards, approximately 18 months after the 2017 municipal elections.”</blockquote><div class="locator">PDF p. 6; printed p. 1420; Data. The difference between 1,664 surveyed and Table 2 N = 1,601 is not reported as arm-specific exclusions. · Source: P056-main-article</div></td></tr></tbody>
+</table></div>
+</section>
+<section id="completion">
+<h2>Completion summary</h2>
+<div class="summary"><strong class="big">2 of 8 required blocks complete (25%)</strong><p>Denominator: eligibility + randomization + allocation, follow-up, and analysis for each of two arms = 2 + 3 × 2 = 8. The optional pre-randomization exclusions branch was not displayed and does not affect the score.</p></div>
+<p><strong>Fields preventing full completion:</strong></p><ul><li>Reserved 2017 allocation: consistent number allocated; number receiving allocation</li><li>Non-Reserved 2017 allocation: consistent number allocated; number receiving allocation</li><li>Reserved 2017 follow-up: number lost and, if losses occurred, reasons</li><li>Non-Reserved 2017 follow-up: number lost and, if losses occurred, reasons</li><li>Reserved 2017 analysis: primary-outcome N, exclusions, and reasons</li><li>Non-Reserved 2017 analysis: primary-outcome N, exclusions, and reasons</li></ul>
+<p>The allocation conflict was not resolved by inference: “half” of 272 implies 136 wards in each arm, while the article later reports 134 non-reserved districts. The 9 reserved and 8 non-reserved wards are sampled wards, not the full allocation counts. Table 2 reports pooled N = 1,601 for every campaign-contact model, but not arm-specific analyzed counts, exclusions, or reasons.</p>
+</section>
+</main>
+<footer>Prepared from P056 article.pdf under a main-article-only evidence restriction. Human verification required.</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "P056",
+  "source_scope": "Published main article only. Reviewed the article text, tables, figures, table notes, figure notes, and footnotes. Supplementary Material and all external sources were excluded; main-article pointers to Supplementary Material were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "P056-main-article",
+      "description": "Goyal, ‘Representation from Below: How Women’s Grassroots Party Activism Promotes Equal Political Participation,’ American Political Science Review 118(3), 1415–1430.",
+      "reviewed_ranges": "article.pdf, one-based PDF pp. 1–16; printed pp. 1415–1430; all main-article paragraphs, Figures 1–3, Tables 1–3, display notes, and footnotes. Supplementary Material referenced in the article was not opened or used."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "Natural experiment of randomized gender quotas in Delhi’s MCD (2017)",
+      "mermaid": "flowchart TD\n    E[\"Eligibility<br/>2017 MCD wards; surveyed participants were low- to middle-income residents\"]\n    R[\"Randomized<br/>272 wards, as-if-random assignment\"]\n    AR[\"Allocation — Reserved 2017<br/>Allocated: Unclear<br/>Received: Not reported\"]\n    FR[\"Follow-up — Reserved 2017<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n    XR[\"Analysis — Reserved 2017<br/>Analyzed: Not reported by arm<br/>Excluded/reasons: Not reported\"]\n    AN[\"Allocation — Non-Reserved 2017<br/>Allocated: Unclear<br/>Received: Not reported\"]\n    FN[\"Follow-up — Non-Reserved 2017<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n    XN[\"Analysis — Non-Reserved 2017<br/>Analyzed: Not reported by arm<br/>Excluded/reasons: Not reported\"]\n    E --> R\n    R --> AR --> FR --> XR\n    R --> AN --> FN --> XN\n    click E \"#evidence-exp1-eligibility\" \"View evidence\"\n    click R \"#evidence-exp1-randomized\" \"View evidence\"\n    click AR \"#evidence-exp1-allocation-reserved\" \"View evidence\"\n    click FR \"#evidence-exp1-follow-reserved\" \"View evidence\"\n    click XR \"#evidence-exp1-analysis-reserved\" \"View evidence\"\n    click AN \"#evidence-exp1-allocation-nonreserved\" \"View evidence\"\n    click FN \"#evidence-exp1-follow-nonreserved\" \"View evidence\"\n    click XN \"#evidence-exp1-analysis-nonreserved\" \"View evidence\"",
+      "arms": [
+        "Reserved 2017",
+        "Non-Reserved 2017"
+      ],
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "Eligibility criteria",
+              "value": "Experimental units: 2017 Municipal Corporation of Delhi wards, each electing one councilor. Surveyed participants: low- to middle-income residents in sampled Delhi municipal constituencies.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P056-main-article",
+              "quote": "The MCD has 272 wards that each elect a single councilor every 5 years through plurality rules, as shown in Figure 1.",
+              "locator": "PDF p. 6; printed p. 1420; Context and Research Design, The Natural Experiment of Randomized Gender Quotas"
+            },
+            {
+              "source_id": "P056-main-article",
+              "quote": "The study surveyed 1,664 low- to middle-income residents in 51 neighborhoods and 183 polling stations across 17 randomly selected municipal constituencies in Delhi, 9 in reserved wards and 8 in non-reserved wards, approximately 18 months after the 2017 municipal elections.",
+              "locator": "PDF p. 6; printed p. 1420; Context and Research Design, Data"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "Total randomized",
+              "value": 272,
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P056-main-article",
+              "quote": "India’s gender reservation policy mandates that only women can contest elections in constituencies reserved for women, which are selected as-if-randomly. Unreserved constituencies are open to both men and women. The MCD has 272 wards that each elect a single councilor every 5 years through plurality rules, as shown in Figure 1.",
+              "locator": "PDF p. 6; printed p. 1420; Context and Research Design, The Natural Experiment of Randomized Gender Quotas"
+            },
+            {
+              "source_id": "P056-main-article",
+              "quote": "In 2017, half of the municipal constituencies were reserved for women through an as-if random process that involves reserving every second constituency from a serially ordered list of municipal constituencies; these serial numbers are in-turn as-if-randomly assigned.",
+              "locator": "PDF pp. 6–7; printed pp. 1420–1421; The Natural Experiment of Randomized Gender Quotas"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-reserved",
+          "type": "allocation",
+          "arm": "Reserved 2017",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Number allocated",
+              "value": "Unclear (136 implied by ‘half’ of 272; the article’s 134 non-reserved count implies 138 in the other arm)",
+              "status": "unclear",
+              "missing_information": "A consistent exact arm allocation count is not supplied."
+            },
+            {
+              "name": "Number who received allocated intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No receipt/adherence count is reported for all wards assigned Reserved 2017."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P056-main-article",
+              "quote": "In 2017, half of the municipal constituencies were reserved for women through an as-if random process that involves reserving every second constituency from a serially ordered list of municipal constituencies; these serial numbers are in-turn as-if-randomly assigned.",
+              "locator": "PDF pp. 6–7; printed pp. 1420–1421; The Natural Experiment of Randomized Gender Quotas"
+            },
+            {
+              "source_id": "P056-main-article",
+              "quote": "First, all major parties nominate candidates in all 272 constituencies, and out of 134 non-reserved districts, only five women ran as major-party nominees.",
+              "locator": "PDF p. 7; printed p. 1421; Empirical Strategy"
+            },
+            {
+              "source_id": "P056-main-article",
+              "quote": "The study surveyed 1,664 low- to middle-income residents in 51 neighborhoods and 183 polling stations across 17 randomly selected municipal constituencies in Delhi, 9 in reserved wards and 8 in non-reserved wards, approximately 18 months after the 2017 municipal elections.",
+              "locator": "PDF p. 6; printed p. 1420; Data (the 9 sampled reserved wards are not an allocation count for all randomized wards)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-reserved",
+          "type": "follow_up",
+          "arm": "Reserved 2017",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Number lost to follow-up for the primary outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific follow-up loss count is reported."
+            },
+            {
+              "name": "Reasons for losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific loss reasons are reported; whether any losses occurred cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P056-main-article",
+              "quote": "Note: For all variables, the data source is the first wave of the panel citizen survey (N = 1,664), except for the second variable and the third variable where the data source is the second wave (N = 1,304, re-interview rate =78%). All variables are dummies otherwise indicated and missing values are coded as missing.",
+              "locator": "PDF p. 8; printed p. 1422; Table 1 note. This pooled note does not give follow-up losses for Reserved 2017 or connect second-wave attrition to the Table 2 outcome."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-reserved",
+          "type": "analysis",
+          "arm": "Reserved 2017",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Number analyzed for the primary outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Table 2 gives pooled N = 1,601 for each outcome column but no Reserved 2017 respondent count; the article does not explicitly designate a primary outcome."
+            },
+            {
+              "name": "Number excluded from analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific analysis-exclusion count is reported."
+            },
+            {
+              "name": "Reasons for exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific analysis-exclusion reasons are reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P056-main-article",
+              "quote": "TABLE 2. Women Party Activists Are More Likely to Contact Citizens in Reserved Constituencies — row ‘N’, columns (1)–(6): 1,601; 1,601; 1,601; 1,601; 1,601; 1,601.",
+              "locator": "PDF p. 9; printed p. 1423; Table 2, pooled across reservation arms"
+            },
+            {
+              "source_id": "P056-main-article",
+              "quote": "The study surveyed 1,664 low- to middle-income residents in 51 neighborhoods and 183 polling stations across 17 randomly selected municipal constituencies in Delhi, 9 in reserved wards and 8 in non-reserved wards, approximately 18 months after the 2017 municipal elections.",
+              "locator": "PDF p. 6; printed p. 1420; Data. The difference between 1,664 surveyed and Table 2 N = 1,601 is not reported as arm-specific exclusions."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-nonreserved",
+          "type": "allocation",
+          "arm": "Non-Reserved 2017",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Number allocated",
+              "value": "Unclear (136 implied by ‘half’ of 272; a later passage reports 134 non-reserved districts)",
+              "status": "unclear",
+              "missing_information": "The main article gives conflicting information for the arm count."
+            },
+            {
+              "name": "Number who received allocated intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No receipt/adherence count is reported for all wards assigned Non-Reserved 2017."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P056-main-article",
+              "quote": "In 2017, half of the municipal constituencies were reserved for women through an as-if random process that involves reserving every second constituency from a serially ordered list of municipal constituencies; these serial numbers are in-turn as-if-randomly assigned.",
+              "locator": "PDF pp. 6–7; printed pp. 1420–1421; The Natural Experiment of Randomized Gender Quotas"
+            },
+            {
+              "source_id": "P056-main-article",
+              "quote": "First, all major parties nominate candidates in all 272 constituencies, and out of 134 non-reserved districts, only five women ran as major-party nominees.",
+              "locator": "PDF p. 7; printed p. 1421; Empirical Strategy"
+            },
+            {
+              "source_id": "P056-main-article",
+              "quote": "The study surveyed 1,664 low- to middle-income residents in 51 neighborhoods and 183 polling stations across 17 randomly selected municipal constituencies in Delhi, 9 in reserved wards and 8 in non-reserved wards, approximately 18 months after the 2017 municipal elections.",
+              "locator": "PDF p. 6; printed p. 1420; Data (the 8 sampled non-reserved wards are not an allocation count for all randomized wards)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-nonreserved",
+          "type": "follow_up",
+          "arm": "Non-Reserved 2017",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Number lost to follow-up for the primary outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific follow-up loss count is reported."
+            },
+            {
+              "name": "Reasons for losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific loss reasons are reported; whether any losses occurred cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P056-main-article",
+              "quote": "Note: For all variables, the data source is the first wave of the panel citizen survey (N = 1,664), except for the second variable and the third variable where the data source is the second wave (N = 1,304, re-interview rate =78%). All variables are dummies otherwise indicated and missing values are coded as missing.",
+              "locator": "PDF p. 8; printed p. 1422; Table 1 note. This pooled note does not give follow-up losses for Non-Reserved 2017 or connect second-wave attrition to the Table 2 outcome."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-nonreserved",
+          "type": "analysis",
+          "arm": "Non-Reserved 2017",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Number analyzed for the primary outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Table 2 gives pooled N = 1,601 for each outcome column but no Non-Reserved 2017 respondent count; the article does not explicitly designate a primary outcome."
+            },
+            {
+              "name": "Number excluded from analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific analysis-exclusion count is reported."
+            },
+            {
+              "name": "Reasons for exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific analysis-exclusion reasons are reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P056-main-article",
+              "quote": "TABLE 2. Women Party Activists Are More Likely to Contact Citizens in Reserved Constituencies — row ‘N’, columns (1)–(6): 1,601; 1,601; 1,601; 1,601; 1,601; 1,601.",
+              "locator": "PDF p. 9; printed p. 1423; Table 2, pooled across reservation arms"
+            },
+            {
+              "source_id": "P056-main-article",
+              "quote": "The study surveyed 1,664 low- to middle-income residents in 51 neighborhoods and 183 polling stations across 17 randomly selected municipal constituencies in Delhi, 9 in reserved wards and 8 in non-reserved wards, approximately 18 months after the 2017 municipal elections.",
+              "locator": "PDF p. 6; printed p. 1420; Data. The difference between 1,664 surveyed and Table 2 N = 1,601 is not reported as arm-specific exclusions."
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 2,
+        "denominator": 8,
+        "percentage": 25.0,
+        "missing_fields": [
+          "Reserved 2017 allocation: consistent number allocated; number receiving allocation",
+          "Non-Reserved 2017 allocation: consistent number allocated; number receiving allocation",
+          "Reserved 2017 follow-up: number lost and, if losses occurred, reasons",
+          "Non-Reserved 2017 follow-up: number lost and, if losses occurred, reasons",
+          "Reserved 2017 analysis: primary-outcome N, exclusions, and reasons",
+          "Non-Reserved 2017 analysis: primary-outcome N, exclusions, and reasons"
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function() {
+  const button = document.getElementById('download-json');
+  button.addEventListener('click', function() {
+    const text = document.getElementById('report-data').textContent;
+    const blob = new Blob([text + '\n'], {type:'application/json;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'P056.json'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+  });
+})();
+</script>
+</body>
+</html>

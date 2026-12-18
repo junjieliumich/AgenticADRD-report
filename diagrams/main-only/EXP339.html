@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP339 participant-flow review</title>
+<style>
+:root{--ink:#172033;--muted:#566176;--line:#ccd4df;--paper:#fff;--canvas:#f4f7fb;--blue:#24589b;--blue-soft:#e8f1ff;--amber:#9a5b00;--amber-soft:#fff3d6;--green:#25744a;--green-soft:#e4f5eb;--red:#9b2c2c;--red-soft:#fdeaea}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:var(--blue)} .wrap{max-width:1280px;margin:auto;padding:24px} header,.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:20px}
+h1{font-size:clamp(1.65rem,4vw,2.45rem);line-height:1.16;margin:0 0 10px} h2{font-size:1.5rem;margin:0 0 14px} h3{font-size:1.1rem;margin:20px 0 8px} p{margin:8px 0}
+.kicker{font-weight:700;color:var(--blue);letter-spacing:.05em;text-transform:uppercase} .notice{background:var(--red-soft);border:2px solid var(--red);border-radius:10px;padding:14px 16px;font-weight:750;margin:18px 0}
+.scope{color:var(--muted)} nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px} nav a,.download{display:inline-block;border:1px solid var(--blue);border-radius:999px;padding:8px 13px;text-decoration:none;font-weight:650;background:var(--blue-soft)}
+.summary{display:grid;grid-template-columns:minmax(220px,340px) 1fr;gap:20px;align-items:start} .score{background:var(--blue-soft);border-left:6px solid var(--blue);padding:18px;border-radius:10px} .score strong{font-size:1.35rem;display:block} ul{margin:8px 0;padding-left:22px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0 14px} .legend span{display:inline-flex;align-items:center;gap:7px} .swatch{width:18px;height:18px;border-radius:4px;border:2px solid}
+.swatch.shared{background:var(--blue-soft);border-color:var(--blue)} .swatch.incomplete{background:var(--amber-soft);border-color:var(--amber)} .swatch.complete{background:var(--green-soft);border-color:var(--green)}
+.diagram-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px} .flow-svg{display:block;width:100%;min-width:940px;height:auto} .flow-svg .edges{stroke:#667085;stroke-width:2.2} .flow-svg .node rect{stroke-width:2} .flow-svg .node text{font-size:15px;fill:var(--ink)} .flow-svg .node-title{font-size:17px;font-weight:750} .flow-svg .shared rect{fill:var(--blue-soft);stroke:var(--blue)} .flow-svg .incomplete rect{fill:var(--amber-soft);stroke:var(--amber)} .flow-svg .complete rect{fill:var(--green-soft);stroke:var(--green)} .flow-svg a:hover rect,.flow-svg a:focus rect{stroke-width:4}
+details{margin-top:14px} pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#111827;color:#f9fafb;padding:16px;border-radius:10px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace}
+.table-wrap{overflow-x:auto} table{width:100%;border-collapse:collapse;min-width:880px} th,td{border-bottom:1px solid var(--line);padding:15px;text-align:left;vertical-align:top} thead th{background:#eef2f7} tbody th{width:20%} td:nth-child(2){width:36%} blockquote{margin:0 0 5px;padding-left:12px;border-left:3px solid var(--blue);white-space:pre-line} .locator{color:var(--muted);font-size:.9rem;margin-bottom:14px} .missing-detail{font-size:.9rem;color:var(--muted);margin:3px 0 9px} .status{font-weight:750} .missing{color:#8a3c00} .unclear{color:#7b4d00} .badge{display:inline-block;border-radius:999px;padding:2px 8px;font-size:.78rem;margin-top:7px} .complete-badge{background:var(--green-soft);color:#185a37} .incomplete-badge{background:var(--amber-soft);color:#744400} .row-anchor{color:inherit;text-decoration:none}
+.method-note{font-size:.93rem;color:var(--muted)} footer{color:var(--muted);font-size:.9rem;padding:0 4px 24px}
+@media(max-width:760px){.wrap{padding:12px} header,.panel{padding:16px;border-radius:10px} .summary{grid-template-columns:1fr} nav a,.download{width:100%;text-align:center}}
+@media print{body{background:#fff;font-size:10.5pt} .wrap{max-width:none;padding:0} header,.panel{border:0;padding:0;margin:0 0 18pt;break-inside:avoid} nav,.download{display:none} .notice{border-width:1px} .diagram-scroll{overflow:visible;border:0;padding:0} .flow-svg{min-width:0} table{min-width:0;font-size:8.5pt} tr{break-inside:avoid} details{display:block} details summary{display:none} details pre{display:block;white-space:pre-wrap;color:#000;background:#fff;border:1px solid #aaa}}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="wrap">
+<header id="top">
+  <div class="kicker">Independent experimental-reporting review · EXP339</div>
+  <h1>Social Media, News Consumption, and Polarization: Evidence from a Field Experiment</h1>
+  <div class="notice" role="alert">AI-generated review — awaits human verification before use or citation.</div>
+  <p class="scope"><strong>Source scope:</strong> Published main article only: article.pdf, PDF pages 1–40 (printed pages 831–870). Appendices, supplements, preregistrations, registries, replication files, code, external references, and linked additional materials were excluded; pointers to them were not treated as evidence.</p>
+  <p class="method-note"><strong>Reviewed source:</strong> article.pdf, all 40 main-article PDF pages (printed pp. 831–870). Evidence extraction concentrated on PDF pp. 2, 6–10, 15–16, and 30. No linked or external material was opened.</p>
+  <nav aria-label="Report navigation"><a href="#experiment-1">Experiment 1</a><a href="#diagram-1">Flow diagram</a><a href="#evidence">Evidence table</a><a href="#completion">Completion</a><a class="download" id="json-download" download="report.json" href="EXP339.json">Download JSON</a></nav>
+</header>
+
+<main id="experiment-1">
+<section class="panel">
+  <h2>Experiment 1 — Facebook news-outlet subscription field experiment</h2>
+  <p>One experiment was identified. Participants were randomized to <strong>Liberal treatment</strong>, <strong>Control</strong>, or <strong>Conservative treatment</strong>. The unit is participants at every displayed stage.</p>
+</section>
+
+<section class="panel" id="diagram-1">
+  <h2>Participant-flow diagram</h2>
+  <div class="legend" aria-label="Diagram legend"><span><i class="swatch shared"></i>Shared complete block</span><span><i class="swatch incomplete"></i>Incomplete block</span><span><i class="swatch complete"></i>Complete arm block</span></div>
+  <p class="method-note">Select any block to jump to its evidence row. “Observed endline” is shown as context; it does not substitute for the unreported exact number lost.</p>
+  <div class="diagram-scroll"><svg class="flow-svg" viewBox="0 0 1150 930" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg">
+      <title id="flow-title">Participant flow for the Facebook news-outlet subscription field experiment</title>
+      <desc id="flow-desc">Eligibility and randomization flow into three randomized arms, each followed through allocation, follow-up, and analysis. Amber nodes contain incomplete required reporting; green nodes are complete.</desc>
+      <defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z"/></marker></defs>
+      <g class="edges" fill="none" marker-end="url(#arrow)">
+        <path d="M575 130 V175"/>
+        <path d="M575 265 V300 H190 V340"/>
+        <path d="M575 265 V340"/>
+        <path d="M575 300 H950 V340"/>
+        <path d="M190 490 V545"/><path d="M575 490 V545"/><path d="M950 490 V545"/>
+        <path d="M190 700 V755"/><path d="M575 700 V755"/><path d="M950 700 V755"/>
+      </g>
+<a href="#evidence-eligibility" aria-label="Eligibility: open evidence">
+      <g class="node shared">
+        <rect x="325" y="25" width="500" height="105" rx="10"/>
+        <text x="575.0" y="50" text-anchor="middle"><tspan x="575.0" dy="0" class="node-title">Eligibility</tspan><tspan x="575.0" dy="20">American adults via Facebook ads</tspan><tspan x="575.0" dy="20">Facebook login; baseline subscription permission</tspan></text>
+      </g>
+    </a>
+<a href="#evidence-randomized" aria-label="Randomized: open evidence">
+      <g class="node shared">
+        <rect x="390" y="175" width="370" height="90" rx="10"/>
+        <text x="575.0" y="200" text-anchor="middle"><tspan x="575.0" dy="0" class="node-title">Randomized</tspan><tspan x="575.0" dy="20">N = 37,494 participants</tspan></text>
+      </g>
+    </a>
+<a href="#evidence-allocation-liberal-treatment" aria-label="Allocation — Liberal treatment: open evidence">
+      <g class="node incomplete">
+        <rect x="30" y="340" width="320" height="150" rx="10"/>
+        <text x="190.0" y="365" text-anchor="middle"><tspan x="190.0" dy="0" class="node-title">Allocation — Liberal treatment</tspan><tspan x="190.0" dy="20">Offer liberal outlets</tspan><tspan x="190.0" dy="20">Allocated: Not reported</tspan><tspan x="190.0" dy="20">Received allocation: Not reported</tspan></text>
+      </g>
+    </a>
+<a href="#evidence-follow-up-liberal-treatment" aria-label="Follow-up — primary outcomes: open evidence">
+      <g class="node incomplete">
+        <rect x="30" y="545" width="320" height="155" rx="10"/>
+        <text x="190.0" y="570" text-anchor="middle"><tspan x="190.0" dy="0" class="node-title">Follow-up — primary outcomes</tspan><tspan x="190.0" dy="20">Observed endline: 5,764</tspan><tspan x="190.0" dy="20">Lost: Not reported</tspan><tspan x="190.0" dy="20">Reasons: Unclear / incomplete</tspan></text>
+      </g>
+    </a>
+<a href="#evidence-analysis-liberal-treatment" aria-label="Analysis — primary outcomes: open evidence">
+      <g class="node complete">
+        <rect x="30" y="755" width="320" height="125" rx="10"/>
+        <text x="190.0" y="780" text-anchor="middle"><tspan x="190.0" dy="0" class="node-title">Analysis — primary outcomes</tspan><tspan x="190.0" dy="20">Analyzed: 5,764 participants</tspan><tspan x="190.0" dy="20">Excluded: 0</tspan></text>
+      </g>
+    </a>
+<a href="#evidence-allocation-control" aria-label="Allocation — Control: open evidence">
+      <g class="node incomplete">
+        <rect x="410" y="340" width="320" height="150" rx="10"/>
+        <text x="570.0" y="365" text-anchor="middle"><tspan x="570.0" dy="0" class="node-title">Allocation — Control</tspan><tspan x="570.0" dy="20">No outlets offered</tspan><tspan x="570.0" dy="20">Allocated: Not reported</tspan><tspan x="570.0" dy="20">Received allocation: Not reported</tspan></text>
+      </g>
+    </a>
+<a href="#evidence-follow-up-control" aria-label="Follow-up — primary outcomes: open evidence">
+      <g class="node incomplete">
+        <rect x="410" y="545" width="320" height="155" rx="10"/>
+        <text x="570.0" y="570" text-anchor="middle"><tspan x="570.0" dy="0" class="node-title">Follow-up — primary outcomes</tspan><tspan x="570.0" dy="20">Observed endline: 6,115</tspan><tspan x="570.0" dy="20">Lost: Not reported</tspan><tspan x="570.0" dy="20">Reasons: Not reported</tspan></text>
+      </g>
+    </a>
+<a href="#evidence-analysis-control" aria-label="Analysis — primary outcomes: open evidence">
+      <g class="node complete">
+        <rect x="410" y="755" width="320" height="125" rx="10"/>
+        <text x="570.0" y="780" text-anchor="middle"><tspan x="570.0" dy="0" class="node-title">Analysis — primary outcomes</tspan><tspan x="570.0" dy="20">Analyzed: 6,115 participants</tspan><tspan x="570.0" dy="20">Excluded: 0</tspan></text>
+      </g>
+    </a>
+<a href="#evidence-allocation-conservative-treatment" aria-label="Allocation — Conservative treatment: open evidence">
+      <g class="node incomplete">
+        <rect x="790" y="340" width="320" height="150" rx="10"/>
+        <text x="950.0" y="365" text-anchor="middle"><tspan x="950.0" dy="0" class="node-title">Allocation — Conservative treatment</tspan><tspan x="950.0" dy="20">Offer conservative outlets</tspan><tspan x="950.0" dy="20">Allocated: Not reported</tspan><tspan x="950.0" dy="20">Received allocation: Not reported</tspan></text>
+      </g>
+    </a>
+<a href="#evidence-follow-up-conservative-treatment" aria-label="Follow-up — primary outcomes: open evidence">
+      <g class="node incomplete">
+        <rect x="790" y="545" width="320" height="155" rx="10"/>
+        <text x="950.0" y="570" text-anchor="middle"><tspan x="950.0" dy="0" class="node-title">Follow-up — primary outcomes</tspan><tspan x="950.0" dy="20">Observed endline: 5,756</tspan><tspan x="950.0" dy="20">Lost: Not reported</tspan><tspan x="950.0" dy="20">Reasons: Unclear / incomplete</tspan></text>
+      </g>
+    </a>
+<a href="#evidence-analysis-conservative-treatment" aria-label="Analysis — primary outcomes: open evidence">
+      <g class="node complete">
+        <rect x="790" y="755" width="320" height="125" rx="10"/>
+        <text x="950.0" y="780" text-anchor="middle"><tspan x="950.0" dy="0" class="node-title">Analysis — primary outcomes</tspan><tspan x="950.0" dy="20">Analyzed: 5,756 participants</tspan><tspan x="950.0" dy="20">Excluded: 0</tspan></text>
+      </g>
+    </a>
+</svg></div>
+  <details><summary>Mermaid source (reproducibility)</summary><pre>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;American adults recruited through Facebook ads;&lt;br/&gt;Facebook login and baseline subscription permission&quot;]
+  R[&quot;Randomized&lt;br/&gt;N = 37,494 participants&quot;]
+  E --&gt; R
+  R --&gt; AL[&quot;Allocation — Liberal treatment&lt;br/&gt;Offer liberal outlets&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received allocation: Not reported&quot;]
+  AL --&gt; FL[&quot;Follow-up — primary endline outcomes&lt;br/&gt;Observed endline count: 5,764&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Unclear / incomplete&quot;]
+  FL --&gt; NL[&quot;Analysis — primary endline outcomes&lt;br/&gt;Analyzed: 5,764&lt;br/&gt;Excluded: 0&quot;]
+  R --&gt; AC[&quot;Allocation — Control&lt;br/&gt;No outlets offered&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received allocation: Not reported&quot;]
+  AC --&gt; FC[&quot;Follow-up — primary endline outcomes&lt;br/&gt;Observed endline count: 6,115&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  FC --&gt; NC[&quot;Analysis — primary endline outcomes&lt;br/&gt;Analyzed: 6,115&lt;br/&gt;Excluded: 0&quot;]
+  R --&gt; AK[&quot;Allocation — Conservative treatment&lt;br/&gt;Offer conservative outlets&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received allocation: Not reported&quot;]
+  AK --&gt; FK[&quot;Follow-up — primary endline outcomes&lt;br/&gt;Observed endline count: 5,756&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Unclear / incomplete&quot;]
+  FK --&gt; NK[&quot;Analysis — primary endline outcomes&lt;br/&gt;Analyzed: 5,756&lt;br/&gt;Excluded: 0&quot;]
+  click E &quot;#evidence-eligibility&quot; &quot;View evidence&quot;
+  click R &quot;#evidence-randomized&quot; &quot;View evidence&quot;
+  click AL &quot;#evidence-allocation-liberal-treatment&quot; &quot;View evidence&quot;
+  click FL &quot;#evidence-follow-up-liberal-treatment&quot; &quot;View evidence&quot;
+  click NL &quot;#evidence-analysis-liberal-treatment&quot; &quot;View evidence&quot;
+  click AC &quot;#evidence-allocation-control&quot; &quot;View evidence&quot;
+  click FC &quot;#evidence-follow-up-control&quot; &quot;View evidence&quot;
+  click NC &quot;#evidence-analysis-control&quot; &quot;View evidence&quot;
+  click AK &quot;#evidence-allocation-conservative-treatment&quot; &quot;View evidence&quot;
+  click FK &quot;#evidence-follow-up-conservative-treatment&quot; &quot;View evidence&quot;
+  click NK &quot;#evidence-analysis-conservative-treatment&quot; &quot;View evidence&quot;
+  classDef shared fill:#e8f1ff,stroke:#24589b,color:#10233e,stroke-width:2px;
+  classDef incomplete fill:#fff3d6,stroke:#9a5b00,color:#3b290c,stroke-width:2px;
+  classDef complete fill:#e4f5eb,stroke:#25744a,color:#123824,stroke-width:2px;
+  class E,R shared;
+  class AL,AC,AK,FL,FC,FK incomplete;
+  class NL,NC,NK complete;</pre></details>
+</section>
+
+<section class="panel" id="completion">
+  <h2>Completion summary</h2>
+  <div class="summary">
+    <div class="score"><strong>5 of 11 required blocks complete</strong><span>45.5%</span></div>
+    <div><p>Complete: eligibility, randomization, and all three analysis blocks. Incomplete fields:</p><ul><li>Liberal treatment allocation: exact number allocated and exact number receiving the allocated intervention</li><li>Control allocation: exact number allocated and exact number receiving the allocated condition</li><li>Conservative treatment allocation: exact number allocated and exact number receiving the allocated intervention</li><li>Liberal treatment follow-up: exact number lost to primary-outcome follow-up and a complete arm-specific reason accounting</li><li>Control follow-up: exact number lost to primary-outcome follow-up and reasons</li><li>Conservative treatment follow-up: exact number lost to primary-outcome follow-up and a complete arm-specific reason accounting</li></ul></div>
+  </div>
+  <p class="method-note">Denominator = 2 shared blocks + 3 blocks × 3 arms = 11. The optional assessed-for-eligibility count and optional pre-randomization exclusions branch are not scored. Analysis exclusions are recorded as 0 because Figure 1’s three endline arm counts sum to 17,635 and Figure 9 states that the primary-outcome panels are based on all 17,635 endline participants.</p>
+</section>
+
+<section class="panel" id="evidence">
+  <h2>Block-level evidence</h2>
+  <p class="method-note">Quotations reproduce the main article verbatim apart from line wrapping; […] marks an explicit omission within a quoted figure note. “Not reported” means no direct supporting count or reason was found on the reviewed main-article pages or displays.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">Displayed block</th><th scope="col">Fields and assessment</th><th scope="col">Exact evidence and locator</th></tr></thead>
+    <tbody><tr id="evidence-eligibility"><th scope="row"><a class="row-anchor" href="#evidence-eligibility">Eligibility</a><br><span class="badge complete-badge">Complete</span></th><td><div><strong>eligibility criteria:</strong> American adults recruited through Facebook ads; began the survey by logging in with a Facebook account; baseline sample required initial permission to access Facebook subscriptions.</div><div><strong>number assessed for eligibility:</strong> <span class="status missing">Not reported</span></div><div class="missing-detail">The article reports ad exposure and clicks, but does not identify a count assessed for eligibility. This count is optional and does not affect completeness.</div></td><td><blockquote>“I recruited American adults to the experiment in February to March 2018 using Facebook ads.”</blockquote><div class="locator">article_main — PDF p. 6; printed p. 836; Section II.A, Experimental Design</div><blockquote>“Individuals who clicked the ads were directed to the survey landing page, where they reviewed the consent form and began the survey by logging in using their Facebook account.”</blockquote><div class="locator">article_main — PDF p. 6; printed p. 836; Section II.A, Experimental Design</div><blockquote>“Since baseline subscriptions were required to define the potential outlets, participants who did not provide initial permissions to access their subscriptions are excluded from the baseline sample.”</blockquote><div class="locator">article_main — PDF p. 9; printed p. 839; Section II.C, Facebook Data on Pages Liked and Posts Shared</div></td></tr>
+<tr id="evidence-randomized"><th scope="row"><a class="row-anchor" href="#evidence-randomized">Randomized</a><br><span class="badge complete-badge">Complete</span></th><td><div><strong>total randomized:</strong> 37,494</div></td><td><blockquote>“Baseline survey, February–March 2018 (N = 37,494)
+Determine four potential liberal and four potential conservative outlets
+
+Block randomization by ideology”</blockquote><div class="locator">article_main — PDF p. 7; printed p. 837; Figure 1, Experimental Design</div><blockquote>“Toward the end of the survey, participants were randomly assigned to a liberal treatment, a conservative treatment, or a control group, with the randomization blocked by participants’ self-reported baseline ideology.”</blockquote><div class="locator">article_main — PDF pp. 6–7; printed pp. 836–837; Section II.A, Experimental Design</div></td></tr>
+<tr id="evidence-allocation-liberal-treatment"><th scope="row"><a class="row-anchor" href="#evidence-allocation-liberal-treatment">Allocation — Liberal treatment</a><br><span class="badge incomplete-badge">Incomplete</span></th><td><div><strong>number allocated:</strong> <span class="status missing">Not reported</span></div><div class="missing-detail">No exact randomized allocation count is reported for the Liberal treatment arm in the main article.</div><div><strong>number received allocated intervention:</strong> <span class="status missing">Not reported</span></div><div class="missing-detail">The article identifies the arm action (Offer liberal outlets) but does not report an exact count receiving it.</div><div><strong>arm action:</strong> Offer liberal outlets</div></td><td><blockquote>“Liberal treatment: Offer liberal outlets”</blockquote><div class="locator">article_main — PDF p. 7; printed p. 837; Figure 1, Experimental Design, randomized-arm label</div></td></tr>
+<tr id="evidence-follow-up-liberal-treatment"><th scope="row"><a class="row-anchor" href="#evidence-follow-up-liberal-treatment">Follow Up — Liberal treatment</a><br><span class="badge incomplete-badge">Incomplete</span></th><td><div><strong>number lost to follow up for primary outcome:</strong> <span class="status missing">Not reported</span></div><div class="missing-detail">The article reports 5,764 endline participants in this arm and an arm-level retention percentage, but no exact number lost; the allocation denominator is also absent.</div><div><strong>reasons for losses:</strong> <span class="status unclear">Unclear</span> — The article attributes most differential attrition collectively to some liberal and conservative participants not completing the final baseline-survey screen after encountering the intervention; it does not give a complete arm-specific accounting.</div><div class="missing-detail">A full, arm-specific reason accounting is absent.</div><div><strong>observed endline count:</strong> 5,764</div></td><td><blockquote>“Political opinions;
+Affective polarization
+
+Endline survey data
+(N = 17,635
+Liberal = 5,764
+Control = 6,115
+Conservative = 5,756)”</blockquote><div class="locator">article_main — PDF p. 7; printed p. 837; Figure 1, Experimental Design, right-hand Main outcomes box</div><blockquote>“However, more participants completed the endline survey in the control group (49 percent), compared to the liberal (46 percent) and conservative (46 percent) treatment arms. The differential attrition mostly stems from a small share of participants in the conservative and liberal treatments who did not complete the final screen of the baseline survey after they encountered the intervention.”</blockquote><div class="locator">article_main — PDF pp. 15–16; printed pp. 845–846; Section II.F, Balance and Attrition</div></td></tr>
+<tr id="evidence-analysis-liberal-treatment"><th scope="row"><a class="row-anchor" href="#evidence-analysis-liberal-treatment">Analysis — Liberal treatment</a><br><span class="badge complete-badge">Complete</span></th><td><div><strong>number analyzed for primary outcomes:</strong> 5,764</div><div><strong>number excluded from analysis:</strong> 0</div><div><strong>reasons for analysis exclusions:</strong> Not applicable (0 excluded)</div></td><td><blockquote>“Political opinions;
+Affective polarization
+
+Endline survey data
+(N = 17,635
+Liberal = 5,764
+Control = 6,115
+Conservative = 5,756)”</blockquote><div class="locator">article_main — PDF p. 7; printed p. 837; Figure 1, Experimental Design, right-hand Main outcomes box</div><blockquote>“This figure shows the effect of the treatments on the primary endline survey outcomes.”</blockquote><div class="locator">article_main — PDF p. 30; printed p. 860; Figure 9 note</div><blockquote>“The panels are based on 17,635 participants who took the endline survey.”</blockquote><div class="locator">article_main — PDF p. 30; printed p. 860; Figure 9 note</div></td></tr>
+<tr id="evidence-allocation-control"><th scope="row"><a class="row-anchor" href="#evidence-allocation-control">Allocation — Control</a><br><span class="badge incomplete-badge">Incomplete</span></th><td><div><strong>number allocated:</strong> <span class="status missing">Not reported</span></div><div class="missing-detail">No exact randomized allocation count is reported for the Control arm in the main article.</div><div><strong>number received allocated intervention:</strong> <span class="status missing">Not reported</span></div><div class="missing-detail">The article identifies the arm action (No outlets offered) but does not report an exact count receiving it.</div><div><strong>arm action:</strong> No outlets offered</div></td><td><blockquote>“Participants in the control group were not offered any outlets.”</blockquote><div class="locator">article_main — PDF p. 7; printed p. 837; Section II.A, Experimental Design</div></td></tr>
+<tr id="evidence-follow-up-control"><th scope="row"><a class="row-anchor" href="#evidence-follow-up-control">Follow Up — Control</a><br><span class="badge incomplete-badge">Incomplete</span></th><td><div><strong>number lost to follow up for primary outcome:</strong> <span class="status missing">Not reported</span></div><div class="missing-detail">The article reports 6,115 endline participants in this arm and an arm-level retention percentage, but no exact number lost; the allocation denominator is also absent.</div><div><strong>reasons for losses:</strong> <span class="status missing">Not reported</span></div><div class="missing-detail">No reason for control-arm loss is reported.</div><div><strong>observed endline count:</strong> 6,115</div></td><td><blockquote>“Political opinions;
+Affective polarization
+
+Endline survey data
+(N = 17,635
+Liberal = 5,764
+Control = 6,115
+Conservative = 5,756)”</blockquote><div class="locator">article_main — PDF p. 7; printed p. 837; Figure 1, Experimental Design, right-hand Main outcomes box</div><blockquote>“However, more participants completed the endline survey in the control group (49 percent), compared to the liberal (46 percent) and conservative (46 percent) treatment arms. The differential attrition mostly stems from a small share of participants in the conservative and liberal treatments who did not complete the final screen of the baseline survey after they encountered the intervention.”</blockquote><div class="locator">article_main — PDF pp. 15–16; printed pp. 845–846; Section II.F, Balance and Attrition</div></td></tr>
+<tr id="evidence-analysis-control"><th scope="row"><a class="row-anchor" href="#evidence-analysis-control">Analysis — Control</a><br><span class="badge complete-badge">Complete</span></th><td><div><strong>number analyzed for primary outcomes:</strong> 6,115</div><div><strong>number excluded from analysis:</strong> 0</div><div><strong>reasons for analysis exclusions:</strong> Not applicable (0 excluded)</div></td><td><blockquote>“Political opinions;
+Affective polarization
+
+Endline survey data
+(N = 17,635
+Liberal = 5,764
+Control = 6,115
+Conservative = 5,756)”</blockquote><div class="locator">article_main — PDF p. 7; printed p. 837; Figure 1, Experimental Design, right-hand Main outcomes box</div><blockquote>“This figure shows the effect of the treatments on the primary endline survey outcomes.”</blockquote><div class="locator">article_main — PDF p. 30; printed p. 860; Figure 9 note</div><blockquote>“The panels are based on 17,635 participants who took the endline survey.”</blockquote><div class="locator">article_main — PDF p. 30; printed p. 860; Figure 9 note</div></td></tr>
+<tr id="evidence-allocation-conservative-treatment"><th scope="row"><a class="row-anchor" href="#evidence-allocation-conservative-treatment">Allocation — Conservative treatment</a><br><span class="badge incomplete-badge">Incomplete</span></th><td><div><strong>number allocated:</strong> <span class="status missing">Not reported</span></div><div class="missing-detail">No exact randomized allocation count is reported for the Conservative treatment arm in the main article.</div><div><strong>number received allocated intervention:</strong> <span class="status missing">Not reported</span></div><div class="missing-detail">The article identifies the arm action (Offer conservative outlets) but does not report an exact count receiving it.</div><div><strong>arm action:</strong> Offer conservative outlets</div></td><td><blockquote>“Conservative treatment: Offer conservative outlets”</blockquote><div class="locator">article_main — PDF p. 7; printed p. 837; Figure 1, Experimental Design, randomized-arm label</div></td></tr>
+<tr id="evidence-follow-up-conservative-treatment"><th scope="row"><a class="row-anchor" href="#evidence-follow-up-conservative-treatment">Follow Up — Conservative treatment</a><br><span class="badge incomplete-badge">Incomplete</span></th><td><div><strong>number lost to follow up for primary outcome:</strong> <span class="status missing">Not reported</span></div><div class="missing-detail">The article reports 5,756 endline participants in this arm and an arm-level retention percentage, but no exact number lost; the allocation denominator is also absent.</div><div><strong>reasons for losses:</strong> <span class="status unclear">Unclear</span> — The article attributes most differential attrition collectively to some liberal and conservative participants not completing the final baseline-survey screen after encountering the intervention; it does not give a complete arm-specific accounting.</div><div class="missing-detail">A full, arm-specific reason accounting is absent.</div><div><strong>observed endline count:</strong> 5,756</div></td><td><blockquote>“Political opinions;
+Affective polarization
+
+Endline survey data
+(N = 17,635
+Liberal = 5,764
+Control = 6,115
+Conservative = 5,756)”</blockquote><div class="locator">article_main — PDF p. 7; printed p. 837; Figure 1, Experimental Design, right-hand Main outcomes box</div><blockquote>“However, more participants completed the endline survey in the control group (49 percent), compared to the liberal (46 percent) and conservative (46 percent) treatment arms. The differential attrition mostly stems from a small share of participants in the conservative and liberal treatments who did not complete the final screen of the baseline survey after they encountered the intervention.”</blockquote><div class="locator">article_main — PDF pp. 15–16; printed pp. 845–846; Section II.F, Balance and Attrition</div></td></tr>
+<tr id="evidence-analysis-conservative-treatment"><th scope="row"><a class="row-anchor" href="#evidence-analysis-conservative-treatment">Analysis — Conservative treatment</a><br><span class="badge complete-badge">Complete</span></th><td><div><strong>number analyzed for primary outcomes:</strong> 5,756</div><div><strong>number excluded from analysis:</strong> 0</div><div><strong>reasons for analysis exclusions:</strong> Not applicable (0 excluded)</div></td><td><blockquote>“Political opinions;
+Affective polarization
+
+Endline survey data
+(N = 17,635
+Liberal = 5,764
+Control = 6,115
+Conservative = 5,756)”</blockquote><div class="locator">article_main — PDF p. 7; printed p. 837; Figure 1, Experimental Design, right-hand Main outcomes box</div><blockquote>“This figure shows the effect of the treatments on the primary endline survey outcomes.”</blockquote><div class="locator">article_main — PDF p. 30; printed p. 860; Figure 9 note</div><blockquote>“The panels are based on 17,635 participants who took the endline survey.”</blockquote><div class="locator">article_main — PDF p. 30; printed p. 860; Figure 9 note</div></td></tr></tbody>
+  </table></div>
+</section>
+</main>
+
+<footer><a href="#top">Back to top</a> · Generated from the same structured record embedded below and saved as report.json.</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP339",
+  "paper_title": "Social Media, News Consumption, and Polarization: Evidence from a Field Experiment",
+  "source_scope": "Published main article only: article.pdf, PDF pages 1–40 (printed pages 831–870). Appendices, supplements, preregistrations, registries, replication files, code, external references, and linked additional materials were excluded; pointers to them were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "article_main",
+      "file": "article.pdf",
+      "reviewed_range": "PDF pages 1–40; printed pages 831–870; full published main article",
+      "key_flow_locations": "PDF pp. 2, 6–10, 15–16, and 30; printed pp. 832, 836–840, 845–846, and 860; Sections II.A, II.C, II.F; Figures 1 and 9; Table 1",
+      "excluded_material": "All online appendices and additional materials referenced by the article were excluded and not opened."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "experiment-1",
+      "name": "Facebook news-outlet subscription field experiment",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>American adults recruited through Facebook ads;<br/>Facebook login and baseline subscription permission\"]\n  R[\"Randomized<br/>N = 37,494 participants\"]\n  E --> R\n  R --> AL[\"Allocation — Liberal treatment<br/>Offer liberal outlets<br/>Allocated: Not reported<br/>Received allocation: Not reported\"]\n  AL --> FL[\"Follow-up — primary endline outcomes<br/>Observed endline count: 5,764<br/>Lost: Not reported<br/>Reasons: Unclear / incomplete\"]\n  FL --> NL[\"Analysis — primary endline outcomes<br/>Analyzed: 5,764<br/>Excluded: 0\"]\n  R --> AC[\"Allocation — Control<br/>No outlets offered<br/>Allocated: Not reported<br/>Received allocation: Not reported\"]\n  AC --> FC[\"Follow-up — primary endline outcomes<br/>Observed endline count: 6,115<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  FC --> NC[\"Analysis — primary endline outcomes<br/>Analyzed: 6,115<br/>Excluded: 0\"]\n  R --> AK[\"Allocation — Conservative treatment<br/>Offer conservative outlets<br/>Allocated: Not reported<br/>Received allocation: Not reported\"]\n  AK --> FK[\"Follow-up — primary endline outcomes<br/>Observed endline count: 5,756<br/>Lost: Not reported<br/>Reasons: Unclear / incomplete\"]\n  FK --> NK[\"Analysis — primary endline outcomes<br/>Analyzed: 5,756<br/>Excluded: 0\"]\n  click E \"#evidence-eligibility\" \"View evidence\"\n  click R \"#evidence-randomized\" \"View evidence\"\n  click AL \"#evidence-allocation-liberal-treatment\" \"View evidence\"\n  click FL \"#evidence-follow-up-liberal-treatment\" \"View evidence\"\n  click NL \"#evidence-analysis-liberal-treatment\" \"View evidence\"\n  click AC \"#evidence-allocation-control\" \"View evidence\"\n  click FC \"#evidence-follow-up-control\" \"View evidence\"\n  click NC \"#evidence-analysis-control\" \"View evidence\"\n  click AK \"#evidence-allocation-conservative-treatment\" \"View evidence\"\n  click FK \"#evidence-follow-up-conservative-treatment\" \"View evidence\"\n  click NK \"#evidence-analysis-conservative-treatment\" \"View evidence\"\n  classDef shared fill:#e8f1ff,stroke:#24589b,color:#10233e,stroke-width:2px;\n  classDef incomplete fill:#fff3d6,stroke:#9a5b00,color:#3b290c,stroke-width:2px;\n  classDef complete fill:#e4f5eb,stroke:#25744a,color:#123824,stroke-width:2px;\n  class E,R shared;\n  class AL,AC,AK,FL,FC,FK incomplete;\n  class NL,NC,NK complete;",
+      "arms": [
+        "Liberal treatment",
+        "Control",
+        "Conservative treatment"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "American adults recruited through Facebook ads; began the survey by logging in with a Facebook account; baseline sample required initial permission to access Facebook subscriptions.",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_assessed_for_eligibility",
+              "value": "Not reported",
+              "status": "not_reported",
+              "missing_information": "The article reports ad exposure and clicks, but does not identify a count assessed for eligibility. This count is optional and does not affect completeness."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "quote": "I recruited American adults to the experiment in February to March 2018 using Facebook ads.",
+              "locator": "PDF p. 6; printed p. 836; Section II.A, Experimental Design"
+            },
+            {
+              "source_id": "article_main",
+              "quote": "Individuals who clicked the ads were directed to the survey landing page, where they reviewed the consent form and began the survey by logging in using their Facebook account.",
+              "locator": "PDF p. 6; printed p. 836; Section II.A, Experimental Design"
+            },
+            {
+              "source_id": "article_main",
+              "quote": "Since baseline subscriptions were required to define the potential outlets, participants who did not provide initial permissions to access their subscriptions are excluded from the baseline sample.",
+              "locator": "PDF p. 9; printed p. 839; Section II.C, Facebook Data on Pages Liked and Posts Shared"
+            }
+          ]
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 37494,
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "quote": "Baseline survey, February–March 2018 (N = 37,494)\nDetermine four potential liberal and four potential conservative outlets\n\nBlock randomization by ideology",
+              "locator": "PDF p. 7; printed p. 837; Figure 1, Experimental Design"
+            },
+            {
+              "source_id": "article_main",
+              "quote": "Toward the end of the survey, participants were randomly assigned to a liberal treatment, a conservative treatment, or a control group, with the randomization blocked by participants’ self-reported baseline ideology.",
+              "locator": "PDF pp. 6–7; printed pp. 836–837; Section II.A, Experimental Design"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-liberal-treatment",
+          "type": "allocation",
+          "arm": "Liberal treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": "Not reported",
+              "status": "not_reported",
+              "missing_information": "No exact randomized allocation count is reported for the Liberal treatment arm in the main article."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": "Not reported",
+              "status": "not_reported",
+              "missing_information": "The article identifies the arm action (Offer liberal outlets) but does not report an exact count receiving it."
+            },
+            {
+              "name": "arm_action",
+              "value": "Offer liberal outlets",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "quote": "Liberal treatment: Offer liberal outlets",
+              "locator": "PDF p. 7; printed p. 837; Figure 1, Experimental Design, randomized-arm label"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-liberal-treatment",
+          "type": "follow_up",
+          "arm": "Liberal treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": "Not reported",
+              "status": "not_reported",
+              "missing_information": "The article reports 5,764 endline participants in this arm and an arm-level retention percentage, but no exact number lost; the allocation denominator is also absent."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "The article attributes most differential attrition collectively to some liberal and conservative participants not completing the final baseline-survey screen after encountering the intervention; it does not give a complete arm-specific accounting.",
+              "status": "unclear",
+              "missing_information": "A full, arm-specific reason accounting is absent."
+            },
+            {
+              "name": "observed_endline_count",
+              "value": 5764,
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "quote": "Political opinions;\nAffective polarization\n\nEndline survey data\n(N = 17,635\nLiberal = 5,764\nControl = 6,115\nConservative = 5,756)",
+              "locator": "PDF p. 7; printed p. 837; Figure 1, Experimental Design, right-hand Main outcomes box"
+            },
+            {
+              "source_id": "article_main",
+              "quote": "However, more participants completed the endline survey in the control group (49 percent), compared to the liberal (46 percent) and conservative (46 percent) treatment arms. The differential attrition mostly stems from a small share of participants in the conservative and liberal treatments who did not complete the final screen of the baseline survey after they encountered the intervention.",
+              "locator": "PDF pp. 15–16; printed pp. 845–846; Section II.F, Balance and Attrition"
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-liberal-treatment",
+          "type": "analysis",
+          "arm": "Liberal treatment",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcomes",
+              "value": 5764,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Not applicable (0 excluded)",
+              "status": "not_applicable",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "quote": "Political opinions;\nAffective polarization\n\nEndline survey data\n(N = 17,635\nLiberal = 5,764\nControl = 6,115\nConservative = 5,756)",
+              "locator": "PDF p. 7; printed p. 837; Figure 1, Experimental Design, right-hand Main outcomes box"
+            },
+            {
+              "source_id": "article_main",
+              "quote": "This figure shows the effect of the treatments on the primary endline survey outcomes.",
+              "locator": "PDF p. 30; printed p. 860; Figure 9 note"
+            },
+            {
+              "source_id": "article_main",
+              "quote": "The panels are based on 17,635 participants who took the endline survey.",
+              "locator": "PDF p. 30; printed p. 860; Figure 9 note"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-control",
+          "type": "allocation",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": "Not reported",
+              "status": "not_reported",
+              "missing_information": "No exact randomized allocation count is reported for the Control arm in the main article."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": "Not reported",
+              "status": "not_reported",
+              "missing_information": "The article identifies the arm action (No outlets offered) but does not report an exact count receiving it."
+            },
+            {
+              "name": "arm_action",
+              "value": "No outlets offered",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "quote": "Participants in the control group were not offered any outlets.",
+              "locator": "PDF p. 7; printed p. 837; Section II.A, Experimental Design"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-control",
+          "type": "follow_up",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": "Not reported",
+              "status": "not_reported",
+              "missing_information": "The article reports 6,115 endline participants in this arm and an arm-level retention percentage, but no exact number lost; the allocation denominator is also absent."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "Not reported",
+              "status": "not_reported",
+              "missing_information": "No reason for control-arm loss is reported."
+            },
+            {
+              "name": "observed_endline_count",
+              "value": 6115,
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "quote": "Political opinions;\nAffective polarization\n\nEndline survey data\n(N = 17,635\nLiberal = 5,764\nControl = 6,115\nConservative = 5,756)",
+              "locator": "PDF p. 7; printed p. 837; Figure 1, Experimental Design, right-hand Main outcomes box"
+            },
+            {
+              "source_id": "article_main",
+              "quote": "However, more participants completed the endline survey in the control group (49 percent), compared to the liberal (46 percent) and conservative (46 percent) treatment arms. The differential attrition mostly stems from a small share of participants in the conservative and liberal treatments who did not complete the final screen of the baseline survey after they encountered the intervention.",
+              "locator": "PDF pp. 15–16; printed pp. 845–846; Section II.F, Balance and Attrition"
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-control",
+          "type": "analysis",
+          "arm": "Control",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcomes",
+              "value": 6115,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Not applicable (0 excluded)",
+              "status": "not_applicable",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "quote": "Political opinions;\nAffective polarization\n\nEndline survey data\n(N = 17,635\nLiberal = 5,764\nControl = 6,115\nConservative = 5,756)",
+              "locator": "PDF p. 7; printed p. 837; Figure 1, Experimental Design, right-hand Main outcomes box"
+            },
+            {
+              "source_id": "article_main",
+              "quote": "This figure shows the effect of the treatments on the primary endline survey outcomes.",
+              "locator": "PDF p. 30; printed p. 860; Figure 9 note"
+            },
+            {
+              "source_id": "article_main",
+              "quote": "The panels are based on 17,635 participants who took the endline survey.",
+              "locator": "PDF p. 30; printed p. 860; Figure 9 note"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-conservative-treatment",
+          "type": "allocation",
+          "arm": "Conservative treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": "Not reported",
+              "status": "not_reported",
+              "missing_information": "No exact randomized allocation count is reported for the Conservative treatment arm in the main article."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": "Not reported",
+              "status": "not_reported",
+              "missing_information": "The article identifies the arm action (Offer conservative outlets) but does not report an exact count receiving it."
+            },
+            {
+              "name": "arm_action",
+              "value": "Offer conservative outlets",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "quote": "Conservative treatment: Offer conservative outlets",
+              "locator": "PDF p. 7; printed p. 837; Figure 1, Experimental Design, randomized-arm label"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-conservative-treatment",
+          "type": "follow_up",
+          "arm": "Conservative treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": "Not reported",
+              "status": "not_reported",
+              "missing_information": "The article reports 5,756 endline participants in this arm and an arm-level retention percentage, but no exact number lost; the allocation denominator is also absent."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "The article attributes most differential attrition collectively to some liberal and conservative participants not completing the final baseline-survey screen after encountering the intervention; it does not give a complete arm-specific accounting.",
+              "status": "unclear",
+              "missing_information": "A full, arm-specific reason accounting is absent."
+            },
+            {
+              "name": "observed_endline_count",
+              "value": 5756,
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "quote": "Political opinions;\nAffective polarization\n\nEndline survey data\n(N = 17,635\nLiberal = 5,764\nControl = 6,115\nConservative = 5,756)",
+              "locator": "PDF p. 7; printed p. 837; Figure 1, Experimental Design, right-hand Main outcomes box"
+            },
+            {
+              "source_id": "article_main",
+              "quote": "However, more participants completed the endline survey in the control group (49 percent), compared to the liberal (46 percent) and conservative (46 percent) treatment arms. The differential attrition mostly stems from a small share of participants in the conservative and liberal treatments who did not complete the final screen of the baseline survey after they encountered the intervention.",
+              "locator": "PDF pp. 15–16; printed pp. 845–846; Section II.F, Balance and Attrition"
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-conservative-treatment",
+          "type": "analysis",
+          "arm": "Conservative treatment",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcomes",
+              "value": 5756,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Not applicable (0 excluded)",
+              "status": "not_applicable",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "quote": "Political opinions;\nAffective polarization\n\nEndline survey data\n(N = 17,635\nLiberal = 5,764\nControl = 6,115\nConservative = 5,756)",
+              "locator": "PDF p. 7; printed p. 837; Figure 1, Experimental Design, right-hand Main outcomes box"
+            },
+            {
+              "source_id": "article_main",
+              "quote": "This figure shows the effect of the treatments on the primary endline survey outcomes.",
+              "locator": "PDF p. 30; printed p. 860; Figure 9 note"
+            },
+            {
+              "source_id": "article_main",
+              "quote": "The panels are based on 17,635 participants who took the endline survey.",
+              "locator": "PDF p. 30; printed p. 860; Figure 9 note"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 5,
+        "denominator": 11,
+        "percentage": 45.5,
+        "missing_fields": [
+          "Liberal treatment allocation: exact number allocated and exact number receiving the allocated intervention",
+          "Control allocation: exact number allocated and exact number receiving the allocated condition",
+          "Conservative treatment allocation: exact number allocated and exact number receiving the allocated intervention",
+          "Liberal treatment follow-up: exact number lost to primary-outcome follow-up and a complete arm-specific reason accounting",
+          "Control follow-up: exact number lost to primary-outcome follow-up and reasons",
+          "Conservative treatment follow-up: exact number lost to primary-outcome follow-up and a complete arm-specific reason accounting"
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function(){
+  var data = document.getElementById('report-data').textContent;
+  var link = document.getElementById('json-download');
+  link.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(data);
+})();
+</script>
+</body>
+</html>

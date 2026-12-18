@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P053 participant-flow review</title><style>
+:root { --ink:#172033; --muted:#5b6474; --paper:#ffffff; --wash:#f3f6fa; --line:#c9d1dd; --navy:#173b66; --blue:#2f70b7; --teal:#287c76; --gold:#9a6712; --red:#a43737; --green:#246b43; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:var(--wash); font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+a { color:var(--navy); }
+.shell { max-width:1380px; margin:auto; background:var(--paper); min-height:100vh; }
+.hero { padding:42px clamp(20px,5vw,72px) 34px; color:white; background:linear-gradient(125deg,#102d50,#205d91); }
+.hero h1 { max-width:1000px; margin:.2rem 0 .75rem; font:700 clamp(1.85rem,4vw,3.25rem)/1.08 Georgia,serif; }
+.hero p { max-width:920px; margin:.45rem 0; }
+.notice { margin-top:22px!important; padding:12px 15px; border:2px solid #ffdd78; background:#543a04; font-weight:750; }
+.eyebrow { margin:0; text-transform:uppercase; letter-spacing:.13em; font-size:.76rem; font-weight:800; }
+.topnav { display:flex; flex-wrap:wrap; gap:8px; padding:14px clamp(20px,5vw,72px); border-bottom:1px solid var(--line); background:white; position:sticky; top:0; z-index:5; }
+.topnav a { padding:7px 11px; border-radius:999px; text-decoration:none; background:#e9f0f8; font-weight:650; }
+main { padding:0 clamp(20px,5vw,72px) 60px; }
+.scope { padding:30px 0 10px; }
+.scope h2,.experiment h2 { font:700 clamp(1.55rem,3vw,2.25rem)/1.15 Georgia,serif; margin:.2rem 0 .65rem; }
+.experiment { padding:46px 0 24px; border-top:3px solid var(--navy); scroll-margin-top:72px; }
+.experiment-head { max-width:920px; }
+.score { display:inline-block; margin:.4rem 0 .6rem; padding:8px 12px; background:#e8f5ed; color:#174d30; border-left:5px solid var(--green); }
+h3 { margin:26px 0 8px; font-size:1.2rem; }
+.diagram-card { margin-top:26px; padding:18px; border:1px solid var(--line); border-radius:12px; background:#fbfcfe; scroll-margin-top:76px; }
+.diagram-card h3 { margin:0; }
+.diagram-help { color:var(--muted); margin:.25rem 0 10px; }
+.svg-wrap { overflow-x:auto; }
+.flow-svg { width:100%; min-width:760px; height:auto; display:block; }
+.node { fill:#eef4fb; stroke:var(--navy); stroke-width:2; }
+.missing-node { fill:#fff3f0; stroke:var(--red); stroke-dasharray:7 4; }
+.arm-node-0 { fill:#edf4fb; stroke:#2f70b7; }
+.arm-node-1 { fill:#edf8f6; stroke:#287c76; }
+.arm-node-2 { fill:#fff7e8; stroke:#9a6712; }
+.arm-node-3 { fill:#f4effa; stroke:#72509b; }
+.node-title { font:700 16px system-ui,sans-serif; fill:var(--ink); }
+.node-text { font:13px system-ui,sans-serif; fill:var(--ink); }
+.edge { fill:none; stroke:#4c5b70; stroke-width:2.25; }
+.arm-0 { stroke:#2f70b7; }.arm-1 { stroke:#287c76; }.arm-2 { stroke:#9a6712; }.arm-3 { stroke:#72509b; }
+marker path { fill:#4c5b70; }
+.flow-svg a:focus rect,.flow-svg a:hover rect { stroke-width:4; }
+.mermaid-source { margin:12px 0 28px; border:1px solid var(--line); border-radius:8px; }
+.mermaid-source summary { padding:10px 13px; font-weight:700; }
+pre { margin:0; padding:14px; overflow:auto; background:#182233; color:#f4f7fb; font-size:.82rem; }
+.table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:10px; }
+table { width:100%; min-width:880px; border-collapse:collapse; }
+caption { text-align:left; padding:12px 14px; font-weight:750; background:#edf2f7; }
+th,td { padding:13px 14px; border-top:1px solid var(--line); text-align:left; vertical-align:top; }
+thead th { background:#f7f9fc; border-top:0; }
+tbody th { width:19%; }
+tbody td:nth-child(2) { width:27%; }
+tr:target { outline:4px solid #e3b23c; outline-offset:-4px; background:#fffbed; }
+.back-link { font-weight:750; }
+.status { display:block; width:max-content; margin-top:6px; padding:2px 7px; border-radius:999px; font-size:.75rem; }
+.complete { color:#174d30; background:#dcf1e5; }.incomplete { color:#7b2525; background:#fbe3e3; }
+dl { margin:0; display:grid; grid-template-columns:minmax(125px,1fr) 1.1fr; gap:6px 10px; }
+dt { font-weight:650; } dd { margin:0; }
+.field-note { display:block; color:var(--muted); font-size:.86rem; margin-top:3px; }
+.missing { color:#922f2f; font-weight:700; }.unclear { color:#7b5308; font-weight:700; }
+blockquote { margin:0 0 5px; padding:0 0 0 11px; border-left:3px solid #6f8fb2; font-family:Georgia,serif; }
+.locator { margin:0 0 12px; color:var(--muted); font-size:.86rem; }
+.download { display:inline-block; margin-top:14px; padding:9px 13px; border-radius:7px; color:white; background:#193f69; font-weight:750; text-decoration:none; }
+footer { padding:24px clamp(20px,5vw,72px); color:var(--muted); border-top:1px solid var(--line); }
+@media (max-width:700px) { .hero { padding-top:28px; }.topnav { position:static; } main { padding-bottom:30px; } dl { grid-template-columns:1fr; gap:2px; } dd { margin-bottom:8px; } }
+@media print { @page { size:landscape; margin:10mm; } body { background:white; font-size:10pt; } .shell { max-width:none; } .hero { background:white; color:black; padding:0 0 12px; } .notice { color:black; background:white; border-color:black; } .topnav,.download { display:none; } main { padding:0; } .experiment { break-before:page; padding-top:10px; } .diagram-card { break-inside:avoid; } .flow-svg { min-width:0; } .table-wrap { overflow:visible; border:0; } table { min-width:0; font-size:8pt; } tr { break-inside:avoid; } .mermaid-source { display:none; } a { color:inherit; text-decoration:none; } }
+</style><meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div><div class="shell">
+<header class="hero"><p class="eyebrow">Independent experimental-reporting review · P053</p>
+<h1>Language, Skin Tone, and Attitudes toward Puerto Rico in the Aftermath of Hurricane Maria</h1>
+<p>Published main article only, including its tables, figures, table/figure notes, and footnotes. Appendices A–D, supplementary materials, data/code, linked resources, and external references were excluded; pointers to them were not treated as evidence.</p>
+<p class="notice">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION</p>
+<a class="download" id="json-download" href="data:application/json;charset=utf-8,%7B%0A%20%20%22paper_id%22%3A%20%22P053%22%2C%0A%20%20%22paper_title%22%3A%20%22Language%2C%20Skin%20Tone%2C%20and%20Attitudes%20toward%20Puerto%20Rico%20in%20the%20Aftermath%20of%20Hurricane%20Maria%22%2C%0A%20%20%22source_scope%22%3A%20%22Published%20main%20article%20only%2C%20including%20its%20tables%2C%20figures%2C%20table/figure%20notes%2C%20and%20footnotes.%20Appendices%20A%E2%80%93D%2C%20supplementary%20materials%2C%20data/code%2C%20linked%20resources%2C%20and%20external%20references%20were%20excluded%3B%20pointers%20to%20them%20were%20not%20treated%20as%20evidence.%22%2C%0A%20%20%22reviewed_sources%22%3A%20%5B%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%22description%22%3A%20%22article.pdf%2C%20published%20main%20article%22%2C%0A%20%20%20%20%20%20%22reviewed_ranges%22%3A%20%22PDF%20pp.%201%E2%80%9316%3B%20printed%20pp.%20789%E2%80%93804%3B%20all%20main-text%20sections%2C%20Tables%201%E2%80%939%2C%20Figure%201%2C%20notes%2C%20and%20footnotes%22%2C%0A%20%20%20%20%20%20%22excluded_material%22%3A%20%22Appendices%20A%E2%80%93D%20and%20supplementary%20materials%20referenced%20by%20the%20article%3B%20external%20data/code%20and%20references%22%0A%20%20%20%20%7D%0A%20%20%5D%2C%0A%20%20%22experiments%22%3A%20%5B%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22experiment_id%22%3A%20%22pretest%22%2C%0A%20%20%20%20%20%20%22name%22%3A%20%22Mechanical%20Turk%20actor-photo%20pretest%22%2C%0A%20%20%20%20%20%20%22mermaid%22%3A%20%22flowchart%20TB%5Cn%20%20elig%5B%5C%22Eligibility%3Cbr/%3ECriteria%3A%20Not%20reported%5C%22%5D%5Cn%20%20rand%5B%5C%22Randomized%3Cbr/%3En%20%3D%20100%20respondents%5C%22%5D%5Cn%20%20elig%20--%3E%20rand%5Cn%20%20light_alloc%5B%5C%22Allocation%3A%20Light-skinned%20actor%3Cbr/%3EAllocated%2050%3B%20received%2050%5C%22%5D%5Cn%20%20light_follow%5B%5C%22Follow-up%3A%20Light-skinned%20actor%3Cbr/%3ELost%200%5C%22%5D%5Cn%20%20light_analysis%5B%5C%22Analysis%3A%20Light-skinned%20actor%3Cbr/%3EAnalyzed%2050%3B%20excluded%200%5C%22%5D%5Cn%20%20rand%20--%3E%20light_alloc%20--%3E%20light_follow%20--%3E%20light_analysis%5Cn%20%20click%20light_alloc%20%5C%22%23evidence-pre-light-allocation%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20light_follow%20%5C%22%23evidence-pre-light-follow-up%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20light_analysis%20%5C%22%23evidence-pre-light-analysis%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20dark_alloc%5B%5C%22Allocation%3A%20Dark-skinned%20actor%3Cbr/%3EAllocated%2050%3B%20received%2050%5C%22%5D%5Cn%20%20dark_follow%5B%5C%22Follow-up%3A%20Dark-skinned%20actor%3Cbr/%3ELost%200%5C%22%5D%5Cn%20%20dark_analysis%5B%5C%22Analysis%3A%20Dark-skinned%20actor%3Cbr/%3EAnalyzed%2050%3B%20excluded%200%5C%22%5D%5Cn%20%20rand%20--%3E%20dark_alloc%20--%3E%20dark_follow%20--%3E%20dark_analysis%5Cn%20%20click%20dark_alloc%20%5C%22%23evidence-pre-dark-allocation%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20dark_follow%20%5C%22%23evidence-pre-dark-follow-up%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20dark_analysis%20%5C%22%23evidence-pre-dark-analysis%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20elig%20%5C%22%23evidence-pre-eligibility%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20rand%20%5C%22%23evidence-pre-randomized%5C%22%20%5C%22View%20evidence%5C%22%22%2C%0A%20%20%20%20%20%20%22arms%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%22Light-skinned%20actor%22%2C%0A%20%20%20%20%20%20%20%20%22Dark-skinned%20actor%22%0A%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%22blocks%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22pre-eligibility%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22eligibility%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22eligibility_criteria%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22Not%20reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22The%20main%20article%20identifies%20the%20recruitment/sample%20context%20for%20the%20Mechanical%20Turk%20pretest%20but%20gives%20no%20inclusion%20or%20exclusion%20criteria.%20Reviewed%20PDF%20pp.%201%E2%80%9316%20%28printed%20pp.%20789%E2%80%93804%29%2C%20including%20Survey%20Experimental%20Design%2C%20Tables%201%E2%80%939%2C%20notes%2C%20and%20footnotes.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22pre-randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22total_randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20100%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22I%20then%20randomly%20assigned%20100%20respondents%20to%20view%20a%20picture%20of%20one%20of%20the%20two%20actors%20from%20the%20video%20intervention.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%207%3B%20printed%20p.%20795%3B%20Survey%20Experimental%20Design%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22pre-light-allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Light-skinned%20actor%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22allocated_n%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%2050%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22Derived%20from%20the%20two%20mutually%20exclusive%20sex%20entries%20in%20the%20arm%20column%20%2849%20%2B%201%20or%2048%20%2B%202%29.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22received_allocated_intervention_n%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%2050%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22The%20article%20says%20respondents%20were%20assigned%20to%20view%20an%20actor%20picture%3B%20the%20arm%E2%80%99s%20Table%202%20entries%20account%20for%2050%20responses.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22I%20then%20randomly%20assigned%20100%20respondents%20to%20view%20a%20picture%20of%20one%20of%20the%20two%20actors%20from%20the%20video%20intervention.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%207%3B%20printed%20p.%20795%3B%20Survey%20Experimental%20Design%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Light-skinned%20actor%20%E2%80%94%20Sex%3A%20female%2049%20%2898%25%29%3B%20Sex%3A%20male%201%20%282%25%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Table%202%2C%20%E2%80%98Pretest%20Results%3A%20Demographics%20of%20the%20Two%20Hired%20Actors%E2%80%99%3B%20Light-skinned%20actor%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22pre-light-follow-up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22follow_up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Light-skinned%20actor%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22lost_to_follow_up_n%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%200%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22The%20two%20arm%20columns%20account%20for%20all%20100%20randomized%20respondents%20%2850%20%2B%2050%29.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22loss_reasons%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_applicable%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22No%20losses.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22I%20then%20randomly%20assigned%20100%20respondents%20to%20view%20a%20picture%20of%20one%20of%20the%20two%20actors%20from%20the%20video%20intervention.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%207%3B%20printed%20p.%20795%3B%20Survey%20Experimental%20Design%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Light-skinned%20actor%20%E2%80%94%20Sex%3A%20female%2049%20%2898%25%29%3B%20Sex%3A%20male%201%20%282%25%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Table%202%2C%20%E2%80%98Pretest%20Results%3A%20Demographics%20of%20the%20Two%20Hired%20Actors%E2%80%99%3B%20Light-skinned%20actor%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Dark-skinned%20actor%20%E2%80%94%20Sex%3A%20female%2048%20%2896%25%29%3B%20Sex%3A%20male%202%20%284%25%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Table%202%2C%20%E2%80%98Pretest%20Results%3A%20Demographics%20of%20the%20Two%20Hired%20Actors%E2%80%99%3B%20Dark-skinned%20actor%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22pre-light-analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Light-skinned%20actor%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22analyzed_n_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%2050%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22No%20outcome%20is%20explicitly%20designated%20primary%3B%20the%20count%20applies%20to%20the%20reported%20actor-classification%20results%20in%20Table%202.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22excluded_from_analysis_n%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%200%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22The%20arm%20columns%20total%2050%20each%20and%20together%20account%20for%20all%20100%20randomized%20respondents.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22exclusion_reasons%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_applicable%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22No%20exclusions.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22I%20then%20randomly%20assigned%20100%20respondents%20to%20view%20a%20picture%20of%20one%20of%20the%20two%20actors%20from%20the%20video%20intervention.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%207%3B%20printed%20p.%20795%3B%20Survey%20Experimental%20Design%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Light-skinned%20actor%20%E2%80%94%20Sex%3A%20female%2049%20%2898%25%29%3B%20Sex%3A%20male%201%20%282%25%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Table%202%2C%20%E2%80%98Pretest%20Results%3A%20Demographics%20of%20the%20Two%20Hired%20Actors%E2%80%99%3B%20Light-skinned%20actor%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22The%20results%20in%20Table%202%20show%20that%20the%20overwhelming%20majority%20of%20respondents%20correctly%20classified%20both%20actors%20as%20%E2%80%98female%E2%80%99%20and%20described%20the%20light-skinned%20actor%20as%20%E2%80%98white.%E2%80%99%20A%20smaller%20percentage%2C%20but%20still%20a%20large%20majority%20%2870%25%29%2C%20of%20respondents%20described%20the%20dark-skinned%20actor%20as%20%E2%80%98Black.%E2%80%99%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%207%3B%20printed%20p.%20795%3B%20Survey%20Experimental%20Design%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22pre-dark-allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Dark-skinned%20actor%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22allocated_n%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%2050%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22Derived%20from%20the%20two%20mutually%20exclusive%20sex%20entries%20in%20the%20arm%20column%20%2849%20%2B%201%20or%2048%20%2B%202%29.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22received_allocated_intervention_n%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%2050%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22The%20article%20says%20respondents%20were%20assigned%20to%20view%20an%20actor%20picture%3B%20the%20arm%E2%80%99s%20Table%202%20entries%20account%20for%2050%20responses.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22I%20then%20randomly%20assigned%20100%20respondents%20to%20view%20a%20picture%20of%20one%20of%20the%20two%20actors%20from%20the%20video%20intervention.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%207%3B%20printed%20p.%20795%3B%20Survey%20Experimental%20Design%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Dark-skinned%20actor%20%E2%80%94%20Sex%3A%20female%2048%20%2896%25%29%3B%20Sex%3A%20male%202%20%284%25%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Table%202%2C%20%E2%80%98Pretest%20Results%3A%20Demographics%20of%20the%20Two%20Hired%20Actors%E2%80%99%3B%20Dark-skinned%20actor%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22pre-dark-follow-up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22follow_up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Dark-skinned%20actor%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22lost_to_follow_up_n%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%200%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22The%20two%20arm%20columns%20account%20for%20all%20100%20randomized%20respondents%20%2850%20%2B%2050%29.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22loss_reasons%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_applicable%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22No%20losses.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22I%20then%20randomly%20assigned%20100%20respondents%20to%20view%20a%20picture%20of%20one%20of%20the%20two%20actors%20from%20the%20video%20intervention.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%207%3B%20printed%20p.%20795%3B%20Survey%20Experimental%20Design%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Light-skinned%20actor%20%E2%80%94%20Sex%3A%20female%2049%20%2898%25%29%3B%20Sex%3A%20male%201%20%282%25%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Table%202%2C%20%E2%80%98Pretest%20Results%3A%20Demographics%20of%20the%20Two%20Hired%20Actors%E2%80%99%3B%20Light-skinned%20actor%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Dark-skinned%20actor%20%E2%80%94%20Sex%3A%20female%2048%20%2896%25%29%3B%20Sex%3A%20male%202%20%284%25%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Table%202%2C%20%E2%80%98Pretest%20Results%3A%20Demographics%20of%20the%20Two%20Hired%20Actors%E2%80%99%3B%20Dark-skinned%20actor%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22pre-dark-analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Dark-skinned%20actor%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22analyzed_n_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%2050%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22No%20outcome%20is%20explicitly%20designated%20primary%3B%20the%20count%20applies%20to%20the%20reported%20actor-classification%20results%20in%20Table%202.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22excluded_from_analysis_n%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%200%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22The%20arm%20columns%20total%2050%20each%20and%20together%20account%20for%20all%20100%20randomized%20respondents.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22exclusion_reasons%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_applicable%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22No%20exclusions.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22I%20then%20randomly%20assigned%20100%20respondents%20to%20view%20a%20picture%20of%20one%20of%20the%20two%20actors%20from%20the%20video%20intervention.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%207%3B%20printed%20p.%20795%3B%20Survey%20Experimental%20Design%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Dark-skinned%20actor%20%E2%80%94%20Sex%3A%20female%2048%20%2896%25%29%3B%20Sex%3A%20male%202%20%284%25%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Table%202%2C%20%E2%80%98Pretest%20Results%3A%20Demographics%20of%20the%20Two%20Hired%20Actors%E2%80%99%3B%20Dark-skinned%20actor%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22The%20results%20in%20Table%202%20show%20that%20the%20overwhelming%20majority%20of%20respondents%20correctly%20classified%20both%20actors%20as%20%E2%80%98female%E2%80%99%20and%20described%20the%20light-skinned%20actor%20as%20%E2%80%98white.%E2%80%99%20A%20smaller%20percentage%2C%20but%20still%20a%20large%20majority%20%2870%25%29%2C%20of%20respondents%20described%20the%20dark-skinned%20actor%20as%20%E2%80%98Black.%E2%80%99%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%207%3B%20printed%20p.%20795%3B%20Survey%20Experimental%20Design%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%22completion%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%22numerator%22%3A%207%2C%0A%20%20%20%20%20%20%20%20%22denominator%22%3A%208%2C%0A%20%20%20%20%20%20%20%20%22percentage%22%3A%2087.5%2C%0A%20%20%20%20%20%20%20%20%22missing_fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%22Eligibility%20criteria%22%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%2C%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22experiment_id%22%3A%20%22main%22%2C%0A%20%20%20%20%20%20%22name%22%3A%20%222018%20CCES%20video%20experiment%22%2C%0A%20%20%20%20%20%20%22mermaid%22%3A%20%22flowchart%20TB%5Cn%20%20elig%5B%5C%22Eligibility%3Cbr/%3ECriteria%3A%20Not%20reported%5C%22%5D%5Cn%20%20rand%5B%5C%22Randomized%3Cbr/%3En%20%3D%201000%20respondents%5C%22%5D%5Cn%20%20elig%20--%3E%20rand%5Cn%20%20light-english_alloc%5B%5C%22Allocation%3A%20Light%20skin%20%E2%80%94%20English%3Cbr/%3EAllocated%20239%3B%20received%20239%5C%22%5D%5Cn%20%20light-english_follow%5B%5C%22Follow-up%3A%20Light%20skin%20%E2%80%94%20English%3Cbr/%3ELost%200%5C%22%5D%5Cn%20%20light-english_analysis%5B%5C%22Analysis%3A%20Light%20skin%20%E2%80%94%20English%3Cbr/%3EAnalyzed%20239%3B%20excluded%200%5C%22%5D%5Cn%20%20rand%20--%3E%20light-english_alloc%20--%3E%20light-english_follow%20--%3E%20light-english_analysis%5Cn%20%20click%20light-english_alloc%20%5C%22%23evidence-main-light-english-allocation%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20light-english_follow%20%5C%22%23evidence-main-light-english-follow-up%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20light-english_analysis%20%5C%22%23evidence-main-light-english-analysis%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20light-spanish_alloc%5B%5C%22Allocation%3A%20Light%20skin%20%E2%80%94%20Spanish%3Cbr/%3EAllocated%20256%3B%20received%20256%5C%22%5D%5Cn%20%20light-spanish_follow%5B%5C%22Follow-up%3A%20Light%20skin%20%E2%80%94%20Spanish%3Cbr/%3ELost%200%5C%22%5D%5Cn%20%20light-spanish_analysis%5B%5C%22Analysis%3A%20Light%20skin%20%E2%80%94%20Spanish%3Cbr/%3EAnalyzed%20256%3B%20excluded%200%5C%22%5D%5Cn%20%20rand%20--%3E%20light-spanish_alloc%20--%3E%20light-spanish_follow%20--%3E%20light-spanish_analysis%5Cn%20%20click%20light-spanish_alloc%20%5C%22%23evidence-main-light-spanish-allocation%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20light-spanish_follow%20%5C%22%23evidence-main-light-spanish-follow-up%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20light-spanish_analysis%20%5C%22%23evidence-main-light-spanish-analysis%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20dark-english_alloc%5B%5C%22Allocation%3A%20Dark%20skin%20%E2%80%94%20English%3Cbr/%3EAllocated%20249%3B%20received%20249%5C%22%5D%5Cn%20%20dark-english_follow%5B%5C%22Follow-up%3A%20Dark%20skin%20%E2%80%94%20English%3Cbr/%3ELost%200%5C%22%5D%5Cn%20%20dark-english_analysis%5B%5C%22Analysis%3A%20Dark%20skin%20%E2%80%94%20English%3Cbr/%3EAnalyzed%20249%3B%20excluded%200%5C%22%5D%5Cn%20%20rand%20--%3E%20dark-english_alloc%20--%3E%20dark-english_follow%20--%3E%20dark-english_analysis%5Cn%20%20click%20dark-english_alloc%20%5C%22%23evidence-main-dark-english-allocation%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20dark-english_follow%20%5C%22%23evidence-main-dark-english-follow-up%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20dark-english_analysis%20%5C%22%23evidence-main-dark-english-analysis%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20dark-spanish_alloc%5B%5C%22Allocation%3A%20Dark%20skin%20%E2%80%94%20Spanish%3Cbr/%3EAllocated%20256%3B%20received%20256%5C%22%5D%5Cn%20%20dark-spanish_follow%5B%5C%22Follow-up%3A%20Dark%20skin%20%E2%80%94%20Spanish%3Cbr/%3ELost%200%5C%22%5D%5Cn%20%20dark-spanish_analysis%5B%5C%22Analysis%3A%20Dark%20skin%20%E2%80%94%20Spanish%3Cbr/%3EAnalyzed%20256%3B%20excluded%200%5C%22%5D%5Cn%20%20rand%20--%3E%20dark-spanish_alloc%20--%3E%20dark-spanish_follow%20--%3E%20dark-spanish_analysis%5Cn%20%20click%20dark-spanish_alloc%20%5C%22%23evidence-main-dark-spanish-allocation%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20dark-spanish_follow%20%5C%22%23evidence-main-dark-spanish-follow-up%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20dark-spanish_analysis%20%5C%22%23evidence-main-dark-spanish-analysis%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20elig%20%5C%22%23evidence-main-eligibility%5C%22%20%5C%22View%20evidence%5C%22%5Cn%20%20click%20rand%20%5C%22%23evidence-main-randomized%5C%22%20%5C%22View%20evidence%5C%22%22%2C%0A%20%20%20%20%20%20%22arms%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%22Light%20skin%20%E2%80%94%20English%22%2C%0A%20%20%20%20%20%20%20%20%22Light%20skin%20%E2%80%94%20Spanish%22%2C%0A%20%20%20%20%20%20%20%20%22Dark%20skin%20%E2%80%94%20English%22%2C%0A%20%20%20%20%20%20%20%20%22Dark%20skin%20%E2%80%94%20Spanish%22%0A%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%22blocks%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22main-eligibility%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22eligibility%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22eligibility_criteria%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22Not%20reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22The%20main%20article%20identifies%20the%20recruitment/sample%20context%20for%20the%20CCES%20video%20experiment%20but%20gives%20no%20inclusion%20or%20exclusion%20criteria.%20Reviewed%20PDF%20pp.%201%E2%80%9316%20%28printed%20pp.%20789%E2%80%93804%29%2C%20including%20Survey%20Experimental%20Design%2C%20Tables%201%E2%80%939%2C%20notes%2C%20and%20footnotes.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22main-randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22total_randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%201000%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22I%20designed%20and%20implemented%20a%20survey%20experiment%20%28N%20%3D%201%2C000%29%20within%20the%202018%20Cooperative%20Congressional%20Election%20Study.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%207%3B%20printed%20p.%20795%3B%20Survey%20Experimental%20Design%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Survey%20respondents%20were%20randomly%20assigned%20to%20watch%20one%20of%20four%2030-second%20videos%20that%20explain%20the%20needs%20of%20Hurricane%20Maria%20victims%20in%20Puerto%20Rico.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%207%3B%20printed%20p.%20795%3B%20Survey%20Experimental%20Design%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22main-light-english-allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Light%20skin%20%E2%80%94%20English%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22allocated_n%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20239%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22received_allocated_intervention_n%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20239%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22Table%201%20cell%20counts%20sum%20to%20the%201%2C000%20respondents%20whom%20the%20prose%20says%20were%20exposed%20to%20the%20intervention.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Survey%20respondents%20were%20randomly%20assigned%20to%20watch%20one%20of%20four%2030-second%20videos%20that%20explain%20the%20needs%20of%20Hurricane%20Maria%20victims%20in%20Puerto%20Rico.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%207%3B%20printed%20p.%20795%3B%20Survey%20Experimental%20Design%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Light%20skin%3B%20English%20%E2%80%94%20N%20%3D%20239%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Table%201%2C%20%E2%80%98Treatment%20Conditions%E2%80%99%3B%20intersecting%20skin-tone%20row%20and%20language%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22A%20subset%20of%201%2C000%20respondents%20participated%20in%20this%20experiment%20and%20were%20exposed%20to%20the%20video%20intervention%20described%20above.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Survey%20Experimental%20Design%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22main-light-english-follow-up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22follow_up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Light%20skin%20%E2%80%94%20English%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22lost_to_follow_up_n%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%200%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22All%20Table%201%20condition%20counts%20sum%20to%201%2C000%2C%20and%20Tables%206%20and%207%20report%201%2C000%20observations%20for%20every%20reported%20outcome.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22loss_reasons%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_applicable%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22No%20losses.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Light%20skin%3B%20English%20%E2%80%94%20N%20%3D%20239%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Table%201%2C%20%E2%80%98Treatment%20Conditions%E2%80%99%3B%20intersecting%20skin-tone%20row%20and%20language%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22A%20subset%20of%201%2C000%20respondents%20participated%20in%20this%20experiment%20and%20were%20exposed%20to%20the%20video%20intervention%20described%20above.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Survey%20Experimental%20Design%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Number%20of%20observations%201%2C000%201%2C000%201%2C000%201%2C000%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2010%3B%20printed%20p.%20798%3B%20Table%206%2C%20row%20%E2%80%98Number%20of%20observations%E2%80%99%3B%20columns%20Federal%20aid%2C%2051st%20state%2C%20Vote%20in%20FL%2C%20Approval%20Trump%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Number%20of%20observations%201%2C000%201%2C000%201%2C000%201%2C000%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2010%3B%20printed%20p.%20798%3B%20Table%207%2C%20row%20%E2%80%98Number%20of%20observations%E2%80%99%3B%20columns%20Federal%20aid%2C%2051st%20state%2C%20Vote%20in%20FL%2C%20Approval%20Trump%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22main-light-english-analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Light%20skin%20%E2%80%94%20English%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22analyzed_n_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20239%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22No%20single%20outcome%20is%20explicitly%20designated%20primary%3B%20all%20four%20reported%20outcomes%20have%201%2C000%20observations%2C%20so%20the%20condition%20count%20applies%20to%20each.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22excluded_from_analysis_n%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%200%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22The%20four%20condition%20counts%20sum%20to%201%2C000%2C%20matching%20the%20observation%20count%20for%20every%20reported%20outcome.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22exclusion_reasons%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_applicable%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22No%20exclusions.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Light%20skin%3B%20English%20%E2%80%94%20N%20%3D%20239%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Table%201%2C%20%E2%80%98Treatment%20Conditions%E2%80%99%3B%20intersecting%20skin-tone%20row%20and%20language%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22A%20subset%20of%201%2C000%20respondents%20participated%20in%20this%20experiment%20and%20were%20exposed%20to%20the%20video%20intervention%20described%20above.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Survey%20Experimental%20Design%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Number%20of%20observations%201%2C000%201%2C000%201%2C000%201%2C000%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2010%3B%20printed%20p.%20798%3B%20Table%206%2C%20row%20%E2%80%98Number%20of%20observations%E2%80%99%3B%20columns%20Federal%20aid%2C%2051st%20state%2C%20Vote%20in%20FL%2C%20Approval%20Trump%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Number%20of%20observations%201%2C000%201%2C000%201%2C000%201%2C000%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2010%3B%20printed%20p.%20798%3B%20Table%207%2C%20row%20%E2%80%98Number%20of%20observations%E2%80%99%3B%20columns%20Federal%20aid%2C%2051st%20state%2C%20Vote%20in%20FL%2C%20Approval%20Trump%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22main-light-spanish-allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Light%20skin%20%E2%80%94%20Spanish%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22allocated_n%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20256%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22received_allocated_intervention_n%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20256%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22Table%201%20cell%20counts%20sum%20to%20the%201%2C000%20respondents%20whom%20the%20prose%20says%20were%20exposed%20to%20the%20intervention.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Survey%20respondents%20were%20randomly%20assigned%20to%20watch%20one%20of%20four%2030-second%20videos%20that%20explain%20the%20needs%20of%20Hurricane%20Maria%20victims%20in%20Puerto%20Rico.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%207%3B%20printed%20p.%20795%3B%20Survey%20Experimental%20Design%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Light%20skin%3B%20Spanish%20%E2%80%94%20N%20%3D%20256%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Table%201%2C%20%E2%80%98Treatment%20Conditions%E2%80%99%3B%20intersecting%20skin-tone%20row%20and%20language%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22A%20subset%20of%201%2C000%20respondents%20participated%20in%20this%20experiment%20and%20were%20exposed%20to%20the%20video%20intervention%20described%20above.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Survey%20Experimental%20Design%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22main-light-spanish-follow-up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22follow_up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Light%20skin%20%E2%80%94%20Spanish%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22lost_to_follow_up_n%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%200%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22All%20Table%201%20condition%20counts%20sum%20to%201%2C000%2C%20and%20Tables%206%20and%207%20report%201%2C000%20observations%20for%20every%20reported%20outcome.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22loss_reasons%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_applicable%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22No%20losses.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Light%20skin%3B%20Spanish%20%E2%80%94%20N%20%3D%20256%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Table%201%2C%20%E2%80%98Treatment%20Conditions%E2%80%99%3B%20intersecting%20skin-tone%20row%20and%20language%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22A%20subset%20of%201%2C000%20respondents%20participated%20in%20this%20experiment%20and%20were%20exposed%20to%20the%20video%20intervention%20described%20above.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Survey%20Experimental%20Design%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Number%20of%20observations%201%2C000%201%2C000%201%2C000%201%2C000%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2010%3B%20printed%20p.%20798%3B%20Table%206%2C%20row%20%E2%80%98Number%20of%20observations%E2%80%99%3B%20columns%20Federal%20aid%2C%2051st%20state%2C%20Vote%20in%20FL%2C%20Approval%20Trump%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Number%20of%20observations%201%2C000%201%2C000%201%2C000%201%2C000%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2010%3B%20printed%20p.%20798%3B%20Table%207%2C%20row%20%E2%80%98Number%20of%20observations%E2%80%99%3B%20columns%20Federal%20aid%2C%2051st%20state%2C%20Vote%20in%20FL%2C%20Approval%20Trump%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22main-light-spanish-analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Light%20skin%20%E2%80%94%20Spanish%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22analyzed_n_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20256%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22No%20single%20outcome%20is%20explicitly%20designated%20primary%3B%20all%20four%20reported%20outcomes%20have%201%2C000%20observations%2C%20so%20the%20condition%20count%20applies%20to%20each.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22excluded_from_analysis_n%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%200%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22The%20four%20condition%20counts%20sum%20to%201%2C000%2C%20matching%20the%20observation%20count%20for%20every%20reported%20outcome.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22exclusion_reasons%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_applicable%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22No%20exclusions.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Light%20skin%3B%20Spanish%20%E2%80%94%20N%20%3D%20256%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Table%201%2C%20%E2%80%98Treatment%20Conditions%E2%80%99%3B%20intersecting%20skin-tone%20row%20and%20language%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22A%20subset%20of%201%2C000%20respondents%20participated%20in%20this%20experiment%20and%20were%20exposed%20to%20the%20video%20intervention%20described%20above.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Survey%20Experimental%20Design%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Number%20of%20observations%201%2C000%201%2C000%201%2C000%201%2C000%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2010%3B%20printed%20p.%20798%3B%20Table%206%2C%20row%20%E2%80%98Number%20of%20observations%E2%80%99%3B%20columns%20Federal%20aid%2C%2051st%20state%2C%20Vote%20in%20FL%2C%20Approval%20Trump%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Number%20of%20observations%201%2C000%201%2C000%201%2C000%201%2C000%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2010%3B%20printed%20p.%20798%3B%20Table%207%2C%20row%20%E2%80%98Number%20of%20observations%E2%80%99%3B%20columns%20Federal%20aid%2C%2051st%20state%2C%20Vote%20in%20FL%2C%20Approval%20Trump%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22main-dark-english-allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Dark%20skin%20%E2%80%94%20English%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22allocated_n%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20249%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22received_allocated_intervention_n%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20249%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22Table%201%20cell%20counts%20sum%20to%20the%201%2C000%20respondents%20whom%20the%20prose%20says%20were%20exposed%20to%20the%20intervention.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Survey%20respondents%20were%20randomly%20assigned%20to%20watch%20one%20of%20four%2030-second%20videos%20that%20explain%20the%20needs%20of%20Hurricane%20Maria%20victims%20in%20Puerto%20Rico.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%207%3B%20printed%20p.%20795%3B%20Survey%20Experimental%20Design%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Dark%20skin%3B%20English%20%E2%80%94%20N%20%3D%20249%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Table%201%2C%20%E2%80%98Treatment%20Conditions%E2%80%99%3B%20intersecting%20skin-tone%20row%20and%20language%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22A%20subset%20of%201%2C000%20respondents%20participated%20in%20this%20experiment%20and%20were%20exposed%20to%20the%20video%20intervention%20described%20above.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Survey%20Experimental%20Design%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22main-dark-english-follow-up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22follow_up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Dark%20skin%20%E2%80%94%20English%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22lost_to_follow_up_n%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%200%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22All%20Table%201%20condition%20counts%20sum%20to%201%2C000%2C%20and%20Tables%206%20and%207%20report%201%2C000%20observations%20for%20every%20reported%20outcome.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22loss_reasons%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_applicable%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22No%20losses.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Dark%20skin%3B%20English%20%E2%80%94%20N%20%3D%20249%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Table%201%2C%20%E2%80%98Treatment%20Conditions%E2%80%99%3B%20intersecting%20skin-tone%20row%20and%20language%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22A%20subset%20of%201%2C000%20respondents%20participated%20in%20this%20experiment%20and%20were%20exposed%20to%20the%20video%20intervention%20described%20above.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Survey%20Experimental%20Design%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Number%20of%20observations%201%2C000%201%2C000%201%2C000%201%2C000%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2010%3B%20printed%20p.%20798%3B%20Table%206%2C%20row%20%E2%80%98Number%20of%20observations%E2%80%99%3B%20columns%20Federal%20aid%2C%2051st%20state%2C%20Vote%20in%20FL%2C%20Approval%20Trump%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Number%20of%20observations%201%2C000%201%2C000%201%2C000%201%2C000%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2010%3B%20printed%20p.%20798%3B%20Table%207%2C%20row%20%E2%80%98Number%20of%20observations%E2%80%99%3B%20columns%20Federal%20aid%2C%2051st%20state%2C%20Vote%20in%20FL%2C%20Approval%20Trump%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22main-dark-english-analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Dark%20skin%20%E2%80%94%20English%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22analyzed_n_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20249%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22No%20single%20outcome%20is%20explicitly%20designated%20primary%3B%20all%20four%20reported%20outcomes%20have%201%2C000%20observations%2C%20so%20the%20condition%20count%20applies%20to%20each.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22excluded_from_analysis_n%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%200%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22The%20four%20condition%20counts%20sum%20to%201%2C000%2C%20matching%20the%20observation%20count%20for%20every%20reported%20outcome.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22exclusion_reasons%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_applicable%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22No%20exclusions.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Dark%20skin%3B%20English%20%E2%80%94%20N%20%3D%20249%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Table%201%2C%20%E2%80%98Treatment%20Conditions%E2%80%99%3B%20intersecting%20skin-tone%20row%20and%20language%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22A%20subset%20of%201%2C000%20respondents%20participated%20in%20this%20experiment%20and%20were%20exposed%20to%20the%20video%20intervention%20described%20above.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Survey%20Experimental%20Design%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Number%20of%20observations%201%2C000%201%2C000%201%2C000%201%2C000%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2010%3B%20printed%20p.%20798%3B%20Table%206%2C%20row%20%E2%80%98Number%20of%20observations%E2%80%99%3B%20columns%20Federal%20aid%2C%2051st%20state%2C%20Vote%20in%20FL%2C%20Approval%20Trump%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Number%20of%20observations%201%2C000%201%2C000%201%2C000%201%2C000%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2010%3B%20printed%20p.%20798%3B%20Table%207%2C%20row%20%E2%80%98Number%20of%20observations%E2%80%99%3B%20columns%20Federal%20aid%2C%2051st%20state%2C%20Vote%20in%20FL%2C%20Approval%20Trump%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22main-dark-spanish-allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22allocation%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Dark%20skin%20%E2%80%94%20Spanish%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22allocated_n%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20256%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20null%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22received_allocated_intervention_n%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20256%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22Table%201%20cell%20counts%20sum%20to%20the%201%2C000%20respondents%20whom%20the%20prose%20says%20were%20exposed%20to%20the%20intervention.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Survey%20respondents%20were%20randomly%20assigned%20to%20watch%20one%20of%20four%2030-second%20videos%20that%20explain%20the%20needs%20of%20Hurricane%20Maria%20victims%20in%20Puerto%20Rico.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%207%3B%20printed%20p.%20795%3B%20Survey%20Experimental%20Design%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Dark%20skin%3B%20Spanish%20%E2%80%94%20N%20%3D%20256%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Table%201%2C%20%E2%80%98Treatment%20Conditions%E2%80%99%3B%20intersecting%20skin-tone%20row%20and%20language%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22A%20subset%20of%201%2C000%20respondents%20participated%20in%20this%20experiment%20and%20were%20exposed%20to%20the%20video%20intervention%20described%20above.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Survey%20Experimental%20Design%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22main-dark-spanish-follow-up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22follow_up%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Dark%20skin%20%E2%80%94%20Spanish%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22lost_to_follow_up_n%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%200%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22All%20Table%201%20condition%20counts%20sum%20to%201%2C000%2C%20and%20Tables%206%20and%207%20report%201%2C000%20observations%20for%20every%20reported%20outcome.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22loss_reasons%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_applicable%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22No%20losses.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Dark%20skin%3B%20Spanish%20%E2%80%94%20N%20%3D%20256%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Table%201%2C%20%E2%80%98Treatment%20Conditions%E2%80%99%3B%20intersecting%20skin-tone%20row%20and%20language%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22A%20subset%20of%201%2C000%20respondents%20participated%20in%20this%20experiment%20and%20were%20exposed%20to%20the%20video%20intervention%20described%20above.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Survey%20Experimental%20Design%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Number%20of%20observations%201%2C000%201%2C000%201%2C000%201%2C000%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2010%3B%20printed%20p.%20798%3B%20Table%206%2C%20row%20%E2%80%98Number%20of%20observations%E2%80%99%3B%20columns%20Federal%20aid%2C%2051st%20state%2C%20Vote%20in%20FL%2C%20Approval%20Trump%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Number%20of%20observations%201%2C000%201%2C000%201%2C000%201%2C000%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2010%3B%20printed%20p.%20798%3B%20Table%207%2C%20row%20%E2%80%98Number%20of%20observations%E2%80%99%3B%20columns%20Federal%20aid%2C%2051st%20state%2C%20Vote%20in%20FL%2C%20Approval%20Trump%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22main-dark-spanish-analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22analysis%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20%22Dark%20skin%20%E2%80%94%20Spanish%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22analyzed_n_for_primary_outcome%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20256%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22No%20single%20outcome%20is%20explicitly%20designated%20primary%3B%20all%20four%20reported%20outcomes%20have%201%2C000%20observations%2C%20so%20the%20condition%20count%20applies%20to%20each.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22excluded_from_analysis_n%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%200%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22The%20four%20condition%20counts%20sum%20to%201%2C000%2C%20matching%20the%20observation%20count%20for%20every%20reported%20outcome.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22exclusion_reasons%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22not_applicable%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22note%22%3A%20%22No%20exclusions.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Dark%20skin%3B%20Spanish%20%E2%80%94%20N%20%3D%20256%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Table%201%2C%20%E2%80%98Treatment%20Conditions%E2%80%99%3B%20intersecting%20skin-tone%20row%20and%20language%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22A%20subset%20of%201%2C000%20respondents%20participated%20in%20this%20experiment%20and%20were%20exposed%20to%20the%20video%20intervention%20described%20above.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20796%3B%20Survey%20Experimental%20Design%2C%20right%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Number%20of%20observations%201%2C000%201%2C000%201%2C000%201%2C000%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2010%3B%20printed%20p.%20798%3B%20Table%206%2C%20row%20%E2%80%98Number%20of%20observations%E2%80%99%3B%20columns%20Federal%20aid%2C%2051st%20state%2C%20Vote%20in%20FL%2C%20Approval%20Trump%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22P053-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22Number%20of%20observations%201%2C000%201%2C000%201%2C000%201%2C000%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%2010%3B%20printed%20p.%20798%3B%20Table%207%2C%20row%20%E2%80%98Number%20of%20observations%E2%80%99%3B%20columns%20Federal%20aid%2C%2051st%20state%2C%20Vote%20in%20FL%2C%20Approval%20Trump%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%22completion%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%22numerator%22%3A%2013%2C%0A%20%20%20%20%20%20%20%20%22denominator%22%3A%2014%2C%0A%20%20%20%20%20%20%20%20%22percentage%22%3A%2092.9%2C%0A%20%20%20%20%20%20%20%20%22missing_fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%22Eligibility%20criteria%22%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%0A%20%20%5D%0A%7D" download="report.json">Download report.json</a></header>
+<nav class="topnav" aria-label="Report navigation"><a href="#scope">Scope</a><a href="#experiment-pretest">Mechanical Turk actor-photo pretest</a><a href="#experiment-main">2018 CCES video experiment</a></nav><main>
+<section class="scope" id="scope"><h2>Source scope and scoring</h2>
+<p><strong>Reviewed source:</strong> article.pdf, PDF pp. 1–16 (printed pp. 789–804), including all main-text sections, Tables 1–9, Figure 1, display notes, and footnotes.</p>
+<p><strong>Excluded:</strong> appendices and supplementary materials referenced in the article, along with external data, code, links, and references. A pointer to excluded material was not treated as evidence.</p>
+<p>A required block is complete only when every required field is directly supported. Zero follow-up losses and zero analysis exclusions are entered only where the randomized totals, arm counts, and reported outcome observation counts account for everyone. The article does not designate one primary outcome in either experiment; analysis counts are credited only because the published results account for every randomized respondent across all displayed outcomes.</p></section>
+
+    <section class="experiment" id="experiment-pretest">
+      <header class="experiment-head">
+        <p class="eyebrow">Experiment</p>
+        <h2>Mechanical Turk actor-photo pretest</h2>
+        <p class="score"><strong>7 of 8 required blocks complete (87.5%)</strong></p>
+        <p>Preventing full completion: Eligibility criteria. The denominator is 2 + 3 × 2 randomized arms; the optional pre-randomization exclusions branch is not displayed or scored.</p>
+      </header>
+      <div class="diagram-card" id="diagram-pretest">
+        <h3>Participant flow</h3>
+        <p class="diagram-help">Select any block to jump to its evidence row. Counts are respondents.</p>
+        <div class="svg-wrap"><svg class="flow-svg" viewBox="0 0 940 690" role="img" aria-labelledby="svg-title-pretest svg-desc-pretest"><title id="svg-title-pretest">Mechanical Turk actor-photo pretest participant flow</title><desc id="svg-desc-pretest">Eligibility, randomization, allocation, follow-up, and analysis by randomized arm. Every box links to its evidence-table row.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><a href="#evidence-pre-eligibility" aria-label="View evidence for Eligibility"><rect x="365.0" y="25" width="210" height="72" rx="10" class="node missing-node"/><text x="470.0" y="53" text-anchor="middle" class="node-title">Eligibility</text><text x="470.0" y="74" text-anchor="middle" class="node-text">Criteria: Not reported</text></a><path d="M 470.0 97 L 470.0 135" class="edge" marker-end="url(#arrow)"/><a href="#evidence-pre-randomized" aria-label="View evidence for Randomized"><rect x="365.0" y="140" width="210" height="72" rx="10" class="node"/><text x="470.0" y="168" text-anchor="middle" class="node-title">Randomized</text><text x="470.0" y="189" text-anchor="middle" class="node-text">n = 100 respondents</text></a><path d="M 470.0 212 L 470.0 245 L 125.0 245 L 125.0 272" class="edge arm-0" marker-end="url(#arrow)"/><a href="#evidence-pre-light-allocation" aria-label="View evidence for Allocation — Light-skinned actor"><rect x="20.0" y="278" width="210" height="96" rx="10" class="node arm-node-0"/><text x="125.0" y="306" text-anchor="middle" class="node-title">Allocation</text><text x="125.0" y="327" text-anchor="middle" class="node-text">Light-skinned actor</text><text x="125.0" y="348" text-anchor="middle" class="node-text">Allocated 50; received 50</text></a><path d="M 125.0 374 L 125.0 412" class="edge arm-0" marker-end="url(#arrow)"/><a href="#evidence-pre-light-follow-up" aria-label="View evidence for Follow-up — Light-skinned actor"><rect x="20.0" y="418" width="210" height="86" rx="10" class="node arm-node-0"/><text x="125.0" y="446" text-anchor="middle" class="node-title">Follow-up</text><text x="125.0" y="467" text-anchor="middle" class="node-text">Light-skinned actor</text><text x="125.0" y="488" text-anchor="middle" class="node-text">Lost 0</text></a><path d="M 125.0 504 L 125.0 542" class="edge arm-0" marker-end="url(#arrow)"/><a href="#evidence-pre-light-analysis" aria-label="View evidence for Analysis — Light-skinned actor"><rect x="20.0" y="548" width="210" height="106" rx="10" class="node arm-node-0"/><text x="125.0" y="576" text-anchor="middle" class="node-title">Analysis</text><text x="125.0" y="597" text-anchor="middle" class="node-text">Light-skinned actor</text><text x="125.0" y="618" text-anchor="middle" class="node-text">Analyzed 50; excluded 0</text></a><path d="M 470.0 212 L 470.0 245 L 815.0 245 L 815.0 272" class="edge arm-1" marker-end="url(#arrow)"/><a href="#evidence-pre-dark-allocation" aria-label="View evidence for Allocation — Dark-skinned actor"><rect x="710.0" y="278" width="210" height="96" rx="10" class="node arm-node-1"/><text x="815.0" y="306" text-anchor="middle" class="node-title">Allocation</text><text x="815.0" y="327" text-anchor="middle" class="node-text">Dark-skinned actor</text><text x="815.0" y="348" text-anchor="middle" class="node-text">Allocated 50; received 50</text></a><path d="M 815.0 374 L 815.0 412" class="edge arm-1" marker-end="url(#arrow)"/><a href="#evidence-pre-dark-follow-up" aria-label="View evidence for Follow-up — Dark-skinned actor"><rect x="710.0" y="418" width="210" height="86" rx="10" class="node arm-node-1"/><text x="815.0" y="446" text-anchor="middle" class="node-title">Follow-up</text><text x="815.0" y="467" text-anchor="middle" class="node-text">Dark-skinned actor</text><text x="815.0" y="488" text-anchor="middle" class="node-text">Lost 0</text></a><path d="M 815.0 504 L 815.0 542" class="edge arm-1" marker-end="url(#arrow)"/><a href="#evidence-pre-dark-analysis" aria-label="View evidence for Analysis — Dark-skinned actor"><rect x="710.0" y="548" width="210" height="106" rx="10" class="node arm-node-1"/><text x="815.0" y="576" text-anchor="middle" class="node-title">Analysis</text><text x="815.0" y="597" text-anchor="middle" class="node-text">Dark-skinned actor</text><text x="815.0" y="618" text-anchor="middle" class="node-text">Analyzed 50; excluded 0</text></a></svg></div>
+      </div>
+      <details class="mermaid-source"><summary>Mermaid source</summary><pre><code>flowchart TB
+  elig[&quot;Eligibility&lt;br/&gt;Criteria: Not reported&quot;]
+  rand[&quot;Randomized&lt;br/&gt;n = 100 respondents&quot;]
+  elig --&gt; rand
+  light_alloc[&quot;Allocation: Light-skinned actor&lt;br/&gt;Allocated 50; received 50&quot;]
+  light_follow[&quot;Follow-up: Light-skinned actor&lt;br/&gt;Lost 0&quot;]
+  light_analysis[&quot;Analysis: Light-skinned actor&lt;br/&gt;Analyzed 50; excluded 0&quot;]
+  rand --&gt; light_alloc --&gt; light_follow --&gt; light_analysis
+  click light_alloc &quot;#evidence-pre-light-allocation&quot; &quot;View evidence&quot;
+  click light_follow &quot;#evidence-pre-light-follow-up&quot; &quot;View evidence&quot;
+  click light_analysis &quot;#evidence-pre-light-analysis&quot; &quot;View evidence&quot;
+  dark_alloc[&quot;Allocation: Dark-skinned actor&lt;br/&gt;Allocated 50; received 50&quot;]
+  dark_follow[&quot;Follow-up: Dark-skinned actor&lt;br/&gt;Lost 0&quot;]
+  dark_analysis[&quot;Analysis: Dark-skinned actor&lt;br/&gt;Analyzed 50; excluded 0&quot;]
+  rand --&gt; dark_alloc --&gt; dark_follow --&gt; dark_analysis
+  click dark_alloc &quot;#evidence-pre-dark-allocation&quot; &quot;View evidence&quot;
+  click dark_follow &quot;#evidence-pre-dark-follow-up&quot; &quot;View evidence&quot;
+  click dark_analysis &quot;#evidence-pre-dark-analysis&quot; &quot;View evidence&quot;
+  click elig &quot;#evidence-pre-eligibility&quot; &quot;View evidence&quot;
+  click rand &quot;#evidence-pre-randomized&quot; &quot;View evidence&quot;</code></pre></details>
+      <h3>Evidence table</h3>
+      <div class="table-wrap"><table><caption>Block-level fields and direct main-article evidence</caption><thead><tr><th>Block</th><th>Fields</th><th>Exact evidence and locator</th></tr></thead><tbody><tr id="evidence-pre-eligibility"><th scope="row"><a class="back-link" href="#diagram-pretest">Eligibility</a><span class="status incomplete">Incomplete</span></th><td><dl><dt>eligibility criteria</dt><dd><span class="missing">Not reported</span><span class="field-note missing">The main article identifies the recruitment/sample context for the Mechanical Turk pretest but gives no inclusion or exclusion criteria. Reviewed PDF pp. 1–16 (printed pp. 789–804), including Survey Experimental Design, Tables 1–9, notes, and footnotes.</span></dd></dl></td><td><p class="missing"><strong>No supporting passage.</strong> The main article identifies the recruitment/sample context for the Mechanical Turk pretest but gives no inclusion or exclusion criteria. Reviewed PDF pp. 1–16 (printed pp. 789–804), including Survey Experimental Design, Tables 1–9, notes, and footnotes.</p></td></tr><tr id="evidence-pre-randomized"><th scope="row"><a class="back-link" href="#diagram-pretest">Randomized</a><span class="status complete">Complete</span></th><td><dl><dt>total randomized</dt><dd>100</dd></dl></td><td><blockquote>“I then randomly assigned 100 respondents to view a picture of one of the two actors from the video intervention.”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 7; printed p. 795; Survey Experimental Design, right column</p></td></tr><tr id="evidence-pre-light-allocation"><th scope="row"><a class="back-link" href="#diagram-pretest">Allocation — Light-skinned actor</a><span class="status complete">Complete</span></th><td><dl><dt>allocated n</dt><dd>50<span class="field-note">Derived from the two mutually exclusive sex entries in the arm column (49 + 1 or 48 + 2).</span></dd><dt>received allocated intervention n</dt><dd>50<span class="field-note">The article says respondents were assigned to view an actor picture; the arm’s Table 2 entries account for 50 responses.</span></dd></dl></td><td><blockquote>“I then randomly assigned 100 respondents to view a picture of one of the two actors from the video intervention.”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 7; printed p. 795; Survey Experimental Design, right column</p><blockquote>“Light-skinned actor — Sex: female 49 (98%); Sex: male 1 (2%)”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Table 2, ‘Pretest Results: Demographics of the Two Hired Actors’; Light-skinned actor column</p></td></tr><tr id="evidence-pre-light-follow-up"><th scope="row"><a class="back-link" href="#diagram-pretest">Follow-up — Light-skinned actor</a><span class="status complete">Complete</span></th><td><dl><dt>lost to follow up n</dt><dd>0<span class="field-note">The two arm columns account for all 100 randomized respondents (50 + 50).</span></dd><dt>loss reasons</dt><dd>Not applicable<span class="field-note">No losses.</span></dd></dl></td><td><blockquote>“I then randomly assigned 100 respondents to view a picture of one of the two actors from the video intervention.”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 7; printed p. 795; Survey Experimental Design, right column</p><blockquote>“Light-skinned actor — Sex: female 49 (98%); Sex: male 1 (2%)”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Table 2, ‘Pretest Results: Demographics of the Two Hired Actors’; Light-skinned actor column</p><blockquote>“Dark-skinned actor — Sex: female 48 (96%); Sex: male 2 (4%)”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Table 2, ‘Pretest Results: Demographics of the Two Hired Actors’; Dark-skinned actor column</p></td></tr><tr id="evidence-pre-light-analysis"><th scope="row"><a class="back-link" href="#diagram-pretest">Analysis — Light-skinned actor</a><span class="status complete">Complete</span></th><td><dl><dt>analyzed n for primary outcome</dt><dd>50<span class="field-note">No outcome is explicitly designated primary; the count applies to the reported actor-classification results in Table 2.</span></dd><dt>excluded from analysis n</dt><dd>0<span class="field-note">The arm columns total 50 each and together account for all 100 randomized respondents.</span></dd><dt>exclusion reasons</dt><dd>Not applicable<span class="field-note">No exclusions.</span></dd></dl></td><td><blockquote>“I then randomly assigned 100 respondents to view a picture of one of the two actors from the video intervention.”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 7; printed p. 795; Survey Experimental Design, right column</p><blockquote>“Light-skinned actor — Sex: female 49 (98%); Sex: male 1 (2%)”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Table 2, ‘Pretest Results: Demographics of the Two Hired Actors’; Light-skinned actor column</p><blockquote>“The results in Table 2 show that the overwhelming majority of respondents correctly classified both actors as ‘female’ and described the light-skinned actor as ‘white.’ A smaller percentage, but still a large majority (70%), of respondents described the dark-skinned actor as ‘Black.’”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 7; printed p. 795; Survey Experimental Design, right column</p></td></tr><tr id="evidence-pre-dark-allocation"><th scope="row"><a class="back-link" href="#diagram-pretest">Allocation — Dark-skinned actor</a><span class="status complete">Complete</span></th><td><dl><dt>allocated n</dt><dd>50<span class="field-note">Derived from the two mutually exclusive sex entries in the arm column (49 + 1 or 48 + 2).</span></dd><dt>received allocated intervention n</dt><dd>50<span class="field-note">The article says respondents were assigned to view an actor picture; the arm’s Table 2 entries account for 50 responses.</span></dd></dl></td><td><blockquote>“I then randomly assigned 100 respondents to view a picture of one of the two actors from the video intervention.”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 7; printed p. 795; Survey Experimental Design, right column</p><blockquote>“Dark-skinned actor — Sex: female 48 (96%); Sex: male 2 (4%)”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Table 2, ‘Pretest Results: Demographics of the Two Hired Actors’; Dark-skinned actor column</p></td></tr><tr id="evidence-pre-dark-follow-up"><th scope="row"><a class="back-link" href="#diagram-pretest">Follow-up — Dark-skinned actor</a><span class="status complete">Complete</span></th><td><dl><dt>lost to follow up n</dt><dd>0<span class="field-note">The two arm columns account for all 100 randomized respondents (50 + 50).</span></dd><dt>loss reasons</dt><dd>Not applicable<span class="field-note">No losses.</span></dd></dl></td><td><blockquote>“I then randomly assigned 100 respondents to view a picture of one of the two actors from the video intervention.”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 7; printed p. 795; Survey Experimental Design, right column</p><blockquote>“Light-skinned actor — Sex: female 49 (98%); Sex: male 1 (2%)”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Table 2, ‘Pretest Results: Demographics of the Two Hired Actors’; Light-skinned actor column</p><blockquote>“Dark-skinned actor — Sex: female 48 (96%); Sex: male 2 (4%)”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Table 2, ‘Pretest Results: Demographics of the Two Hired Actors’; Dark-skinned actor column</p></td></tr><tr id="evidence-pre-dark-analysis"><th scope="row"><a class="back-link" href="#diagram-pretest">Analysis — Dark-skinned actor</a><span class="status complete">Complete</span></th><td><dl><dt>analyzed n for primary outcome</dt><dd>50<span class="field-note">No outcome is explicitly designated primary; the count applies to the reported actor-classification results in Table 2.</span></dd><dt>excluded from analysis n</dt><dd>0<span class="field-note">The arm columns total 50 each and together account for all 100 randomized respondents.</span></dd><dt>exclusion reasons</dt><dd>Not applicable<span class="field-note">No exclusions.</span></dd></dl></td><td><blockquote>“I then randomly assigned 100 respondents to view a picture of one of the two actors from the video intervention.”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 7; printed p. 795; Survey Experimental Design, right column</p><blockquote>“Dark-skinned actor — Sex: female 48 (96%); Sex: male 2 (4%)”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Table 2, ‘Pretest Results: Demographics of the Two Hired Actors’; Dark-skinned actor column</p><blockquote>“The results in Table 2 show that the overwhelming majority of respondents correctly classified both actors as ‘female’ and described the light-skinned actor as ‘white.’ A smaller percentage, but still a large majority (70%), of respondents described the dark-skinned actor as ‘Black.’”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 7; printed p. 795; Survey Experimental Design, right column</p></td></tr></tbody></table></div>
+    </section>
+    <section class="experiment" id="experiment-main">
+      <header class="experiment-head">
+        <p class="eyebrow">Experiment</p>
+        <h2>2018 CCES video experiment</h2>
+        <p class="score"><strong>13 of 14 required blocks complete (92.9%)</strong></p>
+        <p>Preventing full completion: Eligibility criteria. The denominator is 2 + 3 × 4 randomized arms; the optional pre-randomization exclusions branch is not displayed or scored.</p>
+      </header>
+      <div class="diagram-card" id="diagram-main">
+        <h3>Participant flow</h3>
+        <p class="diagram-help">Select any block to jump to its evidence row. Counts are respondents.</p>
+        <div class="svg-wrap"><svg class="flow-svg" viewBox="0 0 1060 690" role="img" aria-labelledby="svg-title-main svg-desc-main"><title id="svg-title-main">2018 CCES video experiment participant flow</title><desc id="svg-desc-main">Eligibility, randomization, allocation, follow-up, and analysis by randomized arm. Every box links to its evidence-table row.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><a href="#evidence-main-eligibility" aria-label="View evidence for Eligibility"><rect x="425.0" y="25" width="210" height="72" rx="10" class="node missing-node"/><text x="530.0" y="53" text-anchor="middle" class="node-title">Eligibility</text><text x="530.0" y="74" text-anchor="middle" class="node-text">Criteria: Not reported</text></a><path d="M 530.0 97 L 530.0 135" class="edge" marker-end="url(#arrow)"/><a href="#evidence-main-randomized" aria-label="View evidence for Randomized"><rect x="425.0" y="140" width="210" height="72" rx="10" class="node"/><text x="530.0" y="168" text-anchor="middle" class="node-title">Randomized</text><text x="530.0" y="189" text-anchor="middle" class="node-text">n = 1000 respondents</text></a><path d="M 530.0 212 L 530.0 245 L 125.0 245 L 125.0 272" class="edge arm-0" marker-end="url(#arrow)"/><a href="#evidence-main-light-english-allocation" aria-label="View evidence for Allocation — Light skin — English"><rect x="20.0" y="278" width="210" height="96" rx="10" class="node arm-node-0"/><text x="125.0" y="306" text-anchor="middle" class="node-title">Allocation</text><text x="125.0" y="327" text-anchor="middle" class="node-text">Light skin — English</text><text x="125.0" y="348" text-anchor="middle" class="node-text">Allocated 239; received 239</text></a><path d="M 125.0 374 L 125.0 412" class="edge arm-0" marker-end="url(#arrow)"/><a href="#evidence-main-light-english-follow-up" aria-label="View evidence for Follow-up — Light skin — English"><rect x="20.0" y="418" width="210" height="86" rx="10" class="node arm-node-0"/><text x="125.0" y="446" text-anchor="middle" class="node-title">Follow-up</text><text x="125.0" y="467" text-anchor="middle" class="node-text">Light skin — English</text><text x="125.0" y="488" text-anchor="middle" class="node-text">Lost 0</text></a><path d="M 125.0 504 L 125.0 542" class="edge arm-0" marker-end="url(#arrow)"/><a href="#evidence-main-light-english-analysis" aria-label="View evidence for Analysis — Light skin — English"><rect x="20.0" y="548" width="210" height="106" rx="10" class="node arm-node-0"/><text x="125.0" y="576" text-anchor="middle" class="node-title">Analysis</text><text x="125.0" y="597" text-anchor="middle" class="node-text">Light skin — English</text><text x="125.0" y="618" text-anchor="middle" class="node-text">Analyzed 239; excluded 0</text></a><path d="M 530.0 212 L 530.0 245 L 395.0 245 L 395.0 272" class="edge arm-1" marker-end="url(#arrow)"/><a href="#evidence-main-light-spanish-allocation" aria-label="View evidence for Allocation — Light skin — Spanish"><rect x="290.0" y="278" width="210" height="96" rx="10" class="node arm-node-1"/><text x="395.0" y="306" text-anchor="middle" class="node-title">Allocation</text><text x="395.0" y="327" text-anchor="middle" class="node-text">Light skin — Spanish</text><text x="395.0" y="348" text-anchor="middle" class="node-text">Allocated 256; received 256</text></a><path d="M 395.0 374 L 395.0 412" class="edge arm-1" marker-end="url(#arrow)"/><a href="#evidence-main-light-spanish-follow-up" aria-label="View evidence for Follow-up — Light skin — Spanish"><rect x="290.0" y="418" width="210" height="86" rx="10" class="node arm-node-1"/><text x="395.0" y="446" text-anchor="middle" class="node-title">Follow-up</text><text x="395.0" y="467" text-anchor="middle" class="node-text">Light skin — Spanish</text><text x="395.0" y="488" text-anchor="middle" class="node-text">Lost 0</text></a><path d="M 395.0 504 L 395.0 542" class="edge arm-1" marker-end="url(#arrow)"/><a href="#evidence-main-light-spanish-analysis" aria-label="View evidence for Analysis — Light skin — Spanish"><rect x="290.0" y="548" width="210" height="106" rx="10" class="node arm-node-1"/><text x="395.0" y="576" text-anchor="middle" class="node-title">Analysis</text><text x="395.0" y="597" text-anchor="middle" class="node-text">Light skin — Spanish</text><text x="395.0" y="618" text-anchor="middle" class="node-text">Analyzed 256; excluded 0</text></a><path d="M 530.0 212 L 530.0 245 L 665.0 245 L 665.0 272" class="edge arm-2" marker-end="url(#arrow)"/><a href="#evidence-main-dark-english-allocation" aria-label="View evidence for Allocation — Dark skin — English"><rect x="560.0" y="278" width="210" height="96" rx="10" class="node arm-node-2"/><text x="665.0" y="306" text-anchor="middle" class="node-title">Allocation</text><text x="665.0" y="327" text-anchor="middle" class="node-text">Dark skin — English</text><text x="665.0" y="348" text-anchor="middle" class="node-text">Allocated 249; received 249</text></a><path d="M 665.0 374 L 665.0 412" class="edge arm-2" marker-end="url(#arrow)"/><a href="#evidence-main-dark-english-follow-up" aria-label="View evidence for Follow-up — Dark skin — English"><rect x="560.0" y="418" width="210" height="86" rx="10" class="node arm-node-2"/><text x="665.0" y="446" text-anchor="middle" class="node-title">Follow-up</text><text x="665.0" y="467" text-anchor="middle" class="node-text">Dark skin — English</text><text x="665.0" y="488" text-anchor="middle" class="node-text">Lost 0</text></a><path d="M 665.0 504 L 665.0 542" class="edge arm-2" marker-end="url(#arrow)"/><a href="#evidence-main-dark-english-analysis" aria-label="View evidence for Analysis — Dark skin — English"><rect x="560.0" y="548" width="210" height="106" rx="10" class="node arm-node-2"/><text x="665.0" y="576" text-anchor="middle" class="node-title">Analysis</text><text x="665.0" y="597" text-anchor="middle" class="node-text">Dark skin — English</text><text x="665.0" y="618" text-anchor="middle" class="node-text">Analyzed 249; excluded 0</text></a><path d="M 530.0 212 L 530.0 245 L 935.0 245 L 935.0 272" class="edge arm-3" marker-end="url(#arrow)"/><a href="#evidence-main-dark-spanish-allocation" aria-label="View evidence for Allocation — Dark skin — Spanish"><rect x="830.0" y="278" width="210" height="96" rx="10" class="node arm-node-3"/><text x="935.0" y="306" text-anchor="middle" class="node-title">Allocation</text><text x="935.0" y="327" text-anchor="middle" class="node-text">Dark skin — Spanish</text><text x="935.0" y="348" text-anchor="middle" class="node-text">Allocated 256; received 256</text></a><path d="M 935.0 374 L 935.0 412" class="edge arm-3" marker-end="url(#arrow)"/><a href="#evidence-main-dark-spanish-follow-up" aria-label="View evidence for Follow-up — Dark skin — Spanish"><rect x="830.0" y="418" width="210" height="86" rx="10" class="node arm-node-3"/><text x="935.0" y="446" text-anchor="middle" class="node-title">Follow-up</text><text x="935.0" y="467" text-anchor="middle" class="node-text">Dark skin — Spanish</text><text x="935.0" y="488" text-anchor="middle" class="node-text">Lost 0</text></a><path d="M 935.0 504 L 935.0 542" class="edge arm-3" marker-end="url(#arrow)"/><a href="#evidence-main-dark-spanish-analysis" aria-label="View evidence for Analysis — Dark skin — Spanish"><rect x="830.0" y="548" width="210" height="106" rx="10" class="node arm-node-3"/><text x="935.0" y="576" text-anchor="middle" class="node-title">Analysis</text><text x="935.0" y="597" text-anchor="middle" class="node-text">Dark skin — Spanish</text><text x="935.0" y="618" text-anchor="middle" class="node-text">Analyzed 256; excluded 0</text></a></svg></div>
+      </div>
+      <details class="mermaid-source"><summary>Mermaid source</summary><pre><code>flowchart TB
+  elig[&quot;Eligibility&lt;br/&gt;Criteria: Not reported&quot;]
+  rand[&quot;Randomized&lt;br/&gt;n = 1000 respondents&quot;]
+  elig --&gt; rand
+  light-english_alloc[&quot;Allocation: Light skin — English&lt;br/&gt;Allocated 239; received 239&quot;]
+  light-english_follow[&quot;Follow-up: Light skin — English&lt;br/&gt;Lost 0&quot;]
+  light-english_analysis[&quot;Analysis: Light skin — English&lt;br/&gt;Analyzed 239; excluded 0&quot;]
+  rand --&gt; light-english_alloc --&gt; light-english_follow --&gt; light-english_analysis
+  click light-english_alloc &quot;#evidence-main-light-english-allocation&quot; &quot;View evidence&quot;
+  click light-english_follow &quot;#evidence-main-light-english-follow-up&quot; &quot;View evidence&quot;
+  click light-english_analysis &quot;#evidence-main-light-english-analysis&quot; &quot;View evidence&quot;
+  light-spanish_alloc[&quot;Allocation: Light skin — Spanish&lt;br/&gt;Allocated 256; received 256&quot;]
+  light-spanish_follow[&quot;Follow-up: Light skin — Spanish&lt;br/&gt;Lost 0&quot;]
+  light-spanish_analysis[&quot;Analysis: Light skin — Spanish&lt;br/&gt;Analyzed 256; excluded 0&quot;]
+  rand --&gt; light-spanish_alloc --&gt; light-spanish_follow --&gt; light-spanish_analysis
+  click light-spanish_alloc &quot;#evidence-main-light-spanish-allocation&quot; &quot;View evidence&quot;
+  click light-spanish_follow &quot;#evidence-main-light-spanish-follow-up&quot; &quot;View evidence&quot;
+  click light-spanish_analysis &quot;#evidence-main-light-spanish-analysis&quot; &quot;View evidence&quot;
+  dark-english_alloc[&quot;Allocation: Dark skin — English&lt;br/&gt;Allocated 249; received 249&quot;]
+  dark-english_follow[&quot;Follow-up: Dark skin — English&lt;br/&gt;Lost 0&quot;]
+  dark-english_analysis[&quot;Analysis: Dark skin — English&lt;br/&gt;Analyzed 249; excluded 0&quot;]
+  rand --&gt; dark-english_alloc --&gt; dark-english_follow --&gt; dark-english_analysis
+  click dark-english_alloc &quot;#evidence-main-dark-english-allocation&quot; &quot;View evidence&quot;
+  click dark-english_follow &quot;#evidence-main-dark-english-follow-up&quot; &quot;View evidence&quot;
+  click dark-english_analysis &quot;#evidence-main-dark-english-analysis&quot; &quot;View evidence&quot;
+  dark-spanish_alloc[&quot;Allocation: Dark skin — Spanish&lt;br/&gt;Allocated 256; received 256&quot;]
+  dark-spanish_follow[&quot;Follow-up: Dark skin — Spanish&lt;br/&gt;Lost 0&quot;]
+  dark-spanish_analysis[&quot;Analysis: Dark skin — Spanish&lt;br/&gt;Analyzed 256; excluded 0&quot;]
+  rand --&gt; dark-spanish_alloc --&gt; dark-spanish_follow --&gt; dark-spanish_analysis
+  click dark-spanish_alloc &quot;#evidence-main-dark-spanish-allocation&quot; &quot;View evidence&quot;
+  click dark-spanish_follow &quot;#evidence-main-dark-spanish-follow-up&quot; &quot;View evidence&quot;
+  click dark-spanish_analysis &quot;#evidence-main-dark-spanish-analysis&quot; &quot;View evidence&quot;
+  click elig &quot;#evidence-main-eligibility&quot; &quot;View evidence&quot;
+  click rand &quot;#evidence-main-randomized&quot; &quot;View evidence&quot;</code></pre></details>
+      <h3>Evidence table</h3>
+      <div class="table-wrap"><table><caption>Block-level fields and direct main-article evidence</caption><thead><tr><th>Block</th><th>Fields</th><th>Exact evidence and locator</th></tr></thead><tbody><tr id="evidence-main-eligibility"><th scope="row"><a class="back-link" href="#diagram-main">Eligibility</a><span class="status incomplete">Incomplete</span></th><td><dl><dt>eligibility criteria</dt><dd><span class="missing">Not reported</span><span class="field-note missing">The main article identifies the recruitment/sample context for the CCES video experiment but gives no inclusion or exclusion criteria. Reviewed PDF pp. 1–16 (printed pp. 789–804), including Survey Experimental Design, Tables 1–9, notes, and footnotes.</span></dd></dl></td><td><p class="missing"><strong>No supporting passage.</strong> The main article identifies the recruitment/sample context for the CCES video experiment but gives no inclusion or exclusion criteria. Reviewed PDF pp. 1–16 (printed pp. 789–804), including Survey Experimental Design, Tables 1–9, notes, and footnotes.</p></td></tr><tr id="evidence-main-randomized"><th scope="row"><a class="back-link" href="#diagram-main">Randomized</a><span class="status complete">Complete</span></th><td><dl><dt>total randomized</dt><dd>1000</dd></dl></td><td><blockquote>“I designed and implemented a survey experiment (N = 1,000) within the 2018 Cooperative Congressional Election Study.”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 7; printed p. 795; Survey Experimental Design, right column</p><blockquote>“Survey respondents were randomly assigned to watch one of four 30-second videos that explain the needs of Hurricane Maria victims in Puerto Rico.”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 7; printed p. 795; Survey Experimental Design, right column</p></td></tr><tr id="evidence-main-light-english-allocation"><th scope="row"><a class="back-link" href="#diagram-main">Allocation — Light skin — English</a><span class="status complete">Complete</span></th><td><dl><dt>allocated n</dt><dd>239</dd><dt>received allocated intervention n</dt><dd>239<span class="field-note">Table 1 cell counts sum to the 1,000 respondents whom the prose says were exposed to the intervention.</span></dd></dl></td><td><blockquote>“Survey respondents were randomly assigned to watch one of four 30-second videos that explain the needs of Hurricane Maria victims in Puerto Rico.”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 7; printed p. 795; Survey Experimental Design, right column</p><blockquote>“Light skin; English — N = 239”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Table 1, ‘Treatment Conditions’; intersecting skin-tone row and language column</p><blockquote>“A subset of 1,000 respondents participated in this experiment and were exposed to the video intervention described above.”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Survey Experimental Design, right column</p></td></tr><tr id="evidence-main-light-english-follow-up"><th scope="row"><a class="back-link" href="#diagram-main">Follow-up — Light skin — English</a><span class="status complete">Complete</span></th><td><dl><dt>lost to follow up n</dt><dd>0<span class="field-note">All Table 1 condition counts sum to 1,000, and Tables 6 and 7 report 1,000 observations for every reported outcome.</span></dd><dt>loss reasons</dt><dd>Not applicable<span class="field-note">No losses.</span></dd></dl></td><td><blockquote>“Light skin; English — N = 239”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Table 1, ‘Treatment Conditions’; intersecting skin-tone row and language column</p><blockquote>“A subset of 1,000 respondents participated in this experiment and were exposed to the video intervention described above.”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Survey Experimental Design, right column</p><blockquote>“Number of observations 1,000 1,000 1,000 1,000”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 10; printed p. 798; Table 6, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump</p><blockquote>“Number of observations 1,000 1,000 1,000 1,000”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 10; printed p. 798; Table 7, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump</p></td></tr><tr id="evidence-main-light-english-analysis"><th scope="row"><a class="back-link" href="#diagram-main">Analysis — Light skin — English</a><span class="status complete">Complete</span></th><td><dl><dt>analyzed n for primary outcome</dt><dd>239<span class="field-note">No single outcome is explicitly designated primary; all four reported outcomes have 1,000 observations, so the condition count applies to each.</span></dd><dt>excluded from analysis n</dt><dd>0<span class="field-note">The four condition counts sum to 1,000, matching the observation count for every reported outcome.</span></dd><dt>exclusion reasons</dt><dd>Not applicable<span class="field-note">No exclusions.</span></dd></dl></td><td><blockquote>“Light skin; English — N = 239”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Table 1, ‘Treatment Conditions’; intersecting skin-tone row and language column</p><blockquote>“A subset of 1,000 respondents participated in this experiment and were exposed to the video intervention described above.”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Survey Experimental Design, right column</p><blockquote>“Number of observations 1,000 1,000 1,000 1,000”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 10; printed p. 798; Table 6, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump</p><blockquote>“Number of observations 1,000 1,000 1,000 1,000”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 10; printed p. 798; Table 7, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump</p></td></tr><tr id="evidence-main-light-spanish-allocation"><th scope="row"><a class="back-link" href="#diagram-main">Allocation — Light skin — Spanish</a><span class="status complete">Complete</span></th><td><dl><dt>allocated n</dt><dd>256</dd><dt>received allocated intervention n</dt><dd>256<span class="field-note">Table 1 cell counts sum to the 1,000 respondents whom the prose says were exposed to the intervention.</span></dd></dl></td><td><blockquote>“Survey respondents were randomly assigned to watch one of four 30-second videos that explain the needs of Hurricane Maria victims in Puerto Rico.”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 7; printed p. 795; Survey Experimental Design, right column</p><blockquote>“Light skin; Spanish — N = 256”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Table 1, ‘Treatment Conditions’; intersecting skin-tone row and language column</p><blockquote>“A subset of 1,000 respondents participated in this experiment and were exposed to the video intervention described above.”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Survey Experimental Design, right column</p></td></tr><tr id="evidence-main-light-spanish-follow-up"><th scope="row"><a class="back-link" href="#diagram-main">Follow-up — Light skin — Spanish</a><span class="status complete">Complete</span></th><td><dl><dt>lost to follow up n</dt><dd>0<span class="field-note">All Table 1 condition counts sum to 1,000, and Tables 6 and 7 report 1,000 observations for every reported outcome.</span></dd><dt>loss reasons</dt><dd>Not applicable<span class="field-note">No losses.</span></dd></dl></td><td><blockquote>“Light skin; Spanish — N = 256”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Table 1, ‘Treatment Conditions’; intersecting skin-tone row and language column</p><blockquote>“A subset of 1,000 respondents participated in this experiment and were exposed to the video intervention described above.”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Survey Experimental Design, right column</p><blockquote>“Number of observations 1,000 1,000 1,000 1,000”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 10; printed p. 798; Table 6, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump</p><blockquote>“Number of observations 1,000 1,000 1,000 1,000”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 10; printed p. 798; Table 7, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump</p></td></tr><tr id="evidence-main-light-spanish-analysis"><th scope="row"><a class="back-link" href="#diagram-main">Analysis — Light skin — Spanish</a><span class="status complete">Complete</span></th><td><dl><dt>analyzed n for primary outcome</dt><dd>256<span class="field-note">No single outcome is explicitly designated primary; all four reported outcomes have 1,000 observations, so the condition count applies to each.</span></dd><dt>excluded from analysis n</dt><dd>0<span class="field-note">The four condition counts sum to 1,000, matching the observation count for every reported outcome.</span></dd><dt>exclusion reasons</dt><dd>Not applicable<span class="field-note">No exclusions.</span></dd></dl></td><td><blockquote>“Light skin; Spanish — N = 256”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Table 1, ‘Treatment Conditions’; intersecting skin-tone row and language column</p><blockquote>“A subset of 1,000 respondents participated in this experiment and were exposed to the video intervention described above.”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Survey Experimental Design, right column</p><blockquote>“Number of observations 1,000 1,000 1,000 1,000”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 10; printed p. 798; Table 6, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump</p><blockquote>“Number of observations 1,000 1,000 1,000 1,000”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 10; printed p. 798; Table 7, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump</p></td></tr><tr id="evidence-main-dark-english-allocation"><th scope="row"><a class="back-link" href="#diagram-main">Allocation — Dark skin — English</a><span class="status complete">Complete</span></th><td><dl><dt>allocated n</dt><dd>249</dd><dt>received allocated intervention n</dt><dd>249<span class="field-note">Table 1 cell counts sum to the 1,000 respondents whom the prose says were exposed to the intervention.</span></dd></dl></td><td><blockquote>“Survey respondents were randomly assigned to watch one of four 30-second videos that explain the needs of Hurricane Maria victims in Puerto Rico.”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 7; printed p. 795; Survey Experimental Design, right column</p><blockquote>“Dark skin; English — N = 249”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Table 1, ‘Treatment Conditions’; intersecting skin-tone row and language column</p><blockquote>“A subset of 1,000 respondents participated in this experiment and were exposed to the video intervention described above.”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Survey Experimental Design, right column</p></td></tr><tr id="evidence-main-dark-english-follow-up"><th scope="row"><a class="back-link" href="#diagram-main">Follow-up — Dark skin — English</a><span class="status complete">Complete</span></th><td><dl><dt>lost to follow up n</dt><dd>0<span class="field-note">All Table 1 condition counts sum to 1,000, and Tables 6 and 7 report 1,000 observations for every reported outcome.</span></dd><dt>loss reasons</dt><dd>Not applicable<span class="field-note">No losses.</span></dd></dl></td><td><blockquote>“Dark skin; English — N = 249”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Table 1, ‘Treatment Conditions’; intersecting skin-tone row and language column</p><blockquote>“A subset of 1,000 respondents participated in this experiment and were exposed to the video intervention described above.”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Survey Experimental Design, right column</p><blockquote>“Number of observations 1,000 1,000 1,000 1,000”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 10; printed p. 798; Table 6, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump</p><blockquote>“Number of observations 1,000 1,000 1,000 1,000”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 10; printed p. 798; Table 7, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump</p></td></tr><tr id="evidence-main-dark-english-analysis"><th scope="row"><a class="back-link" href="#diagram-main">Analysis — Dark skin — English</a><span class="status complete">Complete</span></th><td><dl><dt>analyzed n for primary outcome</dt><dd>249<span class="field-note">No single outcome is explicitly designated primary; all four reported outcomes have 1,000 observations, so the condition count applies to each.</span></dd><dt>excluded from analysis n</dt><dd>0<span class="field-note">The four condition counts sum to 1,000, matching the observation count for every reported outcome.</span></dd><dt>exclusion reasons</dt><dd>Not applicable<span class="field-note">No exclusions.</span></dd></dl></td><td><blockquote>“Dark skin; English — N = 249”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Table 1, ‘Treatment Conditions’; intersecting skin-tone row and language column</p><blockquote>“A subset of 1,000 respondents participated in this experiment and were exposed to the video intervention described above.”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Survey Experimental Design, right column</p><blockquote>“Number of observations 1,000 1,000 1,000 1,000”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 10; printed p. 798; Table 6, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump</p><blockquote>“Number of observations 1,000 1,000 1,000 1,000”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 10; printed p. 798; Table 7, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump</p></td></tr><tr id="evidence-main-dark-spanish-allocation"><th scope="row"><a class="back-link" href="#diagram-main">Allocation — Dark skin — Spanish</a><span class="status complete">Complete</span></th><td><dl><dt>allocated n</dt><dd>256</dd><dt>received allocated intervention n</dt><dd>256<span class="field-note">Table 1 cell counts sum to the 1,000 respondents whom the prose says were exposed to the intervention.</span></dd></dl></td><td><blockquote>“Survey respondents were randomly assigned to watch one of four 30-second videos that explain the needs of Hurricane Maria victims in Puerto Rico.”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 7; printed p. 795; Survey Experimental Design, right column</p><blockquote>“Dark skin; Spanish — N = 256”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Table 1, ‘Treatment Conditions’; intersecting skin-tone row and language column</p><blockquote>“A subset of 1,000 respondents participated in this experiment and were exposed to the video intervention described above.”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Survey Experimental Design, right column</p></td></tr><tr id="evidence-main-dark-spanish-follow-up"><th scope="row"><a class="back-link" href="#diagram-main">Follow-up — Dark skin — Spanish</a><span class="status complete">Complete</span></th><td><dl><dt>lost to follow up n</dt><dd>0<span class="field-note">All Table 1 condition counts sum to 1,000, and Tables 6 and 7 report 1,000 observations for every reported outcome.</span></dd><dt>loss reasons</dt><dd>Not applicable<span class="field-note">No losses.</span></dd></dl></td><td><blockquote>“Dark skin; Spanish — N = 256”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Table 1, ‘Treatment Conditions’; intersecting skin-tone row and language column</p><blockquote>“A subset of 1,000 respondents participated in this experiment and were exposed to the video intervention described above.”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Survey Experimental Design, right column</p><blockquote>“Number of observations 1,000 1,000 1,000 1,000”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 10; printed p. 798; Table 6, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump</p><blockquote>“Number of observations 1,000 1,000 1,000 1,000”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 10; printed p. 798; Table 7, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump</p></td></tr><tr id="evidence-main-dark-spanish-analysis"><th scope="row"><a class="back-link" href="#diagram-main">Analysis — Dark skin — Spanish</a><span class="status complete">Complete</span></th><td><dl><dt>analyzed n for primary outcome</dt><dd>256<span class="field-note">No single outcome is explicitly designated primary; all four reported outcomes have 1,000 observations, so the condition count applies to each.</span></dd><dt>excluded from analysis n</dt><dd>0<span class="field-note">The four condition counts sum to 1,000, matching the observation count for every reported outcome.</span></dd><dt>exclusion reasons</dt><dd>Not applicable<span class="field-note">No exclusions.</span></dd></dl></td><td><blockquote>“Dark skin; Spanish — N = 256”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Table 1, ‘Treatment Conditions’; intersecting skin-tone row and language column</p><blockquote>“A subset of 1,000 respondents participated in this experiment and were exposed to the video intervention described above.”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 8; printed p. 796; Survey Experimental Design, right column</p><blockquote>“Number of observations 1,000 1,000 1,000 1,000”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 10; printed p. 798; Table 6, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump</p><blockquote>“Number of observations 1,000 1,000 1,000 1,000”</blockquote><p class="locator"><strong>P053-main</strong> · PDF p. 10; printed p. 798; Table 7, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump</p></td></tr></tbody></table></div>
+    </section>
+</main><footer>Prepared from the published main article only. Human verification is required before reliance or reuse.</footer>
+<script id="report-data" type="application/json">{
+  "paper_id": "P053",
+  "paper_title": "Language, Skin Tone, and Attitudes toward Puerto Rico in the Aftermath of Hurricane Maria",
+  "source_scope": "Published main article only, including its tables, figures, table/figure notes, and footnotes. Appendices A–D, supplementary materials, data/code, linked resources, and external references were excluded; pointers to them were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "P053-main",
+      "description": "article.pdf, published main article",
+      "reviewed_ranges": "PDF pp. 1–16; printed pp. 789–804; all main-text sections, Tables 1–9, Figure 1, notes, and footnotes",
+      "excluded_material": "Appendices A–D and supplementary materials referenced by the article; external data/code and references"
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "pretest",
+      "name": "Mechanical Turk actor-photo pretest",
+      "mermaid": "flowchart TB\n  elig[\"Eligibility<br/>Criteria: Not reported\"]\n  rand[\"Randomized<br/>n = 100 respondents\"]\n  elig --> rand\n  light_alloc[\"Allocation: Light-skinned actor<br/>Allocated 50; received 50\"]\n  light_follow[\"Follow-up: Light-skinned actor<br/>Lost 0\"]\n  light_analysis[\"Analysis: Light-skinned actor<br/>Analyzed 50; excluded 0\"]\n  rand --> light_alloc --> light_follow --> light_analysis\n  click light_alloc \"#evidence-pre-light-allocation\" \"View evidence\"\n  click light_follow \"#evidence-pre-light-follow-up\" \"View evidence\"\n  click light_analysis \"#evidence-pre-light-analysis\" \"View evidence\"\n  dark_alloc[\"Allocation: Dark-skinned actor<br/>Allocated 50; received 50\"]\n  dark_follow[\"Follow-up: Dark-skinned actor<br/>Lost 0\"]\n  dark_analysis[\"Analysis: Dark-skinned actor<br/>Analyzed 50; excluded 0\"]\n  rand --> dark_alloc --> dark_follow --> dark_analysis\n  click dark_alloc \"#evidence-pre-dark-allocation\" \"View evidence\"\n  click dark_follow \"#evidence-pre-dark-follow-up\" \"View evidence\"\n  click dark_analysis \"#evidence-pre-dark-analysis\" \"View evidence\"\n  click elig \"#evidence-pre-eligibility\" \"View evidence\"\n  click rand \"#evidence-pre-randomized\" \"View evidence\"",
+      "arms": [
+        "Light-skinned actor",
+        "Dark-skinned actor"
+      ],
+      "blocks": [
+        {
+          "block_id": "pre-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The main article identifies the recruitment/sample context for the Mechanical Turk pretest but gives no inclusion or exclusion criteria. Reviewed PDF pp. 1–16 (printed pp. 789–804), including Survey Experimental Design, Tables 1–9, notes, and footnotes.",
+              "note": null
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "pre-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 100,
+              "status": "reported",
+              "missing_information": null,
+              "note": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P053-main",
+              "quote": "I then randomly assigned 100 respondents to view a picture of one of the two actors from the video intervention.",
+              "locator": "PDF p. 7; printed p. 795; Survey Experimental Design, right column"
+            }
+          ]
+        },
+        {
+          "block_id": "pre-light-allocation",
+          "type": "allocation",
+          "arm": "Light-skinned actor",
+          "complete": true,
+          "fields": [
+            {
+              "name": "allocated_n",
+              "value": 50,
+              "status": "reported",
+              "missing_information": null,
+              "note": "Derived from the two mutually exclusive sex entries in the arm column (49 + 1 or 48 + 2)."
+            },
+            {
+              "name": "received_allocated_intervention_n",
+              "value": 50,
+              "status": "reported",
+              "missing_information": null,
+              "note": "The article says respondents were assigned to view an actor picture; the arm’s Table 2 entries account for 50 responses."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P053-main",
+              "quote": "I then randomly assigned 100 respondents to view a picture of one of the two actors from the video intervention.",
+              "locator": "PDF p. 7; printed p. 795; Survey Experimental Design, right column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "Light-skinned actor — Sex: female 49 (98%); Sex: male 1 (2%)",
+              "locator": "PDF p. 8; printed p. 796; Table 2, ‘Pretest Results: Demographics of the Two Hired Actors’; Light-skinned actor column"
+            }
+          ]
+        },
+        {
+          "block_id": "pre-light-follow-up",
+          "type": "follow_up",
+          "arm": "Light-skinned actor",
+          "complete": true,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_n",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null,
+              "note": "The two arm columns account for all 100 randomized respondents (50 + 50)."
+            },
+            {
+              "name": "loss_reasons",
+              "value": null,
+              "status": "not_applicable",
+              "missing_information": null,
+              "note": "No losses."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P053-main",
+              "quote": "I then randomly assigned 100 respondents to view a picture of one of the two actors from the video intervention.",
+              "locator": "PDF p. 7; printed p. 795; Survey Experimental Design, right column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "Light-skinned actor — Sex: female 49 (98%); Sex: male 1 (2%)",
+              "locator": "PDF p. 8; printed p. 796; Table 2, ‘Pretest Results: Demographics of the Two Hired Actors’; Light-skinned actor column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "Dark-skinned actor — Sex: female 48 (96%); Sex: male 2 (4%)",
+              "locator": "PDF p. 8; printed p. 796; Table 2, ‘Pretest Results: Demographics of the Two Hired Actors’; Dark-skinned actor column"
+            }
+          ]
+        },
+        {
+          "block_id": "pre-light-analysis",
+          "type": "analysis",
+          "arm": "Light-skinned actor",
+          "complete": true,
+          "fields": [
+            {
+              "name": "analyzed_n_for_primary_outcome",
+              "value": 50,
+              "status": "reported",
+              "missing_information": null,
+              "note": "No outcome is explicitly designated primary; the count applies to the reported actor-classification results in Table 2."
+            },
+            {
+              "name": "excluded_from_analysis_n",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null,
+              "note": "The arm columns total 50 each and together account for all 100 randomized respondents."
+            },
+            {
+              "name": "exclusion_reasons",
+              "value": null,
+              "status": "not_applicable",
+              "missing_information": null,
+              "note": "No exclusions."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P053-main",
+              "quote": "I then randomly assigned 100 respondents to view a picture of one of the two actors from the video intervention.",
+              "locator": "PDF p. 7; printed p. 795; Survey Experimental Design, right column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "Light-skinned actor — Sex: female 49 (98%); Sex: male 1 (2%)",
+              "locator": "PDF p. 8; printed p. 796; Table 2, ‘Pretest Results: Demographics of the Two Hired Actors’; Light-skinned actor column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "The results in Table 2 show that the overwhelming majority of respondents correctly classified both actors as ‘female’ and described the light-skinned actor as ‘white.’ A smaller percentage, but still a large majority (70%), of respondents described the dark-skinned actor as ‘Black.’",
+              "locator": "PDF p. 7; printed p. 795; Survey Experimental Design, right column"
+            }
+          ]
+        },
+        {
+          "block_id": "pre-dark-allocation",
+          "type": "allocation",
+          "arm": "Dark-skinned actor",
+          "complete": true,
+          "fields": [
+            {
+              "name": "allocated_n",
+              "value": 50,
+              "status": "reported",
+              "missing_information": null,
+              "note": "Derived from the two mutually exclusive sex entries in the arm column (49 + 1 or 48 + 2)."
+            },
+            {
+              "name": "received_allocated_intervention_n",
+              "value": 50,
+              "status": "reported",
+              "missing_information": null,
+              "note": "The article says respondents were assigned to view an actor picture; the arm’s Table 2 entries account for 50 responses."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P053-main",
+              "quote": "I then randomly assigned 100 respondents to view a picture of one of the two actors from the video intervention.",
+              "locator": "PDF p. 7; printed p. 795; Survey Experimental Design, right column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "Dark-skinned actor — Sex: female 48 (96%); Sex: male 2 (4%)",
+              "locator": "PDF p. 8; printed p. 796; Table 2, ‘Pretest Results: Demographics of the Two Hired Actors’; Dark-skinned actor column"
+            }
+          ]
+        },
+        {
+          "block_id": "pre-dark-follow-up",
+          "type": "follow_up",
+          "arm": "Dark-skinned actor",
+          "complete": true,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_n",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null,
+              "note": "The two arm columns account for all 100 randomized respondents (50 + 50)."
+            },
+            {
+              "name": "loss_reasons",
+              "value": null,
+              "status": "not_applicable",
+              "missing_information": null,
+              "note": "No losses."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P053-main",
+              "quote": "I then randomly assigned 100 respondents to view a picture of one of the two actors from the video intervention.",
+              "locator": "PDF p. 7; printed p. 795; Survey Experimental Design, right column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "Light-skinned actor — Sex: female 49 (98%); Sex: male 1 (2%)",
+              "locator": "PDF p. 8; printed p. 796; Table 2, ‘Pretest Results: Demographics of the Two Hired Actors’; Light-skinned actor column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "Dark-skinned actor — Sex: female 48 (96%); Sex: male 2 (4%)",
+              "locator": "PDF p. 8; printed p. 796; Table 2, ‘Pretest Results: Demographics of the Two Hired Actors’; Dark-skinned actor column"
+            }
+          ]
+        },
+        {
+          "block_id": "pre-dark-analysis",
+          "type": "analysis",
+          "arm": "Dark-skinned actor",
+          "complete": true,
+          "fields": [
+            {
+              "name": "analyzed_n_for_primary_outcome",
+              "value": 50,
+              "status": "reported",
+              "missing_information": null,
+              "note": "No outcome is explicitly designated primary; the count applies to the reported actor-classification results in Table 2."
+            },
+            {
+              "name": "excluded_from_analysis_n",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null,
+              "note": "The arm columns total 50 each and together account for all 100 randomized respondents."
+            },
+            {
+              "name": "exclusion_reasons",
+              "value": null,
+              "status": "not_applicable",
+              "missing_information": null,
+              "note": "No exclusions."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P053-main",
+              "quote": "I then randomly assigned 100 respondents to view a picture of one of the two actors from the video intervention.",
+              "locator": "PDF p. 7; printed p. 795; Survey Experimental Design, right column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "Dark-skinned actor — Sex: female 48 (96%); Sex: male 2 (4%)",
+              "locator": "PDF p. 8; printed p. 796; Table 2, ‘Pretest Results: Demographics of the Two Hired Actors’; Dark-skinned actor column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "The results in Table 2 show that the overwhelming majority of respondents correctly classified both actors as ‘female’ and described the light-skinned actor as ‘white.’ A smaller percentage, but still a large majority (70%), of respondents described the dark-skinned actor as ‘Black.’",
+              "locator": "PDF p. 7; printed p. 795; Survey Experimental Design, right column"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 7,
+        "denominator": 8,
+        "percentage": 87.5,
+        "missing_fields": [
+          "Eligibility criteria"
+        ]
+      }
+    },
+    {
+      "experiment_id": "main",
+      "name": "2018 CCES video experiment",
+      "mermaid": "flowchart TB\n  elig[\"Eligibility<br/>Criteria: Not reported\"]\n  rand[\"Randomized<br/>n = 1000 respondents\"]\n  elig --> rand\n  light-english_alloc[\"Allocation: Light skin — English<br/>Allocated 239; received 239\"]\n  light-english_follow[\"Follow-up: Light skin — English<br/>Lost 0\"]\n  light-english_analysis[\"Analysis: Light skin — English<br/>Analyzed 239; excluded 0\"]\n  rand --> light-english_alloc --> light-english_follow --> light-english_analysis\n  click light-english_alloc \"#evidence-main-light-english-allocation\" \"View evidence\"\n  click light-english_follow \"#evidence-main-light-english-follow-up\" \"View evidence\"\n  click light-english_analysis \"#evidence-main-light-english-analysis\" \"View evidence\"\n  light-spanish_alloc[\"Allocation: Light skin — Spanish<br/>Allocated 256; received 256\"]\n  light-spanish_follow[\"Follow-up: Light skin — Spanish<br/>Lost 0\"]\n  light-spanish_analysis[\"Analysis: Light skin — Spanish<br/>Analyzed 256; excluded 0\"]\n  rand --> light-spanish_alloc --> light-spanish_follow --> light-spanish_analysis\n  click light-spanish_alloc \"#evidence-main-light-spanish-allocation\" \"View evidence\"\n  click light-spanish_follow \"#evidence-main-light-spanish-follow-up\" \"View evidence\"\n  click light-spanish_analysis \"#evidence-main-light-spanish-analysis\" \"View evidence\"\n  dark-english_alloc[\"Allocation: Dark skin — English<br/>Allocated 249; received 249\"]\n  dark-english_follow[\"Follow-up: Dark skin — English<br/>Lost 0\"]\n  dark-english_analysis[\"Analysis: Dark skin — English<br/>Analyzed 249; excluded 0\"]\n  rand --> dark-english_alloc --> dark-english_follow --> dark-english_analysis\n  click dark-english_alloc \"#evidence-main-dark-english-allocation\" \"View evidence\"\n  click dark-english_follow \"#evidence-main-dark-english-follow-up\" \"View evidence\"\n  click dark-english_analysis \"#evidence-main-dark-english-analysis\" \"View evidence\"\n  dark-spanish_alloc[\"Allocation: Dark skin — Spanish<br/>Allocated 256; received 256\"]\n  dark-spanish_follow[\"Follow-up: Dark skin — Spanish<br/>Lost 0\"]\n  dark-spanish_analysis[\"Analysis: Dark skin — Spanish<br/>Analyzed 256; excluded 0\"]\n  rand --> dark-spanish_alloc --> dark-spanish_follow --> dark-spanish_analysis\n  click dark-spanish_alloc \"#evidence-main-dark-spanish-allocation\" \"View evidence\"\n  click dark-spanish_follow \"#evidence-main-dark-spanish-follow-up\" \"View evidence\"\n  click dark-spanish_analysis \"#evidence-main-dark-spanish-analysis\" \"View evidence\"\n  click elig \"#evidence-main-eligibility\" \"View evidence\"\n  click rand \"#evidence-main-randomized\" \"View evidence\"",
+      "arms": [
+        "Light skin — English",
+        "Light skin — Spanish",
+        "Dark skin — English",
+        "Dark skin — Spanish"
+      ],
+      "blocks": [
+        {
+          "block_id": "main-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The main article identifies the recruitment/sample context for the CCES video experiment but gives no inclusion or exclusion criteria. Reviewed PDF pp. 1–16 (printed pp. 789–804), including Survey Experimental Design, Tables 1–9, notes, and footnotes.",
+              "note": null
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "main-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 1000,
+              "status": "reported",
+              "missing_information": null,
+              "note": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P053-main",
+              "quote": "I designed and implemented a survey experiment (N = 1,000) within the 2018 Cooperative Congressional Election Study.",
+              "locator": "PDF p. 7; printed p. 795; Survey Experimental Design, right column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "Survey respondents were randomly assigned to watch one of four 30-second videos that explain the needs of Hurricane Maria victims in Puerto Rico.",
+              "locator": "PDF p. 7; printed p. 795; Survey Experimental Design, right column"
+            }
+          ]
+        },
+        {
+          "block_id": "main-light-english-allocation",
+          "type": "allocation",
+          "arm": "Light skin — English",
+          "complete": true,
+          "fields": [
+            {
+              "name": "allocated_n",
+              "value": 239,
+              "status": "reported",
+              "missing_information": null,
+              "note": null
+            },
+            {
+              "name": "received_allocated_intervention_n",
+              "value": 239,
+              "status": "reported",
+              "missing_information": null,
+              "note": "Table 1 cell counts sum to the 1,000 respondents whom the prose says were exposed to the intervention."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P053-main",
+              "quote": "Survey respondents were randomly assigned to watch one of four 30-second videos that explain the needs of Hurricane Maria victims in Puerto Rico.",
+              "locator": "PDF p. 7; printed p. 795; Survey Experimental Design, right column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "Light skin; English — N = 239",
+              "locator": "PDF p. 8; printed p. 796; Table 1, ‘Treatment Conditions’; intersecting skin-tone row and language column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "A subset of 1,000 respondents participated in this experiment and were exposed to the video intervention described above.",
+              "locator": "PDF p. 8; printed p. 796; Survey Experimental Design, right column"
+            }
+          ]
+        },
+        {
+          "block_id": "main-light-english-follow-up",
+          "type": "follow_up",
+          "arm": "Light skin — English",
+          "complete": true,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_n",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null,
+              "note": "All Table 1 condition counts sum to 1,000, and Tables 6 and 7 report 1,000 observations for every reported outcome."
+            },
+            {
+              "name": "loss_reasons",
+              "value": null,
+              "status": "not_applicable",
+              "missing_information": null,
+              "note": "No losses."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P053-main",
+              "quote": "Light skin; English — N = 239",
+              "locator": "PDF p. 8; printed p. 796; Table 1, ‘Treatment Conditions’; intersecting skin-tone row and language column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "A subset of 1,000 respondents participated in this experiment and were exposed to the video intervention described above.",
+              "locator": "PDF p. 8; printed p. 796; Survey Experimental Design, right column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "Number of observations 1,000 1,000 1,000 1,000",
+              "locator": "PDF p. 10; printed p. 798; Table 6, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "Number of observations 1,000 1,000 1,000 1,000",
+              "locator": "PDF p. 10; printed p. 798; Table 7, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump"
+            }
+          ]
+        },
+        {
+          "block_id": "main-light-english-analysis",
+          "type": "analysis",
+          "arm": "Light skin — English",
+          "complete": true,
+          "fields": [
+            {
+              "name": "analyzed_n_for_primary_outcome",
+              "value": 239,
+              "status": "reported",
+              "missing_information": null,
+              "note": "No single outcome is explicitly designated primary; all four reported outcomes have 1,000 observations, so the condition count applies to each."
+            },
+            {
+              "name": "excluded_from_analysis_n",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null,
+              "note": "The four condition counts sum to 1,000, matching the observation count for every reported outcome."
+            },
+            {
+              "name": "exclusion_reasons",
+              "value": null,
+              "status": "not_applicable",
+              "missing_information": null,
+              "note": "No exclusions."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P053-main",
+              "quote": "Light skin; English — N = 239",
+              "locator": "PDF p. 8; printed p. 796; Table 1, ‘Treatment Conditions’; intersecting skin-tone row and language column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "A subset of 1,000 respondents participated in this experiment and were exposed to the video intervention described above.",
+              "locator": "PDF p. 8; printed p. 796; Survey Experimental Design, right column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "Number of observations 1,000 1,000 1,000 1,000",
+              "locator": "PDF p. 10; printed p. 798; Table 6, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "Number of observations 1,000 1,000 1,000 1,000",
+              "locator": "PDF p. 10; printed p. 798; Table 7, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump"
+            }
+          ]
+        },
+        {
+          "block_id": "main-light-spanish-allocation",
+          "type": "allocation",
+          "arm": "Light skin — Spanish",
+          "complete": true,
+          "fields": [
+            {
+              "name": "allocated_n",
+              "value": 256,
+              "status": "reported",
+              "missing_information": null,
+              "note": null
+            },
+            {
+              "name": "received_allocated_intervention_n",
+              "value": 256,
+              "status": "reported",
+              "missing_information": null,
+              "note": "Table 1 cell counts sum to the 1,000 respondents whom the prose says were exposed to the intervention."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P053-main",
+              "quote": "Survey respondents were randomly assigned to watch one of four 30-second videos that explain the needs of Hurricane Maria victims in Puerto Rico.",
+              "locator": "PDF p. 7; printed p. 795; Survey Experimental Design, right column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "Light skin; Spanish — N = 256",
+              "locator": "PDF p. 8; printed p. 796; Table 1, ‘Treatment Conditions’; intersecting skin-tone row and language column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "A subset of 1,000 respondents participated in this experiment and were exposed to the video intervention described above.",
+              "locator": "PDF p. 8; printed p. 796; Survey Experimental Design, right column"
+            }
+          ]
+        },
+        {
+          "block_id": "main-light-spanish-follow-up",
+          "type": "follow_up",
+          "arm": "Light skin — Spanish",
+          "complete": true,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_n",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null,
+              "note": "All Table 1 condition counts sum to 1,000, and Tables 6 and 7 report 1,000 observations for every reported outcome."
+            },
+            {
+              "name": "loss_reasons",
+              "value": null,
+              "status": "not_applicable",
+              "missing_information": null,
+              "note": "No losses."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P053-main",
+              "quote": "Light skin; Spanish — N = 256",
+              "locator": "PDF p. 8; printed p. 796; Table 1, ‘Treatment Conditions’; intersecting skin-tone row and language column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "A subset of 1,000 respondents participated in this experiment and were exposed to the video intervention described above.",
+              "locator": "PDF p. 8; printed p. 796; Survey Experimental Design, right column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "Number of observations 1,000 1,000 1,000 1,000",
+              "locator": "PDF p. 10; printed p. 798; Table 6, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "Number of observations 1,000 1,000 1,000 1,000",
+              "locator": "PDF p. 10; printed p. 798; Table 7, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump"
+            }
+          ]
+        },
+        {
+          "block_id": "main-light-spanish-analysis",
+          "type": "analysis",
+          "arm": "Light skin — Spanish",
+          "complete": true,
+          "fields": [
+            {
+              "name": "analyzed_n_for_primary_outcome",
+              "value": 256,
+              "status": "reported",
+              "missing_information": null,
+              "note": "No single outcome is explicitly designated primary; all four reported outcomes have 1,000 observations, so the condition count applies to each."
+            },
+            {
+              "name": "excluded_from_analysis_n",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null,
+              "note": "The four condition counts sum to 1,000, matching the observation count for every reported outcome."
+            },
+            {
+              "name": "exclusion_reasons",
+              "value": null,
+              "status": "not_applicable",
+              "missing_information": null,
+              "note": "No exclusions."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P053-main",
+              "quote": "Light skin; Spanish — N = 256",
+              "locator": "PDF p. 8; printed p. 796; Table 1, ‘Treatment Conditions’; intersecting skin-tone row and language column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "A subset of 1,000 respondents participated in this experiment and were exposed to the video intervention described above.",
+              "locator": "PDF p. 8; printed p. 796; Survey Experimental Design, right column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "Number of observations 1,000 1,000 1,000 1,000",
+              "locator": "PDF p. 10; printed p. 798; Table 6, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "Number of observations 1,000 1,000 1,000 1,000",
+              "locator": "PDF p. 10; printed p. 798; Table 7, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump"
+            }
+          ]
+        },
+        {
+          "block_id": "main-dark-english-allocation",
+          "type": "allocation",
+          "arm": "Dark skin — English",
+          "complete": true,
+          "fields": [
+            {
+              "name": "allocated_n",
+              "value": 249,
+              "status": "reported",
+              "missing_information": null,
+              "note": null
+            },
+            {
+              "name": "received_allocated_intervention_n",
+              "value": 249,
+              "status": "reported",
+              "missing_information": null,
+              "note": "Table 1 cell counts sum to the 1,000 respondents whom the prose says were exposed to the intervention."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P053-main",
+              "quote": "Survey respondents were randomly assigned to watch one of four 30-second videos that explain the needs of Hurricane Maria victims in Puerto Rico.",
+              "locator": "PDF p. 7; printed p. 795; Survey Experimental Design, right column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "Dark skin; English — N = 249",
+              "locator": "PDF p. 8; printed p. 796; Table 1, ‘Treatment Conditions’; intersecting skin-tone row and language column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "A subset of 1,000 respondents participated in this experiment and were exposed to the video intervention described above.",
+              "locator": "PDF p. 8; printed p. 796; Survey Experimental Design, right column"
+            }
+          ]
+        },
+        {
+          "block_id": "main-dark-english-follow-up",
+          "type": "follow_up",
+          "arm": "Dark skin — English",
+          "complete": true,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_n",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null,
+              "note": "All Table 1 condition counts sum to 1,000, and Tables 6 and 7 report 1,000 observations for every reported outcome."
+            },
+            {
+              "name": "loss_reasons",
+              "value": null,
+              "status": "not_applicable",
+              "missing_information": null,
+              "note": "No losses."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P053-main",
+              "quote": "Dark skin; English — N = 249",
+              "locator": "PDF p. 8; printed p. 796; Table 1, ‘Treatment Conditions’; intersecting skin-tone row and language column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "A subset of 1,000 respondents participated in this experiment and were exposed to the video intervention described above.",
+              "locator": "PDF p. 8; printed p. 796; Survey Experimental Design, right column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "Number of observations 1,000 1,000 1,000 1,000",
+              "locator": "PDF p. 10; printed p. 798; Table 6, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "Number of observations 1,000 1,000 1,000 1,000",
+              "locator": "PDF p. 10; printed p. 798; Table 7, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump"
+            }
+          ]
+        },
+        {
+          "block_id": "main-dark-english-analysis",
+          "type": "analysis",
+          "arm": "Dark skin — English",
+          "complete": true,
+          "fields": [
+            {
+              "name": "analyzed_n_for_primary_outcome",
+              "value": 249,
+              "status": "reported",
+              "missing_information": null,
+              "note": "No single outcome is explicitly designated primary; all four reported outcomes have 1,000 observations, so the condition count applies to each."
+            },
+            {
+              "name": "excluded_from_analysis_n",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null,
+              "note": "The four condition counts sum to 1,000, matching the observation count for every reported outcome."
+            },
+            {
+              "name": "exclusion_reasons",
+              "value": null,
+              "status": "not_applicable",
+              "missing_information": null,
+              "note": "No exclusions."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P053-main",
+              "quote": "Dark skin; English — N = 249",
+              "locator": "PDF p. 8; printed p. 796; Table 1, ‘Treatment Conditions’; intersecting skin-tone row and language column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "A subset of 1,000 respondents participated in this experiment and were exposed to the video intervention described above.",
+              "locator": "PDF p. 8; printed p. 796; Survey Experimental Design, right column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "Number of observations 1,000 1,000 1,000 1,000",
+              "locator": "PDF p. 10; printed p. 798; Table 6, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "Number of observations 1,000 1,000 1,000 1,000",
+              "locator": "PDF p. 10; printed p. 798; Table 7, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump"
+            }
+          ]
+        },
+        {
+          "block_id": "main-dark-spanish-allocation",
+          "type": "allocation",
+          "arm": "Dark skin — Spanish",
+          "complete": true,
+          "fields": [
+            {
+              "name": "allocated_n",
+              "value": 256,
+              "status": "reported",
+              "missing_information": null,
+              "note": null
+            },
+            {
+              "name": "received_allocated_intervention_n",
+              "value": 256,
+              "status": "reported",
+              "missing_information": null,
+              "note": "Table 1 cell counts sum to the 1,000 respondents whom the prose says were exposed to the intervention."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P053-main",
+              "quote": "Survey respondents were randomly assigned to watch one of four 30-second videos that explain the needs of Hurricane Maria victims in Puerto Rico.",
+              "locator": "PDF p. 7; printed p. 795; Survey Experimental Design, right column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "Dark skin; Spanish — N = 256",
+              "locator": "PDF p. 8; printed p. 796; Table 1, ‘Treatment Conditions’; intersecting skin-tone row and language column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "A subset of 1,000 respondents participated in this experiment and were exposed to the video intervention described above.",
+              "locator": "PDF p. 8; printed p. 796; Survey Experimental Design, right column"
+            }
+          ]
+        },
+        {
+          "block_id": "main-dark-spanish-follow-up",
+          "type": "follow_up",
+          "arm": "Dark skin — Spanish",
+          "complete": true,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_n",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null,
+              "note": "All Table 1 condition counts sum to 1,000, and Tables 6 and 7 report 1,000 observations for every reported outcome."
+            },
+            {
+              "name": "loss_reasons",
+              "value": null,
+              "status": "not_applicable",
+              "missing_information": null,
+              "note": "No losses."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P053-main",
+              "quote": "Dark skin; Spanish — N = 256",
+              "locator": "PDF p. 8; printed p. 796; Table 1, ‘Treatment Conditions’; intersecting skin-tone row and language column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "A subset of 1,000 respondents participated in this experiment and were exposed to the video intervention described above.",
+              "locator": "PDF p. 8; printed p. 796; Survey Experimental Design, right column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "Number of observations 1,000 1,000 1,000 1,000",
+              "locator": "PDF p. 10; printed p. 798; Table 6, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "Number of observations 1,000 1,000 1,000 1,000",
+              "locator": "PDF p. 10; printed p. 798; Table 7, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump"
+            }
+          ]
+        },
+        {
+          "block_id": "main-dark-spanish-analysis",
+          "type": "analysis",
+          "arm": "Dark skin — Spanish",
+          "complete": true,
+          "fields": [
+            {
+              "name": "analyzed_n_for_primary_outcome",
+              "value": 256,
+              "status": "reported",
+              "missing_information": null,
+              "note": "No single outcome is explicitly designated primary; all four reported outcomes have 1,000 observations, so the condition count applies to each."
+            },
+            {
+              "name": "excluded_from_analysis_n",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null,
+              "note": "The four condition counts sum to 1,000, matching the observation count for every reported outcome."
+            },
+            {
+              "name": "exclusion_reasons",
+              "value": null,
+              "status": "not_applicable",
+              "missing_information": null,
+              "note": "No exclusions."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P053-main",
+              "quote": "Dark skin; Spanish — N = 256",
+              "locator": "PDF p. 8; printed p. 796; Table 1, ‘Treatment Conditions’; intersecting skin-tone row and language column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "A subset of 1,000 respondents participated in this experiment and were exposed to the video intervention described above.",
+              "locator": "PDF p. 8; printed p. 796; Survey Experimental Design, right column"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "Number of observations 1,000 1,000 1,000 1,000",
+              "locator": "PDF p. 10; printed p. 798; Table 6, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump"
+            },
+            {
+              "source_id": "P053-main",
+              "quote": "Number of observations 1,000 1,000 1,000 1,000",
+              "locator": "PDF p. 10; printed p. 798; Table 7, row ‘Number of observations’; columns Federal aid, 51st state, Vote in FL, Approval Trump"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 13,
+        "denominator": 14,
+        "percentage": 92.9,
+        "missing_fields": [
+          "Eligibility criteria"
+        ]
+      }
+    }
+  ]
+}</script>
+</div></body></html>

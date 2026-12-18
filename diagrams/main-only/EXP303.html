@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP303 participant-flow review</title>
+<style>
+:root{--ink:#17212b;--muted:#586574;--paper:#fff;--wash:#f3f6f8;--line:#cbd3da;--blue:#0b5ea8;--blue-wash:#e8f2fb;--amber:#8a5200;--amber-wash:#fff4d8;--red:#9b2226;--red-wash:#fff0f0;--green:#176b3a;--green-wash:#e9f7ef}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--wash);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.55}
+a{color:var(--blue)} .page{max-width:1180px;margin:0 auto;background:var(--paper);min-height:100vh;box-shadow:0 0 28px rgba(20,30,40,.08)}
+header{padding:2.3rem clamp(1rem,4vw,3.5rem) 1.5rem;border-bottom:1px solid var(--line)} .eyebrow{margin:0 0 .4rem;color:var(--blue);font-weight:750;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem} h1{font-family:Georgia,serif;font-size:clamp(1.8rem,4vw,3rem);line-height:1.12;margin:.2rem 0 .8rem;max-width:950px} .scope{max-width:950px;color:var(--muted);margin:.5rem 0}
+.notice{margin-top:1.25rem;padding:1rem 1.15rem;background:var(--amber-wash);border-left:6px solid var(--amber);font-weight:750;font-size:1.03rem}
+nav{position:sticky;top:0;z-index:3;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);padding:.7rem clamp(1rem,4vw,3.5rem);display:flex;gap:1rem;flex-wrap:wrap} nav a{font-weight:700;text-decoration:none} main{padding:1.5rem clamp(1rem,4vw,3.5rem) 3rem} section{scroll-margin-top:5rem} h2{font-family:Georgia,serif;font-size:1.65rem;margin:1rem 0 .35rem} h3{font-size:1.2rem;margin:1.5rem 0 .6rem} .lede{margin:0;color:var(--muted)}
+.summary{display:grid;grid-template-columns:180px 1fr;gap:1.25rem;margin:1.25rem 0;padding:1.1rem;background:var(--blue-wash);border:1px solid #b8d6ee;border-radius:12px} .score{font-size:2rem;font-weight:850;line-height:1.1;color:var(--blue)} .score small{display:block;font-size:.78rem;color:var(--muted);font-weight:650;margin-top:.35rem} .summary p{margin:0 0 .5rem}
+.diagram-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fbfcfd;padding:.75rem} .flow-svg{display:block;width:100%;height:auto;min-width:720px;max-width:920px;margin:0 auto} .flow-svg text{font:500 16px system-ui,sans-serif;fill:var(--ink)} .flow-svg .node-title{font-size:20px;font-weight:800} .flow-svg .node rect{stroke-width:2.5} .flow-svg .complete rect{fill:var(--green-wash);stroke:var(--green)} .flow-svg .incomplete rect{fill:var(--amber-wash);stroke:var(--amber)} .flow-svg a:hover rect,.flow-svg a:focus rect{stroke-width:5} .connectors{stroke:#566675;stroke-width:2.5} #arrow path{fill:#566675} .legend text{font-size:15px} .legend-complete{fill:var(--green-wash);stroke:var(--green);stroke-width:2} .legend-incomplete{fill:var(--amber-wash);stroke:var(--amber);stroke-width:2}
+.mermaid-source{margin-top:.8rem} details{border:1px solid var(--line);border-radius:9px;padding:.7rem .85rem} summary{font-weight:750} pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#17212b;color:#f6f8fa;padding:1rem;border-radius:8px;font-size:.82rem;line-height:1.45}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px} table{border-collapse:collapse;width:100%;min-width:900px;font-size:.91rem} th,td{padding:.85rem;vertical-align:top;border-bottom:1px solid var(--line);text-align:left} thead th{background:#eaf0f5;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em} tbody th{width:190px;background:#f8fafb} tr:target th,tr:target td{background:#fff8dc} .row-anchor{font-weight:800;text-decoration:none;color:var(--ink)} .block-badge{display:block;width:max-content;margin-top:.4rem;padding:.15rem .45rem;border-radius:999px;font-size:.72rem} .block-badge.ok{background:var(--green-wash);color:var(--green)} .block-badge.bad{background:var(--red-wash);color:var(--red)} .field-list{padding-left:1.1rem;margin:0} .field-list li{margin-bottom:.55rem} .field-name{font-weight:750} .status{font-weight:800} .status.not_reported,.status.unclear{color:var(--red)} .missing{color:var(--muted);font-size:.84rem;margin-top:.15rem} blockquote{margin:0 0 .8rem;padding:.65rem .8rem;background:#f7f9fb;border-left:4px solid var(--blue)} cite{display:block;margin-top:.45rem;color:var(--muted);font-size:.8rem;font-style:normal} .no-evidence{margin:0;color:var(--muted)}
+.download{display:inline-flex;align-items:center;padding:.65rem .9rem;border-radius:8px;background:var(--blue);color:white;text-decoration:none;font-weight:800} .method-note{padding:1rem;border-left:4px solid var(--line);background:#f8fafb} footer{padding:1.25rem clamp(1rem,4vw,3.5rem);border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+@media(max-width:700px){.summary{grid-template-columns:1fr} nav{position:static} main{padding-top:.8rem} .diagram-wrap{margin-left:-.25rem;margin-right:-.25rem}}
+@media print{body{background:white;font-size:10pt} .page{box-shadow:none;max-width:none} nav,.download{display:none} header,main{padding-left:0;padding-right:0} .notice{break-inside:avoid} .diagram-wrap{overflow:visible;border:0;padding:0} .flow-svg{min-width:0;max-height:8.5in} .table-wrap{overflow:visible;border:0} table{min-width:0;font-size:7.5pt} th,td{padding:.35rem} blockquote{break-inside:avoid} section{break-before:page} section:first-of-type{break-before:auto} details{display:block} details>summary{display:none} details:not([open])>*:not(summary){display:block} a{color:inherit;text-decoration:none}}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="page">
+<header id="top"><p class="eyebrow">Independent experimental-reporting review · EXP303</p><h1>Will a Five-Minute Discussion Change Your Mind? A Countrywide Experiment on Voter Choice in France</h1><p class="scope"><strong>Source scope:</strong> Published main article only, including its tables, figures, notes, and footnotes. No appendices, supplements, article-page materials, external references, code, registries, preregistrations, replication files, web sources, prior reviews, or other project files were used.</p><div class="notice" role="alert">AI-generated review — awaits human verification before use or citation.</div></header>
+<nav aria-label="Report navigation"><a href="#experiment-exp1">Experiment</a><a href="#diagram-exp1">Flow diagram</a><a href="#evidence">Evidence table</a><a href="#completion">Completion</a><a href="#data">JSON data</a></nav>
+<main>
+<section id="experiment-exp1"><h2>Countrywide precinct-level door-to-door canvassing experiment</h2><p class="lede">One randomized experiment was identified. Randomized units are called “precincts” by the article even where randomization occurred at municipality level. Randomized arms: <strong>treatment</strong> and <strong>control</strong>.</p>
+<div class="method-note"><strong>Outcome convention for the flow review.</strong> The article does not label a single primary outcome. Table 5’s fully adjusted Hollande vote-share analysis is used as the central electoral-outcome analysis because persuasion/vote share is the paper’s stated focus. This does not make the analysis blocks complete: Table 5 supplies only a combined observation count, not arm-specific analyzed or excluded counts.</div>
+<div class="summary" id="completion"><div class="score">2 of 8<small>required blocks complete · 25%</small></div><div><p>Eligibility and randomization are complete. Both allocation blocks, both follow-up blocks, and both analysis blocks are incomplete.</p><details><summary>Fields preventing full completion</summary><ul><li>Treatment allocation: number actually receiving the allocated intervention</li><li>Control allocation: number actually receiving/remaining in the allocated control condition</li><li>Treatment follow-up: number lost for the primary outcome (and reasons if positive)</li><li>Control follow-up: number lost for the primary outcome (and reasons if positive)</li><li>Treatment analysis: number analyzed and number excluded by arm; arm-specific exclusion reasons</li><li>Control analysis: number analyzed and number excluded by arm; arm-specific exclusion reasons</li></ul></details></div></div>
+<h3 id="diagram-exp1">Participant-flow diagram</h3><p class="lede">Select any block to jump to its evidence row. Counts refer to randomized units unless another unit is shown.</p>
+<div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 920 1110" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="flow-title">Participant flow for the countrywide canvassing experiment</title>
+<desc id="flow-desc">Eligibility and randomization are complete. Treatment and control allocation, follow-up, and analysis blocks contain unreported or unclear required fields. Each block links to its evidence table row.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z"/></marker></defs>
+<g class="connectors" fill="none" marker-end="url(#arrow)">
+<path d="M460 145 L460 190"/><path d="M460 305 L460 345 L235 345 L235 390"/><path d="M460 305 L460 345 L685 345 L685 390"/>
+<path d="M235 535 L235 615"/><path d="M685 535 L685 615"/><path d="M235 745 L235 825"/><path d="M685 745 L685 825"/>
+</g><a href="#evidence-exp1-eligibility" aria-label="Eligibility: view evidence"><g class="node complete"><rect x="240" y="20" width="440" height="125" rx="12"/><title>Eligibility — activate to view evidence</title><text x="460" y="53" text-anchor="middle" class="node-title">Eligibility</text><text x="460" y="81" text-anchor="middle">Territories used allocated-precinct lists</text><text x="460" y="104" text-anchor="middle">and met either verification criterion</text><text x="460" y="127" text-anchor="middle">791 territories; 966 strata</text></g></a><a href="#evidence-exp1-randomized" aria-label="Randomized: view evidence"><g class="node complete"><rect x="240" y="190" width="440" height="115" rx="12"/><title>Randomized — activate to view evidence</title><text x="460" y="223" text-anchor="middle" class="node-title">Randomized</text><text x="460" y="251" text-anchor="middle">4,674 precincts or municipalities</text><text x="460" y="274" text-anchor="middle">5.02 million registered voters</text></g></a><a href="#evidence-exp1-allocation-treatment" aria-label="Allocation — treatment: view evidence"><g class="node complete"><rect x="60" y="390" width="350" height="145" rx="12"/><title>Allocation — treatment — activate to view evidence</title><text x="235" y="423" text-anchor="middle" class="node-title">Allocation — treatment</text><text x="235" y="451" text-anchor="middle">Assigned: 3,748 precincts</text><text x="235" y="474" text-anchor="middle">Allocated to canvassers: 2,139</text><text x="235" y="497" text-anchor="middle">Actually received: Unclear</text></g></a><a href="#evidence-exp1-allocation-control" aria-label="Allocation — control: view evidence"><g class="node complete"><rect x="510" y="390" width="350" height="145" rx="12"/><title>Allocation — control — activate to view evidence</title><text x="685" y="423" text-anchor="middle" class="node-title">Allocation — control</text><text x="685" y="451" text-anchor="middle">Assigned: 926 precincts</text><text x="685" y="474" text-anchor="middle">Allocated to canvassers: 0</text><text x="685" y="497" text-anchor="middle">Actually remained control: Unclear</text></g></a><a href="#evidence-exp1-followup-treatment" aria-label="Follow-up — treatment: view evidence"><g class="node complete"><rect x="60" y="615" width="350" height="130" rx="12"/><title>Follow-up — treatment — activate to view evidence</title><text x="235" y="648" text-anchor="middle" class="node-title">Follow-up — treatment</text><text x="235" y="676" text-anchor="middle">Lost for primary outcome:</text><text x="235" y="699" text-anchor="middle">Not reported</text><text x="235" y="722" text-anchor="middle">Reasons: Not reported</text></g></a><a href="#evidence-exp1-followup-control" aria-label="Follow-up — control: view evidence"><g class="node complete"><rect x="510" y="615" width="350" height="130" rx="12"/><title>Follow-up — control — activate to view evidence</title><text x="685" y="648" text-anchor="middle" class="node-title">Follow-up — control</text><text x="685" y="676" text-anchor="middle">Lost for primary outcome:</text><text x="685" y="699" text-anchor="middle">Not reported</text><text x="685" y="722" text-anchor="middle">Reasons: Not reported</text></g></a><a href="#evidence-exp1-analysis-treatment" aria-label="Analysis — treatment: view evidence"><g class="node complete"><rect x="60" y="825" width="350" height="165" rx="12"/><title>Analysis — treatment — activate to view evidence</title><text x="235" y="858" text-anchor="middle" class="node-title">Analysis — treatment</text><text x="235" y="886" text-anchor="middle">Analyzed: Not reported by arm</text><text x="235" y="909" text-anchor="middle">Excluded: Not reported by arm</text><text x="235" y="932" text-anchor="middle">Reasons: Unclear / partial overall</text><text x="235" y="955" text-anchor="middle">Overall adjusted Table 5 N = 2,660</text></g></a><a href="#evidence-exp1-analysis-control" aria-label="Analysis — control: view evidence"><g class="node complete"><rect x="510" y="825" width="350" height="165" rx="12"/><title>Analysis — control — activate to view evidence</title><text x="685" y="858" text-anchor="middle" class="node-title">Analysis — control</text><text x="685" y="886" text-anchor="middle">Analyzed: Not reported by arm</text><text x="685" y="909" text-anchor="middle">Excluded: Not reported by arm</text><text x="685" y="932" text-anchor="middle">Reasons: Unclear / partial overall</text><text x="685" y="955" text-anchor="middle">Overall adjusted Table 5 N = 2,660</text></g></a><g class="legend"><rect x="205" y="1040" width="20" height="20" rx="4" class="legend-complete"/><text x="235" y="1056">Complete required block</text><rect x="485" y="1040" width="20" height="20" rx="4" class="legend-incomplete"/><text x="515" y="1056">Incomplete required block</text></g></svg></div>
+<details class="mermaid-source"><summary>Mermaid source (reproducibility)</summary><pre><code>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;Territories using allocated-precinct lists;&lt;br/&gt;either verification criterion&lt;br/&gt;791 territories; 966 strata&quot;]
+  R[&quot;Randomized&lt;br/&gt;4,674 precincts or municipalities&lt;br/&gt;(5.02 million registered voters)&quot;]
+  AT[&quot;Allocation — treatment&lt;br/&gt;Assigned: 3,748 precincts&lt;br/&gt;Allocated to canvassers: 2,139&lt;br/&gt;Actually received: Unclear&quot;]
+  AC[&quot;Allocation — control&lt;br/&gt;Assigned: 926 precincts&lt;br/&gt;Allocated to canvassers: 0&lt;br/&gt;Actually remained control: Unclear&quot;]
+  FT[&quot;Follow-up — treatment&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  FC[&quot;Follow-up — control&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  XT[&quot;Analysis — treatment&lt;br/&gt;Analyzed: Not reported by arm&lt;br/&gt;Excluded/reasons: Not reported / Unclear&quot;]
+  XC[&quot;Analysis — control&lt;br/&gt;Analyzed: Not reported by arm&lt;br/&gt;Excluded/reasons: Not reported / Unclear&quot;]
+  E --&gt; R
+  R --&gt; AT
+  R --&gt; AC
+  AT --&gt; FT --&gt; XT
+  AC --&gt; FC --&gt; XC
+  click E &quot;#evidence-exp1-eligibility&quot; &quot;View evidence&quot;
+  click R &quot;#evidence-exp1-randomized&quot; &quot;View evidence&quot;
+  click AT &quot;#evidence-exp1-allocation-treatment&quot; &quot;View evidence&quot;
+  click AC &quot;#evidence-exp1-allocation-control&quot; &quot;View evidence&quot;
+  click FT &quot;#evidence-exp1-followup-treatment&quot; &quot;View evidence&quot;
+  click FC &quot;#evidence-exp1-followup-control&quot; &quot;View evidence&quot;
+  click XT &quot;#evidence-exp1-analysis-treatment&quot; &quot;View evidence&quot;
+  click XC &quot;#evidence-exp1-analysis-control&quot; &quot;View evidence&quot;</code></pre></details>
+</section>
+<section id="evidence"><h2>Evidence table</h2><p class="lede">Exact quotations and verbatim table entries are from the published main article only. “Not reported” is not converted to zero.</p><div class="table-wrap"><table><thead><tr><th>Displayed block</th><th>Fields and status</th><th>Direct evidence</th></tr></thead><tbody><tr id="evidence-exp1-eligibility">
+<th scope="row"><a class="row-anchor" href="#diagram-exp1">Eligibility</a><span class="block-badge ok">Complete</span></th>
+<td><ul class="field-list"><li><span class="field-name">eligibility criteria:</span> Main experimental sample: territories that used the allocated-precinct list and met either verification criterion (at least one qualifying postelectoral survey response or at least one campaign-website report identifying the precinct covered); strata were included under the article&#x27;s randomization rule.</li><li><span class="field-name">territories meeting criteria:</span> 791 territories</li><li><span class="field-name">strata included:</span> 966 strata</li></ul></td><td><blockquote>“Instead, the analysis that follows uses data from territories that used the list of allocated precincts and thus actually participated in the experiment.”<cite>PDF p. 20; printed p. 1340; Section II.C, ‘Identification of Territories Which Followed the Randomization Plan’ · source: EXP303-main</cite></blockquote><blockquote>“Did at least one survey respondent based in the territory mention that local activists in this territory used the list of allocated precincts? Or does the territory show at least one report indicating the precinct covered, signaling actual usage of the campaign website and accountability with respect to precincts allocated by the campaign’s central team? The main results shown below are based on all territories which verify either the first or the second criterion.”<cite>PDF p. 20; printed p. 1340; Section II.C · source: EXP303-main</cite></blockquote><blockquote>“Seven hundred ninety-one territories verify either the first or the second criterion. This corresponds to 24.3 percent of all 3,260 territories, and 42.3 percent of the corresponding population. In these 791 territories, 966 strata containing 4,674 precincts and 5.02 million registered voters were included in the randomization.”<cite>PDF p. 20; printed p. 1340; Section II.C · source: EXP303-main</cite></blockquote></td></tr><tr id="evidence-exp1-randomized">
+<th scope="row"><a class="row-anchor" href="#diagram-exp1">Randomized</a><span class="block-badge ok">Complete</span></th>
+<td><ul class="field-list"><li><span class="field-name">total randomized:</span> 4,674 precincts (or municipalities designated as precincts)</li></ul></td><td><blockquote>“In these 791 territories, 966 strata containing 4,674 precincts and 5.02 million registered voters were included in the randomization.”<cite>PDF p. 20; printed p. 1340; Section II.C · source: EXP303-main</cite></blockquote><blockquote>“Henceforth, for conciseness, I designate the unit of randomization as ‘precincts,’ even when the randomization was done at the municipality level.”<cite>PDF p. 15; printed p. 1335; Section II.A, ‘Level of Randomization’ · source: EXP303-main</cite></blockquote></td></tr><tr id="evidence-exp1-allocation-treatment">
+<th scope="row"><a class="row-anchor" href="#diagram-exp1">Allocation — treatment</a><span class="block-badge bad">Incomplete</span></th>
+<td><ul class="field-list"><li><span class="field-name">number allocated to arm:</span> 3,748 precincts</li><li><span class="field-name">number allocated to canvassers:</span> 2,139 treatment precincts</li><li><span class="field-name">number received allocated intervention:</span> <span class="status unclear">Unclear</span><div class="missing">No arm-specific count of precincts actually covered/receiving canvassing. The 2,139 count is allocation to canvassers, not documented receipt; compliance and coverage measurement were imperfect.</div></li></ul></td><td><blockquote>“Little more that eighty (80.2) percent (3,748) of the precincts were randomly assigned to the treatment group and 19.8 percent (926) were assigned to the control group; 57.1 percent (2,139) of the treatment precincts were allocated to canvassers.”<cite>PDF p. 21; printed p. 1341; Section II.C · source: EXP303-main</cite></blockquote><blockquote>“Even in territories that used the lists of allocated precincts, compliance with these lists remained imperfect. In some cases, the number of canvassers was too small to cover all allocated precincts, and in others, canvassers covered precincts other than those allocated.”<cite>PDF p. 21; printed p. 1341; Section II.D, ‘Imperfect Compliance’ · source: EXP303-main</cite></blockquote><blockquote>“available information on the extent to which a particular precinct was covered is imperfect and missing for a large fraction of precincts.”<cite>PDF p. 21; printed p. 1341; footnote 21 · source: EXP303-main</cite></blockquote></td></tr><tr id="evidence-exp1-allocation-control">
+<th scope="row"><a class="row-anchor" href="#diagram-exp1">Allocation — control</a><span class="block-badge bad">Incomplete</span></th>
+<td><ul class="field-list"><li><span class="field-name">number allocated to arm:</span> 926 precincts</li><li><span class="field-name">number allocated to canvassers:</span> 0 control precincts</li><li><span class="field-name">number received allocated intervention:</span> <span class="status unclear">Unclear</span><div class="missing">No count of control precincts that actually remained uncanvassed/received the allocated control condition. The article reports some doors knocked in control precincts and imperfect precinct-level coverage data.</div></li></ul></td><td><blockquote>“Little more that eighty (80.2) percent (3,748) of the precincts were randomly assigned to the treatment group and 19.8 percent (926) were assigned to the control group; 57.1 percent (2,139) of the treatment precincts were allocated to canvassers.”<cite>PDF p. 21; printed p. 1341; Section II.C · source: EXP303-main</cite></blockquote><blockquote>“Precincts allocated to canvassers included only treatment precincts (and no control precincts), but not necessarily all treatment precincts.”<cite>PDF p. 16; printed p. 1336; Section II.A, Figure 5 discussion · source: EXP303-main</cite></blockquote><blockquote>“Further, using door-to-door reports indicating the precinct covered, I calculate that, by the second round, 72.5 percent of doors knocked were located in treatment precincts allocated to canvassers, 14.1 percent in treatment precincts not allocated to them, and 13.3 percent in control precincts”<cite>PDF p. 22; printed p. 1342; Section II.D · source: EXP303-main</cite></blockquote><blockquote>“available information on the extent to which a particular precinct was covered is imperfect and missing for a large fraction of precincts.”<cite>PDF p. 21; printed p. 1341; footnote 21 · source: EXP303-main</cite></blockquote></td></tr><tr id="evidence-exp1-followup-treatment">
+<th scope="row"><a class="row-anchor" href="#diagram-exp1">Follow Up — treatment</a><span class="block-badge bad">Incomplete</span></th>
+<td><ul class="field-list"><li><span class="field-name">number lost to follow up for primary outcome:</span> <span class="status not_reported">Not Reported</span><div class="missing">No treatment-arm count of units lacking the primary electoral outcome and no direct statement that zero units were lost.</div></li><li><span class="field-name">reasons for losses:</span> <span class="status not_reported">Not Reported</span><div class="missing">Reasons would be required if losses were positive, but the loss count itself is not reported.</div></li></ul></td><td><p class="no-evidence"><strong>No supporting passage.</strong> The full main article (PDF pp. 2–43; printed pp. 1322–1363), including the experimental-design and results sections and Tables 4–5, was reviewed. It gives no arm-specific loss-to-follow-up count and no direct statement of zero losses.</p></td></tr><tr id="evidence-exp1-followup-control">
+<th scope="row"><a class="row-anchor" href="#diagram-exp1">Follow Up — control</a><span class="block-badge bad">Incomplete</span></th>
+<td><ul class="field-list"><li><span class="field-name">number lost to follow up for primary outcome:</span> <span class="status not_reported">Not Reported</span><div class="missing">No control-arm count of units lacking the primary electoral outcome and no direct statement that zero units were lost.</div></li><li><span class="field-name">reasons for losses:</span> <span class="status not_reported">Not Reported</span><div class="missing">Reasons would be required if losses were positive, but the loss count itself is not reported.</div></li></ul></td><td><p class="no-evidence"><strong>No supporting passage.</strong> The full main article (PDF pp. 2–43; printed pp. 1322–1363), including the experimental-design and results sections and Tables 4–5, was reviewed. It gives no arm-specific loss-to-follow-up count and no direct statement of zero losses.</p></td></tr><tr id="evidence-exp1-analysis-treatment">
+<th scope="row"><a class="row-anchor" href="#diagram-exp1">Analysis — treatment</a><span class="block-badge bad">Incomplete</span></th>
+<td><ul class="field-list"><li><span class="field-name">number analyzed for primary outcome:</span> <span class="status not_reported">Not Reported</span><div class="missing">Table 5 reports 2,660 observations overall for the fully adjusted Hollande vote-share analysis, but not the number in the treatment arm.</div></li><li><span class="field-name">number excluded from analysis:</span> <span class="status not_reported">Not Reported</span><div class="missing">No treatment-arm exclusion count is reported.</div></li><li><span class="field-name">reasons for analysis exclusions:</span> <span class="status unclear">Unclear</span><div class="missing">Boundary changes are reported as an overall exclusion reason, but reasons and counts are not reported by arm; the article&#x27;s prose totals (3,397/2,665) also differ from Table 5&#x27;s totals (3,390/2,660).</div></li></ul></td><td><blockquote>“Since the randomization was conducted on precincts defined according to the 2011 voter rolls, all results need to exclude precincts whose boundaries changed between 2011 and 2012. In addition, specifications controlling for past outcomes need to exclude precincts whose boundaries had changed between 2007 and 2011. As a result, depending on the specification, the total number of precincts used in the tables is either 3,397 (in specifications that do not control for past outcomes) or 2,665 (in specifications that do).”<cite>PDF p. 21; printed p. 1341; Section II.C · source: EXP303-main</cite></blockquote><blockquote>“Observations  3,390  2,660  2,660  3,390  2,660  2,660  3,390  2,660  2,660”<cite>PDF p. 27; printed p. 1347; Table 5, ‘Impact on Hollande’s Vote Share,’ Panel A, row ‘Observations,’ columns (1)–(9); Panel B repeats the same row · source: EXP303-main</cite></blockquote><blockquote>“Regressions controlling for past outcomes need to exclude precincts whose boundaries had changed after 2007, which explains the lower number of observations.”<cite>PDF p. 26; printed p. 1346; Table 4 note (the same 3,390/2,660 observation pattern is shown in Table 5) · source: EXP303-main</cite></blockquote></td></tr><tr id="evidence-exp1-analysis-control">
+<th scope="row"><a class="row-anchor" href="#diagram-exp1">Analysis — control</a><span class="block-badge bad">Incomplete</span></th>
+<td><ul class="field-list"><li><span class="field-name">number analyzed for primary outcome:</span> <span class="status not_reported">Not Reported</span><div class="missing">Table 5 reports 2,660 observations overall for the fully adjusted Hollande vote-share analysis, but not the number in the control arm.</div></li><li><span class="field-name">number excluded from analysis:</span> <span class="status not_reported">Not Reported</span><div class="missing">No control-arm exclusion count is reported.</div></li><li><span class="field-name">reasons for analysis exclusions:</span> <span class="status unclear">Unclear</span><div class="missing">Boundary changes are reported as an overall exclusion reason, but reasons and counts are not reported by arm; the article&#x27;s prose totals (3,397/2,665) also differ from Table 5&#x27;s totals (3,390/2,660).</div></li></ul></td><td><blockquote>“Since the randomization was conducted on precincts defined according to the 2011 voter rolls, all results need to exclude precincts whose boundaries changed between 2011 and 2012. In addition, specifications controlling for past outcomes need to exclude precincts whose boundaries had changed between 2007 and 2011. As a result, depending on the specification, the total number of precincts used in the tables is either 3,397 (in specifications that do not control for past outcomes) or 2,665 (in specifications that do).”<cite>PDF p. 21; printed p. 1341; Section II.C · source: EXP303-main</cite></blockquote><blockquote>“Observations  3,390  2,660  2,660  3,390  2,660  2,660  3,390  2,660  2,660”<cite>PDF p. 27; printed p. 1347; Table 5, ‘Impact on Hollande’s Vote Share,’ Panel A, row ‘Observations,’ columns (1)–(9); Panel B repeats the same row · source: EXP303-main</cite></blockquote><blockquote>“Regressions controlling for past outcomes need to exclude precincts whose boundaries had changed after 2007, which explains the lower number of observations.”<cite>PDF p. 26; printed p. 1346; Table 4 note (the same 3,390/2,660 observation pattern is shown in Table 5) · source: EXP303-main</cite></blockquote></td></tr></tbody></table></div></section>
+<section id="data"><h2>Structured data</h2><p>The JSON below is the same underlying record used to generate the diagram, evidence table, and completion calculation.</p><a class="download" id="download-json" href="#" download="report.json">Download report.json</a><details><summary>Reviewed-source record</summary><p><strong>EXP303-main:</strong> article.pdf, PDF pp. 1–43 (main article PDF pp. 2–43), printed pp. 1322–1363. All main-article text, Tables 1–10, Figures 1–5, notes, and footnotes were reviewed. No appendix is bound after the article in this PDF.</p></details></section>
+</main>
+<footer>Prepared under a main-article-only evidence rule. Human verification remains required.</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP303",
+  "paper_title": "Will a Five-Minute Discussion Change Your Mind? A Countrywide Experiment on Voter Choice in France",
+  "source_scope": "Published main article only, including its tables, figures, notes, and footnotes. No appendices, supplements, article-page materials, external references, code, registries, preregistrations, replication files, web sources, prior reviews, or other project files were used.",
+  "reviewed_sources": [
+    {
+      "source_id": "EXP303-main",
+      "file": "article.pdf",
+      "pdf_page_ranges": "1–43 (PDF p. 1 is a JSTOR cover; main article is PDF pp. 2–43)",
+      "printed_page_ranges": "1322–1363",
+      "reviewed_content": "All main-article text and displays, including Tables 1–10, Figures 1–5, table/figure notes, and footnotes. No appendix is bound after the article in this PDF."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "Countrywide precinct-level door-to-door canvassing experiment",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>Territories using allocated-precinct lists;<br/>either verification criterion<br/>791 territories; 966 strata\"]\n  R[\"Randomized<br/>4,674 precincts or municipalities<br/>(5.02 million registered voters)\"]\n  AT[\"Allocation — treatment<br/>Assigned: 3,748 precincts<br/>Allocated to canvassers: 2,139<br/>Actually received: Unclear\"]\n  AC[\"Allocation — control<br/>Assigned: 926 precincts<br/>Allocated to canvassers: 0<br/>Actually remained control: Unclear\"]\n  FT[\"Follow-up — treatment<br/>Lost for primary outcome: Not reported<br/>Reasons: Not reported\"]\n  FC[\"Follow-up — control<br/>Lost for primary outcome: Not reported<br/>Reasons: Not reported\"]\n  XT[\"Analysis — treatment<br/>Analyzed: Not reported by arm<br/>Excluded/reasons: Not reported / Unclear\"]\n  XC[\"Analysis — control<br/>Analyzed: Not reported by arm<br/>Excluded/reasons: Not reported / Unclear\"]\n  E --> R\n  R --> AT\n  R --> AC\n  AT --> FT --> XT\n  AC --> FC --> XC\n  click E \"#evidence-exp1-eligibility\" \"View evidence\"\n  click R \"#evidence-exp1-randomized\" \"View evidence\"\n  click AT \"#evidence-exp1-allocation-treatment\" \"View evidence\"\n  click AC \"#evidence-exp1-allocation-control\" \"View evidence\"\n  click FT \"#evidence-exp1-followup-treatment\" \"View evidence\"\n  click FC \"#evidence-exp1-followup-control\" \"View evidence\"\n  click XT \"#evidence-exp1-analysis-treatment\" \"View evidence\"\n  click XC \"#evidence-exp1-analysis-control\" \"View evidence\"",
+      "arms": [
+        "treatment",
+        "control"
+      ],
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Main experimental sample: territories that used the allocated-precinct list and met either verification criterion (at least one qualifying postelectoral survey response or at least one campaign-website report identifying the precinct covered); strata were included under the article's randomization rule.",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "territories_meeting_criteria",
+              "value": 791,
+              "status": "reported",
+              "missing_information": null,
+              "unit": "territories"
+            },
+            {
+              "name": "strata_included",
+              "value": 966,
+              "status": "reported",
+              "missing_information": null,
+              "unit": "strata"
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP303-main",
+              "quote": "Instead, the analysis that follows uses data from territories that used the list of allocated precincts and thus actually participated in the experiment.",
+              "locator": "PDF p. 20; printed p. 1340; Section II.C, ‘Identification of Territories Which Followed the Randomization Plan’"
+            },
+            {
+              "source_id": "EXP303-main",
+              "quote": "Did at least one survey respondent based in the territory mention that local activists in this territory used the list of allocated precincts? Or does the territory show at least one report indicating the precinct covered, signaling actual usage of the campaign website and accountability with respect to precincts allocated by the campaign’s central team? The main results shown below are based on all territories which verify either the first or the second criterion.",
+              "locator": "PDF p. 20; printed p. 1340; Section II.C"
+            },
+            {
+              "source_id": "EXP303-main",
+              "quote": "Seven hundred ninety-one territories verify either the first or the second criterion. This corresponds to 24.3 percent of all 3,260 territories, and 42.3 percent of the corresponding population. In these 791 territories, 966 strata containing 4,674 precincts and 5.02 million registered voters were included in the randomization.",
+              "locator": "PDF p. 20; printed p. 1340; Section II.C"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 4674,
+              "status": "reported",
+              "missing_information": null,
+              "unit": "precincts (or municipalities designated as precincts)"
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP303-main",
+              "quote": "In these 791 territories, 966 strata containing 4,674 precincts and 5.02 million registered voters were included in the randomization.",
+              "locator": "PDF p. 20; printed p. 1340; Section II.C"
+            },
+            {
+              "source_id": "EXP303-main",
+              "quote": "Henceforth, for conciseness, I designate the unit of randomization as ‘precincts,’ even when the randomization was done at the municipality level.",
+              "locator": "PDF p. 15; printed p. 1335; Section II.A, ‘Level of Randomization’"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-treatment",
+          "type": "allocation",
+          "arm": "treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated_to_arm",
+              "value": 3748,
+              "status": "reported",
+              "missing_information": null,
+              "unit": "precincts"
+            },
+            {
+              "name": "number_allocated_to_canvassers",
+              "value": 2139,
+              "status": "reported",
+              "missing_information": null,
+              "unit": "treatment precincts"
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "No arm-specific count of precincts actually covered/receiving canvassing. The 2,139 count is allocation to canvassers, not documented receipt; compliance and coverage measurement were imperfect.",
+              "unit": "precincts"
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP303-main",
+              "quote": "Little more that eighty (80.2) percent (3,748) of the precincts were randomly assigned to the treatment group and 19.8 percent (926) were assigned to the control group; 57.1 percent (2,139) of the treatment precincts were allocated to canvassers.",
+              "locator": "PDF p. 21; printed p. 1341; Section II.C"
+            },
+            {
+              "source_id": "EXP303-main",
+              "quote": "Even in territories that used the lists of allocated precincts, compliance with these lists remained imperfect. In some cases, the number of canvassers was too small to cover all allocated precincts, and in others, canvassers covered precincts other than those allocated.",
+              "locator": "PDF p. 21; printed p. 1341; Section II.D, ‘Imperfect Compliance’"
+            },
+            {
+              "source_id": "EXP303-main",
+              "quote": "available information on the extent to which a particular precinct was covered is imperfect and missing for a large fraction of precincts.",
+              "locator": "PDF p. 21; printed p. 1341; footnote 21"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-control",
+          "type": "allocation",
+          "arm": "control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated_to_arm",
+              "value": 926,
+              "status": "reported",
+              "missing_information": null,
+              "unit": "precincts"
+            },
+            {
+              "name": "number_allocated_to_canvassers",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null,
+              "unit": "control precincts"
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "No count of control precincts that actually remained uncanvassed/received the allocated control condition. The article reports some doors knocked in control precincts and imperfect precinct-level coverage data.",
+              "unit": "precincts"
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP303-main",
+              "quote": "Little more that eighty (80.2) percent (3,748) of the precincts were randomly assigned to the treatment group and 19.8 percent (926) were assigned to the control group; 57.1 percent (2,139) of the treatment precincts were allocated to canvassers.",
+              "locator": "PDF p. 21; printed p. 1341; Section II.C"
+            },
+            {
+              "source_id": "EXP303-main",
+              "quote": "Precincts allocated to canvassers included only treatment precincts (and no control precincts), but not necessarily all treatment precincts.",
+              "locator": "PDF p. 16; printed p. 1336; Section II.A, Figure 5 discussion"
+            },
+            {
+              "source_id": "EXP303-main",
+              "quote": "Further, using door-to-door reports indicating the precinct covered, I calculate that, by the second round, 72.5 percent of doors knocked were located in treatment precincts allocated to canvassers, 14.1 percent in treatment precincts not allocated to them, and 13.3 percent in control precincts",
+              "locator": "PDF p. 22; printed p. 1342; Section II.D"
+            },
+            {
+              "source_id": "EXP303-main",
+              "quote": "available information on the extent to which a particular precinct was covered is imperfect and missing for a large fraction of precincts.",
+              "locator": "PDF p. 21; printed p. 1341; footnote 21"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-followup-treatment",
+          "type": "follow_up",
+          "arm": "treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No treatment-arm count of units lacking the primary electoral outcome and no direct statement that zero units were lost.",
+              "unit": "precincts"
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Reasons would be required if losses were positive, but the loss count itself is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp1-followup-control",
+          "type": "follow_up",
+          "arm": "control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No control-arm count of units lacking the primary electoral outcome and no direct statement that zero units were lost.",
+              "unit": "precincts"
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Reasons would be required if losses were positive, but the loss count itself is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp1-analysis-treatment",
+          "type": "analysis",
+          "arm": "treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Table 5 reports 2,660 observations overall for the fully adjusted Hollande vote-share analysis, but not the number in the treatment arm.",
+              "unit": "precincts (or municipalities)"
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No treatment-arm exclusion count is reported.",
+              "unit": "precincts (or municipalities)"
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "Boundary changes are reported as an overall exclusion reason, but reasons and counts are not reported by arm; the article's prose totals (3,397/2,665) also differ from Table 5's totals (3,390/2,660)."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP303-main",
+              "quote": "Since the randomization was conducted on precincts defined according to the 2011 voter rolls, all results need to exclude precincts whose boundaries changed between 2011 and 2012. In addition, specifications controlling for past outcomes need to exclude precincts whose boundaries had changed between 2007 and 2011. As a result, depending on the specification, the total number of precincts used in the tables is either 3,397 (in specifications that do not control for past outcomes) or 2,665 (in specifications that do).",
+              "locator": "PDF p. 21; printed p. 1341; Section II.C"
+            },
+            {
+              "source_id": "EXP303-main",
+              "quote": "Observations  3,390  2,660  2,660  3,390  2,660  2,660  3,390  2,660  2,660",
+              "locator": "PDF p. 27; printed p. 1347; Table 5, ‘Impact on Hollande’s Vote Share,’ Panel A, row ‘Observations,’ columns (1)–(9); Panel B repeats the same row"
+            },
+            {
+              "source_id": "EXP303-main",
+              "quote": "Regressions controlling for past outcomes need to exclude precincts whose boundaries had changed after 2007, which explains the lower number of observations.",
+              "locator": "PDF p. 26; printed p. 1346; Table 4 note (the same 3,390/2,660 observation pattern is shown in Table 5)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-control",
+          "type": "analysis",
+          "arm": "control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Table 5 reports 2,660 observations overall for the fully adjusted Hollande vote-share analysis, but not the number in the control arm.",
+              "unit": "precincts (or municipalities)"
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No control-arm exclusion count is reported.",
+              "unit": "precincts (or municipalities)"
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "Boundary changes are reported as an overall exclusion reason, but reasons and counts are not reported by arm; the article's prose totals (3,397/2,665) also differ from Table 5's totals (3,390/2,660)."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP303-main",
+              "quote": "Since the randomization was conducted on precincts defined according to the 2011 voter rolls, all results need to exclude precincts whose boundaries changed between 2011 and 2012. In addition, specifications controlling for past outcomes need to exclude precincts whose boundaries had changed between 2007 and 2011. As a result, depending on the specification, the total number of precincts used in the tables is either 3,397 (in specifications that do not control for past outcomes) or 2,665 (in specifications that do).",
+              "locator": "PDF p. 21; printed p. 1341; Section II.C"
+            },
+            {
+              "source_id": "EXP303-main",
+              "quote": "Observations  3,390  2,660  2,660  3,390  2,660  2,660  3,390  2,660  2,660",
+              "locator": "PDF p. 27; printed p. 1347; Table 5, ‘Impact on Hollande’s Vote Share,’ Panel A, row ‘Observations,’ columns (1)–(9); Panel B repeats the same row"
+            },
+            {
+              "source_id": "EXP303-main",
+              "quote": "Regressions controlling for past outcomes need to exclude precincts whose boundaries had changed after 2007, which explains the lower number of observations.",
+              "locator": "PDF p. 26; printed p. 1346; Table 4 note (the same 3,390/2,660 observation pattern is shown in Table 5)"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 2,
+        "denominator": 8,
+        "percentage": 25.0,
+        "missing_fields": [
+          "Treatment allocation: number actually receiving the allocated intervention",
+          "Control allocation: number actually receiving/remaining in the allocated control condition",
+          "Treatment follow-up: number lost for the primary outcome (and reasons if positive)",
+          "Control follow-up: number lost for the primary outcome (and reasons if positive)",
+          "Treatment analysis: number analyzed and number excluded by arm; arm-specific exclusion reasons",
+          "Control analysis: number analyzed and number excluded by arm; arm-specific exclusion reasons"
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function(){
+  var link=document.getElementById('download-json');
+  var text=document.getElementById('report-data').textContent.trim()+'\n';
+  var blob=new Blob([text],{type:'application/json'});
+  var url=URL.createObjectURL(blob);
+  link.href=url;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P091 participant-flow review</title>
+<style>
+:root { --ink:#18242b; --muted:#5b6a70; --paper:#f7f4ed; --card:#fffdf8; --line:#c7c1b5; --navy:#143f52; --teal:#28786e; --teal-soft:#dff1eb; --amber:#9a5f12; --amber-soft:#fff0cf; --red:#a23b32; --shadow:0 10px 26px rgba(35,47,51,.09); }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+a { color:var(--navy); }
+a:focus-visible, summary:focus-visible, button:focus-visible { outline:3px solid #e49525; outline-offset:3px; }
+.site-header { background:linear-gradient(135deg,#123b4d,#1e5c68); color:#fff; padding:3.8rem max(1.25rem,calc((100vw - 1180px)/2)); }
+.site-header .kicker { margin:0 0 .55rem; font-size:.78rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:#bde7df; }
+.site-header h1 { max-width:950px; margin:0; font-family:Georgia,serif; font-size:clamp(2rem,5vw,4rem); line-height:1.08; font-weight:600; }
+.meta { margin-top:1.4rem; display:flex; flex-wrap:wrap; gap:.7rem; }
+.meta span { padding:.35rem .65rem; border:1px solid rgba(255,255,255,.35); border-radius:999px; font-size:.86rem; }
+.verification { margin:-1.4rem auto 0; position:relative; max-width:1180px; padding:1rem 1.25rem; background:#fff2cc; border:2px solid #bd7412; box-shadow:var(--shadow); font-weight:800; text-align:center; }
+.container { max-width:1180px; margin:0 auto; padding:2rem 1.25rem 5rem; }
+.scope-grid { display:grid; grid-template-columns:2fr 1fr; gap:1rem; margin:1rem 0 2rem; }
+.scope-card,.source-card,.completion,.diagram-panel,.evidence { background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); }
+.scope-card,.source-card { padding:1.25rem; }
+h2,h3,p { margin-top:0; }
+h2 { font:600 clamp(1.7rem,3vw,2.5rem)/1.15 Georgia,serif; }
+h3 { font-size:1.18rem; }
+.source-card button { appearance:none; border:0; background:var(--navy); color:white; padding:.75rem 1rem; border-radius:8px; font:inherit; font-weight:750; width:100%; cursor:pointer; }
+.source-card button:hover { background:#0c2f40; }
+.jump-nav { display:flex; gap:.6rem; flex-wrap:wrap; margin:1.5rem 0 2.5rem; }
+.jump-nav a { padding:.55rem .8rem; border:1px solid var(--line); border-radius:999px; background:var(--card); text-decoration:none; font-weight:700; }
+.experiment { scroll-margin-top:1rem; }
+.experiment-header { display:grid; grid-template-columns:1fr auto; gap:1rem; align-items:end; margin-bottom:1rem; }
+.experiment-header h2 { margin-bottom:0; }
+.eyebrow { margin:0 0 .25rem; color:var(--teal); text-transform:uppercase; letter-spacing:.12em; font-size:.77rem; font-weight:850; }
+.score { min-width:210px; background:var(--teal-soft); color:#123f3a; border-radius:14px; padding:.85rem 1rem; display:flex; align-items:center; gap:.8rem; }
+.score-number { font-size:2rem; line-height:1; font-weight:850; }
+.diagram-panel,.completion,.evidence { padding:1.25rem; margin-bottom:1.25rem; }
+.panel-heading { display:flex; justify-content:space-between; align-items:start; gap:1rem; }
+.panel-heading p,.table-intro { color:var(--muted); }
+.legend { display:flex; flex-wrap:wrap; gap:1rem; font-size:.86rem; color:var(--muted); }
+.legend span { display:flex; align-items:center; gap:.35rem; }
+.key { width:.85rem; height:.85rem; border-radius:3px; display:inline-block; }
+.complete-key { background:var(--teal-soft); border:2px solid var(--teal); }
+.incomplete-key { background:var(--amber-soft); border:2px solid var(--amber); }
+.flow-svg { display:block; width:100%; height:auto; margin:.4rem 0; }
+.flow-svg .edges path { fill:none; stroke:#557078; stroke-width:3; }
+.flow-svg marker path { fill:#557078; }
+.flow-node rect { stroke-width:3; transition:filter .15s ease; }
+.flow-node.complete rect { fill:var(--teal-soft); stroke:var(--teal); }
+.flow-node.incomplete rect { fill:var(--amber-soft); stroke:var(--amber); }
+.flow-svg a:hover rect { filter:brightness(.96); stroke-width:5; }
+.node-title { font-size:18px; font-weight:800; fill:var(--ink); }
+.node-line { font-size:15px; fill:var(--ink); }
+.node-link { font-size:12px; font-weight:700; fill:var(--navy); }
+.arm-label { font-size:14px; font-weight:850; letter-spacing:1px; fill:var(--muted); }
+.mermaid-source { margin-top:1rem; border-top:1px solid var(--line); padding-top:.8rem; }
+.mermaid-source summary { font-weight:750; color:var(--navy); cursor:pointer; }
+pre { overflow:auto; padding:1rem; background:#15262e; color:#eef7f4; border-radius:10px; font-size:.82rem; white-space:pre; }
+.completion ul { columns:2; gap:2rem; padding-left:1.25rem; }
+.completion li { break-inside:avoid; margin-bottom:.45rem; }
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; min-width:850px; }
+th,td { padding:1rem; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+thead th { background:#e8eeee; color:#23383f; font-size:.82rem; text-transform:uppercase; letter-spacing:.06em; }
+tbody th { width:19%; }
+tbody td:nth-child(2) { width:30%; }
+tr:target { outline:4px solid #e2a33d; outline-offset:-4px; background:#fff9e9; }
+.row-anchor { font-weight:800; text-decoration:none; }
+.status { display:block; width:max-content; margin-top:.5rem; padding:.16rem .5rem; border-radius:999px; font-size:.73rem; text-transform:uppercase; letter-spacing:.05em; }
+.status.ok { color:#13564d; background:var(--teal-soft); }
+.status.missing-status { color:#724307; background:var(--amber-soft); }
+.field { margin-bottom:.7rem; }
+.field-name { font-weight:750; text-transform:capitalize; }
+.field-value { color:#24363d; }
+.missing { margin-top:.15rem; color:#71372f; font-size:.86rem; }
+.quotation { margin:0 0 .9rem; }
+blockquote { margin:0; padding-left:.85rem; border-left:3px solid var(--teal); font-family:Georgia,serif; }
+figcaption { margin:.32rem 0 0 .9rem; color:var(--muted); font-size:.8rem; }
+.evidence-note,.not-reported { font-size:.9rem; color:#523b1b; background:#fff5dc; padding:.65rem .75rem; border-radius:8px; }
+.footer { border-top:1px solid var(--line); padding-top:1rem; color:var(--muted); font-size:.88rem; }
+@media (max-width:760px) {
+  .site-header { padding-top:2.7rem; padding-bottom:2.8rem; }
+  .scope-grid,.experiment-header { grid-template-columns:1fr; }
+  .score { width:100%; }
+  .panel-heading { display:block; }
+  .legend { margin-bottom:.75rem; }
+  .completion ul { columns:1; }
+  .diagram-panel { padding:.8rem; }
+  .flow-svg { min-width:680px; }
+  .diagram-panel { overflow-x:auto; }
+  .mermaid-source { min-width:0; }
+}
+@media print {
+  @page { size:landscape; margin:12mm; }
+  body { background:white; font-size:10pt; }
+  .site-header { background:white; color:black; padding:0 0 8mm; }
+  .site-header .kicker { color:black; }
+  .meta span { border-color:#777; }
+  .verification { margin:0 0 6mm; box-shadow:none; }
+  .container { max-width:none; padding:0; }
+  .source-card button,.jump-nav,.mermaid-source { display:none; }
+  .scope-card,.source-card,.completion,.diagram-panel,.evidence { box-shadow:none; break-inside:avoid; }
+  .evidence { break-inside:auto; }
+  tr { break-inside:avoid; }
+  a { color:inherit; text-decoration:none; }
+}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<header class="site-header">
+  <p class="kicker">Independent experimental-reporting review · Paper P091</p>
+  <h1>Reducing Prejudice toward Refugees: Evidence That Social Networks Influence Attitude Change in Uganda</h1>
+  <div class="meta"><span>Published main article only</span><span>1 experiment</span><span>2 randomized arms</span><span>Reviewed 17 Dec 2026</span></div>
+</header>
+<aside class="verification" role="alert">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION BEFORE USE</aside>
+<main class="container">
+  <section class="scope-grid" aria-label="Source scope and data download">
+    <article class="scope-card"><h2>Source scope</h2><p>Published main article only: article.pdf, PDF pages 1–19 (printed pages 349–367), including its tables, figures, notes, and footnotes. No appendices, supplementary material, preregistrations, registries, replication files, code, external references, web sources, prior reviews, prior conversations, or other project files were consulted. Pointers in the main article to excluded sources were treated only as pointers and not as evidence.</p><p><strong>Reviewed source:</strong> article.pdf, PDF pp. 1–19; printed pp. 349–367. The PDF contains the main article; references to supplementary appendices were not followed.</p></article>
+    <aside class="source-card"><h2>Structured record</h2><p>The JSON below drives the diagrams, evidence tables, and completion summaries in this report.</p><button type="button" id="download-json">Download report.json</button></aside>
+  </section>
+  <nav class="jump-nav" aria-label="Experiments"><a href="#exp1">Field experiment in four West Nile villages</a></nav>
+  
+    <section class="experiment" id="exp1">
+      <header class="experiment-header">
+        <p class="eyebrow">Experiment 1</p>
+        <h2>Field experiment in four West Nile villages</h2>
+        <div class="score" aria-label="2 of 8 required blocks complete, 25 percent">
+          <span class="score-number">25%</span>
+          <span><strong>2 of 8</strong> required blocks complete</span>
+        </div>
+      </header>
+      <div class="diagram-panel" aria-labelledby="diagram-exp1">
+        <div class="panel-heading">
+          <div><h3 id="diagram-exp1">Participant-flow diagram</h3><p>Select a block to jump to its evidence row.</p></div>
+          <div class="legend" aria-label="Diagram legend"><span><i class="key complete-key"></i>Complete</span><span><i class="key incomplete-key"></i>Incomplete or unclear</span></div>
+        </div>
+        <svg class="flow-svg" viewBox="0 0 1100 895" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Field experiment in four West Nile villages participant flow</title><desc id="flow-desc">Eligibility and randomization followed by parallel perspective-taking treatment and control allocation, follow-up, and analysis blocks. Select any block to jump to its evidence row.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><g class="edges"><path d="M550,120 V165" marker-end="url(#arrow)"/><path d="M550,257 V298.5 H280 V340" marker-end="url(#arrow)"/><path d="M550,257 V298.5 H820 V340" marker-end="url(#arrow)"/><path d="M280,460 V535" marker-end="url(#arrow)"/><path d="M280,655 V730" marker-end="url(#arrow)"/><path d="M820,460 V535" marker-end="url(#arrow)"/><path d="M820,655 V730" marker-end="url(#arrow)"/></g><a href="#evidence-exp1-eligibility" aria-label="Eligibility; view evidence"><g class="flow-node complete"><rect x="350" y="20" width="400" height="100" rx="14"/><text class="node-title" x="370" y="50">Eligibility</text><text class="node-line" x="370" y="79">Households in four selected</text><text class="node-line" x="370" y="102">West Nile villages</text><text class="node-link" x="730" y="108" text-anchor="end">Evidence ↘</text></g></a><a href="#evidence-exp1-randomized" aria-label="Randomized; view evidence"><g class="flow-node complete"><rect x="350" y="165" width="400" height="92" rx="14"/><text class="node-title" x="370" y="195">Randomized</text><text class="node-line" x="370" y="224">521 households</text><text class="node-link" x="730" y="245" text-anchor="end">Evidence ↘</text></g></a><a href="#evidence-exp1-allocation-treatment" aria-label="Allocation — perspective-taking treatment; view evidence"><g class="flow-node incomplete"><rect x="55" y="340" width="450" height="120" rx="14"/><text class="node-title" x="75" y="370">Allocation — perspective-taking treatment</text><text class="node-line" x="75" y="399">Allocated: Not reported</text><text class="node-line" x="75" y="422">Received: 289 households</text><text class="node-link" x="485" y="448" text-anchor="end">Evidence ↘</text></g></a><a href="#evidence-exp1-followup-treatment" aria-label="Follow-up — perspective-taking treatment; view evidence"><g class="flow-node incomplete"><rect x="55" y="535" width="450" height="120" rx="14"/><text class="node-title" x="75" y="565">Follow-up — perspective-taking treatment</text><text class="node-line" x="75" y="594">Lost: Not reported by arm</text><text class="node-line" x="75" y="617">Reasons: Not reported</text><text class="node-link" x="485" y="643" text-anchor="end">Evidence ↘</text></g></a><a href="#evidence-exp1-analysis-treatment" aria-label="Analysis — perspective-taking treatment; view evidence"><g class="flow-node incomplete"><rect x="55" y="730" width="450" height="120" rx="14"/><text class="node-title" x="75" y="760">Analysis — perspective-taking treatment</text><text class="node-line" x="75" y="789">Analyzed: Unclear (289 short-term only)</text><text class="node-line" x="75" y="812">Excluded/reasons: Not reported</text><text class="node-link" x="485" y="838" text-anchor="end">Evidence ↘</text></g></a><a href="#evidence-exp1-allocation-control" aria-label="Allocation — control; view evidence"><g class="flow-node incomplete"><rect x="595" y="340" width="450" height="120" rx="14"/><text class="node-title" x="615" y="370">Allocation — control</text><text class="node-line" x="615" y="399">Allocated: Not reported</text><text class="node-line" x="615" y="422">Received assigned condition: Not reported</text><text class="node-link" x="1025" y="448" text-anchor="end">Evidence ↘</text></g></a><a href="#evidence-exp1-followup-control" aria-label="Follow-up — control; view evidence"><g class="flow-node incomplete"><rect x="595" y="535" width="450" height="120" rx="14"/><text class="node-title" x="615" y="565">Follow-up — control</text><text class="node-line" x="615" y="594">Lost: Not reported by arm</text><text class="node-line" x="615" y="617">Reasons: Not reported</text><text class="node-link" x="1025" y="643" text-anchor="end">Evidence ↘</text></g></a><a href="#evidence-exp1-analysis-control" aria-label="Analysis — control; view evidence"><g class="flow-node incomplete"><rect x="595" y="730" width="450" height="120" rx="14"/><text class="node-title" x="615" y="760">Analysis — control</text><text class="node-line" x="615" y="789">Analyzed: Not reported</text><text class="node-line" x="615" y="812">Excluded/reasons: Not reported</text><text class="node-link" x="1025" y="838" text-anchor="end">Evidence ↘</text></g></a><text class="arm-label" x="280" y="315" text-anchor="middle">PERSPECTIVE-TAKING TREATMENT</text><text class="arm-label" x="820" y="315" text-anchor="middle">CONTROL</text></svg>
+        <details class="mermaid-source"><summary>Mermaid source</summary><pre><code>flowchart TB
+  EL[&quot;Eligibility&lt;br/&gt;Households in four selected West Nile villages&quot;]
+  R[&quot;Randomized&lt;br/&gt;521 households&quot;]
+  A_T[&quot;Allocation — perspective-taking treatment&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: 289 households&quot;]
+  F_T[&quot;Follow-up — perspective-taking treatment&lt;br/&gt;Lost for primary outcome: Not reported by arm&lt;br/&gt;Reasons: Not reported&quot;]
+  N_T[&quot;Analysis — perspective-taking treatment&lt;br/&gt;Analyzed: Unclear (289 is short-term treated analysis)&lt;br/&gt;Excluded/reasons: Not reported&quot;]
+  A_C[&quot;Allocation — control&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received assigned condition: Not reported&quot;]
+  F_C[&quot;Follow-up — control&lt;br/&gt;Lost for primary outcome: Not reported by arm&lt;br/&gt;Reasons: Not reported&quot;]
+  N_C[&quot;Analysis — control&lt;br/&gt;Analyzed: Not reported for primary outcome&lt;br/&gt;Excluded/reasons: Not reported&quot;]
+  EL --&gt; R
+  R --&gt; A_T --&gt; F_T --&gt; N_T
+  R --&gt; A_C --&gt; F_C --&gt; N_C
+  click EL &quot;#evidence-exp1-eligibility&quot; &quot;View evidence&quot;
+  click R &quot;#evidence-exp1-randomized&quot; &quot;View evidence&quot;
+  click A_T &quot;#evidence-exp1-allocation-treatment&quot; &quot;View evidence&quot;
+  click F_T &quot;#evidence-exp1-followup-treatment&quot; &quot;View evidence&quot;
+  click N_T &quot;#evidence-exp1-analysis-treatment&quot; &quot;View evidence&quot;
+  click A_C &quot;#evidence-exp1-allocation-control&quot; &quot;View evidence&quot;
+  click F_C &quot;#evidence-exp1-followup-control&quot; &quot;View evidence&quot;
+  click N_C &quot;#evidence-exp1-analysis-control&quot; &quot;View evidence&quot;</code></pre></details>
+      </div>
+      <section class="completion" aria-labelledby="completion-exp1">
+        <h3 id="completion-exp1">Completion summary</h3>
+        <p><strong>2 of 8 required blocks complete (25%).</strong> The denominator is 2 shared blocks + 3 blocks × 2 randomized arms.</p>
+        <p>Fields preventing full completion:</p>
+        <ul><li>Perspective-taking treatment allocation: exact number allocated</li><li>Control allocation: exact number allocated and exact number receiving the assigned control condition</li><li>Perspective-taking treatment follow-up: arm-specific number lost for the primary outcome and reasons</li><li>Control follow-up: arm-specific number lost for the primary outcome and reasons</li><li>Perspective-taking treatment analysis: unambiguous primary-outcome analyzed count, exclusion count, and exclusion reasons</li><li>Control analysis: primary-outcome analyzed count, exclusion count, and exclusion reasons</li></ul>
+      </section>
+      <section class="evidence" aria-labelledby="evidence-title-exp1">
+        <h3 id="evidence-title-exp1">Block-level evidence</h3>
+        <p class="table-intro">Every populated field is paired with an exact main-article quotation or verbatim table entry. “Not reported” means the required field lacked direct support in the reviewed scope; “Unclear” preserves an ambiguous reported count without treating it as complete.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Block</th><th scope="col">Fields</th><th scope="col">Direct evidence and assessment</th></tr></thead>
+            <tbody><tr id="evidence-exp1-eligibility"><th scope="row"><a class="row-anchor" href="#evidence-exp1-eligibility">Eligibility</a><span class="status ok">Complete</span></th><td><div class="field"><span class="field-name">eligibility criteria:</span> <span class="field-value">Households in four selected villages in northwestern Uganda&#x27;s West Nile region. The villages were selected for size (roughly 100–150 households), rural location (at least 10 km from a peri-urban or urban area), proximity to a refugee settlement (40–60 minutes by public transit), geographic and religious diversity, and village-leadership consent.</span></div><div class="field"><span class="field-name">number assessed for eligibility:</span> <span class="field-value">Not reported (optional)</span><div class="missing">Missing: The number assessed for eligibility is not stated; this optional field does not affect completeness.</div></div></td><td><figure class="quotation"><blockquote>“Specifically, our research team conducted a baseline survey of all village households that measured attitudes toward refugees, household characteristics, and the interactions that comprise the village social networks.”</blockquote><figcaption>main_article — PDF p. 1; printed p. 349; Introduction</figcaption></figure><figure class="quotation"><blockquote>“All four study villages are in northwestern Uganda in the West Nile region.”</blockquote><figcaption>main_article — PDF p. 6; printed p. 354; Study Villages and Issue Salience</figcaption></figure><figure class="quotation"><blockquote>“We selected four villages from the population of villages in West Nile using three criteria: size of village (aiming for an average-sized village of roughly 100–150 households), distance of at least 10 kilometers from the nearest peri-urban or urban area (to help ensure similarity of average wealth and education, as well as relevance of word-of-mouth networks), and distance of between 40 and 60 minutes via public transit to the nearest refugee settlement (to help ensure similarity of contact frequency with refugees). We also sought geographic diversity within West Nile (hence our villages come from three districts) and variation in village-level social heterogeneity (religion)”</blockquote><figcaption>main_article — PDF p. 6; printed p. 354; Study Villages and Issue Salience</figcaption></figure><figure class="quotation"><blockquote>“Consent of village leadership was a fourth criterion, but we did not face any refusals.”</blockquote><figcaption>main_article — PDF p. 6; printed p. 354; footnote 13</figcaption></figure><p class="evidence-note">Reviewer assessment: The article defines the study population at the household level and reports village-selection criteria. It does not state additional individual-respondent eligibility rules.</p></td></tr><tr id="evidence-exp1-randomized"><th scope="row"><a class="row-anchor" href="#evidence-exp1-randomized">Randomized</a><span class="status ok">Complete</span></th><td><div class="field"><span class="field-name">total randomized:</span> <span class="field-value">521 households</span></div></td><td><figure class="quotation"><blockquote>“In each of the four study villages, a randomly selected set of households received a perspective-taking treatment along with a survey to learn beliefs, attitudes, demographics, and social networks. The remaining control households were only surveyed.”</blockquote><figcaption>main_article — PDF p. 5; printed p. 353; Study Design (footnote marker 7 omitted from quotation)</figcaption></figure><figure class="quotation"><blockquote>“Baseline hhs | Vlg 1: 127 | Vlg 2: 98 | Vlg 3: 146 | Vlg 4: 150 | All: 521”</blockquote><figcaption>main_article — PDF p. 7; printed p. 355; Table 1, row ‘Baseline hhs’</figcaption></figure><p class="evidence-note">Reviewer assessment: The random assignment passage applies to the baseline household cohort, and Table 1 gives that cohort&#x27;s total as 521 households.</p></td></tr><tr id="evidence-exp1-allocation-treatment"><th scope="row"><a class="row-anchor" href="#evidence-exp1-allocation-treatment">Allocation — perspective-taking treatment</a><span class="status missing-status">Incomplete</span></th><td><div class="field"><span class="field-name">number allocated:</span> <span class="field-value">Not reported</span><div class="missing">Missing: The article gives assignment proportions by village but no exact number allocated to this arm.</div></div><div class="field"><span class="field-name">number received allocated intervention:</span> <span class="field-value">289 households/respondents</span></div></td><td><figure class="quotation"><blockquote>“Fifty percent of households in Villages 1 and 2, about 60% in 3 and 4.”</blockquote><figcaption>main_article — PDF p. 5; printed p. 353; footnote 7</figcaption></figure><figure class="quotation"><blockquote>“We test Hypothesis 1 by comparing the treated respondents’ pro-refugee score before and after treatment.”</blockquote><figcaption>main_article — PDF p. 8; printed p. 356; Individual Short-Term Response to Treatment</figcaption></figure><figure class="quotation"><blockquote>“n | V1: 59 | V2: 50 | V3: 88 | V4: 92 | All: 289”</blockquote><figcaption>main_article — PDF p. 8; printed p. 356; Table 3, ‘Average Treatment Effect on the Treated Separated by Village and Pooled,’ row ‘n’</figcaption></figure><p class="evidence-note">Reviewer assessment: The treated analysis identifies 289 respondents who received treatment and supplied before/after scores. No exact allocated count is reported, so the block is incomplete.</p></td></tr><tr id="evidence-exp1-followup-treatment"><th scope="row"><a class="row-anchor" href="#evidence-exp1-followup-treatment">Follow-up — perspective-taking treatment</a><span class="status missing-status">Incomplete</span></th><td><div class="field"><span class="field-name">number lost to follow up for primary outcome:</span> <span class="field-value">Not reported</span><div class="missing">Missing: Only overall attrition (33 of 521 households) is reported; no treatment-arm loss count is given.</div></div><div class="field"><span class="field-name">reasons for losses:</span> <span class="field-value">Not reported</span><div class="missing">Missing: The reasons for the positive overall attrition, and their distribution by arm, are not reported.</div></div></td><td><figure class="quotation"><blockquote>“488 of the 521 households remained in our study through the endline. The 6% who dropped out do not systematically differ from those who remained in the study in terms of demographic or network attributes (see Appendix D of the Supplementary Material).”</blockquote><figcaption>main_article — PDF p. 9; printed p. 357; footnote 20</figcaption></figure><p class="evidence-note">Reviewer assessment: The main article supports 33 losses overall (521 − 488), but it supplies neither an arm-specific count nor reasons. The pointer to supplementary Appendix D is excluded evidence.</p></td></tr><tr id="evidence-exp1-analysis-treatment"><th scope="row"><a class="row-anchor" href="#evidence-exp1-analysis-treatment">Analysis — perspective-taking treatment</a><span class="status missing-status">Incomplete</span></th><td><div class="field"><span class="field-name">number analyzed for primary outcome:</span> <span class="field-value">Unclear: 289 in the short-term treated-only analysis</span><div class="missing">Missing: Table 3 reports 289 for a short-term treated-only before/after analysis, but the article does not identify this as the complete treatment-arm count analyzed for the primary outcome at endline.</div></div><div class="field"><span class="field-name">number excluded from analysis:</span> <span class="field-value">Not reported</span><div class="missing">Missing: No treatment-arm primary-outcome exclusion count is reported.</div></div><div class="field"><span class="field-name">reasons for exclusions:</span> <span class="field-value">Not reported</span><div class="missing">Missing: No treatment-arm primary-outcome exclusion reasons are reported.</div></div></td><td><figure class="quotation"><blockquote>“Our primary dependent variable is an index of attitudes toward refugees that aggregates responses to six survey questions.”</blockquote><figcaption>main_article — PDF p. 7; printed p. 355; Treatment Warms Individuals’ Attitudes Toward Refugees on Average</figcaption></figure><figure class="quotation"><blockquote>“We test Hypothesis 1 by comparing the treated respondents’ pro-refugee score before and after treatment.”</blockquote><figcaption>main_article — PDF p. 8; printed p. 356; Individual Short-Term Response to Treatment</figcaption></figure><figure class="quotation"><blockquote>“n | V1: 59 | V2: 50 | V3: 88 | V4: 92 | All: 289”</blockquote><figcaption>main_article — PDF p. 8; printed p. 356; Table 3, ‘Average Treatment Effect on the Treated Separated by Village and Pooled,’ row ‘n’</figcaption></figure><p class="evidence-note">Reviewer assessment: The displayed count is directly supported for the short-term treated-only analysis, but complete primary-outcome analysis accounting (including exclusions) is not.</p></td></tr><tr id="evidence-exp1-allocation-control"><th scope="row"><a class="row-anchor" href="#evidence-exp1-allocation-control">Allocation — control</a><span class="status missing-status">Incomplete</span></th><td><div class="field"><span class="field-name">number allocated:</span> <span class="field-value">Not reported</span><div class="missing">Missing: No exact number allocated to control is directly reported. Subtracting the treated n from the baseline total would be an unsupported cross-stage inference because the treated n is an analysis count, not an allocation count.</div></div><div class="field"><span class="field-name">number received allocated intervention:</span> <span class="field-value">Not reported</span><div class="missing">Missing: The article says control households were surveyed, but gives no exact count that received the assigned control condition.</div></div></td><td><figure class="quotation"><blockquote>“The remaining control households were only surveyed.”</blockquote><figcaption>main_article — PDF p. 5; printed p. 353; Study Design</figcaption></figure><p class="evidence-note">Reviewer assessment: The control condition is described, but neither required allocation count is directly supported.</p></td></tr><tr id="evidence-exp1-followup-control"><th scope="row"><a class="row-anchor" href="#evidence-exp1-followup-control">Follow-up — control</a><span class="status missing-status">Incomplete</span></th><td><div class="field"><span class="field-name">number lost to follow up for primary outcome:</span> <span class="field-value">Not reported</span><div class="missing">Missing: Only overall attrition (33 of 521 households) is reported; no control-arm loss count is given.</div></div><div class="field"><span class="field-name">reasons for losses:</span> <span class="field-value">Not reported</span><div class="missing">Missing: The reasons for the positive overall attrition, and their distribution by arm, are not reported.</div></div></td><td><figure class="quotation"><blockquote>“488 of the 521 households remained in our study through the endline. The 6% who dropped out do not systematically differ from those who remained in the study in terms of demographic or network attributes (see Appendix D of the Supplementary Material).”</blockquote><figcaption>main_article — PDF p. 9; printed p. 357; footnote 20</figcaption></figure><p class="evidence-note">Reviewer assessment: The main article supports 33 losses overall (521 − 488), but it supplies neither an arm-specific count nor reasons. The pointer to supplementary Appendix D is excluded evidence.</p></td></tr><tr id="evidence-exp1-analysis-control"><th scope="row"><a class="row-anchor" href="#evidence-exp1-analysis-control">Analysis — control</a><span class="status missing-status">Incomplete</span></th><td><div class="field"><span class="field-name">number analyzed for primary outcome:</span> <span class="field-value">Not reported</span><div class="missing">Missing: No exact control-arm count analyzed for the primary outcome is reported.</div></div><div class="field"><span class="field-name">number excluded from analysis:</span> <span class="field-value">Not reported</span><div class="missing">Missing: No control-arm primary-outcome exclusion count is reported.</div></div><div class="field"><span class="field-name">reasons for exclusions:</span> <span class="field-value">Not reported</span><div class="missing">Missing: No control-arm primary-outcome exclusion reasons are reported.</div></div></td><td><p class="not-reported">No supporting passage in the reviewed main article.</p><p class="evidence-note">Reviewer assessment: No main-article passage, table, figure, note, or footnote directly reports a control-arm primary-outcome analysis count or control-arm exclusions. Reviewed PDF pp. 1–19 (printed pp. 349–367), including all main-article displays.</p></td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+    
+  <footer class="footer"><p>Assessment rule: a required block is complete only when every required field has direct support in the published main article. Optional eligibility counts and exclusions before randomization do not affect the score.</p></footer>
+</main>
+<script id="report-data" type="application/json">{
+  "paper_id": "P091",
+  "paper_title": "Reducing Prejudice toward Refugees: Evidence That Social Networks Influence Attitude Change in Uganda",
+  "source_scope": "Published main article only: article.pdf, PDF pages 1–19 (printed pages 349–367), including its tables, figures, notes, and footnotes. No appendices, supplementary material, preregistrations, registries, replication files, code, external references, web sources, prior reviews, prior conversations, or other project files were consulted. Pointers in the main article to excluded sources were treated only as pointers and not as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "main_article",
+      "file": "article.pdf",
+      "reviewed_ranges": "PDF pages 1–19; printed pages 349–367; full main article, including all main-text paragraphs, Tables 1–8, Figures 1–8, table/figure notes, and footnotes 1–33"
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "Field experiment in four West Nile villages",
+      "mermaid": "flowchart TB\n  EL[\"Eligibility<br/>Households in four selected West Nile villages\"]\n  R[\"Randomized<br/>521 households\"]\n  A_T[\"Allocation — perspective-taking treatment<br/>Allocated: Not reported<br/>Received: 289 households\"]\n  F_T[\"Follow-up — perspective-taking treatment<br/>Lost for primary outcome: Not reported by arm<br/>Reasons: Not reported\"]\n  N_T[\"Analysis — perspective-taking treatment<br/>Analyzed: Unclear (289 is short-term treated analysis)<br/>Excluded/reasons: Not reported\"]\n  A_C[\"Allocation — control<br/>Allocated: Not reported<br/>Received assigned condition: Not reported\"]\n  F_C[\"Follow-up — control<br/>Lost for primary outcome: Not reported by arm<br/>Reasons: Not reported\"]\n  N_C[\"Analysis — control<br/>Analyzed: Not reported for primary outcome<br/>Excluded/reasons: Not reported\"]\n  EL --> R\n  R --> A_T --> F_T --> N_T\n  R --> A_C --> F_C --> N_C\n  click EL \"#evidence-exp1-eligibility\" \"View evidence\"\n  click R \"#evidence-exp1-randomized\" \"View evidence\"\n  click A_T \"#evidence-exp1-allocation-treatment\" \"View evidence\"\n  click F_T \"#evidence-exp1-followup-treatment\" \"View evidence\"\n  click N_T \"#evidence-exp1-analysis-treatment\" \"View evidence\"\n  click A_C \"#evidence-exp1-allocation-control\" \"View evidence\"\n  click F_C \"#evidence-exp1-followup-control\" \"View evidence\"\n  click N_C \"#evidence-exp1-analysis-control\" \"View evidence\"",
+      "arms": [
+        "perspective-taking treatment",
+        "control"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Households in four selected villages in northwestern Uganda's West Nile region. The villages were selected for size (roughly 100–150 households), rural location (at least 10 km from a peri-urban or urban area), proximity to a refugee settlement (40–60 minutes by public transit), geographic and religious diversity, and village-leadership consent.",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_assessed_for_eligibility",
+              "value": null,
+              "status": "Not reported (optional)",
+              "missing_information": "The number assessed for eligibility is not stated; this optional field does not affect completeness."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Specifically, our research team conducted a baseline survey of all village households that measured attitudes toward refugees, household characteristics, and the interactions that comprise the village social networks.",
+              "locator": "PDF p. 1; printed p. 349; Introduction"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "All four study villages are in northwestern Uganda in the West Nile region.",
+              "locator": "PDF p. 6; printed p. 354; Study Villages and Issue Salience"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "We selected four villages from the population of villages in West Nile using three criteria: size of village (aiming for an average-sized village of roughly 100–150 households), distance of at least 10 kilometers from the nearest peri-urban or urban area (to help ensure similarity of average wealth and education, as well as relevance of word-of-mouth networks), and distance of between 40 and 60 minutes via public transit to the nearest refugee settlement (to help ensure similarity of contact frequency with refugees). We also sought geographic diversity within West Nile (hence our villages come from three districts) and variation in village-level social heterogeneity (religion)",
+              "locator": "PDF p. 6; printed p. 354; Study Villages and Issue Salience"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Consent of village leadership was a fourth criterion, but we did not face any refusals.",
+              "locator": "PDF p. 6; printed p. 354; footnote 13"
+            }
+          ],
+          "evidence_note": "The article defines the study population at the household level and reports village-selection criteria. It does not state additional individual-respondent eligibility rules."
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 521,
+              "unit": "households",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "In each of the four study villages, a randomly selected set of households received a perspective-taking treatment along with a survey to learn beliefs, attitudes, demographics, and social networks. The remaining control households were only surveyed.",
+              "locator": "PDF p. 5; printed p. 353; Study Design (footnote marker 7 omitted from quotation)"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Baseline hhs | Vlg 1: 127 | Vlg 2: 98 | Vlg 3: 146 | Vlg 4: 150 | All: 521",
+              "locator": "PDF p. 7; printed p. 355; Table 1, row ‘Baseline hhs’"
+            }
+          ],
+          "evidence_note": "The random assignment passage applies to the baseline household cohort, and Table 1 gives that cohort's total as 521 households."
+        },
+        {
+          "block_id": "allocation-treatment",
+          "type": "allocation",
+          "arm": "perspective-taking treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article gives assignment proportions by village but no exact number allocated to this arm."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 289,
+              "unit": "households/respondents",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Fifty percent of households in Villages 1 and 2, about 60% in 3 and 4.",
+              "locator": "PDF p. 5; printed p. 353; footnote 7"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "We test Hypothesis 1 by comparing the treated respondents’ pro-refugee score before and after treatment.",
+              "locator": "PDF p. 8; printed p. 356; Individual Short-Term Response to Treatment"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "n | V1: 59 | V2: 50 | V3: 88 | V4: 92 | All: 289",
+              "locator": "PDF p. 8; printed p. 356; Table 3, ‘Average Treatment Effect on the Treated Separated by Village and Pooled,’ row ‘n’"
+            }
+          ],
+          "evidence_note": "The treated analysis identifies 289 respondents who received treatment and supplied before/after scores. No exact allocated count is reported, so the block is incomplete."
+        },
+        {
+          "block_id": "followup-treatment",
+          "type": "follow_up",
+          "arm": "perspective-taking treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Only overall attrition (33 of 521 households) is reported; no treatment-arm loss count is given."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The reasons for the positive overall attrition, and their distribution by arm, are not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "488 of the 521 households remained in our study through the endline. The 6% who dropped out do not systematically differ from those who remained in the study in terms of demographic or network attributes (see Appendix D of the Supplementary Material).",
+              "locator": "PDF p. 9; printed p. 357; footnote 20"
+            }
+          ],
+          "evidence_note": "The main article supports 33 losses overall (521 − 488), but it supplies neither an arm-specific count nor reasons. The pointer to supplementary Appendix D is excluded evidence."
+        },
+        {
+          "block_id": "analysis-treatment",
+          "type": "analysis",
+          "arm": "perspective-taking treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": "289 in the short-term treated-only analysis",
+              "status": "Unclear",
+              "missing_information": "Table 3 reports 289 for a short-term treated-only before/after analysis, but the article does not identify this as the complete treatment-arm count analyzed for the primary outcome at endline."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No treatment-arm primary-outcome exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No treatment-arm primary-outcome exclusion reasons are reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Our primary dependent variable is an index of attitudes toward refugees that aggregates responses to six survey questions.",
+              "locator": "PDF p. 7; printed p. 355; Treatment Warms Individuals’ Attitudes Toward Refugees on Average"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "We test Hypothesis 1 by comparing the treated respondents’ pro-refugee score before and after treatment.",
+              "locator": "PDF p. 8; printed p. 356; Individual Short-Term Response to Treatment"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "n | V1: 59 | V2: 50 | V3: 88 | V4: 92 | All: 289",
+              "locator": "PDF p. 8; printed p. 356; Table 3, ‘Average Treatment Effect on the Treated Separated by Village and Pooled,’ row ‘n’"
+            }
+          ],
+          "evidence_note": "The displayed count is directly supported for the short-term treated-only analysis, but complete primary-outcome analysis accounting (including exclusions) is not."
+        },
+        {
+          "block_id": "allocation-control",
+          "type": "allocation",
+          "arm": "control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No exact number allocated to control is directly reported. Subtracting the treated n from the baseline total would be an unsupported cross-stage inference because the treated n is an analysis count, not an allocation count."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article says control households were surveyed, but gives no exact count that received the assigned control condition."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "The remaining control households were only surveyed.",
+              "locator": "PDF p. 5; printed p. 353; Study Design"
+            }
+          ],
+          "evidence_note": "The control condition is described, but neither required allocation count is directly supported."
+        },
+        {
+          "block_id": "followup-control",
+          "type": "follow_up",
+          "arm": "control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Only overall attrition (33 of 521 households) is reported; no control-arm loss count is given."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The reasons for the positive overall attrition, and their distribution by arm, are not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "488 of the 521 households remained in our study through the endline. The 6% who dropped out do not systematically differ from those who remained in the study in terms of demographic or network attributes (see Appendix D of the Supplementary Material).",
+              "locator": "PDF p. 9; printed p. 357; footnote 20"
+            }
+          ],
+          "evidence_note": "The main article supports 33 losses overall (521 − 488), but it supplies neither an arm-specific count nor reasons. The pointer to supplementary Appendix D is excluded evidence."
+        },
+        {
+          "block_id": "analysis-control",
+          "type": "analysis",
+          "arm": "control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No exact control-arm count analyzed for the primary outcome is reported."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No control-arm primary-outcome exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No control-arm primary-outcome exclusion reasons are reported."
+            }
+          ],
+          "evidence": [],
+          "evidence_note": "No main-article passage, table, figure, note, or footnote directly reports a control-arm primary-outcome analysis count or control-arm exclusions. Reviewed PDF pp. 1–19 (printed pp. 349–367), including all main-article displays."
+        }
+      ],
+      "completion": {
+        "numerator": 2,
+        "denominator": 8,
+        "percentage": 25,
+        "missing_fields": [
+          "Perspective-taking treatment allocation: exact number allocated",
+          "Control allocation: exact number allocated and exact number receiving the assigned control condition",
+          "Perspective-taking treatment follow-up: arm-specific number lost for the primary outcome and reasons",
+          "Control follow-up: arm-specific number lost for the primary outcome and reasons",
+          "Perspective-taking treatment analysis: unambiguous primary-outcome analyzed count, exclusion count, and exclusion reasons",
+          "Control analysis: primary-outcome analyzed count, exclusion count, and exclusion reasons"
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function() {
+  const button = document.getElementById('download-json');
+  const data = document.getElementById('report-data').textContent;
+  button.addEventListener('click', function() {
+    const blob = new Blob([data], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url; link.download = 'P091.json';
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+  });
+})();
+</script>
+</body>
+</html>

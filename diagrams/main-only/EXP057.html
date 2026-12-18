@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EXP057 participant-flow review</title>
+<style>
+:root{--ink:#17202a;--muted:#56616d;--paper:#fff;--soft:#f4f7f9;--line:#cbd5df;--blue:#1f5f8b;--blue-soft:#eaf4fb;--amber:#8a4b08;--amber-soft:#fff4df;--red:#9b2c2c;--shadow:0 8px 28px rgba(23,32,42,.09)}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:#eef2f5;color:var(--ink);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif} a{color:#155f8f} .page{max-width:1240px;margin:auto;background:var(--paper);min-height:100vh;box-shadow:var(--shadow)} header{padding:2.4rem clamp(1rem,4vw,3.5rem) 1.6rem;border-bottom:1px solid var(--line)} .eyebrow{color:var(--blue);font-weight:750;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem} h1{font-family:Georgia,serif;line-height:1.16;font-size:clamp(2rem,4vw,3.35rem);margin:.35rem 0 .8rem;max-width:950px} h2{font-size:1.55rem;margin:0 0 .8rem} h3{font-size:1.15rem;margin:0 0 .6rem} p{margin:.45rem 0} .notice{margin-top:1.2rem;background:#fff0f0;border-left:6px solid var(--red);padding:1rem 1.15rem;font-weight:750;font-size:1.05rem} nav{position:sticky;top:0;z-index:3;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);padding:.7rem clamp(1rem,4vw,3.5rem);display:flex;gap:1rem;align-items:center;flex-wrap:wrap} nav a{font-weight:700;text-decoration:none} .download{margin-left:auto;background:var(--blue);color:white;border-radius:8px;padding:.5rem .8rem} main{padding:0 clamp(1rem,4vw,3.5rem) 3rem} section{scroll-margin-top:5rem;padding-top:2rem} .scope{display:grid;grid-template-columns:1fr 1fr;gap:1rem} .panel{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:1rem 1.15rem} .completion{display:flex;align-items:center;gap:1rem;background:var(--blue-soft);border:1px solid #a9cfe6;border-radius:12px;padding:1rem 1.15rem;margin:1rem 0} .score{font-size:2rem;font-weight:800;white-space:nowrap;color:var(--blue)} .diagram-shell{border:1px solid var(--line);border-radius:14px;padding:1rem;overflow:hidden;background:#fbfdff} .flow-svg{display:block;width:100%;height:auto;max-height:780px} .flow-node{stroke-width:2} .flow-node.complete{fill:#eaf6ef;stroke:#2f7b4b} .flow-node.incomplete{fill:var(--amber-soft);stroke:#aa650f;stroke-dasharray:7 4} .node-text{font-size:16px;fill:#17202a;pointer-events:none} .node-title{font-weight:800;font-size:17px} .edges path{fill:none;stroke:#546575;stroke-width:2.3} .arrow-head{fill:#546575} .flow-svg a:focus rect,.flow-svg a:hover rect{stroke-width:4} .legend{display:flex;gap:1.2rem;flex-wrap:wrap;color:var(--muted);font-size:.9rem;margin:.6rem 0 0} .swatch{display:inline-block;width:1rem;height:.7rem;margin-right:.35rem;border:2px solid;vertical-align:-.05rem} .swatch.complete{background:#eaf6ef;border-color:#2f7b4b} .swatch.incomplete{background:var(--amber-soft);border-color:#aa650f;border-style:dashed} details{margin-top:1rem} summary{font-weight:750;cursor:pointer} pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#18232d;color:#eaf1f5;padding:1rem;border-radius:10px;font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace} .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px} table{border-collapse:collapse;width:100%;min-width:850px} th,td{padding:.9rem;vertical-align:top;border-bottom:1px solid var(--line);text-align:left} thead th{background:#e9eef2;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em} tbody th{width:19%} td:nth-child(2){width:28%} tr:target{outline:4px solid #f0b34c;outline-offset:-4px;background:#fffaf0} .row-number{display:inline-grid;place-items:center;width:1.55rem;height:1.55rem;background:#dce6ed;border-radius:50%;font-size:.8rem} .badge{display:inline-block;margin-top:.35rem;border-radius:999px;padding:.15rem .5rem;font-size:.76rem;font-weight:800} .badge.ok{background:#dff2e6;color:#23633b} .badge.gap{background:#ffebca;color:#7a4209} .field-name{font-weight:700;text-transform:capitalize} .status-not_reported,.status-unclear{font-weight:800;color:var(--red)} .status-reported{font-weight:750} .status-not_applicable{color:var(--muted)} .missing-detail{color:var(--muted);font-size:.9rem;margin:.15rem 0 .55rem} .quote{margin:0 0 .8rem} blockquote{margin:0;padding:.1rem 0 .1rem .75rem;border-left:3px solid #8fb5ca} figcaption{color:var(--muted);font-size:.82rem;margin:.25rem 0 0 .85rem} ul{margin:.4rem 0;padding-left:1.25rem} footer{border-top:1px solid var(--line);padding:1.2rem clamp(1rem,4vw,3.5rem);color:var(--muted)}
+@media(max-width:720px){.scope{grid-template-columns:1fr}nav{position:static}.download{margin-left:0}.completion{align-items:flex-start;flex-direction:column}.diagram-shell{padding:.25rem}.node-text{font-size:15px}}
+@media print{body{background:#fff;font-size:10pt}.page{box-shadow:none;max-width:none}nav{display:none}header,main,footer{padding-left:0;padding-right:0}section{break-before:page}#scope{break-before:auto}.diagram-shell,.panel,.completion{break-inside:avoid}.table-wrap{overflow:visible;border:0}table{min-width:0;font-size:8.2pt}th,td{padding:.35rem}a{color:inherit;text-decoration:none}details{display:block}details>summary{display:none}details>pre{display:block;white-space:pre-wrap;font-size:7pt}}
+</style><meta name="robots" content="noindex,nofollow,nosnippet"></head><body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div><div class="page">
+<header><div class="eyebrow">Independent experimental-reporting review · EXP057</div><h1>Using random assignment to measure court accessibility for low-income divorce seekers</h1><p>Participant-flow completeness assessment of the published main article.</p><div class="notice">AI-generated review — awaits human verification before use in research, policy, or evidence synthesis.</div></header>
+<nav aria-label="Report navigation"><a href="#scope">Source scope</a><a href="#exp1">Experiment 1</a><a href="#evidence">Evidence table</a><a href="#data" class="download" id="download-json" download="report.json">Download JSON</a></nav>
+<main>
+<section id="scope"><h2>Source scope</h2><div class="scope"><div class="panel"><h3>Included</h3><p>Only <strong>article.pdf</strong>, PDF pages 1–8 (printed pages 1–8 of 8): main text, figures and captions, footnotes, and Materials and Methods.</p></div><div class="panel"><h3>Excluded</h3><p>Appendices, supplements, preregistrations, registries, replication files, code, linked materials, external references, the web, and prior reviews or conversations. Pointers to outside materials were not treated as evidence.</p></div></div><p class="missing-detail">The entire eight-page main article was reviewed. Flow evidence was concentrated on PDF pages 2, 4, 6, and 7; original page renders were inspected for the key method and allocation passages.</p></section>
+<section id="exp1"><div class="eyebrow">Experiment 1</div><h2>Philadelphia VIP randomized divorce-assistance field experiment</h2><p>The article identifies two randomized arms: <strong>treated group</strong> and <strong>control group</strong>. It does not explicitly label one outcome as primary; this flow uses marriage termination within 36 months, the endpoint emphasized in the abstract. The article calls it one of “two key outcome measures”; record ascertainment was the same for both.</p>
+<div class="completion"><div class="score">4 of 8</div><div><strong>required blocks complete (50%)</strong><p>Incomplete: received-allocated-intervention counts in both arms, and exact analyzed/excluded counts plus any required exclusion reasons in both arms.</p></div></div>
+<h3>Participant-flow diagram</h3><p class="missing-detail">Solid green blocks are complete; dashed amber blocks are incomplete. Every block is a link to its evidence row.</p><div class="diagram-shell"><svg class="flow-svg" viewBox="0 0 1000 760" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="flow-title">Participant flow for the Philadelphia VIP randomized divorce-assistance field experiment</title>
+<desc id="flow-desc">Eligibility leads to 311 randomized participants, then branches to treated and control allocation, follow-up, and analysis. Click any block for its evidence table row.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" class="arrow-head"/></marker></defs>
+<g class="edges" marker-end="url(#arrow)">
+<path d="M500 120 L500 164"/><path d="M500 254 L500 288 L260 288 L260 326"/><path d="M500 254 L500 288 L740 288 L740 326"/>
+<path d="M260 446 L260 486"/><path d="M740 446 L740 486"/><path d="M260 586 L260 626"/><path d="M740 586 L740 626"/>
+</g>
+<a href="#evidence-eligibility" aria-label="Open evidence for eligibility"><rect x="270" y="20" width="460" height="100" rx="12" class="flow-node complete"/><text x="500.0" y="48" text-anchor="middle" class="node-text"><tspan x="500.0" dy="0" class="node-title">Eligibility</tspan><tspan x="500.0" dy="1.35em">Consented Philadelphia County divorce seekers</tspan><tspan x="500.0" dy="1.35em">≤200% federal poverty guidelines; legally sufficient basis</tspan></text></a>
+<a href="#evidence-randomized" aria-label="Open evidence for randomized"><rect x="350" y="164" width="300" height="90" rx="12" class="flow-node complete"/><text x="500.0" y="192" text-anchor="middle" class="node-text"><tspan x="500.0" dy="0" class="node-title">Randomized</tspan><tspan x="500.0" dy="1.35em">311 participants</tspan></text></a>
+<a href="#evidence-allocation-treated" aria-label="Open evidence for allocation-treated"><rect x="70" y="326" width="380" height="120" rx="12" class="flow-node incomplete"/><text x="260.0" y="354" text-anchor="middle" class="node-text"><tspan x="260.0" dy="0" class="node-title">Allocation — treated group</tspan><tspan x="260.0" dy="1.35em">Allocated: 74 participants</tspan><tspan x="260.0" dy="1.35em">Received assigned effort: Not reported</tspan></text></a>
+<a href="#evidence-allocation-control" aria-label="Open evidence for allocation-control"><rect x="550" y="326" width="380" height="120" rx="12" class="flow-node incomplete"/><text x="740.0" y="354" text-anchor="middle" class="node-text"><tspan x="740.0" dy="0" class="node-title">Allocation — control group</tspan><tspan x="740.0" dy="1.35em">Allocated: 237 participants</tspan><tspan x="740.0" dy="1.35em">Received assigned assistance: Not reported</tspan></text></a>
+<a href="#evidence-followup-treated" aria-label="Open evidence for followup-treated"><rect x="70" y="486" width="380" height="100" rx="12" class="flow-node complete"/><text x="260.0" y="514" text-anchor="middle" class="node-text"><tspan x="260.0" dy="0" class="node-title">Follow-up — treated group</tspan><tspan x="260.0" dy="1.35em">36-month marriage termination</tspan><tspan x="260.0" dy="1.35em">Lost: 0 participants</tspan></text></a>
+<a href="#evidence-followup-control" aria-label="Open evidence for followup-control"><rect x="550" y="486" width="380" height="100" rx="12" class="flow-node complete"/><text x="740.0" y="514" text-anchor="middle" class="node-text"><tspan x="740.0" dy="0" class="node-title">Follow-up — control group</tspan><tspan x="740.0" dy="1.35em">36-month marriage termination</tspan><tspan x="740.0" dy="1.35em">Lost: 0 participants</tspan></text></a>
+<a href="#evidence-analysis-treated" aria-label="Open evidence for analysis-treated"><rect x="70" y="626" width="380" height="110" rx="12" class="flow-node incomplete"/><text x="260.0" y="654" text-anchor="middle" class="node-text"><tspan x="260.0" dy="0" class="node-title">Analysis — treated group</tspan><tspan x="260.0" dy="1.35em">Analyzed: Not reported</tspan><tspan x="260.0" dy="1.35em">Excluded: Not reported</tspan></text></a>
+<a href="#evidence-analysis-control" aria-label="Open evidence for analysis-control"><rect x="550" y="626" width="380" height="110" rx="12" class="flow-node incomplete"/><text x="740.0" y="654" text-anchor="middle" class="node-text"><tspan x="740.0" dy="0" class="node-title">Analysis — control group</tspan><tspan x="740.0" dy="1.35em">Analyzed: Not reported</tspan><tspan x="740.0" dy="1.35em">Excluded: Not reported</tspan></text></a>
+</svg></div><div class="legend"><span><i class="swatch complete"></i>Complete required block</span><span><i class="swatch incomplete"></i>Incomplete required block</span></div>
+<details><summary>Mermaid source (reproducibility)</summary><pre>flowchart TB
+    E[&quot;Eligibility&lt;br/&gt;Consented Philadelphia County divorce seekers;&lt;br/&gt;≤200% federal poverty guidelines;&lt;br/&gt;legally sufficient basis&quot;]
+    R[&quot;Randomized&lt;br/&gt;311 participants&quot;]
+    AT[&quot;Allocation — treated group&lt;br/&gt;Allocated: 74 participants&lt;br/&gt;Received assigned effort: Not reported&quot;]
+    AC[&quot;Allocation — control group&lt;br/&gt;Allocated: 237 participants&lt;br/&gt;Received assigned assistance: Not reported&quot;]
+    FT[&quot;Follow-up — treated group&lt;br/&gt;36-month marriage termination&lt;br/&gt;Lost: 0 participants&quot;]
+    FC[&quot;Follow-up — control group&lt;br/&gt;36-month marriage termination&lt;br/&gt;Lost: 0 participants&quot;]
+    NT[&quot;Analysis — treated group&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+    NC[&quot;Analysis — control group&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+    E --&gt; R
+    R --&gt; AT --&gt; FT --&gt; NT
+    R --&gt; AC --&gt; FC --&gt; NC
+    click E &quot;#evidence-eligibility&quot; &quot;Evidence for eligibility&quot;
+    click R &quot;#evidence-randomized&quot; &quot;Evidence for randomization&quot;
+    click AT &quot;#evidence-allocation-treated&quot; &quot;Evidence for treated allocation&quot;
+    click FT &quot;#evidence-followup-treated&quot; &quot;Evidence for treated follow-up&quot;
+    click NT &quot;#evidence-analysis-treated&quot; &quot;Evidence for treated analysis&quot;
+    click AC &quot;#evidence-allocation-control&quot; &quot;Evidence for control allocation&quot;
+    click FC &quot;#evidence-followup-control&quot; &quot;Evidence for control follow-up&quot;
+    click NC &quot;#evidence-analysis-control&quot; &quot;Evidence for control analysis&quot;</pre></details>
+<h3 id="evidence" style="margin-top:2rem">Evidence by displayed block</h3><div class="table-wrap"><table><thead><tr><th>Block</th><th>Fields and status</th><th>Direct evidence from main article</th></tr></thead><tbody><tr id="evidence-eligibility" tabindex="-1">
+    <th scope="row"><span class="row-number">1</span> Eligibility<div><span class="badge ok">Complete</span></div></th>
+    <td><div><span class="field-name">eligibility criteria:</span> <span class="status-reported">Consented individuals seeking Philadelphia VIP help with divorce; Philadelphia County residents; Philadelphia VIP income eligibility of at most 200% of the federal poverty guidelines; and a legally sufficient basis for a no-fault divorce (mutual consent or two-year separation as described).</span></div></td><td><figure class="quote"><blockquote>“If an individual consented to take part in the research study, Philadelphia VIP securely transmitted a record of this intake interview to the study team. Philadelphia VIP forwarded a file only if there was a legally sufficient basis to initiate a divorce lawsuit.”</blockquote><figcaption>article.pdf — PDF p. 6; printed p. 6 of 8; Materials and Methods—Participant Eligibility</figcaption></figure><figure class="quote"><blockquote>“During our study period, Pennsylvania law allowed for no-fault divorce, including divorce based on ‘mutual consent’ of the spouses that the marriage was irretrievably broken. It also allowed for divorce based on ‘2 y separation,’ meaning that the parties had lived apart for more than 2 y and did not contest that the marriage was irretrievably broken.”</blockquote><figcaption>article.pdf — PDF p. 6; printed p. 6 of 8; Materials and Methods—Participant Eligibility</figcaption></figure><figure class="quote"><blockquote>“Our study population consisted of 311 Philadelphia County residents.”</blockquote><figcaption>article.pdf — PDF p. 2; printed p. 2 of 8; Introduction/study description</figcaption></figure><figure class="quote"><blockquote>“To be eligible for Philadelphia VIP services, participants could earn at most 200% of the federal poverty guidelines.”</blockquote><figcaption>article.pdf — PDF p. 6; printed p. 6 of 8; Materials and Methods—Study Population</figcaption></figure><figure class="quote"><blockquote>“Thus, we randomly assigned individuals seeking Philadelphia VIP’s assistance in pursuing a divorce”</blockquote><figcaption>article.pdf — PDF p. 2; printed p. 2 of 8; Introduction/study description</figcaption></figure></td></tr><tr id="evidence-randomized" tabindex="-1">
+    <th scope="row"><span class="row-number">2</span> Randomized<div><span class="badge ok">Complete</span></div></th>
+    <td><div><span class="field-name">total randomized:</span> <span class="status-reported">311</span></div></td><td><figure class="quote"><blockquote>“Study intake lasted from January of 2011 until July of 2013, allowing us to randomize 311 participants.”</blockquote><figcaption>article.pdf — PDF p. 7; printed p. 7 of 8; Materials and Methods—Experimental Design—Randomization</figcaption></figure></td></tr><tr id="evidence-allocation-treated" tabindex="-1">
+    <th scope="row"><span class="row-number">3</span> Allocation — treated group<div><span class="badge gap">Incomplete</span></div></th>
+    <td><div><span class="field-name">allocated:</span> <span class="status-reported">74</span></div><div><span class="field-name">received allocated intervention:</span> <span class="status-not_reported">Not reported</span><div class="missing-detail">No exact count is reported for participants who received the randomized first-level assistance—Philadelphia VIP’s effort to find a volunteer attorney. Counts of participants who ultimately obtained an attorney describe a downstream event, not receipt of the randomized effort.</div></div></td><td><figure class="quote"><blockquote>“A total of 74 participants (23.8%) were randomized to the treated group”</blockquote><figcaption>article.pdf — PDF p. 2; printed p. 2 of 8; Introduction/study description</figcaption></figure><figure class="quote"><blockquote>“The first, and preferred, level of assistance was an effort by Philadelphia VIP to find a volunteer attorney who would engage in a traditional attorney–client relationship with the individual.”</blockquote><figcaption>article.pdf — PDF p. 7; printed p. 7 of 8; Materials and Methods—Experimental Design—Two levels of assistance</figcaption></figure><figure class="quote"><blockquote>“Of 74 participants in the treated group, 62 were successfully matched with a volunteer attorney and two others found lawyers elsewhere.”</blockquote><figcaption>article.pdf — PDF p. 4; printed p. 4 of 8; Results—Effect of Attorney Representation (supports a downstream representation count, not receipt of the assigned matching effort)</figcaption></figure></td></tr><tr id="evidence-followup-treated" tabindex="-1">
+    <th scope="row"><span class="row-number">4</span> Follow Up — treated group<div><span class="badge ok">Complete</span></div></th>
+    <td><div><span class="field-name">lost to follow up for primary outcome:</span> <span class="status-reported">0</span></div><div><span class="field-name">reasons for losses:</span> <span class="status-not_applicable">Not applicable</span></div></td><td><figure class="quote"><blockquote>“We obtained files for all divorce cases involving study participants in the Philadelphia Family Court.”</blockquote><figcaption>article.pdf — PDF p. 7; printed p. 7 of 8; Materials and Methods—Data—Court files</figcaption></figure><figure class="quote"><blockquote>“In all cases, we looked for whether a study participant had a divorce case on record, regardless of whether the participant had been the one to initiate the case.”</blockquote><figcaption>article.pdf — PDF p. 7; printed p. 7 of 8; Materials and Methods—Data—Court files</figcaption></figure><figure class="quote"><blockquote>“Based on conversations with Philadelphia VIP, we also searched court records at six counties outside of Philadelphia: Bucks, Chester, Delaware, Montgomery, Cameron, and Potter.”</blockquote><figcaption>article.pdf — PDF p. 7; printed p. 7 of 8; Materials and Methods—Data—Court files</figcaption></figure><figure class="quote"><blockquote>“We checked case files 36 mo after randomization to see which had resulted in marriage dissolution”</blockquote><figcaption>article.pdf — PDF p. 2; printed p. 2 of 8; Results</figcaption></figure></td></tr><tr id="evidence-analysis-treated" tabindex="-1">
+    <th scope="row"><span class="row-number">5</span> Analysis — treated group<div><span class="badge gap">Incomplete</span></div></th>
+    <td><div><span class="field-name">analyzed for primary outcome:</span> <span class="status-not_reported">Not reported</span><div class="missing-detail">The exact treated-group analysis denominator for the 36-month marriage-termination outcome is not reported.</div></div><div><span class="field-name">excluded from analysis:</span> <span class="status-not_reported">Not reported</span><div class="missing-detail">No exact treated-group count excluded from the primary analysis is reported.</div></div><div><span class="field-name">reasons for analysis exclusions:</span> <span class="status-not_reported">Not reported</span><div class="missing-detail">Because the exclusion count is not reported, whether reasons were required and what they were cannot be established.</div></div></td><td><figure class="quote"><blockquote>“Considering all seven counties, we find that 61% of the treated group and 36% of the control group had a case file on record after 18 mo, and 50% of the treated group and 25% of the control group had achieved a termination of marriage after 36 mo (Fig. 1).”</blockquote><figcaption>article.pdf — PDF p. 2; printed p. 2 of 8; Results—Intention to Treat; gives percentages but no exact arm-specific analysis denominators or exclusion counts</figcaption></figure></td></tr><tr id="evidence-allocation-control" tabindex="-1">
+    <th scope="row"><span class="row-number">6</span> Allocation — control group<div><span class="badge gap">Incomplete</span></div></th>
+    <td><div><span class="field-name">allocated:</span> <span class="status-reported">237</span></div><div><span class="field-name">received allocated intervention:</span> <span class="status-not_reported">Not reported</span><div class="missing-detail">No exact count is reported for participants who received the randomized second-level assistance—written instructions plus an offer to answer questions by telephone.</div></div></td><td><figure class="quote"><blockquote>“while 237 participants (76.2%) were randomized to the control group”</blockquote><figcaption>article.pdf — PDF p. 2; printed p. 2 of 8; Introduction/study description</figcaption></figure><figure class="quote"><blockquote>“the second level of assistance was to connect participants with alternative resources, such as written instructions on how to obtain a divorce and access to a ‘counsel and advice’ hotline staffed by Philadelphia VIP.”</blockquote><figcaption>article.pdf — PDF p. 7; printed p. 7 of 8; Materials and Methods—Experimental Design—Two levels of assistance</figcaption></figure></td></tr><tr id="evidence-followup-control" tabindex="-1">
+    <th scope="row"><span class="row-number">7</span> Follow Up — control group<div><span class="badge ok">Complete</span></div></th>
+    <td><div><span class="field-name">lost to follow up for primary outcome:</span> <span class="status-reported">0</span></div><div><span class="field-name">reasons for losses:</span> <span class="status-not_applicable">Not applicable</span></div></td><td><figure class="quote"><blockquote>“We obtained files for all divorce cases involving study participants in the Philadelphia Family Court.”</blockquote><figcaption>article.pdf — PDF p. 7; printed p. 7 of 8; Materials and Methods—Data—Court files</figcaption></figure><figure class="quote"><blockquote>“In all cases, we looked for whether a study participant had a divorce case on record, regardless of whether the participant had been the one to initiate the case.”</blockquote><figcaption>article.pdf — PDF p. 7; printed p. 7 of 8; Materials and Methods—Data—Court files</figcaption></figure><figure class="quote"><blockquote>“Based on conversations with Philadelphia VIP, we also searched court records at six counties outside of Philadelphia: Bucks, Chester, Delaware, Montgomery, Cameron, and Potter.”</blockquote><figcaption>article.pdf — PDF p. 7; printed p. 7 of 8; Materials and Methods—Data—Court files</figcaption></figure><figure class="quote"><blockquote>“We checked case files 36 mo after randomization to see which had resulted in marriage dissolution”</blockquote><figcaption>article.pdf — PDF p. 2; printed p. 2 of 8; Results</figcaption></figure></td></tr><tr id="evidence-analysis-control" tabindex="-1">
+    <th scope="row"><span class="row-number">8</span> Analysis — control group<div><span class="badge gap">Incomplete</span></div></th>
+    <td><div><span class="field-name">analyzed for primary outcome:</span> <span class="status-not_reported">Not reported</span><div class="missing-detail">The exact control-group analysis denominator for the 36-month marriage-termination outcome is not reported.</div></div><div><span class="field-name">excluded from analysis:</span> <span class="status-not_reported">Not reported</span><div class="missing-detail">No exact control-group count excluded from the primary analysis is reported.</div></div><div><span class="field-name">reasons for analysis exclusions:</span> <span class="status-not_reported">Not reported</span><div class="missing-detail">Because the exclusion count is not reported, whether reasons were required and what they were cannot be established.</div></div></td><td><figure class="quote"><blockquote>“Considering all seven counties, we find that 61% of the treated group and 36% of the control group had a case file on record after 18 mo, and 50% of the treated group and 25% of the control group had achieved a termination of marriage after 36 mo (Fig. 1).”</blockquote><figcaption>article.pdf — PDF p. 2; printed p. 2 of 8; Results—Intention to Treat; gives percentages but no exact arm-specific analysis denominators or exclusion counts</figcaption></figure></td></tr></tbody></table></div>
+<div class="panel" style="margin-top:1rem"><h3>Completion summary</h3><p><strong>4 of 8 required blocks complete (50%).</strong> Denominator: eligibility and randomization once, plus allocation, follow-up, and analysis for each of two arms: 2 + 3 × 2 = 8.</p><ul><li>Treated allocation: received assigned matching effort — <strong>Not reported</strong>.</li><li>Control allocation: received assigned written-instructions/telephone-offer assistance — <strong>Not reported</strong>.</li><li>Both analysis blocks: exact analyzed and excluded counts — <strong>Not reported</strong>; reasons cannot be established if exclusions occurred.</li></ul><p class="missing-detail">The treated-group attorney counts were not substituted for intervention receipt because the randomized intervention was an effort to find an attorney, not attorney representation itself.</p></div>
+</section>
+<section id="data"><h2>Embedded data</h2><p>The download and this report are generated from the same record. The complete JSON is embedded below for offline access.</p><details><summary>View embedded JSON</summary><pre>{
+  &quot;paper_id&quot;: &quot;EXP057&quot;,
+  &quot;paper_title&quot;: &quot;Using random assignment to measure court accessibility for low-income divorce seekers&quot;,
+  &quot;source_scope&quot;: &quot;Published main article only (article.pdf, PDF pages 1–8, which are printed pages 1–8 of 8). Appendices, supplements, preregistrations, registries, replication files, code, external references, and linked outside materials were excluded.&quot;,
+  &quot;reviewed_sources&quot;: [
+    {
+      &quot;source_id&quot;: &quot;article.pdf&quot;,
+      &quot;reviewed_ranges&quot;: &quot;PDF pp. 1–8 (printed pp. 1–8 of 8), all article text, Figures 1–2 and captions, footnotes, Materials and Methods, and reference pages; participant-flow evidence concentrated on PDF pp. 2, 4, 6–7.&quot;
+    }
+  ],
+  &quot;experiments&quot;: [
+    {
+      &quot;experiment_id&quot;: &quot;exp1&quot;,
+      &quot;name&quot;: &quot;Philadelphia VIP randomized divorce-assistance field experiment&quot;,
+      &quot;primary_outcome_note&quot;: &quot;The article does not explicitly label a single primary outcome; it calls filing within 18 months and marriage termination within 36 months ‘two key outcome measures.’ The flow uses 36-month marriage termination, the endpoint emphasized in the abstract. Administrative-record ascertainment was the same for both outcomes, so the follow-up judgment does not change if the 18-month endpoint is selected.&quot;,
+      &quot;mermaid&quot;: &quot;flowchart TB\n    E[\&quot;Eligibility&lt;br/&gt;Consented Philadelphia County divorce seekers;&lt;br/&gt;≤200% federal poverty guidelines;&lt;br/&gt;legally sufficient basis\&quot;]\n    R[\&quot;Randomized&lt;br/&gt;311 participants\&quot;]\n    AT[\&quot;Allocation — treated group&lt;br/&gt;Allocated: 74 participants&lt;br/&gt;Received assigned effort: Not reported\&quot;]\n    AC[\&quot;Allocation — control group&lt;br/&gt;Allocated: 237 participants&lt;br/&gt;Received assigned assistance: Not reported\&quot;]\n    FT[\&quot;Follow-up — treated group&lt;br/&gt;36-month marriage termination&lt;br/&gt;Lost: 0 participants\&quot;]\n    FC[\&quot;Follow-up — control group&lt;br/&gt;36-month marriage termination&lt;br/&gt;Lost: 0 participants\&quot;]\n    NT[\&quot;Analysis — treated group&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported\&quot;]\n    NC[\&quot;Analysis — control group&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported\&quot;]\n    E --&gt; R\n    R --&gt; AT --&gt; FT --&gt; NT\n    R --&gt; AC --&gt; FC --&gt; NC\n    click E \&quot;#evidence-eligibility\&quot; \&quot;Evidence for eligibility\&quot;\n    click R \&quot;#evidence-randomized\&quot; \&quot;Evidence for randomization\&quot;\n    click AT \&quot;#evidence-allocation-treated\&quot; \&quot;Evidence for treated allocation\&quot;\n    click FT \&quot;#evidence-followup-treated\&quot; \&quot;Evidence for treated follow-up\&quot;\n    click NT \&quot;#evidence-analysis-treated\&quot; \&quot;Evidence for treated analysis\&quot;\n    click AC \&quot;#evidence-allocation-control\&quot; \&quot;Evidence for control allocation\&quot;\n    click FC \&quot;#evidence-followup-control\&quot; \&quot;Evidence for control follow-up\&quot;\n    click NC \&quot;#evidence-analysis-control\&quot; \&quot;Evidence for control analysis\&quot;&quot;,
+      &quot;arms&quot;: [
+        &quot;treated group&quot;,
+        &quot;control group&quot;
+      ],
+      &quot;blocks&quot;: [
+        {
+          &quot;block_id&quot;: &quot;eligibility&quot;,
+          &quot;type&quot;: &quot;eligibility&quot;,
+          &quot;arm&quot;: null,
+          &quot;complete&quot;: true,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;eligibility_criteria&quot;,
+              &quot;value&quot;: &quot;Consented individuals seeking Philadelphia VIP help with divorce; Philadelphia County residents; Philadelphia VIP income eligibility of at most 200% of the federal poverty guidelines; and a legally sufficient basis for a no-fault divorce (mutual consent or two-year separation as described).&quot;,
+              &quot;status&quot;: &quot;reported&quot;,
+              &quot;missing_information&quot;: null
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;If an individual consented to take part in the research study, Philadelphia VIP securely transmitted a record of this intake interview to the study team. Philadelphia VIP forwarded a file only if there was a legally sufficient basis to initiate a divorce lawsuit.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 6; printed p. 6 of 8; Materials and Methods—Participant Eligibility&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;During our study period, Pennsylvania law allowed for no-fault divorce, including divorce based on ‘mutual consent’ of the spouses that the marriage was irretrievably broken. It also allowed for divorce based on ‘2 y separation,’ meaning that the parties had lived apart for more than 2 y and did not contest that the marriage was irretrievably broken.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 6; printed p. 6 of 8; Materials and Methods—Participant Eligibility&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;Our study population consisted of 311 Philadelphia County residents.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 2; printed p. 2 of 8; Introduction/study description&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;To be eligible for Philadelphia VIP services, participants could earn at most 200% of the federal poverty guidelines.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 6; printed p. 6 of 8; Materials and Methods—Study Population&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;Thus, we randomly assigned individuals seeking Philadelphia VIP’s assistance in pursuing a divorce&quot;,
+              &quot;locator&quot;: &quot;PDF p. 2; printed p. 2 of 8; Introduction/study description&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;randomized&quot;,
+          &quot;type&quot;: &quot;randomized&quot;,
+          &quot;arm&quot;: null,
+          &quot;complete&quot;: true,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;total_randomized&quot;,
+              &quot;value&quot;: 311,
+              &quot;status&quot;: &quot;reported&quot;,
+              &quot;missing_information&quot;: null
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;Study intake lasted from January of 2011 until July of 2013, allowing us to randomize 311 participants.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 7; printed p. 7 of 8; Materials and Methods—Experimental Design—Randomization&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;allocation-treated&quot;,
+          &quot;type&quot;: &quot;allocation&quot;,
+          &quot;arm&quot;: &quot;treated group&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;allocated&quot;,
+              &quot;value&quot;: 74,
+              &quot;status&quot;: &quot;reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;received_allocated_intervention&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;No exact count is reported for participants who received the randomized first-level assistance—Philadelphia VIP’s effort to find a volunteer attorney. Counts of participants who ultimately obtained an attorney describe a downstream event, not receipt of the randomized effort.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;A total of 74 participants (23.8%) were randomized to the treated group&quot;,
+              &quot;locator&quot;: &quot;PDF p. 2; printed p. 2 of 8; Introduction/study description&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;The first, and preferred, level of assistance was an effort by Philadelphia VIP to find a volunteer attorney who would engage in a traditional attorney–client relationship with the individual.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 7; printed p. 7 of 8; Materials and Methods—Experimental Design—Two levels of assistance&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;Of 74 participants in the treated group, 62 were successfully matched with a volunteer attorney and two others found lawyers elsewhere.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 4; printed p. 4 of 8; Results—Effect of Attorney Representation (supports a downstream representation count, not receipt of the assigned matching effort)&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;followup-treated&quot;,
+          &quot;type&quot;: &quot;follow_up&quot;,
+          &quot;arm&quot;: &quot;treated group&quot;,
+          &quot;complete&quot;: true,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;lost_to_follow_up_for_primary_outcome&quot;,
+              &quot;value&quot;: 0,
+              &quot;status&quot;: &quot;reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_losses&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_applicable&quot;,
+              &quot;missing_information&quot;: null
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;We obtained files for all divorce cases involving study participants in the Philadelphia Family Court.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 7; printed p. 7 of 8; Materials and Methods—Data—Court files&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;In all cases, we looked for whether a study participant had a divorce case on record, regardless of whether the participant had been the one to initiate the case.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 7; printed p. 7 of 8; Materials and Methods—Data—Court files&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;Based on conversations with Philadelphia VIP, we also searched court records at six counties outside of Philadelphia: Bucks, Chester, Delaware, Montgomery, Cameron, and Potter.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 7; printed p. 7 of 8; Materials and Methods—Data—Court files&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;We checked case files 36 mo after randomization to see which had resulted in marriage dissolution&quot;,
+              &quot;locator&quot;: &quot;PDF p. 2; printed p. 2 of 8; Results&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;analysis-treated&quot;,
+          &quot;type&quot;: &quot;analysis&quot;,
+          &quot;arm&quot;: &quot;treated group&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;analyzed_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;The exact treated-group analysis denominator for the 36-month marriage-termination outcome is not reported.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;excluded_from_analysis&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;No exact treated-group count excluded from the primary analysis is reported.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_analysis_exclusions&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Because the exclusion count is not reported, whether reasons were required and what they were cannot be established.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;Considering all seven counties, we find that 61% of the treated group and 36% of the control group had a case file on record after 18 mo, and 50% of the treated group and 25% of the control group had achieved a termination of marriage after 36 mo (Fig. 1).&quot;,
+              &quot;locator&quot;: &quot;PDF p. 2; printed p. 2 of 8; Results—Intention to Treat; gives percentages but no exact arm-specific analysis denominators or exclusion counts&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;allocation-control&quot;,
+          &quot;type&quot;: &quot;allocation&quot;,
+          &quot;arm&quot;: &quot;control group&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;allocated&quot;,
+              &quot;value&quot;: 237,
+              &quot;status&quot;: &quot;reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;received_allocated_intervention&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;No exact count is reported for participants who received the randomized second-level assistance—written instructions plus an offer to answer questions by telephone.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;while 237 participants (76.2%) were randomized to the control group&quot;,
+              &quot;locator&quot;: &quot;PDF p. 2; printed p. 2 of 8; Introduction/study description&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;the second level of assistance was to connect participants with alternative resources, such as written instructions on how to obtain a divorce and access to a ‘counsel and advice’ hotline staffed by Philadelphia VIP.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 7; printed p. 7 of 8; Materials and Methods—Experimental Design—Two levels of assistance&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;followup-control&quot;,
+          &quot;type&quot;: &quot;follow_up&quot;,
+          &quot;arm&quot;: &quot;control group&quot;,
+          &quot;complete&quot;: true,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;lost_to_follow_up_for_primary_outcome&quot;,
+              &quot;value&quot;: 0,
+              &quot;status&quot;: &quot;reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_losses&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_applicable&quot;,
+              &quot;missing_information&quot;: null
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;We obtained files for all divorce cases involving study participants in the Philadelphia Family Court.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 7; printed p. 7 of 8; Materials and Methods—Data—Court files&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;In all cases, we looked for whether a study participant had a divorce case on record, regardless of whether the participant had been the one to initiate the case.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 7; printed p. 7 of 8; Materials and Methods—Data—Court files&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;Based on conversations with Philadelphia VIP, we also searched court records at six counties outside of Philadelphia: Bucks, Chester, Delaware, Montgomery, Cameron, and Potter.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 7; printed p. 7 of 8; Materials and Methods—Data—Court files&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;We checked case files 36 mo after randomization to see which had resulted in marriage dissolution&quot;,
+              &quot;locator&quot;: &quot;PDF p. 2; printed p. 2 of 8; Results&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;analysis-control&quot;,
+          &quot;type&quot;: &quot;analysis&quot;,
+          &quot;arm&quot;: &quot;control group&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;analyzed_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;The exact control-group analysis denominator for the 36-month marriage-termination outcome is not reported.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;excluded_from_analysis&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;No exact control-group count excluded from the primary analysis is reported.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_analysis_exclusions&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Because the exclusion count is not reported, whether reasons were required and what they were cannot be established.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;Considering all seven counties, we find that 61% of the treated group and 36% of the control group had a case file on record after 18 mo, and 50% of the treated group and 25% of the control group had achieved a termination of marriage after 36 mo (Fig. 1).&quot;,
+              &quot;locator&quot;: &quot;PDF p. 2; printed p. 2 of 8; Results—Intention to Treat; gives percentages but no exact arm-specific analysis denominators or exclusion counts&quot;
+            }
+          ]
+        }
+      ],
+      &quot;completion&quot;: {
+        &quot;numerator&quot;: 4,
+        &quot;denominator&quot;: 8,
+        &quot;percentage&quot;: 50.0,
+        &quot;missing_fields&quot;: [
+          &quot;Treated allocation: number who received the allocated matching effort.&quot;,
+          &quot;Control allocation: number who received the allocated written-instructions/telephone-offer assistance.&quot;,
+          &quot;Treated analysis: exact number analyzed, exact number excluded, and reasons if exclusions occurred.&quot;,
+          &quot;Control analysis: exact number analyzed, exact number excluded, and reasons if exclusions occurred.&quot;
+        ]
+      }
+    }
+  ]
+}</pre></details></section>
+</main><footer>EXP057 · Main-article-only participant-flow review · Generated 2026-12-17 · Human verification required.</footer></div>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP057",
+  "paper_title": "Using random assignment to measure court accessibility for low-income divorce seekers",
+  "source_scope": "Published main article only (article.pdf, PDF pages 1–8, which are printed pages 1–8 of 8). Appendices, supplements, preregistrations, registries, replication files, code, external references, and linked outside materials were excluded.",
+  "reviewed_sources": [
+    {
+      "source_id": "article.pdf",
+      "reviewed_ranges": "PDF pp. 1–8 (printed pp. 1–8 of 8), all article text, Figures 1–2 and captions, footnotes, Materials and Methods, and reference pages; participant-flow evidence concentrated on PDF pp. 2, 4, 6–7."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "Philadelphia VIP randomized divorce-assistance field experiment",
+      "primary_outcome_note": "The article does not explicitly label a single primary outcome; it calls filing within 18 months and marriage termination within 36 months ‘two key outcome measures.’ The flow uses 36-month marriage termination, the endpoint emphasized in the abstract. Administrative-record ascertainment was the same for both outcomes, so the follow-up judgment does not change if the 18-month endpoint is selected.",
+      "mermaid": "flowchart TB\n    E[\"Eligibility<br/>Consented Philadelphia County divorce seekers;<br/>≤200% federal poverty guidelines;<br/>legally sufficient basis\"]\n    R[\"Randomized<br/>311 participants\"]\n    AT[\"Allocation — treated group<br/>Allocated: 74 participants<br/>Received assigned effort: Not reported\"]\n    AC[\"Allocation — control group<br/>Allocated: 237 participants<br/>Received assigned assistance: Not reported\"]\n    FT[\"Follow-up — treated group<br/>36-month marriage termination<br/>Lost: 0 participants\"]\n    FC[\"Follow-up — control group<br/>36-month marriage termination<br/>Lost: 0 participants\"]\n    NT[\"Analysis — treated group<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n    NC[\"Analysis — control group<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n    E --> R\n    R --> AT --> FT --> NT\n    R --> AC --> FC --> NC\n    click E \"#evidence-eligibility\" \"Evidence for eligibility\"\n    click R \"#evidence-randomized\" \"Evidence for randomization\"\n    click AT \"#evidence-allocation-treated\" \"Evidence for treated allocation\"\n    click FT \"#evidence-followup-treated\" \"Evidence for treated follow-up\"\n    click NT \"#evidence-analysis-treated\" \"Evidence for treated analysis\"\n    click AC \"#evidence-allocation-control\" \"Evidence for control allocation\"\n    click FC \"#evidence-followup-control\" \"Evidence for control follow-up\"\n    click NC \"#evidence-analysis-control\" \"Evidence for control analysis\"",
+      "arms": [
+        "treated group",
+        "control group"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Consented individuals seeking Philadelphia VIP help with divorce; Philadelphia County residents; Philadelphia VIP income eligibility of at most 200% of the federal poverty guidelines; and a legally sufficient basis for a no-fault divorce (mutual consent or two-year separation as described).",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "If an individual consented to take part in the research study, Philadelphia VIP securely transmitted a record of this intake interview to the study team. Philadelphia VIP forwarded a file only if there was a legally sufficient basis to initiate a divorce lawsuit.",
+              "locator": "PDF p. 6; printed p. 6 of 8; Materials and Methods—Participant Eligibility"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "During our study period, Pennsylvania law allowed for no-fault divorce, including divorce based on ‘mutual consent’ of the spouses that the marriage was irretrievably broken. It also allowed for divorce based on ‘2 y separation,’ meaning that the parties had lived apart for more than 2 y and did not contest that the marriage was irretrievably broken.",
+              "locator": "PDF p. 6; printed p. 6 of 8; Materials and Methods—Participant Eligibility"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Our study population consisted of 311 Philadelphia County residents.",
+              "locator": "PDF p. 2; printed p. 2 of 8; Introduction/study description"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "To be eligible for Philadelphia VIP services, participants could earn at most 200% of the federal poverty guidelines.",
+              "locator": "PDF p. 6; printed p. 6 of 8; Materials and Methods—Study Population"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Thus, we randomly assigned individuals seeking Philadelphia VIP’s assistance in pursuing a divorce",
+              "locator": "PDF p. 2; printed p. 2 of 8; Introduction/study description"
+            }
+          ]
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 311,
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Study intake lasted from January of 2011 until July of 2013, allowing us to randomize 311 participants.",
+              "locator": "PDF p. 7; printed p. 7 of 8; Materials and Methods—Experimental Design—Randomization"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-treated",
+          "type": "allocation",
+          "arm": "treated group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "allocated",
+              "value": 74,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No exact count is reported for participants who received the randomized first-level assistance—Philadelphia VIP’s effort to find a volunteer attorney. Counts of participants who ultimately obtained an attorney describe a downstream event, not receipt of the randomized effort."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "A total of 74 participants (23.8%) were randomized to the treated group",
+              "locator": "PDF p. 2; printed p. 2 of 8; Introduction/study description"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "The first, and preferred, level of assistance was an effort by Philadelphia VIP to find a volunteer attorney who would engage in a traditional attorney–client relationship with the individual.",
+              "locator": "PDF p. 7; printed p. 7 of 8; Materials and Methods—Experimental Design—Two levels of assistance"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Of 74 participants in the treated group, 62 were successfully matched with a volunteer attorney and two others found lawyers elsewhere.",
+              "locator": "PDF p. 4; printed p. 4 of 8; Results—Effect of Attorney Representation (supports a downstream representation count, not receipt of the assigned matching effort)"
+            }
+          ]
+        },
+        {
+          "block_id": "followup-treated",
+          "type": "follow_up",
+          "arm": "treated group",
+          "complete": true,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_for_primary_outcome",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_applicable",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "We obtained files for all divorce cases involving study participants in the Philadelphia Family Court.",
+              "locator": "PDF p. 7; printed p. 7 of 8; Materials and Methods—Data—Court files"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "In all cases, we looked for whether a study participant had a divorce case on record, regardless of whether the participant had been the one to initiate the case.",
+              "locator": "PDF p. 7; printed p. 7 of 8; Materials and Methods—Data—Court files"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Based on conversations with Philadelphia VIP, we also searched court records at six counties outside of Philadelphia: Bucks, Chester, Delaware, Montgomery, Cameron, and Potter.",
+              "locator": "PDF p. 7; printed p. 7 of 8; Materials and Methods—Data—Court files"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "We checked case files 36 mo after randomization to see which had resulted in marriage dissolution",
+              "locator": "PDF p. 2; printed p. 2 of 8; Results"
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-treated",
+          "type": "analysis",
+          "arm": "treated group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The exact treated-group analysis denominator for the 36-month marriage-termination outcome is not reported."
+            },
+            {
+              "name": "excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No exact treated-group count excluded from the primary analysis is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Because the exclusion count is not reported, whether reasons were required and what they were cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Considering all seven counties, we find that 61% of the treated group and 36% of the control group had a case file on record after 18 mo, and 50% of the treated group and 25% of the control group had achieved a termination of marriage after 36 mo (Fig. 1).",
+              "locator": "PDF p. 2; printed p. 2 of 8; Results—Intention to Treat; gives percentages but no exact arm-specific analysis denominators or exclusion counts"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-control",
+          "type": "allocation",
+          "arm": "control group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "allocated",
+              "value": 237,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No exact count is reported for participants who received the randomized second-level assistance—written instructions plus an offer to answer questions by telephone."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "while 237 participants (76.2%) were randomized to the control group",
+              "locator": "PDF p. 2; printed p. 2 of 8; Introduction/study description"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "the second level of assistance was to connect participants with alternative resources, such as written instructions on how to obtain a divorce and access to a ‘counsel and advice’ hotline staffed by Philadelphia VIP.",
+              "locator": "PDF p. 7; printed p. 7 of 8; Materials and Methods—Experimental Design—Two levels of assistance"
+            }
+          ]
+        },
+        {
+          "block_id": "followup-control",
+          "type": "follow_up",
+          "arm": "control group",
+          "complete": true,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_for_primary_outcome",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_applicable",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "We obtained files for all divorce cases involving study participants in the Philadelphia Family Court.",
+              "locator": "PDF p. 7; printed p. 7 of 8; Materials and Methods—Data—Court files"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "In all cases, we looked for whether a study participant had a divorce case on record, regardless of whether the participant had been the one to initiate the case.",
+              "locator": "PDF p. 7; printed p. 7 of 8; Materials and Methods—Data—Court files"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Based on conversations with Philadelphia VIP, we also searched court records at six counties outside of Philadelphia: Bucks, Chester, Delaware, Montgomery, Cameron, and Potter.",
+              "locator": "PDF p. 7; printed p. 7 of 8; Materials and Methods—Data—Court files"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "We checked case files 36 mo after randomization to see which had resulted in marriage dissolution",
+              "locator": "PDF p. 2; printed p. 2 of 8; Results"
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-control",
+          "type": "analysis",
+          "arm": "control group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The exact control-group analysis denominator for the 36-month marriage-termination outcome is not reported."
+            },
+            {
+              "name": "excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No exact control-group count excluded from the primary analysis is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Because the exclusion count is not reported, whether reasons were required and what they were cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Considering all seven counties, we find that 61% of the treated group and 36% of the control group had a case file on record after 18 mo, and 50% of the treated group and 25% of the control group had achieved a termination of marriage after 36 mo (Fig. 1).",
+              "locator": "PDF p. 2; printed p. 2 of 8; Results—Intention to Treat; gives percentages but no exact arm-specific analysis denominators or exclusion counts"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 4,
+        "denominator": 8,
+        "percentage": 50.0,
+        "missing_fields": [
+          "Treated allocation: number who received the allocated matching effort.",
+          "Control allocation: number who received the allocated written-instructions/telephone-offer assistance.",
+          "Treated analysis: exact number analyzed, exact number excluded, and reasons if exclusions occurred.",
+          "Control analysis: exact number analyzed, exact number excluded, and reasons if exclusions occurred."
+        ]
+      }
+    }
+  ]
+}</script>
+<script>(function(){const el=document.getElementById('report-data');const blob=new Blob([el.textContent],{type:'application/json'});document.getElementById('download-json').href=URL.createObjectURL(blob);})();</script>
+</body></html>

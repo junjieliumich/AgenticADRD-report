@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP232 participant-flow review</title>
+<style>
+:root{--ink:#182230;--muted:#536274;--paper:#fff;--wash:#f4f7fa;--line:#c9d2dc;--navy:#163a63;--green:#227447;--green-bg:#eaf7ef;--red:#b42318;--red-bg:#fff1f0;--amber:#8a5200;--amber-bg:#fff7e6;--link:#0b5cab}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif} a{color:var(--link)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px} header{background:linear-gradient(135deg,#122f50,#245783);color:#fff;padding:44px 0 36px} header h1{max-width:900px;margin:0 0 10px;font-size:clamp(1.8rem,4vw,3rem);line-height:1.12} header p{max-width:900px;margin:7px 0;color:#e9f1f8} .kicker{font-size:.82rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+.verify{margin:24px 0 0;padding:15px 18px;border:2px solid #ffcf70;background:#fff7df;color:#432b00;border-radius:10px;font-weight:800}
+nav{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)} nav .wrap{display:flex;gap:18px;align-items:center;min-height:54px;flex-wrap:wrap} nav a{font-weight:700;text-decoration:none} nav button{margin-left:auto}
+button,.download{appearance:none;border:1px solid #0b5cab;background:#0b5cab;color:#fff;border-radius:7px;padding:9px 13px;font:inherit;font-weight:750;cursor:pointer} main{padding:30px 0 60px} section{scroll-margin-top:72px} .card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:24px;margin:0 0 24px;box-shadow:0 2px 8px rgba(21,41,62,.05)} h2{margin:0 0 10px;font-size:1.55rem} h3{margin:28px 0 10px;font-size:1.2rem} p{margin:8px 0} .scope{color:var(--muted)}
+.summary{border-left:6px solid var(--amber);background:var(--amber-bg)} .summary strong{font-size:1.12rem} .summary ul{margin-bottom:0} .diagram-shell{max-width:820px;margin:18px auto} .flow-svg{display:block;width:100%;height:auto} .node{stroke-width:2} .node.complete{fill:var(--green-bg);stroke:var(--green)} .node.missing{fill:var(--red-bg);stroke:var(--red)} .node.unclear{fill:var(--amber-bg);stroke:#b26a00} .node-title{font-size:17px;font-weight:800;fill:#182230} .node-text{font-size:15px;fill:#23364a} .edge{fill:none;stroke:#506176;stroke-width:2} .dashed{stroke-dasharray:7 6} .edge-label{font-size:12px;fill:#536274} .flow-svg a:focus rect{stroke:#0b5cab;stroke-width:4}
+.legend{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;color:var(--muted);font-size:.9rem} .legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px} .legend .l-complete::before{background:var(--green-bg);border:1px solid var(--green)} .legend .l-missing::before{background:var(--red-bg);border:1px solid var(--red)} .legend .l-unclear::before{background:var(--amber-bg);border:1px solid #b26a00}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:13px} summary{font-weight:750;cursor:pointer} pre{overflow:auto;background:#182230;color:#ecf3f9;padding:16px;border-radius:8px;font-size:.82rem;line-height:1.45;white-space:pre-wrap}
+.table-wrap{overflow-x:auto} table{width:100%;border-collapse:collapse;min-width:900px} th,td{padding:16px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)} thead th{background:#edf2f7;font-size:.88rem;text-transform:uppercase;letter-spacing:.03em} tbody th{width:18%} tbody td:nth-child(2){width:36%} .row-meta{font-weight:400;color:var(--muted);margin-top:5px;font-size:.85rem} .back-link{font-weight:800;text-decoration:none} .badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:.75rem;font-weight:800;white-space:nowrap} .badge.reported{color:#175c37;background:var(--green-bg)} .badge.not-reported{color:#8f1c14;background:var(--red-bg)} .badge.unclear{color:#6c4100;background:var(--amber-bg)} .field{margin:0 0 14px} .field:last-child{margin-bottom:0} .field-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px} code{font-size:.83rem;color:#143c66} .missing-info{color:#5b3940;margin-top:4px;font-size:.9rem} blockquote{margin:0 0 14px;padding:0 0 0 14px;border-left:3px solid #91a4b8} blockquote:last-child{margin-bottom:0} blockquote footer{color:var(--muted);font-size:.84rem;margin-top:5px} .method-note{font-size:.9rem;color:var(--muted)} footer.page-footer{color:var(--muted);font-size:.88rem;padding-top:10px}
+@media(max-width:680px){.wrap{padding:0 14px} header{padding:30px 0} .card{padding:17px} nav .wrap{gap:12px} nav button{margin-left:0} .node-title{font-size:18px} .node-text{font-size:16px}}
+@media print{@page{margin:14mm} body{background:#fff;font-size:10pt} header{background:none;color:#000;padding:0 0 14px} header p{color:#333} nav,button{display:none!important} .wrap{max-width:none;padding:0} main{padding:0} .card{box-shadow:none;break-inside:avoid;border-color:#999;padding:14px} .evidence-card{break-inside:auto} tr{break-inside:avoid} a{color:#000;text-decoration:none} details{display:none} .verify{color:#000;background:#fff;border-color:#000} table{min-width:0;font-size:8.2pt} th,td{padding:8px 6px}}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<header><div class="wrap"><div class="kicker">Independent experimental-reporting review · Paper EXP232</div><h1>An Experiment on Time Preference and Misprediction in Unpleasant Tasks</h1><p>Published main article only, including its abstract, body text, tables, figures, notes, and footnotes. Online appendices and every external source were excluded; pointers to Online Appendix sections were not treated as evidence.</p><div class="verify" role="note">AI-generated review — awaits human verification before use.</div></div></header>
+<nav aria-label="Report navigation"><div class="wrap"><a href="#overview">Overview</a><a href="#experiment-1">Experiment 1</a><a href="#evidence">Evidence</a><button id="download-json" type="button">Download report.json</button></div></nav>
+<main class="wrap">
+<section id="overview" class="card"><h2>Review scope and interpretation</h2><p>One experiment is described: a seven-week longitudinal unpleasant-transcription-task experiment. The article reports randomization of wages, decisions, prediction features, and component ordering, but it does not identify fixed participant-level randomized arms.</p><p class="scope"><strong>Pages reviewed:</strong> PDF pp. 1–36; the main article occupies PDF pp. 2–36, printed pp. 941–975. All main-article text and displays were reviewed. References to Online Appendices 9.1–9.18 were treated only as pointers and supplied no evidence.</p></section>
+<section id="experiment-1" class="card"><h2>Experiment 1 — Seven-week unpleasant-transcription-task experiment</h2><p>The supported cohort information is shown below. Dashed connectors mark contextual continuation that cannot be assigned to randomized arms.</p><div id="diagram-experiment-1" class="diagram-shell"><svg class="flow-svg" viewBox="0 0 760 650" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant flow for the seven-week unpleasant-transcription-task experiment</title><desc id="flow-desc">Eligibility is reported. Total randomized and participant-level randomized arms are not reported or unclear. Cohort-level follow-up and analysis context is shown with dashed arrows and is not treated as arm-specific flow.</desc><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#506176"/></marker></defs><path d="M380 118 L380 153" class="edge" marker-end="url(#arrow)"/><path d="M380 262 L380 317" class="edge dashed" marker-end="url(#arrow)"/><text x="392" y="294" class="edge-label">arm enumeration unavailable</text><path d="M380 438 L380 493" class="edge dashed" marker-end="url(#arrow)"/><text x="392" y="470" class="edge-label">cohort-level context only</text><a href="#evidence-exp1-eligibility" aria-label="View evidence for Eligibility"><rect x="28" y="24" width="704" height="94" rx="12" class="node complete"/><text x="50" y="54" class="node-title">Eligibility</text><text x="50" y="81" class="node-text">UC Berkeley Xlab subject pool</text><text x="50" y="104" class="node-text">Excluded: prior Augenblick et al. (2015) subjects</text></a><a href="#evidence-exp1-randomized" aria-label="View evidence for Randomized"><rect x="28" y="158" width="704" height="104" rx="12" class="node missing"/><text x="50" y="188" class="node-title">Randomized</text><text x="50" y="215" class="node-text">Total randomized: Not reported</text><text x="50" y="238" class="node-text">Participant-level arm enumeration: Unclear</text></a><a href="#evidence-exp1-follow-up-context" aria-label="View evidence for Cohort follow-up context — not arm-specific"><rect x="28" y="322" width="704" height="116" rx="12" class="node unclear"/><text x="50" y="352" class="node-title">Cohort follow-up context — not arm-specific</text><text x="50" y="379" class="node-text">79 completed all 7 weeks; 21 did not complete</text><text x="50" y="402" class="node-text">Loss for a designated primary outcome: Unclear</text></a><a href="#evidence-exp1-analysis-context" aria-label="View evidence for Main-article analysis context — not arm-specific"><rect x="28" y="498" width="704" height="116" rx="12" class="node unclear"/><text x="50" y="528" class="node-title">Main-article analysis context — not arm-specific</text><text x="50" y="555" class="node-text">72 in consistent analysis sample; 28 outside it</text><text x="50" y="578" class="node-text">Primary-outcome and arm-specific mapping: Unclear</text></a></svg></div><div class="legend" aria-label="Diagram status legend"><span class="l-complete">Complete required block</span><span class="l-missing">Not reported</span><span class="l-unclear">Unclear / contextual only</span></div><details><summary>Mermaid source for reproducibility</summary><pre>flowchart TD
+    E[&quot;Eligibility&lt;br/&gt;UC Berkeley Xlab subject pool&lt;br/&gt;Excluded: prior Augenblick et al. (2015) subjects&quot;]:::complete
+    R[&quot;Randomized&lt;br/&gt;Total randomized: Not reported&lt;br/&gt;Participant-level arms: Unclear&quot;]:::missing
+    F[&quot;Cohort follow-up context — not arm-specific&lt;br/&gt;79 completed; 21 did not complete&lt;br/&gt;Primary-outcome loss: Unclear&quot;]:::unclear
+    A[&quot;Main-article analysis context — not arm-specific&lt;br/&gt;72 in consistent sample; 28 outside it&lt;br/&gt;Primary-outcome/arm mapping: Unclear&quot;]:::unclear
+    E --&gt; R
+    R -. arm enumeration unavailable .-&gt; F
+    F -. cohort-level context only .-&gt; A
+    click E &quot;#evidence-exp1-eligibility&quot; &quot;View eligibility evidence&quot;
+    click R &quot;#evidence-exp1-randomized&quot; &quot;View randomization evidence&quot;
+    click F &quot;#evidence-exp1-follow-up-context&quot; &quot;View follow-up evidence&quot;
+    click A &quot;#evidence-exp1-analysis-context&quot; &quot;View analysis evidence&quot;
+    classDef complete fill:#eaf7ef,stroke:#227447,color:#12261c,stroke-width:2px
+    classDef missing fill:#fff1f0,stroke:#b42318,color:#39110e,stroke-width:2px
+    classDef unclear fill:#fff7e6,stroke:#b26a00,color:#352000,stroke-width:2px
+</pre></details></section>
+<section class="card summary" aria-labelledby="completion-title"><h2 id="completion-title">Completion summary</h2><p><strong>Percentage cannot be calculated — numerator, denominator, and percentage are null.</strong></p><p>The percentage cannot be calculated because the denominator is 2 + 3 × the number of arms, and the number of participant-level randomized arms cannot be established from the main article.</p><h3>Fields preventing full completion</h3><ul><li>Total number randomized is not reported.</li><li>The number and names of participant-level randomized arms are unclear; the article describes within-participant decision and ordering randomization instead.</li><li>Arm-specific allocation counts and receipt of allocated intervention are unavailable.</li><li>Arm-specific primary-outcome follow-up counts and complete reasons for losses are unavailable.</li><li>Arm-specific primary-outcome analysis and exclusion counts are unavailable, and no single primary outcome is designated.</li></ul><p class="method-note">Eligibility and randomization would count once; allocation, follow-up, and analysis would count once per arm. Optional eligibility count and pre-randomization exclusions do not affect scoring.</p></section>
+<section id="evidence" class="card evidence-card"><h2>Block-level evidence</h2><p>Quotations are exact main-article text. “Not reported” means no direct main-article evidence supports the required field. “Unclear” is used where reported cohort information cannot be mapped to the required primary-outcome or randomized-arm field.</p><div class="table-wrap"><table><thead><tr><th>Displayed block</th><th>Fields and assessment</th><th>Exact evidence and locator</th></tr></thead><tbody><tr id="evidence-exp1-eligibility"><th scope="row"><a class="back-link" href="#diagram-experiment-1">Eligibility</a><div class="row-meta">Arm: Shared / no arm established · <span class="badge reported">Complete</span></div></th><td><div class="field"><div class="field-head"><code>eligibility_criteria</code><span class="badge reported">Reported</span></div><div>UC Berkeley Xlab subject pool; no participation restriction except exclusion of people who had been subjects in Augenblick et al. (2015).</div></div><div class="field"><div class="field-head"><code>number_assessed_for_eligibility</code><span class="badge not-reported">Not reported</span></div><div>—</div><div class="missing-info">Optional field: the main article does not report how many people were assessed for eligibility. The reported 100 is a recruitment count, not an eligibility-assessment count.</div></div></td><td><blockquote>“Hundered participants from the UC Berkeley Xlab subject pool were recruited into the experiment across four experimental sessions on 17–19 October, 2012.”<footer>EXP232-main-article — PDF p. 13; printed p. 952; Section 2.5, ‘Sample’, first paragraph (spelling reproduced verbatim).</footer></blockquote><blockquote>“We placed no restriction on participation except that we disallowed those who were subjects in Augenblick et al. (2015).”<footer>EXP232-main-article — PDF p. 13; printed p. 952; footnote 19.</footer></blockquote></td></tr><tr id="evidence-exp1-randomized"><th scope="row"><a class="back-link" href="#diagram-experiment-1">Randomized</a><div class="row-meta">Arm: Shared / no arm established · <span class="badge not-reported">Incomplete</span></div></th><td><div class="field"><div class="field-head"><code>total_number_randomized</code><span class="badge not-reported">Not reported</span></div><div>—</div><div class="missing-info">The main article reports 100 recruited participants but does not state that 100, or any other total, were randomized. Its randomization section describes randomized decision-set features and ordering rather than participant-level arms.</div></div><div class="field"><div class="field-head"><code>randomized_arm_enumeration</code><span class="badge unclear">Unclear</span></div><div>—</div><div class="missing-info">No fixed participant-level randomized arms, arm names, or arm allocation counts are identified. Randomization varied within repeated decisions and component ordering, so the number of participant-flow arms cannot be established.</div></div></td><td><blockquote>“Hundered participants from the UC Berkeley Xlab subject pool were recruited into the experiment across four experimental sessions on 17–19 October, 2012.”<footer>EXP232-main-article — PDF p. 13; printed p. 952; Section 2.5, ‘Sample’, first paragraph (recruitment evidence only; spelling reproduced verbatim).</footer></blockquote><blockquote>“The order, number, and types of decisions varied across dates and between participants. There are a variety of ways in which the ordering and randomization deviated from purely independent uniform draws.”<footer>EXP232-main-article — PDF p. 12; printed p. 951; Section 2.4, ‘Randomization’, first paragraph.</footer></blockquote><blockquote>“While the instructions were always presented first, the ordering of the rest of the components for online dates were determined by block randomization, which allows us to test for ordering effects.”<footer>EXP232-main-article — PDF p. 10; printed p. 949; Section 2.3, ‘Experimental components’, third paragraph.</footer></blockquote></td></tr><tr id="evidence-exp1-follow-up-context"><th scope="row"><a class="back-link" href="#diagram-experiment-1">Follow-up context</a><div class="row-meta">Arm: Shared / no arm established · <span class="badge not-reported">Incomplete</span></div></th><td><div class="field"><div class="field-head"><code>completed_all_7_weeks_contextual_count</code><span class="badge reported">Reported</span></div><div>79</div></div><div class="field"><div class="field-head"><code>did_not_complete_experiment_contextual_count</code><span class="badge reported">Reported</span></div><div>21</div></div><div class="field"><div class="field-head"><code>number_lost_to_follow_up_for_primary_outcome</code><span class="badge unclear">Unclear</span></div><div>—</div><div class="missing-info">The article reports experiment completion/attrition for the overall cohort, but does not designate a single primary outcome, connect the 21 non-completers to loss for that outcome, or report loss by randomized arm.</div></div><div class="field"><div class="field-head"><code>reasons_for_primary_outcome_losses</code><span class="badge unclear">Unclear</span></div><div>—</div><div class="missing-info">Dropout dates are reported, and seven removals for failure to complete agreed tasks are reported elsewhere, but reasons covering all primary-outcome losses are not supplied and no arm-specific reasons are available.</div></div></td><td><blockquote>“Seventy-nine completed all 7 weeks of the experiment and received the $50 completion payment.”<footer>EXP232-main-article — PDF p. 13; printed p. 952; Section 2.5, ‘Sample’, first paragraph.</footer></blockquote><blockquote>“Of the 21 participants that did not complete the experiment, 7, 7, 1, 1, 4, and 1 participant(s) dropped out on Dates 2, 3, 4, 5, 6, and 7, respectively.”<footer>EXP232-main-article — PDF p. 13; printed p. 952; footnote 20.</footer></blockquote><blockquote>“In fact, seven participants were removed from the experiment for not completing the tasks they agreed to do. Reassuringly, six of these removals occured on the first at-home date, suggesting these participants discovered something about the experiment rather than indicating any time inconsistency.”<footer>EXP232-main-article — PDF p. 15; printed p. 954; footnote 27 (spelling reproduced verbatim).</footer></blockquote></td></tr><tr id="evidence-exp1-analysis-context"><th scope="row"><a class="back-link" href="#diagram-experiment-1">Analysis context</a><div class="row-meta">Arm: Shared / no arm established · <span class="badge not-reported">Incomplete</span></div></th><td><div class="field"><div class="field-head"><code>number_analyzed_for_primary_outcome</code><span class="badge unclear">Unclear</span></div><div>72</div><div class="missing-info">Seventy-two is the article-wide consistent analysis sample, but the article does not identify a single primary outcome or report an arm-specific analyzed count.</div></div><div class="field"><div class="field-head"><code>number_excluded_from_analysis</code><span class="badge unclear">Unclear</span></div><div>28</div><div class="missing-info">Twenty-eight were outside the consistent 72-person sample because individual parameters could not be estimated; the article does not map this count to a single primary outcome or randomized arms.</div></div><div class="field"><div class="field-head"><code>reasons_for_analysis_exclusions</code><span class="badge reported">Reported</span></div><div>Individual-parameter estimation problems included little decision variation, too few observations after attrition, decisions difficult to rationalize, nonconvergence, and two extreme estimates.</div></div></td><td><blockquote>“In total, we cannot estimate individual parameters for twenty-eight participants. We focus on the remaining seventy-two participants throughout the article so that the sample is consistent across the individual and aggregate estimations.”<footer>EXP232-main-article — PDF p. 13; printed p. 952; Section 2.5, ‘Sample’, second paragraph.</footer></blockquote><blockquote>“We removed participants from analysis if the maximum-likelihood routine could not converge or, in two cases, led to very extreme estimates. In addition to those with little variation discussed in the text, some participants left the experiment too early to produce enough data for estimation, while others made decisions that are difficult to rationalize with any model of rational or irrational behaviour that we are familiar with.”<footer>EXP232-main-article — PDF p. 4; printed p. 943; footnote 3.</footer></blockquote></td></tr></tbody></table></div></section>
+<footer class="page-footer"><p>Generated from the structured record embedded below. No external scripts, styles, or network resources are required.</p></footer>
+</main>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP232",
+  "paper_title": "An Experiment on Time Preference and Misprediction in Unpleasant Tasks",
+  "source_scope": "Published main article only, including its abstract, body text, tables, figures, notes, and footnotes. Online appendices and every external source were excluded; pointers to Online Appendix sections were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "EXP232-main-article",
+      "file": "article.pdf",
+      "pdf_page_range": "1–36",
+      "main_article_pdf_page_range": "2–36",
+      "printed_page_range": "941–975",
+      "paragraph_range": "All main-article paragraphs and displays, from title/abstract through References; PDF p. 1 bibliographic cover was also inspected.",
+      "excluded_material": "Online appendices cited by the main article; no appendix text was used."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "experiment-1",
+      "name": "Seven-week unpleasant-transcription-task experiment",
+      "mermaid": "flowchart TD\n    E[\"Eligibility<br/>UC Berkeley Xlab subject pool<br/>Excluded: prior Augenblick et al. (2015) subjects\"]:::complete\n    R[\"Randomized<br/>Total randomized: Not reported<br/>Participant-level arms: Unclear\"]:::missing\n    F[\"Cohort follow-up context — not arm-specific<br/>79 completed; 21 did not complete<br/>Primary-outcome loss: Unclear\"]:::unclear\n    A[\"Main-article analysis context — not arm-specific<br/>72 in consistent sample; 28 outside it<br/>Primary-outcome/arm mapping: Unclear\"]:::unclear\n    E --> R\n    R -. arm enumeration unavailable .-> F\n    F -. cohort-level context only .-> A\n    click E \"#evidence-exp1-eligibility\" \"View eligibility evidence\"\n    click R \"#evidence-exp1-randomized\" \"View randomization evidence\"\n    click F \"#evidence-exp1-follow-up-context\" \"View follow-up evidence\"\n    click A \"#evidence-exp1-analysis-context\" \"View analysis evidence\"\n    classDef complete fill:#eaf7ef,stroke:#227447,color:#12261c,stroke-width:2px\n    classDef missing fill:#fff1f0,stroke:#b42318,color:#39110e,stroke-width:2px\n    classDef unclear fill:#fff7e6,stroke:#b26a00,color:#352000,stroke-width:2px\n",
+      "arms": null,
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "UC Berkeley Xlab subject pool; no participation restriction except exclusion of people who had been subjects in Augenblick et al. (2015).",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_assessed_for_eligibility",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Optional field: the main article does not report how many people were assessed for eligibility. The reported 100 is a recruitment count, not an eligibility-assessment count."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP232-main-article",
+              "quote": "Hundered participants from the UC Berkeley Xlab subject pool were recruited into the experiment across four experimental sessions on 17–19 October, 2012.",
+              "locator": "PDF p. 13; printed p. 952; Section 2.5, ‘Sample’, first paragraph (spelling reproduced verbatim)."
+            },
+            {
+              "source_id": "EXP232-main-article",
+              "quote": "We placed no restriction on participation except that we disallowed those who were subjects in Augenblick et al. (2015).",
+              "locator": "PDF p. 13; printed p. 952; footnote 19."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_number_randomized",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The main article reports 100 recruited participants but does not state that 100, or any other total, were randomized. Its randomization section describes randomized decision-set features and ordering rather than participant-level arms."
+            },
+            {
+              "name": "randomized_arm_enumeration",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "No fixed participant-level randomized arms, arm names, or arm allocation counts are identified. Randomization varied within repeated decisions and component ordering, so the number of participant-flow arms cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP232-main-article",
+              "quote": "Hundered participants from the UC Berkeley Xlab subject pool were recruited into the experiment across four experimental sessions on 17–19 October, 2012.",
+              "locator": "PDF p. 13; printed p. 952; Section 2.5, ‘Sample’, first paragraph (recruitment evidence only; spelling reproduced verbatim)."
+            },
+            {
+              "source_id": "EXP232-main-article",
+              "quote": "The order, number, and types of decisions varied across dates and between participants. There are a variety of ways in which the ordering and randomization deviated from purely independent uniform draws.",
+              "locator": "PDF p. 12; printed p. 951; Section 2.4, ‘Randomization’, first paragraph."
+            },
+            {
+              "source_id": "EXP232-main-article",
+              "quote": "While the instructions were always presented first, the ordering of the rest of the components for online dates were determined by block randomization, which allows us to test for ordering effects.",
+              "locator": "PDF p. 10; printed p. 949; Section 2.3, ‘Experimental components’, third paragraph."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-up-context",
+          "type": "follow_up",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "completed_all_7_weeks_contextual_count",
+              "value": 79,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "did_not_complete_experiment_contextual_count",
+              "value": 21,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article reports experiment completion/attrition for the overall cohort, but does not designate a single primary outcome, connect the 21 non-completers to loss for that outcome, or report loss by randomized arm."
+            },
+            {
+              "name": "reasons_for_primary_outcome_losses",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Dropout dates are reported, and seven removals for failure to complete agreed tasks are reported elsewhere, but reasons covering all primary-outcome losses are not supplied and no arm-specific reasons are available."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP232-main-article",
+              "quote": "Seventy-nine completed all 7 weeks of the experiment and received the $50 completion payment.",
+              "locator": "PDF p. 13; printed p. 952; Section 2.5, ‘Sample’, first paragraph."
+            },
+            {
+              "source_id": "EXP232-main-article",
+              "quote": "Of the 21 participants that did not complete the experiment, 7, 7, 1, 1, 4, and 1 participant(s) dropped out on Dates 2, 3, 4, 5, 6, and 7, respectively.",
+              "locator": "PDF p. 13; printed p. 952; footnote 20."
+            },
+            {
+              "source_id": "EXP232-main-article",
+              "quote": "In fact, seven participants were removed from the experiment for not completing the tasks they agreed to do. Reassuringly, six of these removals occured on the first at-home date, suggesting these participants discovered something about the experiment rather than indicating any time inconsistency.",
+              "locator": "PDF p. 15; printed p. 954; footnote 27 (spelling reproduced verbatim)."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-context",
+          "type": "analysis",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": 72,
+              "status": "Unclear",
+              "missing_information": "Seventy-two is the article-wide consistent analysis sample, but the article does not identify a single primary outcome or report an arm-specific analyzed count."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 28,
+              "status": "Unclear",
+              "missing_information": "Twenty-eight were outside the consistent 72-person sample because individual parameters could not be estimated; the article does not map this count to a single primary outcome or randomized arms."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Individual-parameter estimation problems included little decision variation, too few observations after attrition, decisions difficult to rationalize, nonconvergence, and two extreme estimates.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP232-main-article",
+              "quote": "In total, we cannot estimate individual parameters for twenty-eight participants. We focus on the remaining seventy-two participants throughout the article so that the sample is consistent across the individual and aggregate estimations.",
+              "locator": "PDF p. 13; printed p. 952; Section 2.5, ‘Sample’, second paragraph."
+            },
+            {
+              "source_id": "EXP232-main-article",
+              "quote": "We removed participants from analysis if the maximum-likelihood routine could not converge or, in two cases, led to very extreme estimates. In addition to those with little variation discussed in the text, some participants left the experiment too early to produce enough data for estimation, while others made decisions that are difficult to rationalize with any model of rational or irrational behaviour that we are familiar with.",
+              "locator": "PDF p. 4; printed p. 943; footnote 3."
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": null,
+        "denominator": null,
+        "percentage": null,
+        "missing_fields": [
+          "Total number randomized is not reported.",
+          "The number and names of participant-level randomized arms are unclear; the article describes within-participant decision and ordering randomization instead.",
+          "Arm-specific allocation counts and receipt of allocated intervention are unavailable.",
+          "Arm-specific primary-outcome follow-up counts and complete reasons for losses are unavailable.",
+          "Arm-specific primary-outcome analysis and exclusion counts are unavailable, and no single primary outcome is designated."
+        ],
+        "explanation": "The percentage cannot be calculated because the denominator is 2 + 3 × the number of arms, and the number of participant-level randomized arms cannot be established from the main article."
+      }
+    }
+  ]
+}</script>
+<script>
+(function(){
+  const button = document.getElementById('download-json');
+  const source = document.getElementById('report-data').textContent;
+  button.addEventListener('click', function(){
+    const blob = new Blob([source + '\n'], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'EXP232.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  });
+})();
+</script>
+</body></html>

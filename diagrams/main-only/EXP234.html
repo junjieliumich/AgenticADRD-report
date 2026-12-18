@@ -1,0 +1,1620 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP234 participant-flow review</title>
+<style>
+:root { --ink:#17212b; --muted:#5c6874; --paper:#f4f1ea; --panel:#fff; --line:#cbd3d9; --navy:#183b56; --green:#18794e; --green-bg:#e6f5ed; --amber:#b25e09; --amber-bg:#fff1df; --red:#a13030; }
+* { box-sizing:border-box; } html { scroll-behavior:smooth; } body { margin:0; color:var(--ink); background:var(--paper); font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+a { color:#0b5c8e; } .shell { max-width:1480px; margin:auto; padding:24px; }
+.notice { background:#5b1731; color:#fff; font-weight:750; letter-spacing:.02em; padding:14px 18px; text-align:center; }
+header { background:linear-gradient(135deg,#17354a,#245f6e); color:#fff; padding:38px clamp(24px,6vw,84px); }
+.kicker,.eyebrow { text-transform:uppercase; letter-spacing:.13em; font-size:.75rem; font-weight:800; margin:0 0 8px; } h1 { max-width:900px; margin:0; font:700 clamp(2rem,5vw,3.5rem)/1.08 Georgia,serif; }
+.subtitle { max-width:950px; margin:18px 0 0; font-size:1.03rem; color:#e5f0f3; }
+nav { display:flex; gap:10px; flex-wrap:wrap; padding:16px clamp(24px,6vw,84px); background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:3; } nav a { text-decoration:none; padding:7px 11px; border:1px solid var(--line); border-radius:999px; color:var(--navy); background:#fff; }
+.source { background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px; margin:0 0 28px; } .source h2 { margin-top:0; }
+.download { display:inline-flex; align-items:center; border:0; border-radius:8px; padding:10px 14px; background:var(--navy); color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+.experiment { background:#fff; border:1px solid var(--line); border-radius:18px; padding:clamp(18px,3vw,34px); margin:0 0 34px; box-shadow:0 12px 30px rgba(23,33,43,.06); }
+.section-head { display:flex; justify-content:space-between; gap:18px; align-items:start; } h2 { margin:0; font:700 clamp(1.6rem,3vw,2.35rem)/1.15 Georgia,serif; color:var(--navy); } h3 { margin:26px 0 10px; color:var(--navy); } .back { white-space:nowrap; } .scope-note { max-width:1050px; color:var(--muted); }
+.completion { display:flex; justify-content:space-between; align-items:center; gap:16px; max-width:680px; padding:16px 18px; border-left:6px solid var(--amber); background:var(--amber-bg); margin:20px 0; } .completion .big { display:block; font-size:1.4rem; font-weight:850; } .percent { font-size:2rem; font-weight:900; color:#7a3e06; }
+.diagram-card { border:1px solid var(--line); border-radius:14px; overflow:hidden; background:#f9fbfc; } .legend { display:flex; gap:18px; flex-wrap:wrap; padding:12px 16px; border-bottom:1px solid var(--line); color:var(--muted); font-size:.88rem; } .legend span { display:flex; align-items:center; gap:6px; } .key { width:14px; height:14px; border-radius:3px; display:inline-block; } .complete-key { background:var(--green-bg); border:2px solid var(--green); } .incomplete-key { background:var(--amber-bg); border:2px solid var(--amber); }
+.diagram-scroll { overflow-x:auto; padding:8px; } .flow-svg { display:block; width:100%; min-width:780px; height:auto; } .node { stroke-width:2.5; } .node.complete { fill:var(--green-bg); stroke:var(--green); } .node.incomplete { fill:var(--amber-bg); stroke:var(--amber); } .node-title { font:700 15px system-ui,sans-serif; fill:var(--ink); } .node-copy { font:13px system-ui,sans-serif; fill:#35424d; } .edge { fill:none; stroke:#6b7883; stroke-width:2; } .arrow { fill:#6b7883; } .flow-svg a:hover rect,.flow-svg a:focus rect { stroke-width:4; }
+details { border-top:1px solid var(--line); padding:10px 14px; } summary { cursor:pointer; font-weight:700; color:var(--navy); } pre { max-height:420px; overflow:auto; white-space:pre; background:#101820; color:#edf5f8; padding:14px; border-radius:8px; font-size:.78rem; }
+.table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:12px; } table { width:100%; min-width:980px; border-collapse:collapse; } th,td { vertical-align:top; text-align:left; padding:13px; border-bottom:1px solid var(--line); } thead th { background:#eef3f5; color:var(--navy); } tbody th { width:18%; } tbody td:nth-child(2) { width:24%; } tbody td:nth-child(3) { width:48%; } .row-meta { display:block; color:var(--muted); font-size:.8rem; font-weight:400; margin-top:4px; } .field-name { font-weight:700; } .missing { color:#81430a; margin:4px 0 9px; } .quotes { margin:0; padding-left:20px; } .quotes li+li { margin-top:10px; } q { font-family:Georgia,serif; } .locator { color:var(--muted); font-size:.82rem; margin-top:3px; } .status { display:inline-block; border-radius:999px; padding:3px 8px; font-weight:800; font-size:.78rem; } .status.ok { color:#0e5737; background:var(--green-bg); } .status.warn { color:#793d05; background:var(--amber-bg); } .missing-summary { border-top:1px solid var(--line); margin-top:24px; }
+footer { color:var(--muted); text-align:center; padding:10px 0 30px; }
+@media (max-width:700px) { .shell { padding:12px; } nav { position:static; padding:12px; } .section-head { display:block; } .back { display:inline-block; margin-top:8px; } .completion { align-items:flex-start; } .flow-svg { min-width:740px; } }
+@media print { body { background:#fff; font-size:10pt; } .notice { color:#000; background:#fff; border:3px solid #000; } header { background:#fff; color:#000; padding:20px 0; } .subtitle { color:#000; } nav,.download,.back { display:none; } .shell { max-width:none; padding:0; } .experiment,.source { border:0; box-shadow:none; padding:0; page-break-before:always; } .diagram-card { break-inside:avoid; } .diagram-scroll { overflow:visible; } .flow-svg { min-width:0; } .table-wrap { overflow:visible; border:0; } table { min-width:0; font-size:8pt; } th,td { padding:6px; } details { display:block; } details pre { display:none; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body id="top"><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="notice">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION BEFORE USE</div>
+<header><p class="kicker">Independent experimental-reporting review · EXP234</p><h1>An Experimental Test of the Lucas Asset Pricing Model</h1><p class="subtitle">Participant-flow diagrams and block-completion assessment using only the published main article.</p></header>
+<nav aria-label="Experiment navigation"><a href="#market-choice">Market choice experiment</a><a href="#holt-laury">Post-market Holt–Laury risk-preference experiment</a><a href="#individual-choice">Individual choice experiment</a><a href="#source-scope">Source scope</a></nav>
+<main class="shell">
+<section class="source" id="source-scope"><h2>Source scope and review rule</h2><p>Published main article only. Evidence was limited to article.pdf, including its main-text tables, figures, notes, and footnotes. The appendices bound into article.pdf, online appendices, supplementary data, external URLs, code, referenced studies, and all other non-main-article materials were excluded; pointers to them were not treated as evidence.</p><p><strong>Reviewed:</strong> Bibliographic cover on PDF p. 1 and main-article text on PDF pp. 2–35 through the end of §6 (printed pp. 627–660). On PDF p. 35, review stopped at the ‘APPENDICES’ heading. Main-article Tables 1–5, Figures 1–5, figure/table notes, and footnotes through footnote 55.</p><p><strong>Completion rule:</strong> eligibility and randomization count once; allocation, follow-up, and analysis count once per arm. A block is complete only when every required field has direct main-article support. An explicitly designated primary outcome was required for primary-outcome follow-up and analysis accounting in the multi-outcome experiments.</p><button class="download" id="download-json" type="button">Download report.json</button></section>
+<section class="experiment" id="market-choice">
+      <div class="section-head"><div><p class="eyebrow">Experiment</p><h2>Market choice experiment</h2></div><a class="back" href="#top">Back to top</a></div>
+      <p class="scope-note">The four treatment arms are explicit, but the article does not say that treatment assignment was randomized. Type 1/Type 2 roles were randomized within sessions. The article reports complete session sequences and price results for every session, but it does not designate a primary outcome or provide participant-level primary-analysis accounting.</p>
+      <div class="completion"><div><span class="big">5 of 14</span><span>required blocks complete</span></div><div class="percent">35.7%</div></div>
+      <div class="diagram-card" id="diagram-market-choice">
+        <div class="legend"><span><i class="key complete-key"></i>Complete block</span><span><i class="key incomplete-key"></i>Incomplete block</span><span>Click a block for evidence</span></div>
+        <div class="diagram-scroll"><svg class="flow-svg" viewBox="0 0 1220 837" role="img" aria-labelledby="svg-title-market-choice svg-desc-market-choice">
+      <title id="svg-title-market-choice">Market choice experiment participant flow</title>
+      <desc id="svg-desc-market-choice">Eligibility and randomization followed by allocation, follow-up, and analysis blocks for each arm. Each block links to its evidence row.</desc>
+      <defs><marker id="arrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 z" class="arrow"/></marker></defs>
+      <path d="M610.0 144 L610.0 176" class="edge" marker-end="url(#arrow)"/><path d="M610.0 294 L610.0 324 L163.75 324 L163.75 350" class="edge" marker-end="url(#arrow)"/><path d="M163.75 468 L163.75 504" class="edge" marker-end="url(#arrow)"/><path d="M163.75 622 L163.75 658" class="edge" marker-end="url(#arrow)"/><path d="M610.0 294 L610.0 324 L461.25 324 L461.25 350" class="edge" marker-end="url(#arrow)"/><path d="M461.25 468 L461.25 504" class="edge" marker-end="url(#arrow)"/><path d="M461.25 622 L461.25 658" class="edge" marker-end="url(#arrow)"/><path d="M610.0 294 L610.0 324 L758.75 324 L758.75 350" class="edge" marker-end="url(#arrow)"/><path d="M758.75 468 L758.75 504" class="edge" marker-end="url(#arrow)"/><path d="M758.75 622 L758.75 658" class="edge" marker-end="url(#arrow)"/><path d="M610.0 294 L610.0 324 L1056.25 324 L1056.25 350" class="edge" marker-end="url(#arrow)"/><path d="M1056.25 468 L1056.25 504" class="edge" marker-end="url(#arrow)"/><path d="M1056.25 622 L1056.25 658" class="edge" marker-end="url(#arrow)"/><a href="#ev-market-eligibility" aria-label="View evidence for Eligibility"><rect x="405.0" y="26" width="410" height="118" rx="12" class="node complete"/><text x="419.0" y="50" class="node-title"><tspan x="419.0" dy="0">Eligibility</tspan></text><text x="419.0" y="73" class="node-copy"><tspan x="419.0" dy="0">Pittsburgh undergraduates</tspan></text><text x="419.0" y="94" class="node-copy"><tspan x="419.0" dy="0">Age ≥18; one session maximum</tspan></text><text x="419.0" y="115" class="node-copy"><tspan x="419.0" dy="0">No other participation exclusions</tspan></text></a><a href="#ev-market-randomized" aria-label="View evidence for Randomized"><rect x="405.0" y="176" width="410" height="118" rx="12" class="node incomplete"/><text x="419.0" y="200" class="node-title"><tspan x="419.0" dy="0">Randomized</tspan></text><text x="419.0" y="223" class="node-copy"><tspan x="419.0" dy="0">Treatment-arm randomization: Unclear</tspan></text><text x="419.0" y="244" class="node-copy"><tspan x="419.0" dy="0">240 participants total</tspan></text><text x="419.0" y="265" class="node-copy"><tspan x="419.0" dy="0">Randomized only to Type 1/Type 2</tspan><tspan x="419.0" dy="16">roles</tspan></text></a><a href="#ev-market-c2-allocation" aria-label="View evidence for Allocation — C2"><rect x="24.0" y="350" width="279.5" height="118" rx="12" class="node complete"/><text x="38.0" y="374" class="node-title"><tspan x="38.0" dy="0">Allocation — C2</tspan></text><text x="38.0" y="397" class="node-copy"><tspan x="38.0" dy="0">Allocated: 60 participants</tspan></text><text x="38.0" y="418" class="node-copy"><tspan x="38.0" dy="0">Received: 60 participants</tspan></text><text x="38.0" y="439" class="node-copy"><tspan x="38.0" dy="0">Sessions: 1, 6, 9, 15, 19</tspan></text></a><a href="#ev-market-c2-followup" aria-label="View evidence for Follow-up — C2"><rect x="24.0" y="504" width="279.5" height="118" rx="12" class="node incomplete"/><text x="38.0" y="528" class="node-title"><tspan x="38.0" dy="0">Follow-up — C2</tspan></text><text x="38.0" y="551" class="node-copy"><tspan x="38.0" dy="0">Primary-outcome losses: Unclear</tspan></text><text x="38.0" y="572" class="node-copy"><tspan x="38.0" dy="0">Context: 0 sessions failed</tspan></text><text x="38.0" y="593" class="node-copy"><tspan x="38.0" dy="0">to complete final sequence</tspan></text></a><a href="#ev-market-c2-analysis" aria-label="View evidence for Analysis — C2"><rect x="24.0" y="658" width="279.5" height="118" rx="12" class="node incomplete"/><text x="38.0" y="682" class="node-title"><tspan x="38.0" dy="0">Analysis — C2</tspan></text><text x="38.0" y="705" class="node-copy"><tspan x="38.0" dy="0">Primary-outcome N: Unclear</tspan></text><text x="38.0" y="726" class="node-copy"><tspan x="38.0" dy="0">Exclusions: Not reported</tspan></text><text x="38.0" y="747" class="node-copy"><tspan x="38.0" dy="0">Context: 5 sessions in price table</tspan></text></a><a href="#ev-market-c3-allocation" aria-label="View evidence for Allocation — C3"><rect x="321.5" y="350" width="279.5" height="118" rx="12" class="node complete"/><text x="335.5" y="374" class="node-title"><tspan x="335.5" dy="0">Allocation — C3</tspan></text><text x="335.5" y="397" class="node-copy"><tspan x="335.5" dy="0">Allocated: 60 participants</tspan></text><text x="335.5" y="418" class="node-copy"><tspan x="335.5" dy="0">Received: 60 participants</tspan></text><text x="335.5" y="439" class="node-copy"><tspan x="335.5" dy="0">Sessions: 2, 8, 11, 14, 17</tspan></text></a><a href="#ev-market-c3-followup" aria-label="View evidence for Follow-up — C3"><rect x="321.5" y="504" width="279.5" height="118" rx="12" class="node incomplete"/><text x="335.5" y="528" class="node-title"><tspan x="335.5" dy="0">Follow-up — C3</tspan></text><text x="335.5" y="551" class="node-copy"><tspan x="335.5" dy="0">Primary-outcome losses: Unclear</tspan></text><text x="335.5" y="572" class="node-copy"><tspan x="335.5" dy="0">Context: 0 sessions failed</tspan></text><text x="335.5" y="593" class="node-copy"><tspan x="335.5" dy="0">to complete final sequence</tspan></text></a><a href="#ev-market-c3-analysis" aria-label="View evidence for Analysis — C3"><rect x="321.5" y="658" width="279.5" height="118" rx="12" class="node incomplete"/><text x="335.5" y="682" class="node-title"><tspan x="335.5" dy="0">Analysis — C3</tspan></text><text x="335.5" y="705" class="node-copy"><tspan x="335.5" dy="0">Primary-outcome N: Unclear</tspan></text><text x="335.5" y="726" class="node-copy"><tspan x="335.5" dy="0">Exclusions: Not reported</tspan></text><text x="335.5" y="747" class="node-copy"><tspan x="335.5" dy="0">Context: 5 sessions in price table</tspan></text></a><a href="#ev-market-l2-allocation" aria-label="View evidence for Allocation — L2"><rect x="619.0" y="350" width="279.5" height="118" rx="12" class="node complete"/><text x="633.0" y="374" class="node-title"><tspan x="633.0" dy="0">Allocation — L2</tspan></text><text x="633.0" y="397" class="node-copy"><tspan x="633.0" dy="0">Allocated: 60 participants</tspan></text><text x="633.0" y="418" class="node-copy"><tspan x="633.0" dy="0">Received: 60 participants</tspan></text><text x="633.0" y="439" class="node-copy"><tspan x="633.0" dy="0">Sessions: 3, 5, 10, 16, 20</tspan></text></a><a href="#ev-market-l2-followup" aria-label="View evidence for Follow-up — L2"><rect x="619.0" y="504" width="279.5" height="118" rx="12" class="node incomplete"/><text x="633.0" y="528" class="node-title"><tspan x="633.0" dy="0">Follow-up — L2</tspan></text><text x="633.0" y="551" class="node-copy"><tspan x="633.0" dy="0">Primary-outcome losses: Unclear</tspan></text><text x="633.0" y="572" class="node-copy"><tspan x="633.0" dy="0">Context: 0 sessions failed</tspan></text><text x="633.0" y="593" class="node-copy"><tspan x="633.0" dy="0">to complete final sequence</tspan></text></a><a href="#ev-market-l2-analysis" aria-label="View evidence for Analysis — L2"><rect x="619.0" y="658" width="279.5" height="118" rx="12" class="node incomplete"/><text x="633.0" y="682" class="node-title"><tspan x="633.0" dy="0">Analysis — L2</tspan></text><text x="633.0" y="705" class="node-copy"><tspan x="633.0" dy="0">Primary-outcome N: Unclear</tspan></text><text x="633.0" y="726" class="node-copy"><tspan x="633.0" dy="0">Exclusions: Not reported</tspan></text><text x="633.0" y="747" class="node-copy"><tspan x="633.0" dy="0">Context: 5 sessions in price table</tspan></text></a><a href="#ev-market-l3-allocation" aria-label="View evidence for Allocation — L3"><rect x="916.5" y="350" width="279.5" height="118" rx="12" class="node complete"/><text x="930.5" y="374" class="node-title"><tspan x="930.5" dy="0">Allocation — L3</tspan></text><text x="930.5" y="397" class="node-copy"><tspan x="930.5" dy="0">Allocated: 60 participants</tspan></text><text x="930.5" y="418" class="node-copy"><tspan x="930.5" dy="0">Received: 60 participants</tspan></text><text x="930.5" y="439" class="node-copy"><tspan x="930.5" dy="0">Sessions: 4, 7, 12, 13, 18</tspan></text></a><a href="#ev-market-l3-followup" aria-label="View evidence for Follow-up — L3"><rect x="916.5" y="504" width="279.5" height="118" rx="12" class="node incomplete"/><text x="930.5" y="528" class="node-title"><tspan x="930.5" dy="0">Follow-up — L3</tspan></text><text x="930.5" y="551" class="node-copy"><tspan x="930.5" dy="0">Primary-outcome losses: Unclear</tspan></text><text x="930.5" y="572" class="node-copy"><tspan x="930.5" dy="0">Context: 0 sessions failed</tspan></text><text x="930.5" y="593" class="node-copy"><tspan x="930.5" dy="0">to complete final sequence</tspan></text></a><a href="#ev-market-l3-analysis" aria-label="View evidence for Analysis — L3"><rect x="916.5" y="658" width="279.5" height="118" rx="12" class="node incomplete"/><text x="930.5" y="682" class="node-title"><tspan x="930.5" dy="0">Analysis — L3</tspan></text><text x="930.5" y="705" class="node-copy"><tspan x="930.5" dy="0">Primary-outcome N: Unclear</tspan></text><text x="930.5" y="726" class="node-copy"><tspan x="930.5" dy="0">Exclusions: Not reported</tspan></text><text x="930.5" y="747" class="node-copy"><tspan x="930.5" dy="0">Context: 5 sessions in price table</tspan></text></a>
+    </svg></div>
+        <details><summary>Mermaid source</summary><pre><code>flowchart TB
+  market_eligibility[&quot;Eligibility&lt;br/&gt;Pittsburgh undergraduates&lt;br/&gt;Age ≥18; one session maximum&lt;br/&gt;No other participation exclusions&quot;]
+  market_randomized[&quot;Randomized&lt;br/&gt;Treatment-arm randomization: Unclear&lt;br/&gt;240 participants total&lt;br/&gt;Randomized only to Type 1/Type 2 roles&quot;]
+  market_eligibility --&gt; market_randomized
+  market_c2_allocation[&quot;Allocation — C2&lt;br/&gt;Allocated: 60 participants&lt;br/&gt;Received: 60 participants&lt;br/&gt;Sessions: 1, 6, 9, 15, 19&quot;]
+  market_randomized --&gt; market_c2_allocation
+  market_c2_followup[&quot;Follow-up — C2&lt;br/&gt;Primary-outcome losses: Unclear&lt;br/&gt;Context: 0 sessions failed&lt;br/&gt;to complete final sequence&quot;]
+  market_c2_allocation --&gt; market_c2_followup
+  market_c2_analysis[&quot;Analysis — C2&lt;br/&gt;Primary-outcome N: Unclear&lt;br/&gt;Exclusions: Not reported&lt;br/&gt;Context: 5 sessions in price table&quot;]
+  market_c2_followup --&gt; market_c2_analysis
+  market_c3_allocation[&quot;Allocation — C3&lt;br/&gt;Allocated: 60 participants&lt;br/&gt;Received: 60 participants&lt;br/&gt;Sessions: 2, 8, 11, 14, 17&quot;]
+  market_randomized --&gt; market_c3_allocation
+  market_c3_followup[&quot;Follow-up — C3&lt;br/&gt;Primary-outcome losses: Unclear&lt;br/&gt;Context: 0 sessions failed&lt;br/&gt;to complete final sequence&quot;]
+  market_c3_allocation --&gt; market_c3_followup
+  market_c3_analysis[&quot;Analysis — C3&lt;br/&gt;Primary-outcome N: Unclear&lt;br/&gt;Exclusions: Not reported&lt;br/&gt;Context: 5 sessions in price table&quot;]
+  market_c3_followup --&gt; market_c3_analysis
+  market_l2_allocation[&quot;Allocation — L2&lt;br/&gt;Allocated: 60 participants&lt;br/&gt;Received: 60 participants&lt;br/&gt;Sessions: 3, 5, 10, 16, 20&quot;]
+  market_randomized --&gt; market_l2_allocation
+  market_l2_followup[&quot;Follow-up — L2&lt;br/&gt;Primary-outcome losses: Unclear&lt;br/&gt;Context: 0 sessions failed&lt;br/&gt;to complete final sequence&quot;]
+  market_l2_allocation --&gt; market_l2_followup
+  market_l2_analysis[&quot;Analysis — L2&lt;br/&gt;Primary-outcome N: Unclear&lt;br/&gt;Exclusions: Not reported&lt;br/&gt;Context: 5 sessions in price table&quot;]
+  market_l2_followup --&gt; market_l2_analysis
+  market_l3_allocation[&quot;Allocation — L3&lt;br/&gt;Allocated: 60 participants&lt;br/&gt;Received: 60 participants&lt;br/&gt;Sessions: 4, 7, 12, 13, 18&quot;]
+  market_randomized --&gt; market_l3_allocation
+  market_l3_followup[&quot;Follow-up — L3&lt;br/&gt;Primary-outcome losses: Unclear&lt;br/&gt;Context: 0 sessions failed&lt;br/&gt;to complete final sequence&quot;]
+  market_l3_allocation --&gt; market_l3_followup
+  market_l3_analysis[&quot;Analysis — L3&lt;br/&gt;Primary-outcome N: Unclear&lt;br/&gt;Exclusions: Not reported&lt;br/&gt;Context: 5 sessions in price table&quot;]
+  market_l3_followup --&gt; market_l3_analysis
+  click market_eligibility href &quot;#ev-market-eligibility&quot; &quot;View evidence&quot;
+  class market_eligibility complete
+  click market_randomized href &quot;#ev-market-randomized&quot; &quot;View evidence&quot;
+  class market_randomized incomplete
+  click market_c2_allocation href &quot;#ev-market-c2-allocation&quot; &quot;View evidence&quot;
+  class market_c2_allocation complete
+  click market_c2_followup href &quot;#ev-market-c2-followup&quot; &quot;View evidence&quot;
+  class market_c2_followup incomplete
+  click market_c2_analysis href &quot;#ev-market-c2-analysis&quot; &quot;View evidence&quot;
+  class market_c2_analysis incomplete
+  click market_c3_allocation href &quot;#ev-market-c3-allocation&quot; &quot;View evidence&quot;
+  class market_c3_allocation complete
+  click market_c3_followup href &quot;#ev-market-c3-followup&quot; &quot;View evidence&quot;
+  class market_c3_followup incomplete
+  click market_c3_analysis href &quot;#ev-market-c3-analysis&quot; &quot;View evidence&quot;
+  class market_c3_analysis incomplete
+  click market_l2_allocation href &quot;#ev-market-l2-allocation&quot; &quot;View evidence&quot;
+  class market_l2_allocation complete
+  click market_l2_followup href &quot;#ev-market-l2-followup&quot; &quot;View evidence&quot;
+  class market_l2_followup incomplete
+  click market_l2_analysis href &quot;#ev-market-l2-analysis&quot; &quot;View evidence&quot;
+  class market_l2_analysis incomplete
+  click market_l3_allocation href &quot;#ev-market-l3-allocation&quot; &quot;View evidence&quot;
+  class market_l3_allocation complete
+  click market_l3_followup href &quot;#ev-market-l3-followup&quot; &quot;View evidence&quot;
+  class market_l3_followup incomplete
+  click market_l3_analysis href &quot;#ev-market-l3-analysis&quot; &quot;View evidence&quot;
+  class market_l3_analysis incomplete
+  classDef complete fill:#e6f5ed,stroke:#18794e,color:#143d2b
+  classDef incomplete fill:#fff1df,stroke:#b25e09,color:#4a2b08</code></pre></details>
+      </div>
+      <h3>Evidence table</h3>
+      <div class="table-wrap"><table><thead><tr><th>Block</th><th>Fields</th><th>Direct evidence from main article</th><th>Complete?</th></tr></thead><tbody><tr id="ev-market-eligibility">
+          <th scope="row"><a href="#diagram-market-choice">Eligibility</a><span class="row-meta">eligibility; Shared</span></th>
+          <td><div><span class="field-name">eligibility criteria:</span> University of Pittsburgh undergraduates; age 18 years or older; no more than one session; no other participation exclusions</div></td>
+          <td><ol class="quotes"><li><q>Subjects are undergraduate students from the University of Pittsburgh, 18 years of age or older. Subjects could participate in no more than one session of our experiment. There are no other exclusions on subject participation.</q><div class="locator">EXP234-main-article — PDF p. 18; printed p. 643; §3.4, ‘Subjects, payments, and timing’</div></li></ol></td>
+          <td><span class="status ok">Complete</span></td>
+        </tr><tr id="ev-market-randomized">
+          <th scope="row"><a href="#diagram-market-choice">Randomized</a><span class="row-meta">randomized; Shared</span></th>
+          <td><div><span class="field-name">total randomized to treatment arms:</span> Unclear<div class="missing">The article reports 240 participants and random assignment to Type 1/Type 2 roles, but does not say that sessions or participants were randomized to C2, C3, L2, and L3. Reviewed PDF pp. 15–20 (printed pp. 640–645), §§3.1–3.6 and Tables 1–2.</div></div></td>
+          <td><ol class="quotes"><li><q>We conduct twenty laboratory sessions (five per treatment) ... In each session, there are twelve subjects, six of each induced utility type, for a total of 240 subjects.</q><div class="locator">EXP234-main-article — PDF p. 15; printed p. 640; §3.1</div></li><li><q>At the beginning of each session, twelve subjects are randomly assigned a role as either a type 1 or type 2 agent, with six subjects of each type.</q><div class="locator">EXP234-main-article — PDF p. 18; printed p. 643; §3.4</div></li></ol></td>
+          <td><span class="status warn">Incomplete</span></td>
+        </tr><tr id="ev-market-c2-allocation">
+          <th scope="row"><a href="#diagram-market-choice">Allocation — C2</a><span class="row-meta">allocation; C2</span></th>
+          <td><div><span class="field-name">allocated:</span> 60 participants (5 sessions × 12 participants)</div><div><span class="field-name">received allocated intervention:</span> 60 participants in 5 conducted sessions</div></td>
+          <td><ol class="quotes"><li><q>We conduct twenty laboratory sessions (five per treatment) ... In each session, there are twelve subjects ...</q><div class="locator">EXP234-main-article — PDF p. 15; printed p. 640; §3.1</div></li><li><q>Table 2 entries: ‘1 Concave 2 No’; ‘6 Concave 2 No’; ‘9 Concave 2 Yes’; ‘15 Concave 2 Yes’; ‘19 Concave 2 Yes’.</q><div class="locator">EXP234-main-article — PDF p. 20; printed p. 645; Table 2, ‘Assignment of sessions to treatment’</div></li></ol></td>
+          <td><span class="status ok">Complete</span></td>
+        </tr><tr id="ev-market-c2-followup">
+          <th scope="row"><a href="#diagram-market-choice">Follow-up — C2</a><span class="row-meta">follow_up; C2</span></th>
+          <td><div><span class="field-name">lost to follow up for primary outcome:</span> Unclear<div class="missing">No primary outcome is designated and participant-level loss-to-follow-up is not reported. The article only establishes that no session failed to complete its final sequence. Reviewed PDF pp. 15–29 (printed pp. 640–654), §§3–4, Tables 1–3, and Figures 1–5.</div></div><div><span class="field-name">session level completion context:</span> 0 sessions failed to complete the final sequence</div></td>
+          <td><ol class="quotes"><li><q>Indeed, we never failed to complete the final sequence within the three hour time window for each session.</q><div class="locator">EXP234-main-article — PDF p. 17; printed p. 642; §3.2</div></li></ol></td>
+          <td><span class="status warn">Incomplete</span></td>
+        </tr><tr id="ev-market-c2-analysis">
+          <th scope="row"><a href="#diagram-market-choice">Analysis — C2</a><span class="row-meta">analysis; C2</span></th>
+          <td><div><span class="field-name">analyzed for primary outcome:</span> Unclear<div class="missing">The article does not designate a primary outcome. Table 3 reports price results for all five sessions in this treatment, but not a participant count for a designated primary outcome. Reviewed PDF pp. 15–29 (printed pp. 640–654), §§3–4, Tables 1–3, and Figures 1–5.</div></div><div><span class="field-name">excluded from primary analysis:</span> Not Reported<div class="missing">No participant-level analysis-exclusion count or reasons are reported in PDF pp. 15–29 (printed pp. 640–654), §§3–4, Tables 1–3, or Figures 1–5.</div></div><div><span class="field-name">session level price analysis context:</span> 5 sessions represented in Table 3</div></td>
+          <td><ol class="quotes"><li><q>Table 3 displays median transaction prices over several frequencies by session, as well as an average of these median prices by treatment (first row, boldface type).</q><div class="locator">EXP234-main-article — PDF pp. 23–24; printed pp. 648–649; §4.2 and Table 3</div></li><li><q>Table 3, C2 rows: ‘S1’, ‘S6’, ‘S9’, ‘S15’, ‘S19’.</q><div class="locator">EXP234-main-article — PDF p. 24; printed p. 649; Table 3, ‘Median transaction prices by session and treatment’</div></li></ol></td>
+          <td><span class="status warn">Incomplete</span></td>
+        </tr><tr id="ev-market-c3-allocation">
+          <th scope="row"><a href="#diagram-market-choice">Allocation — C3</a><span class="row-meta">allocation; C3</span></th>
+          <td><div><span class="field-name">allocated:</span> 60 participants (5 sessions × 12 participants)</div><div><span class="field-name">received allocated intervention:</span> 60 participants in 5 conducted sessions</div></td>
+          <td><ol class="quotes"><li><q>We conduct twenty laboratory sessions (five per treatment) ... In each session, there are twelve subjects ...</q><div class="locator">EXP234-main-article — PDF p. 15; printed p. 640; §3.1</div></li><li><q>Table 2 entries: ‘2 Concave 3 No’; ‘8 Concave 3 Yes’; ‘11 Concave 3 Yes’; ‘14 Concave 3 Yes’; ‘17 Concave 3 Yes’.</q><div class="locator">EXP234-main-article — PDF p. 20; printed p. 645; Table 2, ‘Assignment of sessions to treatment’</div></li></ol></td>
+          <td><span class="status ok">Complete</span></td>
+        </tr><tr id="ev-market-c3-followup">
+          <th scope="row"><a href="#diagram-market-choice">Follow-up — C3</a><span class="row-meta">follow_up; C3</span></th>
+          <td><div><span class="field-name">lost to follow up for primary outcome:</span> Unclear<div class="missing">No primary outcome is designated and participant-level loss-to-follow-up is not reported. The article only establishes that no session failed to complete its final sequence. Reviewed PDF pp. 15–29 (printed pp. 640–654), §§3–4, Tables 1–3, and Figures 1–5.</div></div><div><span class="field-name">session level completion context:</span> 0 sessions failed to complete the final sequence</div></td>
+          <td><ol class="quotes"><li><q>Indeed, we never failed to complete the final sequence within the three hour time window for each session.</q><div class="locator">EXP234-main-article — PDF p. 17; printed p. 642; §3.2</div></li></ol></td>
+          <td><span class="status warn">Incomplete</span></td>
+        </tr><tr id="ev-market-c3-analysis">
+          <th scope="row"><a href="#diagram-market-choice">Analysis — C3</a><span class="row-meta">analysis; C3</span></th>
+          <td><div><span class="field-name">analyzed for primary outcome:</span> Unclear<div class="missing">The article does not designate a primary outcome. Table 3 reports price results for all five sessions in this treatment, but not a participant count for a designated primary outcome. Reviewed PDF pp. 15–29 (printed pp. 640–654), §§3–4, Tables 1–3, and Figures 1–5.</div></div><div><span class="field-name">excluded from primary analysis:</span> Not Reported<div class="missing">No participant-level analysis-exclusion count or reasons are reported in PDF pp. 15–29 (printed pp. 640–654), §§3–4, Tables 1–3, or Figures 1–5.</div></div><div><span class="field-name">session level price analysis context:</span> 5 sessions represented in Table 3</div></td>
+          <td><ol class="quotes"><li><q>Table 3 displays median transaction prices over several frequencies by session, as well as an average of these median prices by treatment (first row, boldface type).</q><div class="locator">EXP234-main-article — PDF pp. 23–24; printed pp. 648–649; §4.2 and Table 3</div></li><li><q>Table 3, C3 rows: ‘S2’, ‘S8’, ‘S11’, ‘S14’, ‘S17’.</q><div class="locator">EXP234-main-article — PDF p. 24; printed p. 649; Table 3, ‘Median transaction prices by session and treatment’</div></li></ol></td>
+          <td><span class="status warn">Incomplete</span></td>
+        </tr><tr id="ev-market-l2-allocation">
+          <th scope="row"><a href="#diagram-market-choice">Allocation — L2</a><span class="row-meta">allocation; L2</span></th>
+          <td><div><span class="field-name">allocated:</span> 60 participants (5 sessions × 12 participants)</div><div><span class="field-name">received allocated intervention:</span> 60 participants in 5 conducted sessions</div></td>
+          <td><ol class="quotes"><li><q>We conduct twenty laboratory sessions (five per treatment) ... In each session, there are twelve subjects ...</q><div class="locator">EXP234-main-article — PDF p. 15; printed p. 640; §3.1</div></li><li><q>Table 2 entries: ‘3 Linear 2 No’; ‘5 Linear 2 No’; ‘10 Linear 2 Yes’; ‘16 Linear 2 Yes’; ‘20 Linear 2 Yes’.</q><div class="locator">EXP234-main-article — PDF p. 20; printed p. 645; Table 2, ‘Assignment of sessions to treatment’</div></li></ol></td>
+          <td><span class="status ok">Complete</span></td>
+        </tr><tr id="ev-market-l2-followup">
+          <th scope="row"><a href="#diagram-market-choice">Follow-up — L2</a><span class="row-meta">follow_up; L2</span></th>
+          <td><div><span class="field-name">lost to follow up for primary outcome:</span> Unclear<div class="missing">No primary outcome is designated and participant-level loss-to-follow-up is not reported. The article only establishes that no session failed to complete its final sequence. Reviewed PDF pp. 15–29 (printed pp. 640–654), §§3–4, Tables 1–3, and Figures 1–5.</div></div><div><span class="field-name">session level completion context:</span> 0 sessions failed to complete the final sequence</div></td>
+          <td><ol class="quotes"><li><q>Indeed, we never failed to complete the final sequence within the three hour time window for each session.</q><div class="locator">EXP234-main-article — PDF p. 17; printed p. 642; §3.2</div></li></ol></td>
+          <td><span class="status warn">Incomplete</span></td>
+        </tr><tr id="ev-market-l2-analysis">
+          <th scope="row"><a href="#diagram-market-choice">Analysis — L2</a><span class="row-meta">analysis; L2</span></th>
+          <td><div><span class="field-name">analyzed for primary outcome:</span> Unclear<div class="missing">The article does not designate a primary outcome. Table 3 reports price results for all five sessions in this treatment, but not a participant count for a designated primary outcome. Reviewed PDF pp. 15–29 (printed pp. 640–654), §§3–4, Tables 1–3, and Figures 1–5.</div></div><div><span class="field-name">excluded from primary analysis:</span> Not Reported<div class="missing">No participant-level analysis-exclusion count or reasons are reported in PDF pp. 15–29 (printed pp. 640–654), §§3–4, Tables 1–3, or Figures 1–5.</div></div><div><span class="field-name">session level price analysis context:</span> 5 sessions represented in Table 3</div></td>
+          <td><ol class="quotes"><li><q>Table 3 displays median transaction prices over several frequencies by session, as well as an average of these median prices by treatment (first row, boldface type).</q><div class="locator">EXP234-main-article — PDF pp. 23–24; printed pp. 648–649; §4.2 and Table 3</div></li><li><q>Table 3, L2 rows: ‘S3’, ‘S5’, ‘S10’, ‘S16’, ‘S20’.</q><div class="locator">EXP234-main-article — PDF p. 24; printed p. 649; Table 3, ‘Median transaction prices by session and treatment’</div></li></ol></td>
+          <td><span class="status warn">Incomplete</span></td>
+        </tr><tr id="ev-market-l3-allocation">
+          <th scope="row"><a href="#diagram-market-choice">Allocation — L3</a><span class="row-meta">allocation; L3</span></th>
+          <td><div><span class="field-name">allocated:</span> 60 participants (5 sessions × 12 participants)</div><div><span class="field-name">received allocated intervention:</span> 60 participants in 5 conducted sessions</div></td>
+          <td><ol class="quotes"><li><q>We conduct twenty laboratory sessions (five per treatment) ... In each session, there are twelve subjects ...</q><div class="locator">EXP234-main-article — PDF p. 15; printed p. 640; §3.1</div></li><li><q>Table 2 entries: ‘4 Linear 3 No’; ‘7 Linear 3 Yes’; ‘12 Linear 3 Yes’; ‘13 Linear 3 Yes’; ‘18 Linear 3 Yes’.</q><div class="locator">EXP234-main-article — PDF p. 20; printed p. 645; Table 2, ‘Assignment of sessions to treatment’</div></li></ol></td>
+          <td><span class="status ok">Complete</span></td>
+        </tr><tr id="ev-market-l3-followup">
+          <th scope="row"><a href="#diagram-market-choice">Follow-up — L3</a><span class="row-meta">follow_up; L3</span></th>
+          <td><div><span class="field-name">lost to follow up for primary outcome:</span> Unclear<div class="missing">No primary outcome is designated and participant-level loss-to-follow-up is not reported. The article only establishes that no session failed to complete its final sequence. Reviewed PDF pp. 15–29 (printed pp. 640–654), §§3–4, Tables 1–3, and Figures 1–5.</div></div><div><span class="field-name">session level completion context:</span> 0 sessions failed to complete the final sequence</div></td>
+          <td><ol class="quotes"><li><q>Indeed, we never failed to complete the final sequence within the three hour time window for each session.</q><div class="locator">EXP234-main-article — PDF p. 17; printed p. 642; §3.2</div></li></ol></td>
+          <td><span class="status warn">Incomplete</span></td>
+        </tr><tr id="ev-market-l3-analysis">
+          <th scope="row"><a href="#diagram-market-choice">Analysis — L3</a><span class="row-meta">analysis; L3</span></th>
+          <td><div><span class="field-name">analyzed for primary outcome:</span> Unclear<div class="missing">The article does not designate a primary outcome. Table 3 reports price results for all five sessions in this treatment, but not a participant count for a designated primary outcome. Reviewed PDF pp. 15–29 (printed pp. 640–654), §§3–4, Tables 1–3, and Figures 1–5.</div></div><div><span class="field-name">excluded from primary analysis:</span> Not Reported<div class="missing">No participant-level analysis-exclusion count or reasons are reported in PDF pp. 15–29 (printed pp. 640–654), §§3–4, Tables 1–3, or Figures 1–5.</div></div><div><span class="field-name">session level price analysis context:</span> 5 sessions represented in Table 3</div></td>
+          <td><ol class="quotes"><li><q>Table 3 displays median transaction prices over several frequencies by session, as well as an average of these median prices by treatment (first row, boldface type).</q><div class="locator">EXP234-main-article — PDF pp. 23–24; printed pp. 648–649; §4.2 and Table 3</div></li><li><q>Table 3, L3 rows: ‘S4’, ‘S7’, ‘S12’, ‘S13’, ‘S18’.</q><div class="locator">EXP234-main-article — PDF p. 24; printed p. 649; Table 3, ‘Median transaction prices by session and treatment’</div></li></ol></td>
+          <td><span class="status warn">Incomplete</span></td>
+        </tr></tbody></table></div>
+      <div class="missing-summary"><h3>What prevented full completion</h3><ul><li>Total randomized to C2/C3/L2/L3 is unclear; only random Type 1/Type 2 role assignment is reported.</li><li>Per arm, loss to follow-up for a designated primary outcome is unclear.</li><li>Per arm, number analyzed and excluded for a designated primary outcome is unclear/not reported.</li></ul></div>
+    </section><section class="experiment" id="holt-laury">
+      <div class="section-head"><div><p class="eyebrow">Experiment</p><h2>Post-market Holt–Laury risk-preference experiment</h2></div><a class="back" href="#top">Back to top</a></div>
+      <p class="scope-note">The article explicitly calls this a second experiment. For flow-template purposes its sole condition is represented as one arm, although no randomization occurred. The HL score is the experiment’s defined outcome, and the full accounting of 168 invited participants and 168 measures supports zero loss and zero exclusion.</p>
+      <div class="completion"><div><span class="big">4 of 5</span><span>required blocks complete</span></div><div class="percent">80%</div></div>
+      <div class="diagram-card" id="diagram-holt-laury">
+        <div class="legend"><span><i class="key complete-key"></i>Complete block</span><span><i class="key incomplete-key"></i>Incomplete block</span><span>Click a block for evidence</span></div>
+        <div class="diagram-scroll"><svg class="flow-svg" viewBox="0 0 900 837" role="img" aria-labelledby="svg-title-holt-laury svg-desc-holt-laury">
+      <title id="svg-title-holt-laury">Post-market Holt–Laury risk-preference experiment participant flow</title>
+      <desc id="svg-desc-holt-laury">Eligibility and randomization followed by allocation, follow-up, and analysis blocks for each arm. Each block links to its evidence row.</desc>
+      <defs><marker id="arrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 z" class="arrow"/></marker></defs>
+      <path d="M450.0 144 L450.0 176" class="edge" marker-end="url(#arrow)"/><path d="M450.0 294 L450.0 324 L450.0 324 L450.0 350" class="edge" marker-end="url(#arrow)"/><path d="M450.0 468 L450.0 504" class="edge" marker-end="url(#arrow)"/><path d="M450.0 622 L450.0 658" class="edge" marker-end="url(#arrow)"/><a href="#ev-hl-eligibility" aria-label="View evidence for Eligibility"><rect x="245.0" y="26" width="410" height="118" rx="12" class="node complete"/><text x="259.0" y="50" class="node-title"><tspan x="259.0" dy="0">Eligibility</tspan></text><text x="259.0" y="73" class="node-copy"><tspan x="259.0" dy="0">Market sessions 7–20</tspan></text><text x="259.0" y="94" class="node-copy"><tspan x="259.0" dy="0">After the asset market experiment</tspan></text></a><a href="#ev-hl-randomized" aria-label="View evidence for Randomized"><rect x="245.0" y="176" width="410" height="118" rx="12" class="node incomplete"/><text x="259.0" y="200" class="node-title"><tspan x="259.0" dy="0">Randomized</tspan></text><text x="259.0" y="223" class="node-copy"><tspan x="259.0" dy="0">Not reported</tspan></text><text x="259.0" y="244" class="node-copy"><tspan x="259.0" dy="0">Single offered task</tspan></text></a><a href="#ev-hl-allocation" aria-label="View evidence for Allocation — Holt–Laury task"><rect x="24.0" y="350" width="852.0" height="118" rx="12" class="node complete"/><text x="38.0" y="374" class="node-title"><tspan x="38.0" dy="0">Allocation — Holt–Laury task</tspan></text><text x="38.0" y="397" class="node-copy"><tspan x="38.0" dy="0">Invited/allocated: 168 participants</tspan></text><text x="38.0" y="418" class="node-copy"><tspan x="38.0" dy="0">Received task: 168 participants</tspan></text></a><a href="#ev-hl-followup" aria-label="View evidence for Follow-up — Holt–Laury task"><rect x="24.0" y="504" width="852.0" height="118" rx="12" class="node complete"/><text x="38.0" y="528" class="node-title"><tspan x="38.0" dy="0">Follow-up — Holt–Laury task</tspan></text><text x="38.0" y="551" class="node-copy"><tspan x="38.0" dy="0">Lost for HL score: 0 participants</tspan></text><text x="38.0" y="572" class="node-copy"><tspan x="38.0" dy="0">168 invited and 168 measures</tspan></text></a><a href="#ev-hl-analysis" aria-label="View evidence for Analysis — Holt–Laury task"><rect x="24.0" y="658" width="852.0" height="118" rx="12" class="node complete"/><text x="38.0" y="682" class="node-title"><tspan x="38.0" dy="0">Analysis — Holt–Laury task</tspan></text><text x="38.0" y="705" class="node-copy"><tspan x="38.0" dy="0">Analyzed for HL score: 168</tspan></text><text x="38.0" y="726" class="node-copy"><tspan x="38.0" dy="0">Excluded: 0 participants</tspan></text></a>
+    </svg></div>
+        <details><summary>Mermaid source</summary><pre><code>flowchart TB
+  hl_eligibility[&quot;Eligibility&lt;br/&gt;Market sessions 7–20&lt;br/&gt;After the asset market experiment&quot;]
+  hl_randomized[&quot;Randomized&lt;br/&gt;Not reported&lt;br/&gt;Single offered task&quot;]
+  hl_eligibility --&gt; hl_randomized
+  hl_allocation[&quot;Allocation — Holt–Laury task&lt;br/&gt;Invited/allocated: 168 participants&lt;br/&gt;Received task: 168 participants&quot;]
+  hl_randomized --&gt; hl_allocation
+  hl_followup[&quot;Follow-up — Holt–Laury task&lt;br/&gt;Lost for HL score: 0 participants&lt;br/&gt;168 invited and 168 measures&quot;]
+  hl_allocation --&gt; hl_followup
+  hl_analysis[&quot;Analysis — Holt–Laury task&lt;br/&gt;Analyzed for HL score: 168&lt;br/&gt;Excluded: 0 participants&quot;]
+  hl_followup --&gt; hl_analysis
+  click hl_eligibility href &quot;#ev-hl-eligibility&quot; &quot;View evidence&quot;
+  class hl_eligibility complete
+  click hl_randomized href &quot;#ev-hl-randomized&quot; &quot;View evidence&quot;
+  class hl_randomized incomplete
+  click hl_allocation href &quot;#ev-hl-allocation&quot; &quot;View evidence&quot;
+  class hl_allocation complete
+  click hl_followup href &quot;#ev-hl-followup&quot; &quot;View evidence&quot;
+  class hl_followup complete
+  click hl_analysis href &quot;#ev-hl-analysis&quot; &quot;View evidence&quot;
+  class hl_analysis complete
+  classDef complete fill:#e6f5ed,stroke:#18794e,color:#143d2b
+  classDef incomplete fill:#fff1df,stroke:#b25e09,color:#4a2b08</code></pre></details>
+      </div>
+      <h3>Evidence table</h3>
+      <div class="table-wrap"><table><thead><tr><th>Block</th><th>Fields</th><th>Direct evidence from main article</th><th>Complete?</th></tr></thead><tbody><tr id="ev-hl-eligibility">
+          <th scope="row"><a href="#diagram-holt-laury">Eligibility</a><span class="row-meta">eligibility; Shared</span></th>
+          <td><div><span class="field-name">eligibility criteria:</span> Participants in market sessions 7–20, invited after completion of the asset market experiment</div></td>
+          <td><ol class="quotes"><li><q>Following completion of the last sequence of trading periods, beginning with Session 7 we invite subjects to participate in a further brief experiment involving a single play of the Holt and Laury (2002) paired-lottery choice instrument.</q><div class="locator">EXP234-main-article — PDF p. 19; printed p. 644; §3.5</div></li><li><q>We began to administer the Holt–Laury task following completion of the asset pricing experiment in sessions 7 through 20 ...</q><div class="locator">EXP234-main-article — PDF p. 19; printed p. 644; §3.6</div></li></ol></td>
+          <td><span class="status ok">Complete</span></td>
+        </tr><tr id="ev-hl-randomized">
+          <th scope="row"><a href="#diagram-holt-laury">Randomized</a><span class="row-meta">randomized; Shared</span></th>
+          <td><div><span class="field-name">total randomized:</span> Not Reported<div class="missing">This was a single offered task; the article reports no randomization. Reviewed PDF pp. 19 and 27–28 (printed pp. 644 and 652–653), §§3.5–3.6 and 4.3.</div></div></td>
+          <td><ol class="quotes"><li><q>After the market experiment, subjects are informed that, if they are willing, they can participate in a second experiment ...</q><div class="locator">EXP234-main-article — PDF p. 19; printed p. 644; §3.5</div></li></ol></td>
+          <td><span class="status warn">Incomplete</span></td>
+        </tr><tr id="ev-hl-allocation">
+          <th scope="row"><a href="#diagram-holt-laury">Allocation — Holt–Laury task</a><span class="row-meta">allocation; Holt–Laury paired-lottery choice instrument</span></th>
+          <td><div><span class="field-name">allocated or invited:</span> 168 participants</div><div><span class="field-name">received allocated task:</span> 168 participants</div></td>
+          <td><ol class="quotes"><li><q>All subjects agreed to participate in this second experiment.</q><div class="locator">EXP234-main-article — PDF p. 19; printed p. 644; §3.5</div></li><li><q>Thus, in 14 of our 20 sessions, we have Holt–Laury measures of individual subject’s tolerance for risk (168 of our 240 subjects, or 70%).</q><div class="locator">EXP234-main-article — PDF p. 19; printed p. 644; §3.6</div></li></ol></td>
+          <td><span class="status ok">Complete</span></td>
+        </tr><tr id="ev-hl-followup">
+          <th scope="row"><a href="#diagram-holt-laury">Follow-up — Holt–Laury task</a><span class="row-meta">follow_up; Holt–Laury paired-lottery choice instrument</span></th>
+          <td><div><span class="field-name">lost to follow up for hl score:</span> 0 participants</div><div><span class="field-name">reasons:</span> Not applicable; no losses</div></td>
+          <td><ol class="quotes"><li><q>All subjects agreed to participate in this second experiment.</q><div class="locator">EXP234-main-article — PDF p. 19; printed p. 644; §3.5</div></li><li><q>Thus, in 14 of our 20 sessions, we have Holt–Laury measures ... (168 of our 240 subjects, or 70%).</q><div class="locator">EXP234-main-article — PDF p. 19; printed p. 644; §3.6</div></li></ol></td>
+          <td><span class="status ok">Complete</span></td>
+        </tr><tr id="ev-hl-analysis">
+          <th scope="row"><a href="#diagram-holt-laury">Analysis — Holt–Laury task</a><span class="row-meta">analysis; Holt–Laury paired-lottery choice instrument</span></th>
+          <td><div><span class="field-name">analyzed for hl score:</span> 168 participants</div><div><span class="field-name">excluded from analysis:</span> 0 participants</div><div><span class="field-name">reasons:</span> Not applicable; no exclusions</div></td>
+          <td><ol class="quotes"><li><q>Thus, in 14 of our 20 sessions, we have Holt–Laury measures of individual subject’s tolerance for risk (168 of our 240 subjects, or 70%).</q><div class="locator">EXP234-main-article — PDF p. 19; printed p. 644; §3.6</div></li><li><q>In our sessions, the mean HL score is 3.87 with a standard deviation of 1.81 ... 83.3 per cent of subjects are classified as risk averse, 10.1 per cent as risk neutral and the remaining 6.6 per cent as risk-seeking ...</q><div class="locator">EXP234-main-article — PDF p. 27; printed p. 652; §4.3</div></li></ol></td>
+          <td><span class="status ok">Complete</span></td>
+        </tr></tbody></table></div>
+      <div class="missing-summary"><h3>What prevented full completion</h3><ul><li>Total randomized is not reported; this was a single task offered after the market experiment.</li></ul></div>
+    </section><section class="experiment" id="individual-choice">
+      <div class="section-head"><div><p class="eyebrow">Experiment</p><h2>Individual choice experiment</h2></div><a class="back" href="#top">Back to top</a></div>
+      <p class="scope-note">Four treatment arms and 18 observations per arm are explicit, but random assignment and a primary outcome are not designated. The post-session Holt–Laury elicitation mentioned at printed p. 656 is treated as a nested measure, not a fourth stand-alone experiment, because the article does not label it as a separate experiment.</p>
+      <div class="completion"><div><span class="big">5 of 14</span><span>required blocks complete</span></div><div class="percent">35.7%</div></div>
+      <div class="diagram-card" id="diagram-individual-choice">
+        <div class="legend"><span><i class="key complete-key"></i>Complete block</span><span><i class="key incomplete-key"></i>Incomplete block</span><span>Click a block for evidence</span></div>
+        <div class="diagram-scroll"><svg class="flow-svg" viewBox="0 0 1220 837" role="img" aria-labelledby="svg-title-individual-choice svg-desc-individual-choice">
+      <title id="svg-title-individual-choice">Individual choice experiment participant flow</title>
+      <desc id="svg-desc-individual-choice">Eligibility and randomization followed by allocation, follow-up, and analysis blocks for each arm. Each block links to its evidence row.</desc>
+      <defs><marker id="arrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 z" class="arrow"/></marker></defs>
+      <path d="M610.0 144 L610.0 176" class="edge" marker-end="url(#arrow)"/><path d="M610.0 294 L610.0 324 L163.75 324 L163.75 350" class="edge" marker-end="url(#arrow)"/><path d="M163.75 468 L163.75 504" class="edge" marker-end="url(#arrow)"/><path d="M163.75 622 L163.75 658" class="edge" marker-end="url(#arrow)"/><path d="M610.0 294 L610.0 324 L461.25 324 L461.25 350" class="edge" marker-end="url(#arrow)"/><path d="M461.25 468 L461.25 504" class="edge" marker-end="url(#arrow)"/><path d="M461.25 622 L461.25 658" class="edge" marker-end="url(#arrow)"/><path d="M610.0 294 L610.0 324 L758.75 324 L758.75 350" class="edge" marker-end="url(#arrow)"/><path d="M758.75 468 L758.75 504" class="edge" marker-end="url(#arrow)"/><path d="M758.75 622 L758.75 658" class="edge" marker-end="url(#arrow)"/><path d="M610.0 294 L610.0 324 L1056.25 324 L1056.25 350" class="edge" marker-end="url(#arrow)"/><path d="M1056.25 468 L1056.25 504" class="edge" marker-end="url(#arrow)"/><path d="M1056.25 622 L1056.25 658" class="edge" marker-end="url(#arrow)"/><a href="#ev-individual-eligibility" aria-label="View evidence for Eligibility"><rect x="405.0" y="26" width="410" height="118" rx="12" class="node complete"/><text x="419.0" y="50" class="node-title"><tspan x="419.0" dy="0">Eligibility</tspan></text><text x="419.0" y="73" class="node-copy"><tspan x="419.0" dy="0">Pittsburgh undergraduates</tspan></text><text x="419.0" y="94" class="node-copy"><tspan x="419.0" dy="0">No prior market choice experiment</tspan></text></a><a href="#ev-individual-randomized" aria-label="View evidence for Randomized"><rect x="405.0" y="176" width="410" height="118" rx="12" class="node incomplete"/><text x="419.0" y="200" class="node-title"><tspan x="419.0" dy="0">Randomized</tspan></text><text x="419.0" y="223" class="node-copy"><tspan x="419.0" dy="0">Not reported</tspan></text><text x="419.0" y="244" class="node-copy"><tspan x="419.0" dy="0">72 participants total</tspan></text><text x="419.0" y="265" class="node-copy"><tspan x="419.0" dy="0">Equal split; random assignment</tspan><tspan x="419.0" dy="16">unstated</tspan></text></a><a href="#ev-individual-c2-7-allocation" aria-label="View evidence for Allocation — C2-7"><rect x="24.0" y="350" width="279.5" height="118" rx="12" class="node complete"/><text x="38.0" y="374" class="node-title"><tspan x="38.0" dy="0">Allocation — C2-7</tspan></text><text x="38.0" y="397" class="node-copy"><tspan x="38.0" dy="0">Concave; D=2; price 7</tspan></text><text x="38.0" y="418" class="node-copy"><tspan x="38.0" dy="0">Allocated: 18 participants</tspan></text><text x="38.0" y="439" class="node-copy"><tspan x="38.0" dy="0">Received: 18 participants</tspan></text></a><a href="#ev-individual-c2-7-followup" aria-label="View evidence for Follow-up — C2-7"><rect x="24.0" y="504" width="279.5" height="118" rx="12" class="node incomplete"/><text x="38.0" y="528" class="node-title"><tspan x="38.0" dy="0">Follow-up — C2-7</tspan></text><text x="38.0" y="551" class="node-copy"><tspan x="38.0" dy="0">Primary-outcome losses: Unclear</tspan></text><text x="38.0" y="572" class="node-copy"><tspan x="38.0" dy="0">18 observations reported</tspan></text><text x="38.0" y="593" class="node-copy"><tspan x="38.0" dy="0">Primary outcome not designated</tspan></text></a><a href="#ev-individual-c2-7-analysis" aria-label="View evidence for Analysis — C2-7"><rect x="24.0" y="658" width="279.5" height="118" rx="12" class="node incomplete"/><text x="38.0" y="682" class="node-title"><tspan x="38.0" dy="0">Analysis — C2-7</tspan></text><text x="38.0" y="705" class="node-copy"><tspan x="38.0" dy="0">Primary-outcome N: Unclear</tspan></text><text x="38.0" y="726" class="node-copy"><tspan x="38.0" dy="0">Exclusions: Not reported</tspan></text><text x="38.0" y="747" class="node-copy"><tspan x="38.0" dy="0">18 observations reported</tspan></text></a><a href="#ev-individual-c2-10-allocation" aria-label="View evidence for Allocation — C2-10"><rect x="321.5" y="350" width="279.5" height="118" rx="12" class="node complete"/><text x="335.5" y="374" class="node-title"><tspan x="335.5" dy="0">Allocation — C2-10</tspan></text><text x="335.5" y="397" class="node-copy"><tspan x="335.5" dy="0">Concave; D=2; price 10</tspan></text><text x="335.5" y="418" class="node-copy"><tspan x="335.5" dy="0">Allocated: 18 participants</tspan></text><text x="335.5" y="439" class="node-copy"><tspan x="335.5" dy="0">Received: 18 participants</tspan></text></a><a href="#ev-individual-c2-10-followup" aria-label="View evidence for Follow-up — C2-10"><rect x="321.5" y="504" width="279.5" height="118" rx="12" class="node incomplete"/><text x="335.5" y="528" class="node-title"><tspan x="335.5" dy="0">Follow-up — C2-10</tspan></text><text x="335.5" y="551" class="node-copy"><tspan x="335.5" dy="0">Primary-outcome losses: Unclear</tspan></text><text x="335.5" y="572" class="node-copy"><tspan x="335.5" dy="0">18 observations reported</tspan></text><text x="335.5" y="593" class="node-copy"><tspan x="335.5" dy="0">Primary outcome not designated</tspan></text></a><a href="#ev-individual-c2-10-analysis" aria-label="View evidence for Analysis — C2-10"><rect x="321.5" y="658" width="279.5" height="118" rx="12" class="node incomplete"/><text x="335.5" y="682" class="node-title"><tspan x="335.5" dy="0">Analysis — C2-10</tspan></text><text x="335.5" y="705" class="node-copy"><tspan x="335.5" dy="0">Primary-outcome N: Unclear</tspan></text><text x="335.5" y="726" class="node-copy"><tspan x="335.5" dy="0">Exclusions: Not reported</tspan></text><text x="335.5" y="747" class="node-copy"><tspan x="335.5" dy="0">18 observations reported</tspan></text></a><a href="#ev-individual-l2-10-allocation" aria-label="View evidence for Allocation — L2-10"><rect x="619.0" y="350" width="279.5" height="118" rx="12" class="node complete"/><text x="633.0" y="374" class="node-title"><tspan x="633.0" dy="0">Allocation — L2-10</tspan></text><text x="633.0" y="397" class="node-copy"><tspan x="633.0" dy="0">Linear; D=2; price 10</tspan></text><text x="633.0" y="418" class="node-copy"><tspan x="633.0" dy="0">Allocated: 18 participants</tspan></text><text x="633.0" y="439" class="node-copy"><tspan x="633.0" dy="0">Received: 18 participants</tspan></text></a><a href="#ev-individual-l2-10-followup" aria-label="View evidence for Follow-up — L2-10"><rect x="619.0" y="504" width="279.5" height="118" rx="12" class="node incomplete"/><text x="633.0" y="528" class="node-title"><tspan x="633.0" dy="0">Follow-up — L2-10</tspan></text><text x="633.0" y="551" class="node-copy"><tspan x="633.0" dy="0">Primary-outcome losses: Unclear</tspan></text><text x="633.0" y="572" class="node-copy"><tspan x="633.0" dy="0">18 observations reported</tspan></text><text x="633.0" y="593" class="node-copy"><tspan x="633.0" dy="0">Primary outcome not designated</tspan></text></a><a href="#ev-individual-l2-10-analysis" aria-label="View evidence for Analysis — L2-10"><rect x="619.0" y="658" width="279.5" height="118" rx="12" class="node incomplete"/><text x="633.0" y="682" class="node-title"><tspan x="633.0" dy="0">Analysis — L2-10</tspan></text><text x="633.0" y="705" class="node-copy"><tspan x="633.0" dy="0">Primary-outcome N: Unclear</tspan></text><text x="633.0" y="726" class="node-copy"><tspan x="633.0" dy="0">Exclusions: Not reported</tspan></text><text x="633.0" y="747" class="node-copy"><tspan x="633.0" dy="0">18 observations reported</tspan></text></a><a href="#ev-individual-l2-13-allocation" aria-label="View evidence for Allocation — L2-13"><rect x="916.5" y="350" width="279.5" height="118" rx="12" class="node complete"/><text x="930.5" y="374" class="node-title"><tspan x="930.5" dy="0">Allocation — L2-13</tspan></text><text x="930.5" y="397" class="node-copy"><tspan x="930.5" dy="0">Linear; D=2; price 13</tspan></text><text x="930.5" y="418" class="node-copy"><tspan x="930.5" dy="0">Allocated: 18 participants</tspan></text><text x="930.5" y="439" class="node-copy"><tspan x="930.5" dy="0">Received: 18 participants</tspan></text></a><a href="#ev-individual-l2-13-followup" aria-label="View evidence for Follow-up — L2-13"><rect x="916.5" y="504" width="279.5" height="118" rx="12" class="node incomplete"/><text x="930.5" y="528" class="node-title"><tspan x="930.5" dy="0">Follow-up — L2-13</tspan></text><text x="930.5" y="551" class="node-copy"><tspan x="930.5" dy="0">Primary-outcome losses: Unclear</tspan></text><text x="930.5" y="572" class="node-copy"><tspan x="930.5" dy="0">18 observations reported</tspan></text><text x="930.5" y="593" class="node-copy"><tspan x="930.5" dy="0">Primary outcome not designated</tspan></text></a><a href="#ev-individual-l2-13-analysis" aria-label="View evidence for Analysis — L2-13"><rect x="916.5" y="658" width="279.5" height="118" rx="12" class="node incomplete"/><text x="930.5" y="682" class="node-title"><tspan x="930.5" dy="0">Analysis — L2-13</tspan></text><text x="930.5" y="705" class="node-copy"><tspan x="930.5" dy="0">Primary-outcome N: Unclear</tspan></text><text x="930.5" y="726" class="node-copy"><tspan x="930.5" dy="0">Exclusions: Not reported</tspan></text><text x="930.5" y="747" class="node-copy"><tspan x="930.5" dy="0">18 observations reported</tspan></text></a>
+    </svg></div>
+        <details><summary>Mermaid source</summary><pre><code>flowchart TB
+  individual_eligibility[&quot;Eligibility&lt;br/&gt;Pittsburgh undergraduates&lt;br/&gt;No prior market choice experiment&quot;]
+  individual_randomized[&quot;Randomized&lt;br/&gt;Not reported&lt;br/&gt;72 participants total&lt;br/&gt;Equal split; random assignment unstated&quot;]
+  individual_eligibility --&gt; individual_randomized
+  individual_c2_7_allocation[&quot;Allocation — C2-7&lt;br/&gt;Concave; D=2; price 7&lt;br/&gt;Allocated: 18 participants&lt;br/&gt;Received: 18 participants&quot;]
+  individual_randomized --&gt; individual_c2_7_allocation
+  individual_c2_7_followup[&quot;Follow-up — C2-7&lt;br/&gt;Primary-outcome losses: Unclear&lt;br/&gt;18 observations reported&lt;br/&gt;Primary outcome not designated&quot;]
+  individual_c2_7_allocation --&gt; individual_c2_7_followup
+  individual_c2_7_analysis[&quot;Analysis — C2-7&lt;br/&gt;Primary-outcome N: Unclear&lt;br/&gt;Exclusions: Not reported&lt;br/&gt;18 observations reported&quot;]
+  individual_c2_7_followup --&gt; individual_c2_7_analysis
+  individual_c2_10_allocation[&quot;Allocation — C2-10&lt;br/&gt;Concave; D=2; price 10&lt;br/&gt;Allocated: 18 participants&lt;br/&gt;Received: 18 participants&quot;]
+  individual_randomized --&gt; individual_c2_10_allocation
+  individual_c2_10_followup[&quot;Follow-up — C2-10&lt;br/&gt;Primary-outcome losses: Unclear&lt;br/&gt;18 observations reported&lt;br/&gt;Primary outcome not designated&quot;]
+  individual_c2_10_allocation --&gt; individual_c2_10_followup
+  individual_c2_10_analysis[&quot;Analysis — C2-10&lt;br/&gt;Primary-outcome N: Unclear&lt;br/&gt;Exclusions: Not reported&lt;br/&gt;18 observations reported&quot;]
+  individual_c2_10_followup --&gt; individual_c2_10_analysis
+  individual_l2_10_allocation[&quot;Allocation — L2-10&lt;br/&gt;Linear; D=2; price 10&lt;br/&gt;Allocated: 18 participants&lt;br/&gt;Received: 18 participants&quot;]
+  individual_randomized --&gt; individual_l2_10_allocation
+  individual_l2_10_followup[&quot;Follow-up — L2-10&lt;br/&gt;Primary-outcome losses: Unclear&lt;br/&gt;18 observations reported&lt;br/&gt;Primary outcome not designated&quot;]
+  individual_l2_10_allocation --&gt; individual_l2_10_followup
+  individual_l2_10_analysis[&quot;Analysis — L2-10&lt;br/&gt;Primary-outcome N: Unclear&lt;br/&gt;Exclusions: Not reported&lt;br/&gt;18 observations reported&quot;]
+  individual_l2_10_followup --&gt; individual_l2_10_analysis
+  individual_l2_13_allocation[&quot;Allocation — L2-13&lt;br/&gt;Linear; D=2; price 13&lt;br/&gt;Allocated: 18 participants&lt;br/&gt;Received: 18 participants&quot;]
+  individual_randomized --&gt; individual_l2_13_allocation
+  individual_l2_13_followup[&quot;Follow-up — L2-13&lt;br/&gt;Primary-outcome losses: Unclear&lt;br/&gt;18 observations reported&lt;br/&gt;Primary outcome not designated&quot;]
+  individual_l2_13_allocation --&gt; individual_l2_13_followup
+  individual_l2_13_analysis[&quot;Analysis — L2-13&lt;br/&gt;Primary-outcome N: Unclear&lt;br/&gt;Exclusions: Not reported&lt;br/&gt;18 observations reported&quot;]
+  individual_l2_13_followup --&gt; individual_l2_13_analysis
+  click individual_eligibility href &quot;#ev-individual-eligibility&quot; &quot;View evidence&quot;
+  class individual_eligibility complete
+  click individual_randomized href &quot;#ev-individual-randomized&quot; &quot;View evidence&quot;
+  class individual_randomized incomplete
+  click individual_c2_7_allocation href &quot;#ev-individual-c2-7-allocation&quot; &quot;View evidence&quot;
+  class individual_c2_7_allocation complete
+  click individual_c2_7_followup href &quot;#ev-individual-c2-7-followup&quot; &quot;View evidence&quot;
+  class individual_c2_7_followup incomplete
+  click individual_c2_7_analysis href &quot;#ev-individual-c2-7-analysis&quot; &quot;View evidence&quot;
+  class individual_c2_7_analysis incomplete
+  click individual_c2_10_allocation href &quot;#ev-individual-c2-10-allocation&quot; &quot;View evidence&quot;
+  class individual_c2_10_allocation complete
+  click individual_c2_10_followup href &quot;#ev-individual-c2-10-followup&quot; &quot;View evidence&quot;
+  class individual_c2_10_followup incomplete
+  click individual_c2_10_analysis href &quot;#ev-individual-c2-10-analysis&quot; &quot;View evidence&quot;
+  class individual_c2_10_analysis incomplete
+  click individual_l2_10_allocation href &quot;#ev-individual-l2-10-allocation&quot; &quot;View evidence&quot;
+  class individual_l2_10_allocation complete
+  click individual_l2_10_followup href &quot;#ev-individual-l2-10-followup&quot; &quot;View evidence&quot;
+  class individual_l2_10_followup incomplete
+  click individual_l2_10_analysis href &quot;#ev-individual-l2-10-analysis&quot; &quot;View evidence&quot;
+  class individual_l2_10_analysis incomplete
+  click individual_l2_13_allocation href &quot;#ev-individual-l2-13-allocation&quot; &quot;View evidence&quot;
+  class individual_l2_13_allocation complete
+  click individual_l2_13_followup href &quot;#ev-individual-l2-13-followup&quot; &quot;View evidence&quot;
+  class individual_l2_13_followup incomplete
+  click individual_l2_13_analysis href &quot;#ev-individual-l2-13-analysis&quot; &quot;View evidence&quot;
+  class individual_l2_13_analysis incomplete
+  classDef complete fill:#e6f5ed,stroke:#18794e,color:#143d2b
+  classDef incomplete fill:#fff1df,stroke:#b25e09,color:#4a2b08</code></pre></details>
+      </div>
+      <h3>Evidence table</h3>
+      <div class="table-wrap"><table><thead><tr><th>Block</th><th>Fields</th><th>Direct evidence from main article</th><th>Complete?</th></tr></thead><tbody><tr id="ev-individual-eligibility">
+          <th scope="row"><a href="#diagram-individual-choice">Eligibility</a><span class="row-meta">eligibility; Shared</span></th>
+          <td><div><span class="field-name">eligibility criteria:</span> University of Pittsburgh undergraduates who had not participated in a market choice experiment</div></td>
+          <td><ol class="quotes"><li><q>The subjects in these individual choice sessions are University of Pittsburgh undergraduates who did not previously participate in any of our market choice experiments.</q><div class="locator">EXP234-main-article — PDF p. 30; printed p. 655; footnote 48</div></li></ol></td>
+          <td><span class="status ok">Complete</span></td>
+        </tr><tr id="ev-individual-randomized">
+          <th scope="row"><a href="#diagram-individual-choice">Randomized</a><span class="row-meta">randomized; Shared</span></th>
+          <td><div><span class="field-name">total randomized to treatment arms:</span> Not Reported<div class="missing">The article reports 72 participants split equally between treatments but does not report random assignment or a total randomized count. Reviewed PDF pp. 29–31 (printed pp. 654–656), §5 and Table 4.</div></div></td>
+          <td><ol class="quotes"><li><q>Table 4 summarizes the treatments of this individual choice experiment, which involves six experimental sessions with twelve subjects per session split equally between two treatments. (72 subjects in total).</q><div class="locator">EXP234-main-article — PDF p. 30; printed p. 655; §5 and Table 4</div></li></ol></td>
+          <td><span class="status warn">Incomplete</span></td>
+        </tr><tr id="ev-individual-c2-7-allocation">
+          <th scope="row"><a href="#diagram-individual-choice">Allocation — C2-7</a><span class="row-meta">allocation; C2-7</span></th>
+          <td><div><span class="field-name">allocated:</span> 18 participants</div><div><span class="field-name">received allocated intervention:</span> 18 participants</div></td>
+          <td><ol class="quotes"><li><q>Table 4 pooled row ‘17–19  Concave  2  7 (18)’.</q><div class="locator">EXP234-main-article — PDF p. 30; printed p. 655; Table 4, ‘Individual choice sessions’</div></li><li><q>We have thus have eighteen independent observations for each of the four individual choice treatments C2-7, C2-10, L2-10, and L2-13.</q><div class="locator">EXP234-main-article — PDF pp. 30–31; printed pp. 655–656; §5</div></li></ol></td>
+          <td><span class="status ok">Complete</span></td>
+        </tr><tr id="ev-individual-c2-7-followup">
+          <th scope="row"><a href="#diagram-individual-choice">Follow-up — C2-7</a><span class="row-meta">follow_up; C2-7</span></th>
+          <td><div><span class="field-name">lost to follow up for primary outcome:</span> Unclear<div class="missing">The article reports 18 observations per treatment but does not designate a primary outcome or state loss-to-follow-up for one. Reviewed PDF pp. 29–35 through §6 (printed pp. 654–660), §5, Tables 4–5, and the conclusion.</div></div></td>
+          <td><ol class="quotes"><li><q>We have thus have eighteen independent observations for each of the four individual choice treatments C2-7, C2-10, L2-10, and L2-13.</q><div class="locator">EXP234-main-article — PDF pp. 30–31; printed pp. 655–656; §5</div></li></ol></td>
+          <td><span class="status warn">Incomplete</span></td>
+        </tr><tr id="ev-individual-c2-7-analysis">
+          <th scope="row"><a href="#diagram-individual-choice">Analysis — C2-7</a><span class="row-meta">analysis; C2-7</span></th>
+          <td><div><span class="field-name">analyzed for primary outcome:</span> Unclear<div class="missing">Eighteen independent observations are reported, but the article does not identify a primary outcome or explicitly state this as the primary-analysis count. Reviewed PDF pp. 29–35 through §6 (printed pp. 654–660), §5, Tables 4–5, and the conclusion.</div></div><div><span class="field-name">excluded from primary analysis:</span> Not Reported<div class="missing">No analysis-exclusion count or reasons are reported in PDF pp. 29–35 through §6 (printed pp. 654–660), §5, Tables 4–5, or the conclusion.</div></div></td>
+          <td><ol class="quotes"><li><q>We have thus have eighteen independent observations for each of the four individual choice treatments C2-7, C2-10, L2-10, and L2-13.</q><div class="locator">EXP234-main-article — PDF pp. 30–31; printed pp. 655–656; §5</div></li></ol></td>
+          <td><span class="status warn">Incomplete</span></td>
+        </tr><tr id="ev-individual-c2-10-allocation">
+          <th scope="row"><a href="#diagram-individual-choice">Allocation — C2-10</a><span class="row-meta">allocation; C2-10</span></th>
+          <td><div><span class="field-name">allocated:</span> 18 participants</div><div><span class="field-name">received allocated intervention:</span> 18 participants</div></td>
+          <td><ol class="quotes"><li><q>Table 4 pooled row ‘17–19  Concave  2  10 (18)’.</q><div class="locator">EXP234-main-article — PDF p. 30; printed p. 655; Table 4, ‘Individual choice sessions’</div></li><li><q>We have thus have eighteen independent observations for each of the four individual choice treatments C2-7, C2-10, L2-10, and L2-13.</q><div class="locator">EXP234-main-article — PDF pp. 30–31; printed pp. 655–656; §5</div></li></ol></td>
+          <td><span class="status ok">Complete</span></td>
+        </tr><tr id="ev-individual-c2-10-followup">
+          <th scope="row"><a href="#diagram-individual-choice">Follow-up — C2-10</a><span class="row-meta">follow_up; C2-10</span></th>
+          <td><div><span class="field-name">lost to follow up for primary outcome:</span> Unclear<div class="missing">The article reports 18 observations per treatment but does not designate a primary outcome or state loss-to-follow-up for one. Reviewed PDF pp. 29–35 through §6 (printed pp. 654–660), §5, Tables 4–5, and the conclusion.</div></div></td>
+          <td><ol class="quotes"><li><q>We have thus have eighteen independent observations for each of the four individual choice treatments C2-7, C2-10, L2-10, and L2-13.</q><div class="locator">EXP234-main-article — PDF pp. 30–31; printed pp. 655–656; §5</div></li></ol></td>
+          <td><span class="status warn">Incomplete</span></td>
+        </tr><tr id="ev-individual-c2-10-analysis">
+          <th scope="row"><a href="#diagram-individual-choice">Analysis — C2-10</a><span class="row-meta">analysis; C2-10</span></th>
+          <td><div><span class="field-name">analyzed for primary outcome:</span> Unclear<div class="missing">Eighteen independent observations are reported, but the article does not identify a primary outcome or explicitly state this as the primary-analysis count. Reviewed PDF pp. 29–35 through §6 (printed pp. 654–660), §5, Tables 4–5, and the conclusion.</div></div><div><span class="field-name">excluded from primary analysis:</span> Not Reported<div class="missing">No analysis-exclusion count or reasons are reported in PDF pp. 29–35 through §6 (printed pp. 654–660), §5, Tables 4–5, or the conclusion.</div></div></td>
+          <td><ol class="quotes"><li><q>We have thus have eighteen independent observations for each of the four individual choice treatments C2-7, C2-10, L2-10, and L2-13.</q><div class="locator">EXP234-main-article — PDF pp. 30–31; printed pp. 655–656; §5</div></li></ol></td>
+          <td><span class="status warn">Incomplete</span></td>
+        </tr><tr id="ev-individual-l2-10-allocation">
+          <th scope="row"><a href="#diagram-individual-choice">Allocation — L2-10</a><span class="row-meta">allocation; L2-10</span></th>
+          <td><div><span class="field-name">allocated:</span> 18 participants</div><div><span class="field-name">received allocated intervention:</span> 18 participants</div></td>
+          <td><ol class="quotes"><li><q>Table 4 pooled row ‘20–22  Linear  2  10 (18)’.</q><div class="locator">EXP234-main-article — PDF p. 30; printed p. 655; Table 4, ‘Individual choice sessions’</div></li><li><q>We have thus have eighteen independent observations for each of the four individual choice treatments C2-7, C2-10, L2-10, and L2-13.</q><div class="locator">EXP234-main-article — PDF pp. 30–31; printed pp. 655–656; §5</div></li></ol></td>
+          <td><span class="status ok">Complete</span></td>
+        </tr><tr id="ev-individual-l2-10-followup">
+          <th scope="row"><a href="#diagram-individual-choice">Follow-up — L2-10</a><span class="row-meta">follow_up; L2-10</span></th>
+          <td><div><span class="field-name">lost to follow up for primary outcome:</span> Unclear<div class="missing">The article reports 18 observations per treatment but does not designate a primary outcome or state loss-to-follow-up for one. Reviewed PDF pp. 29–35 through §6 (printed pp. 654–660), §5, Tables 4–5, and the conclusion.</div></div></td>
+          <td><ol class="quotes"><li><q>We have thus have eighteen independent observations for each of the four individual choice treatments C2-7, C2-10, L2-10, and L2-13.</q><div class="locator">EXP234-main-article — PDF pp. 30–31; printed pp. 655–656; §5</div></li></ol></td>
+          <td><span class="status warn">Incomplete</span></td>
+        </tr><tr id="ev-individual-l2-10-analysis">
+          <th scope="row"><a href="#diagram-individual-choice">Analysis — L2-10</a><span class="row-meta">analysis; L2-10</span></th>
+          <td><div><span class="field-name">analyzed for primary outcome:</span> Unclear<div class="missing">Eighteen independent observations are reported, but the article does not identify a primary outcome or explicitly state this as the primary-analysis count. Reviewed PDF pp. 29–35 through §6 (printed pp. 654–660), §5, Tables 4–5, and the conclusion.</div></div><div><span class="field-name">excluded from primary analysis:</span> Not Reported<div class="missing">No analysis-exclusion count or reasons are reported in PDF pp. 29–35 through §6 (printed pp. 654–660), §5, Tables 4–5, or the conclusion.</div></div></td>
+          <td><ol class="quotes"><li><q>We have thus have eighteen independent observations for each of the four individual choice treatments C2-7, C2-10, L2-10, and L2-13.</q><div class="locator">EXP234-main-article — PDF pp. 30–31; printed pp. 655–656; §5</div></li></ol></td>
+          <td><span class="status warn">Incomplete</span></td>
+        </tr><tr id="ev-individual-l2-13-allocation">
+          <th scope="row"><a href="#diagram-individual-choice">Allocation — L2-13</a><span class="row-meta">allocation; L2-13</span></th>
+          <td><div><span class="field-name">allocated:</span> 18 participants</div><div><span class="field-name">received allocated intervention:</span> 18 participants</div></td>
+          <td><ol class="quotes"><li><q>Table 4 pooled row ‘20–22  Linear  2  13 (18)’.</q><div class="locator">EXP234-main-article — PDF p. 30; printed p. 655; Table 4, ‘Individual choice sessions’</div></li><li><q>We have thus have eighteen independent observations for each of the four individual choice treatments C2-7, C2-10, L2-10, and L2-13.</q><div class="locator">EXP234-main-article — PDF pp. 30–31; printed pp. 655–656; §5</div></li></ol></td>
+          <td><span class="status ok">Complete</span></td>
+        </tr><tr id="ev-individual-l2-13-followup">
+          <th scope="row"><a href="#diagram-individual-choice">Follow-up — L2-13</a><span class="row-meta">follow_up; L2-13</span></th>
+          <td><div><span class="field-name">lost to follow up for primary outcome:</span> Unclear<div class="missing">The article reports 18 observations per treatment but does not designate a primary outcome or state loss-to-follow-up for one. Reviewed PDF pp. 29–35 through §6 (printed pp. 654–660), §5, Tables 4–5, and the conclusion.</div></div></td>
+          <td><ol class="quotes"><li><q>We have thus have eighteen independent observations for each of the four individual choice treatments C2-7, C2-10, L2-10, and L2-13.</q><div class="locator">EXP234-main-article — PDF pp. 30–31; printed pp. 655–656; §5</div></li></ol></td>
+          <td><span class="status warn">Incomplete</span></td>
+        </tr><tr id="ev-individual-l2-13-analysis">
+          <th scope="row"><a href="#diagram-individual-choice">Analysis — L2-13</a><span class="row-meta">analysis; L2-13</span></th>
+          <td><div><span class="field-name">analyzed for primary outcome:</span> Unclear<div class="missing">Eighteen independent observations are reported, but the article does not identify a primary outcome or explicitly state this as the primary-analysis count. Reviewed PDF pp. 29–35 through §6 (printed pp. 654–660), §5, Tables 4–5, and the conclusion.</div></div><div><span class="field-name">excluded from primary analysis:</span> Not Reported<div class="missing">No analysis-exclusion count or reasons are reported in PDF pp. 29–35 through §6 (printed pp. 654–660), §5, Tables 4–5, or the conclusion.</div></div></td>
+          <td><ol class="quotes"><li><q>We have thus have eighteen independent observations for each of the four individual choice treatments C2-7, C2-10, L2-10, and L2-13.</q><div class="locator">EXP234-main-article — PDF pp. 30–31; printed pp. 655–656; §5</div></li></ol></td>
+          <td><span class="status warn">Incomplete</span></td>
+        </tr></tbody></table></div>
+      <div class="missing-summary"><h3>What prevented full completion</h3><ul><li>Total randomized to C2-7/C2-10/L2-10/L2-13 is not reported.</li><li>Per arm, loss to follow-up for a designated primary outcome is unclear.</li><li>Per arm, number analyzed and excluded for a designated primary outcome is unclear/not reported.</li></ul></div>
+    </section>
+</main>
+<footer>Prepared from the published main article only. Human verification required.</footer>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP234",
+  "paper_title": "An Experimental Test of the Lucas Asset Pricing Model",
+  "source_scope": "Published main article only. Evidence was limited to article.pdf, including its main-text tables, figures, notes, and footnotes. The appendices bound into article.pdf, online appendices, supplementary data, external URLs, code, referenced studies, and all other non-main-article materials were excluded; pointers to them were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "EXP234-main-article",
+      "file": "article.pdf",
+      "reviewed_ranges": "Bibliographic cover on PDF p. 1 and main-article text on PDF pp. 2–35 through the end of §6 (printed pp. 627–660). On PDF p. 35, review stopped at the ‘APPENDICES’ heading.",
+      "included_displays": "Main-article Tables 1–5, Figures 1–5, figure/table notes, and footnotes through footnote 55.",
+      "excluded_material": "Bound Appendices A–B beginning on PDF p. 35 (printed p. 660), appendix Tables B.1–B.8, Supplementary Data, online appendices, instructions, JavaScript/code, external URLs, and external references."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "market-choice",
+      "name": "Market choice experiment",
+      "arms": [
+        "C2",
+        "C3",
+        "L2",
+        "L3"
+      ],
+      "blocks": [
+        {
+          "block_id": "market-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "University of Pittsburgh undergraduates; age 18 years or older; no more than one session; no other participation exclusions",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "Subjects are undergraduate students from the University of Pittsburgh, 18 years of age or older. Subjects could participate in no more than one session of our experiment. There are no other exclusions on subject participation.",
+              "locator": "PDF p. 18; printed p. 643; §3.4, ‘Subjects, payments, and timing’"
+            }
+          ],
+          "display_label": "Eligibility",
+          "display_lines": [
+            "Pittsburgh undergraduates",
+            "Age ≥18; one session maximum",
+            "No other participation exclusions"
+          ]
+        },
+        {
+          "block_id": "market-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized_to_treatment_arms",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The article reports 240 participants and random assignment to Type 1/Type 2 roles, but does not say that sessions or participants were randomized to C2, C3, L2, and L3. Reviewed PDF pp. 15–20 (printed pp. 640–645), §§3.1–3.6 and Tables 1–2."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "We conduct twenty laboratory sessions (five per treatment) ... In each session, there are twelve subjects, six of each induced utility type, for a total of 240 subjects.",
+              "locator": "PDF p. 15; printed p. 640; §3.1"
+            },
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "At the beginning of each session, twelve subjects are randomly assigned a role as either a type 1 or type 2 agent, with six subjects of each type.",
+              "locator": "PDF p. 18; printed p. 643; §3.4"
+            }
+          ],
+          "display_label": "Randomized",
+          "display_lines": [
+            "Treatment-arm randomization: Unclear",
+            "240 participants total",
+            "Randomized only to Type 1/Type 2 roles"
+          ]
+        },
+        {
+          "block_id": "market-c2-allocation",
+          "type": "allocation",
+          "arm": "C2",
+          "complete": true,
+          "fields": [
+            {
+              "name": "allocated",
+              "value": "60 participants (5 sessions × 12 participants)",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "received_allocated_intervention",
+              "value": "60 participants in 5 conducted sessions",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "We conduct twenty laboratory sessions (five per treatment) ... In each session, there are twelve subjects ...",
+              "locator": "PDF p. 15; printed p. 640; §3.1"
+            },
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "Table 2 entries: ‘1 Concave 2 No’; ‘6 Concave 2 No’; ‘9 Concave 2 Yes’; ‘15 Concave 2 Yes’; ‘19 Concave 2 Yes’.",
+              "locator": "PDF p. 20; printed p. 645; Table 2, ‘Assignment of sessions to treatment’"
+            }
+          ],
+          "display_label": "Allocation — C2",
+          "display_lines": [
+            "Allocated: 60 participants",
+            "Received: 60 participants",
+            "Sessions: 1, 6, 9, 15, 19"
+          ]
+        },
+        {
+          "block_id": "market-c2-followup",
+          "type": "follow_up",
+          "arm": "C2",
+          "complete": false,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "No primary outcome is designated and participant-level loss-to-follow-up is not reported. The article only establishes that no session failed to complete its final sequence. Reviewed PDF pp. 15–29 (printed pp. 640–654), §§3–4, Tables 1–3, and Figures 1–5."
+            },
+            {
+              "name": "session_level_completion_context",
+              "value": "0 sessions failed to complete the final sequence",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "Indeed, we never failed to complete the final sequence within the three hour time window for each session.",
+              "locator": "PDF p. 17; printed p. 642; §3.2"
+            }
+          ],
+          "display_label": "Follow-up — C2",
+          "display_lines": [
+            "Primary-outcome losses: Unclear",
+            "Context: 0 sessions failed",
+            "to complete final sequence"
+          ]
+        },
+        {
+          "block_id": "market-c2-analysis",
+          "type": "analysis",
+          "arm": "C2",
+          "complete": false,
+          "fields": [
+            {
+              "name": "analyzed_for_primary_outcome",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The article does not designate a primary outcome. Table 3 reports price results for all five sessions in this treatment, but not a participant count for a designated primary outcome. Reviewed PDF pp. 15–29 (printed pp. 640–654), §§3–4, Tables 1–3, and Figures 1–5."
+            },
+            {
+              "name": "excluded_from_primary_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No participant-level analysis-exclusion count or reasons are reported in PDF pp. 15–29 (printed pp. 640–654), §§3–4, Tables 1–3, or Figures 1–5."
+            },
+            {
+              "name": "session_level_price_analysis_context",
+              "value": "5 sessions represented in Table 3",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "Table 3 displays median transaction prices over several frequencies by session, as well as an average of these median prices by treatment (first row, boldface type).",
+              "locator": "PDF pp. 23–24; printed pp. 648–649; §4.2 and Table 3"
+            },
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "Table 3, C2 rows: ‘S1’, ‘S6’, ‘S9’, ‘S15’, ‘S19’.",
+              "locator": "PDF p. 24; printed p. 649; Table 3, ‘Median transaction prices by session and treatment’"
+            }
+          ],
+          "display_label": "Analysis — C2",
+          "display_lines": [
+            "Primary-outcome N: Unclear",
+            "Exclusions: Not reported",
+            "Context: 5 sessions in price table"
+          ]
+        },
+        {
+          "block_id": "market-c3-allocation",
+          "type": "allocation",
+          "arm": "C3",
+          "complete": true,
+          "fields": [
+            {
+              "name": "allocated",
+              "value": "60 participants (5 sessions × 12 participants)",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "received_allocated_intervention",
+              "value": "60 participants in 5 conducted sessions",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "We conduct twenty laboratory sessions (five per treatment) ... In each session, there are twelve subjects ...",
+              "locator": "PDF p. 15; printed p. 640; §3.1"
+            },
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "Table 2 entries: ‘2 Concave 3 No’; ‘8 Concave 3 Yes’; ‘11 Concave 3 Yes’; ‘14 Concave 3 Yes’; ‘17 Concave 3 Yes’.",
+              "locator": "PDF p. 20; printed p. 645; Table 2, ‘Assignment of sessions to treatment’"
+            }
+          ],
+          "display_label": "Allocation — C3",
+          "display_lines": [
+            "Allocated: 60 participants",
+            "Received: 60 participants",
+            "Sessions: 2, 8, 11, 14, 17"
+          ]
+        },
+        {
+          "block_id": "market-c3-followup",
+          "type": "follow_up",
+          "arm": "C3",
+          "complete": false,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "No primary outcome is designated and participant-level loss-to-follow-up is not reported. The article only establishes that no session failed to complete its final sequence. Reviewed PDF pp. 15–29 (printed pp. 640–654), §§3–4, Tables 1–3, and Figures 1–5."
+            },
+            {
+              "name": "session_level_completion_context",
+              "value": "0 sessions failed to complete the final sequence",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "Indeed, we never failed to complete the final sequence within the three hour time window for each session.",
+              "locator": "PDF p. 17; printed p. 642; §3.2"
+            }
+          ],
+          "display_label": "Follow-up — C3",
+          "display_lines": [
+            "Primary-outcome losses: Unclear",
+            "Context: 0 sessions failed",
+            "to complete final sequence"
+          ]
+        },
+        {
+          "block_id": "market-c3-analysis",
+          "type": "analysis",
+          "arm": "C3",
+          "complete": false,
+          "fields": [
+            {
+              "name": "analyzed_for_primary_outcome",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The article does not designate a primary outcome. Table 3 reports price results for all five sessions in this treatment, but not a participant count for a designated primary outcome. Reviewed PDF pp. 15–29 (printed pp. 640–654), §§3–4, Tables 1–3, and Figures 1–5."
+            },
+            {
+              "name": "excluded_from_primary_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No participant-level analysis-exclusion count or reasons are reported in PDF pp. 15–29 (printed pp. 640–654), §§3–4, Tables 1–3, or Figures 1–5."
+            },
+            {
+              "name": "session_level_price_analysis_context",
+              "value": "5 sessions represented in Table 3",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "Table 3 displays median transaction prices over several frequencies by session, as well as an average of these median prices by treatment (first row, boldface type).",
+              "locator": "PDF pp. 23–24; printed pp. 648–649; §4.2 and Table 3"
+            },
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "Table 3, C3 rows: ‘S2’, ‘S8’, ‘S11’, ‘S14’, ‘S17’.",
+              "locator": "PDF p. 24; printed p. 649; Table 3, ‘Median transaction prices by session and treatment’"
+            }
+          ],
+          "display_label": "Analysis — C3",
+          "display_lines": [
+            "Primary-outcome N: Unclear",
+            "Exclusions: Not reported",
+            "Context: 5 sessions in price table"
+          ]
+        },
+        {
+          "block_id": "market-l2-allocation",
+          "type": "allocation",
+          "arm": "L2",
+          "complete": true,
+          "fields": [
+            {
+              "name": "allocated",
+              "value": "60 participants (5 sessions × 12 participants)",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "received_allocated_intervention",
+              "value": "60 participants in 5 conducted sessions",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "We conduct twenty laboratory sessions (five per treatment) ... In each session, there are twelve subjects ...",
+              "locator": "PDF p. 15; printed p. 640; §3.1"
+            },
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "Table 2 entries: ‘3 Linear 2 No’; ‘5 Linear 2 No’; ‘10 Linear 2 Yes’; ‘16 Linear 2 Yes’; ‘20 Linear 2 Yes’.",
+              "locator": "PDF p. 20; printed p. 645; Table 2, ‘Assignment of sessions to treatment’"
+            }
+          ],
+          "display_label": "Allocation — L2",
+          "display_lines": [
+            "Allocated: 60 participants",
+            "Received: 60 participants",
+            "Sessions: 3, 5, 10, 16, 20"
+          ]
+        },
+        {
+          "block_id": "market-l2-followup",
+          "type": "follow_up",
+          "arm": "L2",
+          "complete": false,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "No primary outcome is designated and participant-level loss-to-follow-up is not reported. The article only establishes that no session failed to complete its final sequence. Reviewed PDF pp. 15–29 (printed pp. 640–654), §§3–4, Tables 1–3, and Figures 1–5."
+            },
+            {
+              "name": "session_level_completion_context",
+              "value": "0 sessions failed to complete the final sequence",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "Indeed, we never failed to complete the final sequence within the three hour time window for each session.",
+              "locator": "PDF p. 17; printed p. 642; §3.2"
+            }
+          ],
+          "display_label": "Follow-up — L2",
+          "display_lines": [
+            "Primary-outcome losses: Unclear",
+            "Context: 0 sessions failed",
+            "to complete final sequence"
+          ]
+        },
+        {
+          "block_id": "market-l2-analysis",
+          "type": "analysis",
+          "arm": "L2",
+          "complete": false,
+          "fields": [
+            {
+              "name": "analyzed_for_primary_outcome",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The article does not designate a primary outcome. Table 3 reports price results for all five sessions in this treatment, but not a participant count for a designated primary outcome. Reviewed PDF pp. 15–29 (printed pp. 640–654), §§3–4, Tables 1–3, and Figures 1–5."
+            },
+            {
+              "name": "excluded_from_primary_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No participant-level analysis-exclusion count or reasons are reported in PDF pp. 15–29 (printed pp. 640–654), §§3–4, Tables 1–3, or Figures 1–5."
+            },
+            {
+              "name": "session_level_price_analysis_context",
+              "value": "5 sessions represented in Table 3",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "Table 3 displays median transaction prices over several frequencies by session, as well as an average of these median prices by treatment (first row, boldface type).",
+              "locator": "PDF pp. 23–24; printed pp. 648–649; §4.2 and Table 3"
+            },
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "Table 3, L2 rows: ‘S3’, ‘S5’, ‘S10’, ‘S16’, ‘S20’.",
+              "locator": "PDF p. 24; printed p. 649; Table 3, ‘Median transaction prices by session and treatment’"
+            }
+          ],
+          "display_label": "Analysis — L2",
+          "display_lines": [
+            "Primary-outcome N: Unclear",
+            "Exclusions: Not reported",
+            "Context: 5 sessions in price table"
+          ]
+        },
+        {
+          "block_id": "market-l3-allocation",
+          "type": "allocation",
+          "arm": "L3",
+          "complete": true,
+          "fields": [
+            {
+              "name": "allocated",
+              "value": "60 participants (5 sessions × 12 participants)",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "received_allocated_intervention",
+              "value": "60 participants in 5 conducted sessions",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "We conduct twenty laboratory sessions (five per treatment) ... In each session, there are twelve subjects ...",
+              "locator": "PDF p. 15; printed p. 640; §3.1"
+            },
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "Table 2 entries: ‘4 Linear 3 No’; ‘7 Linear 3 Yes’; ‘12 Linear 3 Yes’; ‘13 Linear 3 Yes’; ‘18 Linear 3 Yes’.",
+              "locator": "PDF p. 20; printed p. 645; Table 2, ‘Assignment of sessions to treatment’"
+            }
+          ],
+          "display_label": "Allocation — L3",
+          "display_lines": [
+            "Allocated: 60 participants",
+            "Received: 60 participants",
+            "Sessions: 4, 7, 12, 13, 18"
+          ]
+        },
+        {
+          "block_id": "market-l3-followup",
+          "type": "follow_up",
+          "arm": "L3",
+          "complete": false,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "No primary outcome is designated and participant-level loss-to-follow-up is not reported. The article only establishes that no session failed to complete its final sequence. Reviewed PDF pp. 15–29 (printed pp. 640–654), §§3–4, Tables 1–3, and Figures 1–5."
+            },
+            {
+              "name": "session_level_completion_context",
+              "value": "0 sessions failed to complete the final sequence",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "Indeed, we never failed to complete the final sequence within the three hour time window for each session.",
+              "locator": "PDF p. 17; printed p. 642; §3.2"
+            }
+          ],
+          "display_label": "Follow-up — L3",
+          "display_lines": [
+            "Primary-outcome losses: Unclear",
+            "Context: 0 sessions failed",
+            "to complete final sequence"
+          ]
+        },
+        {
+          "block_id": "market-l3-analysis",
+          "type": "analysis",
+          "arm": "L3",
+          "complete": false,
+          "fields": [
+            {
+              "name": "analyzed_for_primary_outcome",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The article does not designate a primary outcome. Table 3 reports price results for all five sessions in this treatment, but not a participant count for a designated primary outcome. Reviewed PDF pp. 15–29 (printed pp. 640–654), §§3–4, Tables 1–3, and Figures 1–5."
+            },
+            {
+              "name": "excluded_from_primary_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No participant-level analysis-exclusion count or reasons are reported in PDF pp. 15–29 (printed pp. 640–654), §§3–4, Tables 1–3, or Figures 1–5."
+            },
+            {
+              "name": "session_level_price_analysis_context",
+              "value": "5 sessions represented in Table 3",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "Table 3 displays median transaction prices over several frequencies by session, as well as an average of these median prices by treatment (first row, boldface type).",
+              "locator": "PDF pp. 23–24; printed pp. 648–649; §4.2 and Table 3"
+            },
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "Table 3, L3 rows: ‘S4’, ‘S7’, ‘S12’, ‘S13’, ‘S18’.",
+              "locator": "PDF p. 24; printed p. 649; Table 3, ‘Median transaction prices by session and treatment’"
+            }
+          ],
+          "display_label": "Analysis — L3",
+          "display_lines": [
+            "Primary-outcome N: Unclear",
+            "Exclusions: Not reported",
+            "Context: 5 sessions in price table"
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 5,
+        "denominator": 14,
+        "percentage": 35.7,
+        "missing_fields": [
+          "Total randomized to C2/C3/L2/L3 is unclear; only random Type 1/Type 2 role assignment is reported.",
+          "Per arm, loss to follow-up for a designated primary outcome is unclear.",
+          "Per arm, number analyzed and excluded for a designated primary outcome is unclear/not reported."
+        ]
+      },
+      "scope_note": "The four treatment arms are explicit, but the article does not say that treatment assignment was randomized. Type 1/Type 2 roles were randomized within sessions. The article reports complete session sequences and price results for every session, but it does not designate a primary outcome or provide participant-level primary-analysis accounting.",
+      "mermaid": "flowchart TB\n  market_eligibility[\"Eligibility<br/>Pittsburgh undergraduates<br/>Age ≥18; one session maximum<br/>No other participation exclusions\"]\n  market_randomized[\"Randomized<br/>Treatment-arm randomization: Unclear<br/>240 participants total<br/>Randomized only to Type 1/Type 2 roles\"]\n  market_eligibility --> market_randomized\n  market_c2_allocation[\"Allocation — C2<br/>Allocated: 60 participants<br/>Received: 60 participants<br/>Sessions: 1, 6, 9, 15, 19\"]\n  market_randomized --> market_c2_allocation\n  market_c2_followup[\"Follow-up — C2<br/>Primary-outcome losses: Unclear<br/>Context: 0 sessions failed<br/>to complete final sequence\"]\n  market_c2_allocation --> market_c2_followup\n  market_c2_analysis[\"Analysis — C2<br/>Primary-outcome N: Unclear<br/>Exclusions: Not reported<br/>Context: 5 sessions in price table\"]\n  market_c2_followup --> market_c2_analysis\n  market_c3_allocation[\"Allocation — C3<br/>Allocated: 60 participants<br/>Received: 60 participants<br/>Sessions: 2, 8, 11, 14, 17\"]\n  market_randomized --> market_c3_allocation\n  market_c3_followup[\"Follow-up — C3<br/>Primary-outcome losses: Unclear<br/>Context: 0 sessions failed<br/>to complete final sequence\"]\n  market_c3_allocation --> market_c3_followup\n  market_c3_analysis[\"Analysis — C3<br/>Primary-outcome N: Unclear<br/>Exclusions: Not reported<br/>Context: 5 sessions in price table\"]\n  market_c3_followup --> market_c3_analysis\n  market_l2_allocation[\"Allocation — L2<br/>Allocated: 60 participants<br/>Received: 60 participants<br/>Sessions: 3, 5, 10, 16, 20\"]\n  market_randomized --> market_l2_allocation\n  market_l2_followup[\"Follow-up — L2<br/>Primary-outcome losses: Unclear<br/>Context: 0 sessions failed<br/>to complete final sequence\"]\n  market_l2_allocation --> market_l2_followup\n  market_l2_analysis[\"Analysis — L2<br/>Primary-outcome N: Unclear<br/>Exclusions: Not reported<br/>Context: 5 sessions in price table\"]\n  market_l2_followup --> market_l2_analysis\n  market_l3_allocation[\"Allocation — L3<br/>Allocated: 60 participants<br/>Received: 60 participants<br/>Sessions: 4, 7, 12, 13, 18\"]\n  market_randomized --> market_l3_allocation\n  market_l3_followup[\"Follow-up — L3<br/>Primary-outcome losses: Unclear<br/>Context: 0 sessions failed<br/>to complete final sequence\"]\n  market_l3_allocation --> market_l3_followup\n  market_l3_analysis[\"Analysis — L3<br/>Primary-outcome N: Unclear<br/>Exclusions: Not reported<br/>Context: 5 sessions in price table\"]\n  market_l3_followup --> market_l3_analysis\n  click market_eligibility href \"#ev-market-eligibility\" \"View evidence\"\n  class market_eligibility complete\n  click market_randomized href \"#ev-market-randomized\" \"View evidence\"\n  class market_randomized incomplete\n  click market_c2_allocation href \"#ev-market-c2-allocation\" \"View evidence\"\n  class market_c2_allocation complete\n  click market_c2_followup href \"#ev-market-c2-followup\" \"View evidence\"\n  class market_c2_followup incomplete\n  click market_c2_analysis href \"#ev-market-c2-analysis\" \"View evidence\"\n  class market_c2_analysis incomplete\n  click market_c3_allocation href \"#ev-market-c3-allocation\" \"View evidence\"\n  class market_c3_allocation complete\n  click market_c3_followup href \"#ev-market-c3-followup\" \"View evidence\"\n  class market_c3_followup incomplete\n  click market_c3_analysis href \"#ev-market-c3-analysis\" \"View evidence\"\n  class market_c3_analysis incomplete\n  click market_l2_allocation href \"#ev-market-l2-allocation\" \"View evidence\"\n  class market_l2_allocation complete\n  click market_l2_followup href \"#ev-market-l2-followup\" \"View evidence\"\n  class market_l2_followup incomplete\n  click market_l2_analysis href \"#ev-market-l2-analysis\" \"View evidence\"\n  class market_l2_analysis incomplete\n  click market_l3_allocation href \"#ev-market-l3-allocation\" \"View evidence\"\n  class market_l3_allocation complete\n  click market_l3_followup href \"#ev-market-l3-followup\" \"View evidence\"\n  class market_l3_followup incomplete\n  click market_l3_analysis href \"#ev-market-l3-analysis\" \"View evidence\"\n  class market_l3_analysis incomplete\n  classDef complete fill:#e6f5ed,stroke:#18794e,color:#143d2b\n  classDef incomplete fill:#fff1df,stroke:#b25e09,color:#4a2b08"
+    },
+    {
+      "experiment_id": "holt-laury",
+      "name": "Post-market Holt–Laury risk-preference experiment",
+      "arms": [
+        "Holt–Laury paired-lottery choice instrument"
+      ],
+      "blocks": [
+        {
+          "block_id": "hl-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Participants in market sessions 7–20, invited after completion of the asset market experiment",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "Following completion of the last sequence of trading periods, beginning with Session 7 we invite subjects to participate in a further brief experiment involving a single play of the Holt and Laury (2002) paired-lottery choice instrument.",
+              "locator": "PDF p. 19; printed p. 644; §3.5"
+            },
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "We began to administer the Holt–Laury task following completion of the asset pricing experiment in sessions 7 through 20 ...",
+              "locator": "PDF p. 19; printed p. 644; §3.6"
+            }
+          ],
+          "display_label": "Eligibility",
+          "display_lines": [
+            "Market sessions 7–20",
+            "After the asset market experiment"
+          ]
+        },
+        {
+          "block_id": "hl-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "This was a single offered task; the article reports no randomization. Reviewed PDF pp. 19 and 27–28 (printed pp. 644 and 652–653), §§3.5–3.6 and 4.3."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "After the market experiment, subjects are informed that, if they are willing, they can participate in a second experiment ...",
+              "locator": "PDF p. 19; printed p. 644; §3.5"
+            }
+          ],
+          "display_label": "Randomized",
+          "display_lines": [
+            "Not reported",
+            "Single offered task"
+          ]
+        },
+        {
+          "block_id": "hl-allocation",
+          "type": "allocation",
+          "arm": "Holt–Laury paired-lottery choice instrument",
+          "complete": true,
+          "fields": [
+            {
+              "name": "allocated_or_invited",
+              "value": "168 participants",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "received_allocated_task",
+              "value": "168 participants",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "All subjects agreed to participate in this second experiment.",
+              "locator": "PDF p. 19; printed p. 644; §3.5"
+            },
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "Thus, in 14 of our 20 sessions, we have Holt–Laury measures of individual subject’s tolerance for risk (168 of our 240 subjects, or 70%).",
+              "locator": "PDF p. 19; printed p. 644; §3.6"
+            }
+          ],
+          "display_label": "Allocation — Holt–Laury task",
+          "display_lines": [
+            "Invited/allocated: 168 participants",
+            "Received task: 168 participants"
+          ]
+        },
+        {
+          "block_id": "hl-followup",
+          "type": "follow_up",
+          "arm": "Holt–Laury paired-lottery choice instrument",
+          "complete": true,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_for_hl_score",
+              "value": "0 participants",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons",
+              "value": "Not applicable; no losses",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "All subjects agreed to participate in this second experiment.",
+              "locator": "PDF p. 19; printed p. 644; §3.5"
+            },
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "Thus, in 14 of our 20 sessions, we have Holt–Laury measures ... (168 of our 240 subjects, or 70%).",
+              "locator": "PDF p. 19; printed p. 644; §3.6"
+            }
+          ],
+          "display_label": "Follow-up — Holt–Laury task",
+          "display_lines": [
+            "Lost for HL score: 0 participants",
+            "168 invited and 168 measures"
+          ]
+        },
+        {
+          "block_id": "hl-analysis",
+          "type": "analysis",
+          "arm": "Holt–Laury paired-lottery choice instrument",
+          "complete": true,
+          "fields": [
+            {
+              "name": "analyzed_for_hl_score",
+              "value": "168 participants",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "excluded_from_analysis",
+              "value": "0 participants",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons",
+              "value": "Not applicable; no exclusions",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "Thus, in 14 of our 20 sessions, we have Holt–Laury measures of individual subject’s tolerance for risk (168 of our 240 subjects, or 70%).",
+              "locator": "PDF p. 19; printed p. 644; §3.6"
+            },
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "In our sessions, the mean HL score is 3.87 with a standard deviation of 1.81 ... 83.3 per cent of subjects are classified as risk averse, 10.1 per cent as risk neutral and the remaining 6.6 per cent as risk-seeking ...",
+              "locator": "PDF p. 27; printed p. 652; §4.3"
+            }
+          ],
+          "display_label": "Analysis — Holt–Laury task",
+          "display_lines": [
+            "Analyzed for HL score: 168",
+            "Excluded: 0 participants"
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 4,
+        "denominator": 5,
+        "percentage": 80.0,
+        "missing_fields": [
+          "Total randomized is not reported; this was a single task offered after the market experiment."
+        ]
+      },
+      "scope_note": "The article explicitly calls this a second experiment. For flow-template purposes its sole condition is represented as one arm, although no randomization occurred. The HL score is the experiment’s defined outcome, and the full accounting of 168 invited participants and 168 measures supports zero loss and zero exclusion.",
+      "mermaid": "flowchart TB\n  hl_eligibility[\"Eligibility<br/>Market sessions 7–20<br/>After the asset market experiment\"]\n  hl_randomized[\"Randomized<br/>Not reported<br/>Single offered task\"]\n  hl_eligibility --> hl_randomized\n  hl_allocation[\"Allocation — Holt–Laury task<br/>Invited/allocated: 168 participants<br/>Received task: 168 participants\"]\n  hl_randomized --> hl_allocation\n  hl_followup[\"Follow-up — Holt–Laury task<br/>Lost for HL score: 0 participants<br/>168 invited and 168 measures\"]\n  hl_allocation --> hl_followup\n  hl_analysis[\"Analysis — Holt–Laury task<br/>Analyzed for HL score: 168<br/>Excluded: 0 participants\"]\n  hl_followup --> hl_analysis\n  click hl_eligibility href \"#ev-hl-eligibility\" \"View evidence\"\n  class hl_eligibility complete\n  click hl_randomized href \"#ev-hl-randomized\" \"View evidence\"\n  class hl_randomized incomplete\n  click hl_allocation href \"#ev-hl-allocation\" \"View evidence\"\n  class hl_allocation complete\n  click hl_followup href \"#ev-hl-followup\" \"View evidence\"\n  class hl_followup complete\n  click hl_analysis href \"#ev-hl-analysis\" \"View evidence\"\n  class hl_analysis complete\n  classDef complete fill:#e6f5ed,stroke:#18794e,color:#143d2b\n  classDef incomplete fill:#fff1df,stroke:#b25e09,color:#4a2b08"
+    },
+    {
+      "experiment_id": "individual-choice",
+      "name": "Individual choice experiment",
+      "arms": [
+        "C2-7",
+        "C2-10",
+        "L2-10",
+        "L2-13"
+      ],
+      "blocks": [
+        {
+          "block_id": "individual-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "University of Pittsburgh undergraduates who had not participated in a market choice experiment",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "The subjects in these individual choice sessions are University of Pittsburgh undergraduates who did not previously participate in any of our market choice experiments.",
+              "locator": "PDF p. 30; printed p. 655; footnote 48"
+            }
+          ],
+          "display_label": "Eligibility",
+          "display_lines": [
+            "Pittsburgh undergraduates",
+            "No prior market choice experiment"
+          ]
+        },
+        {
+          "block_id": "individual-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized_to_treatment_arms",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The article reports 72 participants split equally between treatments but does not report random assignment or a total randomized count. Reviewed PDF pp. 29–31 (printed pp. 654–656), §5 and Table 4."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "Table 4 summarizes the treatments of this individual choice experiment, which involves six experimental sessions with twelve subjects per session split equally between two treatments. (72 subjects in total).",
+              "locator": "PDF p. 30; printed p. 655; §5 and Table 4"
+            }
+          ],
+          "display_label": "Randomized",
+          "display_lines": [
+            "Not reported",
+            "72 participants total",
+            "Equal split; random assignment unstated"
+          ]
+        },
+        {
+          "block_id": "individual-c2-7-allocation",
+          "type": "allocation",
+          "arm": "C2-7",
+          "complete": true,
+          "fields": [
+            {
+              "name": "allocated",
+              "value": "18 participants",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "received_allocated_intervention",
+              "value": "18 participants",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "Table 4 pooled row ‘17–19  Concave  2  7 (18)’.",
+              "locator": "PDF p. 30; printed p. 655; Table 4, ‘Individual choice sessions’"
+            },
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "We have thus have eighteen independent observations for each of the four individual choice treatments C2-7, C2-10, L2-10, and L2-13.",
+              "locator": "PDF pp. 30–31; printed pp. 655–656; §5"
+            }
+          ],
+          "display_label": "Allocation — C2-7",
+          "display_lines": [
+            "Concave; D=2; price 7",
+            "Allocated: 18 participants",
+            "Received: 18 participants"
+          ]
+        },
+        {
+          "block_id": "individual-c2-7-followup",
+          "type": "follow_up",
+          "arm": "C2-7",
+          "complete": false,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The article reports 18 observations per treatment but does not designate a primary outcome or state loss-to-follow-up for one. Reviewed PDF pp. 29–35 through §6 (printed pp. 654–660), §5, Tables 4–5, and the conclusion."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "We have thus have eighteen independent observations for each of the four individual choice treatments C2-7, C2-10, L2-10, and L2-13.",
+              "locator": "PDF pp. 30–31; printed pp. 655–656; §5"
+            }
+          ],
+          "display_label": "Follow-up — C2-7",
+          "display_lines": [
+            "Primary-outcome losses: Unclear",
+            "18 observations reported",
+            "Primary outcome not designated"
+          ]
+        },
+        {
+          "block_id": "individual-c2-7-analysis",
+          "type": "analysis",
+          "arm": "C2-7",
+          "complete": false,
+          "fields": [
+            {
+              "name": "analyzed_for_primary_outcome",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "Eighteen independent observations are reported, but the article does not identify a primary outcome or explicitly state this as the primary-analysis count. Reviewed PDF pp. 29–35 through §6 (printed pp. 654–660), §5, Tables 4–5, and the conclusion."
+            },
+            {
+              "name": "excluded_from_primary_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No analysis-exclusion count or reasons are reported in PDF pp. 29–35 through §6 (printed pp. 654–660), §5, Tables 4–5, or the conclusion."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "We have thus have eighteen independent observations for each of the four individual choice treatments C2-7, C2-10, L2-10, and L2-13.",
+              "locator": "PDF pp. 30–31; printed pp. 655–656; §5"
+            }
+          ],
+          "display_label": "Analysis — C2-7",
+          "display_lines": [
+            "Primary-outcome N: Unclear",
+            "Exclusions: Not reported",
+            "18 observations reported"
+          ]
+        },
+        {
+          "block_id": "individual-c2-10-allocation",
+          "type": "allocation",
+          "arm": "C2-10",
+          "complete": true,
+          "fields": [
+            {
+              "name": "allocated",
+              "value": "18 participants",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "received_allocated_intervention",
+              "value": "18 participants",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "Table 4 pooled row ‘17–19  Concave  2  10 (18)’.",
+              "locator": "PDF p. 30; printed p. 655; Table 4, ‘Individual choice sessions’"
+            },
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "We have thus have eighteen independent observations for each of the four individual choice treatments C2-7, C2-10, L2-10, and L2-13.",
+              "locator": "PDF pp. 30–31; printed pp. 655–656; §5"
+            }
+          ],
+          "display_label": "Allocation — C2-10",
+          "display_lines": [
+            "Concave; D=2; price 10",
+            "Allocated: 18 participants",
+            "Received: 18 participants"
+          ]
+        },
+        {
+          "block_id": "individual-c2-10-followup",
+          "type": "follow_up",
+          "arm": "C2-10",
+          "complete": false,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The article reports 18 observations per treatment but does not designate a primary outcome or state loss-to-follow-up for one. Reviewed PDF pp. 29–35 through §6 (printed pp. 654–660), §5, Tables 4–5, and the conclusion."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "We have thus have eighteen independent observations for each of the four individual choice treatments C2-7, C2-10, L2-10, and L2-13.",
+              "locator": "PDF pp. 30–31; printed pp. 655–656; §5"
+            }
+          ],
+          "display_label": "Follow-up — C2-10",
+          "display_lines": [
+            "Primary-outcome losses: Unclear",
+            "18 observations reported",
+            "Primary outcome not designated"
+          ]
+        },
+        {
+          "block_id": "individual-c2-10-analysis",
+          "type": "analysis",
+          "arm": "C2-10",
+          "complete": false,
+          "fields": [
+            {
+              "name": "analyzed_for_primary_outcome",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "Eighteen independent observations are reported, but the article does not identify a primary outcome or explicitly state this as the primary-analysis count. Reviewed PDF pp. 29–35 through §6 (printed pp. 654–660), §5, Tables 4–5, and the conclusion."
+            },
+            {
+              "name": "excluded_from_primary_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No analysis-exclusion count or reasons are reported in PDF pp. 29–35 through §6 (printed pp. 654–660), §5, Tables 4–5, or the conclusion."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "We have thus have eighteen independent observations for each of the four individual choice treatments C2-7, C2-10, L2-10, and L2-13.",
+              "locator": "PDF pp. 30–31; printed pp. 655–656; §5"
+            }
+          ],
+          "display_label": "Analysis — C2-10",
+          "display_lines": [
+            "Primary-outcome N: Unclear",
+            "Exclusions: Not reported",
+            "18 observations reported"
+          ]
+        },
+        {
+          "block_id": "individual-l2-10-allocation",
+          "type": "allocation",
+          "arm": "L2-10",
+          "complete": true,
+          "fields": [
+            {
+              "name": "allocated",
+              "value": "18 participants",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "received_allocated_intervention",
+              "value": "18 participants",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "Table 4 pooled row ‘20–22  Linear  2  10 (18)’.",
+              "locator": "PDF p. 30; printed p. 655; Table 4, ‘Individual choice sessions’"
+            },
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "We have thus have eighteen independent observations for each of the four individual choice treatments C2-7, C2-10, L2-10, and L2-13.",
+              "locator": "PDF pp. 30–31; printed pp. 655–656; §5"
+            }
+          ],
+          "display_label": "Allocation — L2-10",
+          "display_lines": [
+            "Linear; D=2; price 10",
+            "Allocated: 18 participants",
+            "Received: 18 participants"
+          ]
+        },
+        {
+          "block_id": "individual-l2-10-followup",
+          "type": "follow_up",
+          "arm": "L2-10",
+          "complete": false,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The article reports 18 observations per treatment but does not designate a primary outcome or state loss-to-follow-up for one. Reviewed PDF pp. 29–35 through §6 (printed pp. 654–660), §5, Tables 4–5, and the conclusion."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "We have thus have eighteen independent observations for each of the four individual choice treatments C2-7, C2-10, L2-10, and L2-13.",
+              "locator": "PDF pp. 30–31; printed pp. 655–656; §5"
+            }
+          ],
+          "display_label": "Follow-up — L2-10",
+          "display_lines": [
+            "Primary-outcome losses: Unclear",
+            "18 observations reported",
+            "Primary outcome not designated"
+          ]
+        },
+        {
+          "block_id": "individual-l2-10-analysis",
+          "type": "analysis",
+          "arm": "L2-10",
+          "complete": false,
+          "fields": [
+            {
+              "name": "analyzed_for_primary_outcome",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "Eighteen independent observations are reported, but the article does not identify a primary outcome or explicitly state this as the primary-analysis count. Reviewed PDF pp. 29–35 through §6 (printed pp. 654–660), §5, Tables 4–5, and the conclusion."
+            },
+            {
+              "name": "excluded_from_primary_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No analysis-exclusion count or reasons are reported in PDF pp. 29–35 through §6 (printed pp. 654–660), §5, Tables 4–5, or the conclusion."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "We have thus have eighteen independent observations for each of the four individual choice treatments C2-7, C2-10, L2-10, and L2-13.",
+              "locator": "PDF pp. 30–31; printed pp. 655–656; §5"
+            }
+          ],
+          "display_label": "Analysis — L2-10",
+          "display_lines": [
+            "Primary-outcome N: Unclear",
+            "Exclusions: Not reported",
+            "18 observations reported"
+          ]
+        },
+        {
+          "block_id": "individual-l2-13-allocation",
+          "type": "allocation",
+          "arm": "L2-13",
+          "complete": true,
+          "fields": [
+            {
+              "name": "allocated",
+              "value": "18 participants",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "received_allocated_intervention",
+              "value": "18 participants",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "Table 4 pooled row ‘20–22  Linear  2  13 (18)’.",
+              "locator": "PDF p. 30; printed p. 655; Table 4, ‘Individual choice sessions’"
+            },
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "We have thus have eighteen independent observations for each of the four individual choice treatments C2-7, C2-10, L2-10, and L2-13.",
+              "locator": "PDF pp. 30–31; printed pp. 655–656; §5"
+            }
+          ],
+          "display_label": "Allocation — L2-13",
+          "display_lines": [
+            "Linear; D=2; price 13",
+            "Allocated: 18 participants",
+            "Received: 18 participants"
+          ]
+        },
+        {
+          "block_id": "individual-l2-13-followup",
+          "type": "follow_up",
+          "arm": "L2-13",
+          "complete": false,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The article reports 18 observations per treatment but does not designate a primary outcome or state loss-to-follow-up for one. Reviewed PDF pp. 29–35 through §6 (printed pp. 654–660), §5, Tables 4–5, and the conclusion."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "We have thus have eighteen independent observations for each of the four individual choice treatments C2-7, C2-10, L2-10, and L2-13.",
+              "locator": "PDF pp. 30–31; printed pp. 655–656; §5"
+            }
+          ],
+          "display_label": "Follow-up — L2-13",
+          "display_lines": [
+            "Primary-outcome losses: Unclear",
+            "18 observations reported",
+            "Primary outcome not designated"
+          ]
+        },
+        {
+          "block_id": "individual-l2-13-analysis",
+          "type": "analysis",
+          "arm": "L2-13",
+          "complete": false,
+          "fields": [
+            {
+              "name": "analyzed_for_primary_outcome",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "Eighteen independent observations are reported, but the article does not identify a primary outcome or explicitly state this as the primary-analysis count. Reviewed PDF pp. 29–35 through §6 (printed pp. 654–660), §5, Tables 4–5, and the conclusion."
+            },
+            {
+              "name": "excluded_from_primary_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No analysis-exclusion count or reasons are reported in PDF pp. 29–35 through §6 (printed pp. 654–660), §5, Tables 4–5, or the conclusion."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP234-main-article",
+              "quote": "We have thus have eighteen independent observations for each of the four individual choice treatments C2-7, C2-10, L2-10, and L2-13.",
+              "locator": "PDF pp. 30–31; printed pp. 655–656; §5"
+            }
+          ],
+          "display_label": "Analysis — L2-13",
+          "display_lines": [
+            "Primary-outcome N: Unclear",
+            "Exclusions: Not reported",
+            "18 observations reported"
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 5,
+        "denominator": 14,
+        "percentage": 35.7,
+        "missing_fields": [
+          "Total randomized to C2-7/C2-10/L2-10/L2-13 is not reported.",
+          "Per arm, loss to follow-up for a designated primary outcome is unclear.",
+          "Per arm, number analyzed and excluded for a designated primary outcome is unclear/not reported."
+        ]
+      },
+      "scope_note": "Four treatment arms and 18 observations per arm are explicit, but random assignment and a primary outcome are not designated. The post-session Holt–Laury elicitation mentioned at printed p. 656 is treated as a nested measure, not a fourth stand-alone experiment, because the article does not label it as a separate experiment.",
+      "mermaid": "flowchart TB\n  individual_eligibility[\"Eligibility<br/>Pittsburgh undergraduates<br/>No prior market choice experiment\"]\n  individual_randomized[\"Randomized<br/>Not reported<br/>72 participants total<br/>Equal split; random assignment unstated\"]\n  individual_eligibility --> individual_randomized\n  individual_c2_7_allocation[\"Allocation — C2-7<br/>Concave; D=2; price 7<br/>Allocated: 18 participants<br/>Received: 18 participants\"]\n  individual_randomized --> individual_c2_7_allocation\n  individual_c2_7_followup[\"Follow-up — C2-7<br/>Primary-outcome losses: Unclear<br/>18 observations reported<br/>Primary outcome not designated\"]\n  individual_c2_7_allocation --> individual_c2_7_followup\n  individual_c2_7_analysis[\"Analysis — C2-7<br/>Primary-outcome N: Unclear<br/>Exclusions: Not reported<br/>18 observations reported\"]\n  individual_c2_7_followup --> individual_c2_7_analysis\n  individual_c2_10_allocation[\"Allocation — C2-10<br/>Concave; D=2; price 10<br/>Allocated: 18 participants<br/>Received: 18 participants\"]\n  individual_randomized --> individual_c2_10_allocation\n  individual_c2_10_followup[\"Follow-up — C2-10<br/>Primary-outcome losses: Unclear<br/>18 observations reported<br/>Primary outcome not designated\"]\n  individual_c2_10_allocation --> individual_c2_10_followup\n  individual_c2_10_analysis[\"Analysis — C2-10<br/>Primary-outcome N: Unclear<br/>Exclusions: Not reported<br/>18 observations reported\"]\n  individual_c2_10_followup --> individual_c2_10_analysis\n  individual_l2_10_allocation[\"Allocation — L2-10<br/>Linear; D=2; price 10<br/>Allocated: 18 participants<br/>Received: 18 participants\"]\n  individual_randomized --> individual_l2_10_allocation\n  individual_l2_10_followup[\"Follow-up — L2-10<br/>Primary-outcome losses: Unclear<br/>18 observations reported<br/>Primary outcome not designated\"]\n  individual_l2_10_allocation --> individual_l2_10_followup\n  individual_l2_10_analysis[\"Analysis — L2-10<br/>Primary-outcome N: Unclear<br/>Exclusions: Not reported<br/>18 observations reported\"]\n  individual_l2_10_followup --> individual_l2_10_analysis\n  individual_l2_13_allocation[\"Allocation — L2-13<br/>Linear; D=2; price 13<br/>Allocated: 18 participants<br/>Received: 18 participants\"]\n  individual_randomized --> individual_l2_13_allocation\n  individual_l2_13_followup[\"Follow-up — L2-13<br/>Primary-outcome losses: Unclear<br/>18 observations reported<br/>Primary outcome not designated\"]\n  individual_l2_13_allocation --> individual_l2_13_followup\n  individual_l2_13_analysis[\"Analysis — L2-13<br/>Primary-outcome N: Unclear<br/>Exclusions: Not reported<br/>18 observations reported\"]\n  individual_l2_13_followup --> individual_l2_13_analysis\n  click individual_eligibility href \"#ev-individual-eligibility\" \"View evidence\"\n  class individual_eligibility complete\n  click individual_randomized href \"#ev-individual-randomized\" \"View evidence\"\n  class individual_randomized incomplete\n  click individual_c2_7_allocation href \"#ev-individual-c2-7-allocation\" \"View evidence\"\n  class individual_c2_7_allocation complete\n  click individual_c2_7_followup href \"#ev-individual-c2-7-followup\" \"View evidence\"\n  class individual_c2_7_followup incomplete\n  click individual_c2_7_analysis href \"#ev-individual-c2-7-analysis\" \"View evidence\"\n  class individual_c2_7_analysis incomplete\n  click individual_c2_10_allocation href \"#ev-individual-c2-10-allocation\" \"View evidence\"\n  class individual_c2_10_allocation complete\n  click individual_c2_10_followup href \"#ev-individual-c2-10-followup\" \"View evidence\"\n  class individual_c2_10_followup incomplete\n  click individual_c2_10_analysis href \"#ev-individual-c2-10-analysis\" \"View evidence\"\n  class individual_c2_10_analysis incomplete\n  click individual_l2_10_allocation href \"#ev-individual-l2-10-allocation\" \"View evidence\"\n  class individual_l2_10_allocation complete\n  click individual_l2_10_followup href \"#ev-individual-l2-10-followup\" \"View evidence\"\n  class individual_l2_10_followup incomplete\n  click individual_l2_10_analysis href \"#ev-individual-l2-10-analysis\" \"View evidence\"\n  class individual_l2_10_analysis incomplete\n  click individual_l2_13_allocation href \"#ev-individual-l2-13-allocation\" \"View evidence\"\n  class individual_l2_13_allocation complete\n  click individual_l2_13_followup href \"#ev-individual-l2-13-followup\" \"View evidence\"\n  class individual_l2_13_followup incomplete\n  click individual_l2_13_analysis href \"#ev-individual-l2-13-analysis\" \"View evidence\"\n  class individual_l2_13_analysis incomplete\n  classDef complete fill:#e6f5ed,stroke:#18794e,color:#143d2b\n  classDef incomplete fill:#fff1df,stroke:#b25e09,color:#4a2b08"
+    }
+  ]
+}</script>
+<script>
+document.getElementById('download-json').addEventListener('click', function () {
+  const data = document.getElementById('report-data').textContent.trim() + '
+';
+  const url = URL.createObjectURL(new Blob([data], {type:'application/json'}));
+  const a = document.createElement('a'); a.href = url; a.download = 'EXP234.json';
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+});
+</script>
+</body></html>

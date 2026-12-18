@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP200 participant-flow review</title>
+<style>
+:root { color-scheme: light; --ink:#17202a; --muted:#536170; --line:#c9d1d9; --paper:#fff; --soft:#f5f7f9; --accent:#174b8c; --warn:#8a4300; --danger:#8b1e2d; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:#eef2f5; line-height:1.5; }
+a { color:var(--accent); }
+.shell { max-width:1500px; margin:auto; background:var(--paper); min-height:100vh; }
+header { padding:2rem clamp(1rem,4vw,4rem) 1.25rem; border-bottom:1px solid var(--line); }
+.eyebrow { letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-size:.78rem; font-weight:700; }
+h1 { max-width:1050px; font-family:Georgia,serif; font-size:clamp(1.8rem,4vw,3.2rem); line-height:1.08; margin:.35rem 0 .75rem; }
+h2 { margin:0 0 .65rem; font-size:clamp(1.35rem,2.5vw,2rem); }
+h3 { margin:0 0 .5rem; }
+p { margin:.4rem 0; }
+.notice { margin:1rem 0 0; border:3px solid var(--danger); background:#fff1f2; color:#681522; padding:1rem; font-weight:800; font-size:1.08rem; }
+nav { padding:.8rem clamp(1rem,4vw,4rem); display:flex; gap:.75rem 1.25rem; flex-wrap:wrap; border-bottom:1px solid var(--line); background:var(--soft); }
+nav a { font-weight:700; text-decoration:none; }
+main { padding:1.5rem clamp(1rem,4vw,4rem) 4rem; }
+section { scroll-margin-top:1rem; margin:0 0 2.5rem; }
+.scope { max-width:1050px; }
+.summary { display:grid; grid-template-columns:minmax(220px,.65fr) minmax(280px,1.35fr); gap:1rem; margin:1rem 0 1.5rem; }
+.score,.missing { padding:1rem; background:var(--soft); border:1px solid var(--line); border-radius:10px; }
+.score strong { display:block; font-size:1.5rem; color:var(--warn); }
+.missing ul { margin:.5rem 0 0; padding-left:1.2rem; columns:2; }
+.diagram-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:12px; padding:.5rem; background:#fff; }
+.flow-svg { display:block; min-width:1050px; width:100%; height:auto; }
+.flow-svg .node-title { font:700 15px Inter,system-ui,sans-serif; fill:#17202a; }
+.flow-svg .node-text { font:13px Inter,system-ui,sans-serif; fill:#263442; }
+.flow-svg .legend { font:13px Inter,system-ui,sans-serif; fill:#263442; }
+.flow-svg a:hover rect,.flow-svg a:focus rect { stroke-width:4; }
+.caption { font-size:.9rem; color:var(--muted); }
+details { margin-top:1rem; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:1rem; background:#17202a; color:#edf2f7; border-radius:8px; font-size:.82rem; }
+.table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:10px; }
+table { border-collapse:collapse; width:100%; min-width:980px; font-size:.91rem; }
+th,td { border-bottom:1px solid var(--line); padding:.8rem; text-align:left; vertical-align:top; }
+thead th { background:#eaf0f5; position:sticky; top:0; z-index:1; }
+tbody th { width:15%; background:#f8fafb; }
+tbody td:nth-child(2) { width:31%; }
+.arm { display:block; color:var(--muted); font-weight:400; margin-top:.3rem; }
+.status { display:inline-block; border-radius:999px; padding:.15rem .5rem; font-weight:800; font-size:.78rem; }
+.status.complete { color:#14532d; background:#dcfce7; }
+.status.incomplete { color:#7c2d12; background:#ffedd5; }
+td ul { margin:.55rem 0 0; padding-left:1.1rem; }
+code { font-size:.82em; }
+blockquote { margin:0 0 .75rem; padding:.65rem .8rem; border-left:4px solid #7b9fc8; background:#f6f9fc; }
+cite { display:block; margin-top:.4rem; color:var(--muted); font-style:normal; font-size:.82rem; }
+.assessment { border-top:1px dashed var(--line); padding-top:.55rem; }
+.not-reported { color:var(--danger); font-weight:700; }
+.download { display:inline-block; margin-top:.75rem; padding:.6rem .8rem; background:var(--accent); color:#fff; border-radius:6px; text-decoration:none; font-weight:700; }
+.provenance { font-size:.9rem; color:var(--muted); }
+@media (max-width:760px) { .summary { grid-template-columns:1fr; } .missing ul { columns:1; } header,main { padding-left:1rem; padding-right:1rem; } nav { padding-left:1rem; padding-right:1rem; } }
+@media print { body { background:#fff; font-size:9pt; } .shell { max-width:none; } nav,.download { display:none; } header,main { padding:12mm; } section { break-before:page; } #overview { break-before:auto; } .diagram-wrap { overflow:visible; border:0; } .flow-svg { min-width:0; } .table-wrap { overflow:visible; border:0; } table { min-width:0; font-size:7pt; } thead th { position:static; } tr,blockquote { break-inside:avoid; } details { display:block; } details > summary { display:none; } details:not([open]) > * { display:block; } a { color:inherit; text-decoration:none; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="shell">
+<header id="top">
+  <div class="eyebrow">Independent experimental-reporting review · Paper EXP200</div>
+  <h1>Moral Hazard: Experimental Evidence from Tenancy Contracts</h1>
+  <p>Konrad B. Burchardi, Selim Gulesci, Benedetta Lerva, and Munshi Sulaiman · <em>The Quarterly Journal of Economics</em> 134(1), 2019, 281–347.</p>
+  <div class="notice" role="alert">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION</div>
+</header>
+<nav aria-label="Report navigation"><a href="#overview">Scope</a><a href="#exp-1">Experiment</a><a href="#diagram">Diagram</a><a href="#evidence">Evidence</a><a href="#data">JSON</a></nav>
+<main>
+<section id="overview" class="scope">
+  <h2>Source scope</h2>
+  <p>Published main article only, including its tables, figures, notes, and footnotes. No appendices, supplements, preregistrations, registries, replication files, code, web sources, external references, prior reviews, or prior conversations were used.</p>
+  <p><strong>Reviewed source:</strong> <code>article.pdf</code>, PDF pp. 1–68; article text printed pp. 281–347. The full main article was reviewed, with flow-specific scrutiny of the methods, Figure II, sample/attrition section, Table II, display notes, and relevant footnotes. A pointer to excluded supplementary material was not treated as evidence.</p>
+  <p><strong>Review rule:</strong> A required block is complete only when every required field has direct main-article support. Zero is entered only when explicitly supported. Counts were not carried between stages without an explicit connection.</p>
+</section>
+<section id="exp-1">
+  <h2>Field experiment on tenancy contracts (Seasons 1 and 2)</h2>
+  <p>The article describes one randomized field experiment, implemented over two seasons under the same treatment assignment. The four randomized conditions are shown separately because T2A and T2B are independently enumerated randomized arms in the methods.</p>
+  <div class="summary">
+    <div class="score"><span>Completion</span><strong>2 of 14 required blocks complete (14.3%)</strong><p>Eligibility and randomization are complete. All four allocation, follow-up, and analysis blocks are incomplete.</p></div>
+    <div class="missing"><strong>Fields preventing full completion</strong><ul><li>Per arm: number receiving the allocated condition.</li><li>Per arm: primary-outcome loss-to-follow-up count and reasons if losses occurred.</li><li>Per arm: final number analyzed for the primary outcome.</li><li>Per arm: number excluded from the primary analysis.</li></ul></div>
+  </div>
+  <h3 id="diagram">Participant flow</h3>
+  <div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1400 1030" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant-flow diagram for the tenancy-contract field experiment</title><desc id="flow-desc">Eligibility leads to randomization of 300 clubs, then four arms, follow-up blocks, and analysis blocks. Every node links to its evidence row.</desc><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#4b5563"/></marker></defs><g class="edges" fill="none" stroke="#4b5563" stroke-width="2" marker-end="url(#arrow)"><path d="M700 120 V155"/><path d="M700 245 V285"/><path d="M700 285 V320 H175 V350"/><path d="M175 470 V560"/><path d="M175 680 V770"/><path d="M700 285 V320 H520 V350"/><path d="M520 470 V560"/><path d="M520 680 V770"/><path d="M700 285 V320 H865 V350"/><path d="M865 470 V560"/><path d="M865 680 V770"/><path d="M700 285 V320 H1210 V350"/><path d="M1210 470 V560"/><path d="M1210 680 V770"/></g><a href="#evidence-eligibility" aria-label="Eligibility: view evidence"><rect x="430" y="20" width="540" height="100" rx="10" fill="#eaf7ef" stroke="#237a47" stroke-width="2"/><text x="446" y="46" class="node-title">Eligibility</text><text x="446" y="70" class="node-text">Selected BRAC club members willing to rent</text><text x="446" y="89" class="node-text">under a 50% sharecropping contract</text></a><a href="#evidence-randomized" aria-label="Randomized: view evidence"><rect x="430" y="155" width="540" height="90" rx="10" fill="#eaf7ef" stroke="#237a47" stroke-width="2"/><text x="446" y="181" class="node-title">Randomized</text><text x="446" y="205" class="node-text">300 potential study clubs</text><text x="446" y="224" class="node-text">Unit: club/village cluster</text></a><a href="#evidence-allocation-c" aria-label="Allocation — Control (C): view evidence"><rect x="20" y="350" width="310" height="120" rx="10" fill="#fff4e5" stroke="#a85d00" stroke-width="2"/><text x="36" y="376" class="node-title">Allocation — Control (C)</text><text x="36" y="400" class="node-text">100 clubs allocated</text><text x="36" y="419" class="node-text">Received: Not reported</text></a><a href="#evidence-follow-up-c" aria-label="Follow-up — Control (C): view evidence"><rect x="20" y="560" width="310" height="120" rx="10" fill="#fff4e5" stroke="#a85d00" stroke-width="2"/><text x="36" y="586" class="node-title">Follow-up — Control (C)</text><text x="36" y="610" class="node-text">Primary-outcome losses: Not reported</text><text x="36" y="629" class="node-text">Reasons: Not reported</text></a><a href="#evidence-analysis-c" aria-label="Analysis — Control (C): view evidence"><rect x="20" y="770" width="310" height="150" rx="10" fill="#f4ecff" stroke="#6e3aa8" stroke-width="2"/><text x="36" y="796" class="node-title">Analysis — Control (C)</text><text x="36" y="820" class="node-text">Analyzed: Unclear</text><text x="36" y="839" class="node-text">Excluded: Not reported</text><text x="36" y="858" class="node-text">Reason: top 1% per group trimmed</text></a><a href="#evidence-allocation-t1" aria-label="Allocation — High s (T1): view evidence"><rect x="365" y="350" width="310" height="120" rx="10" fill="#fff4e5" stroke="#a85d00" stroke-width="2"/><text x="381" y="376" class="node-title">Allocation — High s (T1)</text><text x="381" y="400" class="node-text">100 clubs allocated</text><text x="381" y="419" class="node-text">Received: Not reported</text></a><a href="#evidence-follow-up-t1" aria-label="Follow-up — High s (T1): view evidence"><rect x="365" y="560" width="310" height="120" rx="10" fill="#fff4e5" stroke="#a85d00" stroke-width="2"/><text x="381" y="586" class="node-title">Follow-up — High s (T1)</text><text x="381" y="610" class="node-text">Primary-outcome losses: Not reported</text><text x="381" y="629" class="node-text">Reasons: Not reported</text></a><a href="#evidence-analysis-t1" aria-label="Analysis — High s (T1): view evidence"><rect x="365" y="770" width="310" height="150" rx="10" fill="#f4ecff" stroke="#6e3aa8" stroke-width="2"/><text x="381" y="796" class="node-title">Analysis — High s (T1)</text><text x="381" y="820" class="node-text">Analyzed: Unclear</text><text x="381" y="839" class="node-text">Excluded: Not reported</text><text x="381" y="858" class="node-text">Reason: top 1% per group trimmed</text></a><a href="#evidence-allocation-t2a" aria-label="Allocation — High w, safe (T2A): view evidence"><rect x="710" y="350" width="310" height="120" rx="10" fill="#fff4e5" stroke="#a85d00" stroke-width="2"/><text x="726" y="376" class="node-title">Allocation — High w, safe (T2A)</text><text x="726" y="400" class="node-text">50 clubs allocated</text><text x="726" y="419" class="node-text">Received: Not reported</text></a><a href="#evidence-follow-up-t2a" aria-label="Follow-up — High w, safe (T2A): view evidence"><rect x="710" y="560" width="310" height="120" rx="10" fill="#fff4e5" stroke="#a85d00" stroke-width="2"/><text x="726" y="586" class="node-title">Follow-up — High w, safe (T2A)</text><text x="726" y="610" class="node-text">Primary-outcome losses: Not reported</text><text x="726" y="629" class="node-text">Reasons: Not reported</text></a><a href="#evidence-analysis-t2a" aria-label="Analysis — High w, safe (T2A): view evidence"><rect x="710" y="770" width="310" height="150" rx="10" fill="#f4ecff" stroke="#6e3aa8" stroke-width="2"/><text x="726" y="796" class="node-title">Analysis — High w, safe (T2A)</text><text x="726" y="820" class="node-text">Analyzed: Unclear</text><text x="726" y="839" class="node-text">Excluded: Not reported</text><text x="726" y="858" class="node-text">Reason: top 1% per group trimmed</text></a><a href="#evidence-allocation-t2b" aria-label="Allocation — High w, risky (T2B): view evidence"><rect x="1055" y="350" width="310" height="120" rx="10" fill="#fff4e5" stroke="#a85d00" stroke-width="2"/><text x="1071" y="376" class="node-title">Allocation — High w, risky (T2B)</text><text x="1071" y="400" class="node-text">50 clubs allocated</text><text x="1071" y="419" class="node-text">Received: Not reported</text></a><a href="#evidence-follow-up-t2b" aria-label="Follow-up — High w, risky (T2B): view evidence"><rect x="1055" y="560" width="310" height="120" rx="10" fill="#fff4e5" stroke="#a85d00" stroke-width="2"/><text x="1071" y="586" class="node-title">Follow-up — High w, risky (T2B)</text><text x="1071" y="610" class="node-text">Primary-outcome losses: Not reported</text><text x="1071" y="629" class="node-text">Reasons: Not reported</text></a><a href="#evidence-analysis-t2b" aria-label="Analysis — High w, risky (T2B): view evidence"><rect x="1055" y="770" width="310" height="150" rx="10" fill="#f4ecff" stroke="#6e3aa8" stroke-width="2"/><text x="1071" y="796" class="node-title">Analysis — High w, risky (T2B)</text><text x="1071" y="820" class="node-text">Analyzed: Unclear</text><text x="1071" y="839" class="node-text">Excluded: Not reported</text><text x="1071" y="858" class="node-text">Reason: top 1% per group trimmed</text></a><g aria-hidden="true"><rect x="20" y="965" width="16" height="16" rx="3" fill="#eaf7ef" stroke="#237a47"/><text x="44" y="978" class="legend">Complete</text><rect x="145" y="965" width="16" height="16" rx="3" fill="#fff4e5" stroke="#a85d00"/><text x="169" y="978" class="legend">Incomplete / not reported</text><rect x="365" y="965" width="16" height="16" rx="3" fill="#f4ecff" stroke="#6e3aa8"/><text x="389" y="978" class="legend">Unclear</text></g></svg></div>
+  <p class="caption">Rendered SVG generated from the same block records as the table and JSON. Select any node to jump to its evidence row. Counts label their unit where stages differ.</p>
+  <details><summary>Mermaid source (reproducibility)</summary><pre>flowchart TB
+    E[&quot;Eligibility&lt;br/&gt;Selected BRAC club members willing to rent under a 50% sharecropping contract&quot;]
+    R[&quot;Randomized&lt;br/&gt;300 potential study clubs&lt;br/&gt;(club/village-level)&quot;]
+    E --&gt; R
+    R --&gt; AC[&quot;Allocation — Control (C)&lt;br/&gt;100 clubs allocated&lt;br/&gt;Received: Not reported&quot;]
+    R --&gt; AT1[&quot;Allocation — High s (T1)&lt;br/&gt;100 clubs allocated&lt;br/&gt;Received: Not reported&quot;]
+    R --&gt; AT2A[&quot;Allocation — High w, safe (T2A)&lt;br/&gt;50 clubs allocated&lt;br/&gt;Received: Not reported&quot;]
+    R --&gt; AT2B[&quot;Allocation — High w, risky (T2B)&lt;br/&gt;50 clubs allocated&lt;br/&gt;Received: Not reported&quot;]
+    AC --&gt; FC[&quot;Follow-up — Control (C)&lt;br/&gt;Primary-outcome losses: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+    AT1 --&gt; FT1[&quot;Follow-up — High s (T1)&lt;br/&gt;Primary-outcome losses: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+    AT2A --&gt; FT2A[&quot;Follow-up — High w, safe (T2A)&lt;br/&gt;Primary-outcome losses: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+    AT2B --&gt; FT2B[&quot;Follow-up — High w, risky (T2B)&lt;br/&gt;Primary-outcome losses: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+    FC --&gt; NC[&quot;Analysis — Control (C)&lt;br/&gt;Analyzed: Unclear; excluded: Not reported&lt;br/&gt;Reason: treatment-group top 1% trimmed&quot;]
+    FT1 --&gt; NT1[&quot;Analysis — High s (T1)&lt;br/&gt;Analyzed: Unclear; excluded: Not reported&lt;br/&gt;Reason: treatment-group top 1% trimmed&quot;]
+    FT2A --&gt; NT2A[&quot;Analysis — High w, safe (T2A)&lt;br/&gt;Analyzed: Unclear; excluded: Not reported&lt;br/&gt;Reason: treatment-group top 1% trimmed&quot;]
+    FT2B --&gt; NT2B[&quot;Analysis — High w, risky (T2B)&lt;br/&gt;Analyzed: Unclear; excluded: Not reported&lt;br/&gt;Reason: treatment-group top 1% trimmed&quot;]
+    click E href &quot;#evidence-eligibility&quot; &quot;View evidence&quot;
+    click R href &quot;#evidence-randomized&quot; &quot;View evidence&quot;
+    click AC href &quot;#evidence-allocation-c&quot; &quot;View evidence&quot;
+    click AT1 href &quot;#evidence-allocation-t1&quot; &quot;View evidence&quot;
+    click AT2A href &quot;#evidence-allocation-t2a&quot; &quot;View evidence&quot;
+    click AT2B href &quot;#evidence-allocation-t2b&quot; &quot;View evidence&quot;
+    click FC href &quot;#evidence-follow-up-c&quot; &quot;View evidence&quot;
+    click FT1 href &quot;#evidence-follow-up-t1&quot; &quot;View evidence&quot;
+    click FT2A href &quot;#evidence-follow-up-t2a&quot; &quot;View evidence&quot;
+    click FT2B href &quot;#evidence-follow-up-t2b&quot; &quot;View evidence&quot;
+    click NC href &quot;#evidence-analysis-c&quot; &quot;View evidence&quot;
+    click NT1 href &quot;#evidence-analysis-t1&quot; &quot;View evidence&quot;
+    click NT2A href &quot;#evidence-analysis-t2a&quot; &quot;View evidence&quot;
+    click NT2B href &quot;#evidence-analysis-t2b&quot; &quot;View evidence&quot;
+</pre></details>
+</section>
+<section id="evidence">
+  <h2>Block-level evidence</h2>
+  <p>Quotes and display entries are transcribed from the published main article. “Not reported” means no direct supporting evidence was found in the reviewed main-article pages/displays; “Unclear” marks evidence that does not resolve the required stage-specific count.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Displayed block</th><th>Fields and completion</th><th>Exact evidence and assessment</th></tr></thead>
+    <tbody><tr id="evidence-eligibility"><th scope="row"><a href="#diagram">eligibility</a><span class="arm">Shared</span></th><td><span class="status complete">Complete</span><ul><li><code>eligibility_criteria</code>: Operational eligibility: membership in a selected BRAC club and willingness to rent a nearby plot under a 50% sharecropping contract for one season; Season 0 tenants had priority for Season 1, with new tenants recruited otherwise.</li><li><code>number_assessed_for_eligibility_optional</code>: Not reported — No single number assessed against all tenant-level eligibility criteria is reported; this count is optional and does not affect completeness.</li></ul></td><td><blockquote>“BRAC then attempted to rent a plot of agricultural land of roughly half an acre close to the club, and searched for up to three club members willing to rent the plot under a s = 0.5 sharecropping contract, with no fixed payment component, for one season.”<cite>PDF p. 17; printed p. 296; Section III.B.1 (Season 0) · Source: EXP200-main-article</cite></blockquote><blockquote>“Tenants who had cultivated the plots in Season 0 were given priority. Roughly half of the Season 0 tenants decided to continue in Season 1. In the remaining cases new tenants signed up.”<cite>PDF p. 18; printed p. 297; Section III.B.2 (Seasons 1 and 2) · Source: EXP200-main-article</cite></blockquote><p class="assessment"><strong>Assessment:</strong> Complete. The article directly describes the operational entry criteria. The optional assessed count is not scored.</p></td></tr><tr id="evidence-randomized"><th scope="row"><a href="#diagram">randomized</a><span class="arm">Shared</span></th><td><span class="status complete">Complete</span><ul><li><code>total_randomized</code>: 300</li><li><code>unit</code>: potential study clubs (club/village-level cluster randomization)</li><li><code>analysis_cohort_context</code>: 304 tenants signed at the beginning of Season 1; the introduction describes 304 tenants in 237 villages</li></ul></td><td><blockquote>“We grouped the 300 clubs originally designated as potential study sites into clusters of three clubs (henceforth referred to as blocks), with the heuristic objective to minimize within-block geographic distance.”<cite>PDF p. 23; printed p. 302; Section III.C.4 (Randomization) · Source: EXP200-main-article</cite></blockquote><blockquote>“Assignment to treatment was randomized at the club and hence village level at the beginning of Season 0.”<cite>PDF p. 23; printed p. 302; Section III.C.4 (Randomization) · Source: EXP200-main-article</cite></blockquote><blockquote>“As a result of these changes 304 tenants signed a 50% sharecropping contract at the beginning of Season 1.”<cite>PDF p. 18; printed p. 297; Section III.B.2 (Seasons 1 and 2) · Source: EXP200-main-article</cite></blockquote><blockquote>“The experiment was conducted with 304 tenants in 237 villages, and at most 2 tenants per village.”<cite>PDF p. 4; printed p. 283; Introduction · Source: EXP200-main-article</cite></blockquote><p class="assessment"><strong>Assessment:</strong> Complete. The methods identify 300 clubs as the randomized units. The 304-tenant figure describes the later Season 1 cohort, not a different individual-level randomization total.</p></td></tr><tr id="evidence-allocation-c"><th scope="row"><a href="#diagram">allocation-c</a><span class="arm">Control (C)</span></th><td><span class="status incomplete">Incomplete</span><ul><li><code>number_allocated</code>: 100</li><li><code>allocation_unit</code>: clubs</li><li><code>number_received_allocated_intervention</code>: Not reported — The number of tenants in Control (C) who received the allocated contract condition is not reported.</li></ul></td><td><blockquote>“We assigned equal fractions of the 300 potential study clubs to C, T1, and T2, stratified by blocks. Within T2 clubs we assigned 50 clubs to T2A and T2B, stratified by strata.”<cite>PDF p. 23; printed p. 302; Section III.C.4 (Randomization) · Source: EXP200-main-article</cite></blockquote><blockquote>“Control (C): Tenants keep the s = 0.5 contract.”<cite>PDF p. 21; printed p. 300; Section III.C.1 (Treatments) · Source: EXP200-main-article</cite></blockquote><blockquote>“After the phone calls the BRAC program assistant delivered a letter to the tenant specifying the updated contract. In addition, all tenants received this information in a text message.”<cite>PDF p. 21; printed p. 300; Section III.C.1 (Treatments) · Source: EXP200-main-article</cite></blockquote><p class="assessment"><strong>Assessment:</strong> Incomplete. Allocation is supported at the randomized club level (100 C, 100 T1, 50 T2A, 50 T2B), but the article does not give a per-arm tenant count that received the condition. The implementation passage describes delivery but supplies no arm-specific denominator or receipt count.</p></td></tr><tr id="evidence-follow-up-c"><th scope="row"><a href="#diagram">follow-up-c</a><span class="arm">Control (C)</span></th><td><span class="status incomplete">Incomplete</span><ul><li><code>number_lost_to_follow_up_for_primary_outcome</code>: Not reported — No primary-outcome loss-to-follow-up count is reported for Control (C).</li><li><code>reasons_for_losses_if_any</code>: Not reported — The article does not establish the number lost in Control (C), and gives no arm-specific reasons for primary-outcome losses.</li></ul></td><td><p class="not-reported">No supporting passage reports the required arm-specific field.</p><p class="assessment"><strong>Assessment:</strong> Incomplete. No passage or display in the main article reports this arm’s number lost to follow-up for the primary output outcome or arm-specific reasons. Reviewed: PDF pp. 20 and 25–26 (printed pp. 299 and 304–305; Figure II and Section III.E), plus the primary outcome display on PDF p. 31 (printed p. 310; Table II). Overall survey/crop-assessment totals cannot establish an arm-specific loss count.</p></td></tr><tr id="evidence-analysis-c"><th scope="row"><a href="#diagram">analysis-c</a><span class="arm">Control (C)</span></th><td><span class="status incomplete">Incomplete</span><ul><li><code>number_analyzed_for_primary_outcome</code>: Unclear — Figure II reports season-specific tenant/club counts for Control (C), while Table II reports 473 pooled plot observations; the main article does not report the final per-arm primary-outcome analytic count.</li><li><code>number_excluded_from_primary_analysis</code>: Not reported — The number excluded from the primary output analysis in Control (C) is not reported.</li><li><code>reasons_for_analysis_exclusions_if_any</code>: Output values above the treatment-group 99th percentile were coded missing (trimmed).</li><li><code>analysis_unit</code>: plots pooled across Seasons 1 and 2</li></ul></td><td><blockquote>“75 tenants in 63 clubs”<cite>PDF p. 20; printed p. 299; Figure II (Experiment Setup), Season 1, Control (C) entry · Source: EXP200-main-article</cite></blockquote><blockquote>“63 tenants in 56 clubs”<cite>PDF p. 20; printed p. 299; Figure II (Experiment Setup), Season 2, Control (C) entry · Source: EXP200-main-article</cite></blockquote><blockquote>“The figure shows the number of farmers and clubs included in the analysis in Seasons 0, 1, and 2 by treatment assignment.”<cite>PDF p. 20; printed p. 299; Figure II note · Source: EXP200-main-article</cite></blockquote><blockquote>“Observations                            473                   473                   473                   473”<cite>PDF p. 31; printed p. 310; Table II, row ‘Observations,’ columns (1)–(4) · Source: EXP200-main-article</cite></blockquote><blockquote>“The table reports ordinary least square estimates based on specification (4) at the plot level for Season 1 and Season 2.”<cite>PDF p. 31; printed p. 310; Table II note · Source: EXP200-main-article</cite></blockquote><blockquote>“In Table II, output value is trimmed at the top so that the top 99% of each treatment group is coded to missing.”<cite>PDF p. 34; printed p. 313; Section IV.B.3 (Robustness) · Source: EXP200-main-article</cite></blockquote><blockquote>“This excludes plots on which the measured output was above the 99th percentile of the distribution of measured outputs, which we trimmed.”<cite>PDF p. 25; printed p. 304; footnote 27 (Season 1); repeated for Season 2 in footnote 29 on PDF p. 26, printed p. 305 · Source: EXP200-main-article</cite></blockquote><p class="assessment"><strong>Assessment:</strong> Incomplete. Figure II’s arm counts are tenant/club counts by season, whereas the primary analysis is pooled at the plot level and applies treatment-group trimming. The final per-arm analyzed and excluded counts are therefore not recoverable from the main article. The exclusion reason is reported, but its per-arm count is not.</p></td></tr><tr id="evidence-allocation-t1"><th scope="row"><a href="#diagram">allocation-t1</a><span class="arm">High s (T1)</span></th><td><span class="status incomplete">Incomplete</span><ul><li><code>number_allocated</code>: 100</li><li><code>allocation_unit</code>: clubs</li><li><code>number_received_allocated_intervention</code>: Not reported — The number of tenants in High s (T1) who received the allocated contract condition is not reported.</li></ul></td><td><blockquote>“We assigned equal fractions of the 300 potential study clubs to C, T1, and T2, stratified by blocks. Within T2 clubs we assigned 50 clubs to T2A and T2B, stratified by strata.”<cite>PDF p. 23; printed p. 302; Section III.C.4 (Randomization) · Source: EXP200-main-article</cite></blockquote><blockquote>“High s (T1): Tenants are offered a contract with s = 0.75.”<cite>PDF p. 21; printed p. 300; Section III.C.1 (Treatments) · Source: EXP200-main-article</cite></blockquote><blockquote>“After the phone calls the BRAC program assistant delivered a letter to the tenant specifying the updated contract. In addition, all tenants received this information in a text message.”<cite>PDF p. 21; printed p. 300; Section III.C.1 (Treatments) · Source: EXP200-main-article</cite></blockquote><p class="assessment"><strong>Assessment:</strong> Incomplete. Allocation is supported at the randomized club level (100 C, 100 T1, 50 T2A, 50 T2B), but the article does not give a per-arm tenant count that received the condition. The implementation passage describes delivery but supplies no arm-specific denominator or receipt count.</p></td></tr><tr id="evidence-follow-up-t1"><th scope="row"><a href="#diagram">follow-up-t1</a><span class="arm">High s (T1)</span></th><td><span class="status incomplete">Incomplete</span><ul><li><code>number_lost_to_follow_up_for_primary_outcome</code>: Not reported — No primary-outcome loss-to-follow-up count is reported for High s (T1).</li><li><code>reasons_for_losses_if_any</code>: Not reported — The article does not establish the number lost in High s (T1), and gives no arm-specific reasons for primary-outcome losses.</li></ul></td><td><p class="not-reported">No supporting passage reports the required arm-specific field.</p><p class="assessment"><strong>Assessment:</strong> Incomplete. No passage or display in the main article reports this arm’s number lost to follow-up for the primary output outcome or arm-specific reasons. Reviewed: PDF pp. 20 and 25–26 (printed pp. 299 and 304–305; Figure II and Section III.E), plus the primary outcome display on PDF p. 31 (printed p. 310; Table II). Overall survey/crop-assessment totals cannot establish an arm-specific loss count.</p></td></tr><tr id="evidence-analysis-t1"><th scope="row"><a href="#diagram">analysis-t1</a><span class="arm">High s (T1)</span></th><td><span class="status incomplete">Incomplete</span><ul><li><code>number_analyzed_for_primary_outcome</code>: Unclear — Figure II reports season-specific tenant/club counts for High s (T1), while Table II reports 473 pooled plot observations; the main article does not report the final per-arm primary-outcome analytic count.</li><li><code>number_excluded_from_primary_analysis</code>: Not reported — The number excluded from the primary output analysis in High s (T1) is not reported.</li><li><code>reasons_for_analysis_exclusions_if_any</code>: Output values above the treatment-group 99th percentile were coded missing (trimmed).</li><li><code>analysis_unit</code>: plots pooled across Seasons 1 and 2</li></ul></td><td><blockquote>“77 tenants in 65 clubs”<cite>PDF p. 20; printed p. 299; Figure II (Experiment Setup), Season 1, High s (T1) entry · Source: EXP200-main-article</cite></blockquote><blockquote>“63 tenants in 54 clubs”<cite>PDF p. 20; printed p. 299; Figure II (Experiment Setup), Season 2, High s (T1) entry · Source: EXP200-main-article</cite></blockquote><blockquote>“The figure shows the number of farmers and clubs included in the analysis in Seasons 0, 1, and 2 by treatment assignment.”<cite>PDF p. 20; printed p. 299; Figure II note · Source: EXP200-main-article</cite></blockquote><blockquote>“Observations                            473                   473                   473                   473”<cite>PDF p. 31; printed p. 310; Table II, row ‘Observations,’ columns (1)–(4) · Source: EXP200-main-article</cite></blockquote><blockquote>“The table reports ordinary least square estimates based on specification (4) at the plot level for Season 1 and Season 2.”<cite>PDF p. 31; printed p. 310; Table II note · Source: EXP200-main-article</cite></blockquote><blockquote>“In Table II, output value is trimmed at the top so that the top 99% of each treatment group is coded to missing.”<cite>PDF p. 34; printed p. 313; Section IV.B.3 (Robustness) · Source: EXP200-main-article</cite></blockquote><blockquote>“This excludes plots on which the measured output was above the 99th percentile of the distribution of measured outputs, which we trimmed.”<cite>PDF p. 25; printed p. 304; footnote 27 (Season 1); repeated for Season 2 in footnote 29 on PDF p. 26, printed p. 305 · Source: EXP200-main-article</cite></blockquote><p class="assessment"><strong>Assessment:</strong> Incomplete. Figure II’s arm counts are tenant/club counts by season, whereas the primary analysis is pooled at the plot level and applies treatment-group trimming. The final per-arm analyzed and excluded counts are therefore not recoverable from the main article. The exclusion reason is reported, but its per-arm count is not.</p></td></tr><tr id="evidence-allocation-t2a"><th scope="row"><a href="#diagram">allocation-t2a</a><span class="arm">High w, safe (T2A)</span></th><td><span class="status incomplete">Incomplete</span><ul><li><code>number_allocated</code>: 50</li><li><code>allocation_unit</code>: clubs</li><li><code>number_received_allocated_intervention</code>: Not reported — The number of tenants in High w, safe (T2A) who received the allocated contract condition is not reported.</li></ul></td><td><blockquote>“We assigned equal fractions of the 300 potential study clubs to C, T1, and T2, stratified by blocks. Within T2 clubs we assigned 50 clubs to T2A and T2B, stratified by strata.”<cite>PDF p. 23; printed p. 302; Section III.C.4 (Randomization) · Source: EXP200-main-article</cite></blockquote><blockquote>“High w, safe (T2A): Tenants keep s = 0.5 and are offered a fixed payment w, with w being set to 25% of Season 0’s median harvest value, to be paid at the time of the next harvest.”<cite>PDF p. 21; printed p. 300; Section III.C.1 (Treatments) · Source: EXP200-main-article</cite></blockquote><blockquote>“After the phone calls the BRAC program assistant delivered a letter to the tenant specifying the updated contract. In addition, all tenants received this information in a text message.”<cite>PDF p. 21; printed p. 300; Section III.C.1 (Treatments) · Source: EXP200-main-article</cite></blockquote><p class="assessment"><strong>Assessment:</strong> Incomplete. Allocation is supported at the randomized club level (100 C, 100 T1, 50 T2A, 50 T2B), but the article does not give a per-arm tenant count that received the condition. The implementation passage describes delivery but supplies no arm-specific denominator or receipt count.</p></td></tr><tr id="evidence-follow-up-t2a"><th scope="row"><a href="#diagram">follow-up-t2a</a><span class="arm">High w, safe (T2A)</span></th><td><span class="status incomplete">Incomplete</span><ul><li><code>number_lost_to_follow_up_for_primary_outcome</code>: Not reported — No primary-outcome loss-to-follow-up count is reported for High w, safe (T2A).</li><li><code>reasons_for_losses_if_any</code>: Not reported — The article does not establish the number lost in High w, safe (T2A), and gives no arm-specific reasons for primary-outcome losses.</li></ul></td><td><p class="not-reported">No supporting passage reports the required arm-specific field.</p><p class="assessment"><strong>Assessment:</strong> Incomplete. No passage or display in the main article reports this arm’s number lost to follow-up for the primary output outcome or arm-specific reasons. Reviewed: PDF pp. 20 and 25–26 (printed pp. 299 and 304–305; Figure II and Section III.E), plus the primary outcome display on PDF p. 31 (printed p. 310; Table II). Overall survey/crop-assessment totals cannot establish an arm-specific loss count.</p></td></tr><tr id="evidence-analysis-t2a"><th scope="row"><a href="#diagram">analysis-t2a</a><span class="arm">High w, safe (T2A)</span></th><td><span class="status incomplete">Incomplete</span><ul><li><code>number_analyzed_for_primary_outcome</code>: Unclear — Figure II reports season-specific tenant/club counts for High w, safe (T2A), while Table II reports 473 pooled plot observations; the main article does not report the final per-arm primary-outcome analytic count.</li><li><code>number_excluded_from_primary_analysis</code>: Not reported — The number excluded from the primary output analysis in High w, safe (T2A) is not reported.</li><li><code>reasons_for_analysis_exclusions_if_any</code>: Output values above the treatment-group 99th percentile were coded missing (trimmed).</li><li><code>analysis_unit</code>: plots pooled across Seasons 1 and 2</li></ul></td><td><blockquote>“40 tenants in 32 clubs”<cite>PDF p. 20; printed p. 299; Figure II (Experiment Setup), Season 1, High w, safe (T2A) entry · Source: EXP200-main-article</cite></blockquote><blockquote>“35 tenants in 29 clubs”<cite>PDF p. 20; printed p. 299; Figure II (Experiment Setup), Season 2, High w, safe (T2A) entry · Source: EXP200-main-article</cite></blockquote><blockquote>“The figure shows the number of farmers and clubs included in the analysis in Seasons 0, 1, and 2 by treatment assignment.”<cite>PDF p. 20; printed p. 299; Figure II note · Source: EXP200-main-article</cite></blockquote><blockquote>“Observations                            473                   473                   473                   473”<cite>PDF p. 31; printed p. 310; Table II, row ‘Observations,’ columns (1)–(4) · Source: EXP200-main-article</cite></blockquote><blockquote>“The table reports ordinary least square estimates based on specification (4) at the plot level for Season 1 and Season 2.”<cite>PDF p. 31; printed p. 310; Table II note · Source: EXP200-main-article</cite></blockquote><blockquote>“In Table II, output value is trimmed at the top so that the top 99% of each treatment group is coded to missing.”<cite>PDF p. 34; printed p. 313; Section IV.B.3 (Robustness) · Source: EXP200-main-article</cite></blockquote><blockquote>“This excludes plots on which the measured output was above the 99th percentile of the distribution of measured outputs, which we trimmed.”<cite>PDF p. 25; printed p. 304; footnote 27 (Season 1); repeated for Season 2 in footnote 29 on PDF p. 26, printed p. 305 · Source: EXP200-main-article</cite></blockquote><p class="assessment"><strong>Assessment:</strong> Incomplete. Figure II’s arm counts are tenant/club counts by season, whereas the primary analysis is pooled at the plot level and applies treatment-group trimming. The final per-arm analyzed and excluded counts are therefore not recoverable from the main article. The exclusion reason is reported, but its per-arm count is not.</p></td></tr><tr id="evidence-allocation-t2b"><th scope="row"><a href="#diagram">allocation-t2b</a><span class="arm">High w, risky (T2B)</span></th><td><span class="status incomplete">Incomplete</span><ul><li><code>number_allocated</code>: 50</li><li><code>allocation_unit</code>: clubs</li><li><code>number_received_allocated_intervention</code>: Not reported — The number of tenants in High w, risky (T2B) who received the allocated contract condition is not reported.</li></ul></td><td><blockquote>“We assigned equal fractions of the 300 potential study clubs to C, T1, and T2, stratified by blocks. Within T2 clubs we assigned 50 clubs to T2A and T2B, stratified by strata.”<cite>PDF p. 23; printed p. 302; Section III.C.4 (Randomization) · Source: EXP200-main-article</cite></blockquote><blockquote>“High w, risky (T2B): Tenants keep s = 0.5 and are offered a payment w, with w being 20% of Season 0’s median harvest value with probability 0.5, and 30% of Season 0’s median harvest value with probability 0.5, to be determined and paid out at harvest time.”<cite>PDF p. 21; printed p. 300; Section III.C.1 (Treatments) · Source: EXP200-main-article</cite></blockquote><blockquote>“After the phone calls the BRAC program assistant delivered a letter to the tenant specifying the updated contract. In addition, all tenants received this information in a text message.”<cite>PDF p. 21; printed p. 300; Section III.C.1 (Treatments) · Source: EXP200-main-article</cite></blockquote><p class="assessment"><strong>Assessment:</strong> Incomplete. Allocation is supported at the randomized club level (100 C, 100 T1, 50 T2A, 50 T2B), but the article does not give a per-arm tenant count that received the condition. The implementation passage describes delivery but supplies no arm-specific denominator or receipt count.</p></td></tr><tr id="evidence-follow-up-t2b"><th scope="row"><a href="#diagram">follow-up-t2b</a><span class="arm">High w, risky (T2B)</span></th><td><span class="status incomplete">Incomplete</span><ul><li><code>number_lost_to_follow_up_for_primary_outcome</code>: Not reported — No primary-outcome loss-to-follow-up count is reported for High w, risky (T2B).</li><li><code>reasons_for_losses_if_any</code>: Not reported — The article does not establish the number lost in High w, risky (T2B), and gives no arm-specific reasons for primary-outcome losses.</li></ul></td><td><p class="not-reported">No supporting passage reports the required arm-specific field.</p><p class="assessment"><strong>Assessment:</strong> Incomplete. No passage or display in the main article reports this arm’s number lost to follow-up for the primary output outcome or arm-specific reasons. Reviewed: PDF pp. 20 and 25–26 (printed pp. 299 and 304–305; Figure II and Section III.E), plus the primary outcome display on PDF p. 31 (printed p. 310; Table II). Overall survey/crop-assessment totals cannot establish an arm-specific loss count.</p></td></tr><tr id="evidence-analysis-t2b"><th scope="row"><a href="#diagram">analysis-t2b</a><span class="arm">High w, risky (T2B)</span></th><td><span class="status incomplete">Incomplete</span><ul><li><code>number_analyzed_for_primary_outcome</code>: Unclear — Figure II reports season-specific tenant/club counts for High w, risky (T2B), while Table II reports 473 pooled plot observations; the main article does not report the final per-arm primary-outcome analytic count.</li><li><code>number_excluded_from_primary_analysis</code>: Not reported — The number excluded from the primary output analysis in High w, risky (T2B) is not reported.</li><li><code>reasons_for_analysis_exclusions_if_any</code>: Output values above the treatment-group 99th percentile were coded missing (trimmed).</li><li><code>analysis_unit</code>: plots pooled across Seasons 1 and 2</li></ul></td><td><blockquote>“42 tenants in 34 clubs”<cite>PDF p. 20; printed p. 299; Figure II (Experiment Setup), Season 1, High w, risky (T2B) entry · Source: EXP200-main-article</cite></blockquote><blockquote>“33 tenants in 27 clubs”<cite>PDF p. 20; printed p. 299; Figure II (Experiment Setup), Season 2, High w, risky (T2B) entry · Source: EXP200-main-article</cite></blockquote><blockquote>“The figure shows the number of farmers and clubs included in the analysis in Seasons 0, 1, and 2 by treatment assignment.”<cite>PDF p. 20; printed p. 299; Figure II note · Source: EXP200-main-article</cite></blockquote><blockquote>“Observations                            473                   473                   473                   473”<cite>PDF p. 31; printed p. 310; Table II, row ‘Observations,’ columns (1)–(4) · Source: EXP200-main-article</cite></blockquote><blockquote>“The table reports ordinary least square estimates based on specification (4) at the plot level for Season 1 and Season 2.”<cite>PDF p. 31; printed p. 310; Table II note · Source: EXP200-main-article</cite></blockquote><blockquote>“In Table II, output value is trimmed at the top so that the top 99% of each treatment group is coded to missing.”<cite>PDF p. 34; printed p. 313; Section IV.B.3 (Robustness) · Source: EXP200-main-article</cite></blockquote><blockquote>“This excludes plots on which the measured output was above the 99th percentile of the distribution of measured outputs, which we trimmed.”<cite>PDF p. 25; printed p. 304; footnote 27 (Season 1); repeated for Season 2 in footnote 29 on PDF p. 26, printed p. 305 · Source: EXP200-main-article</cite></blockquote><p class="assessment"><strong>Assessment:</strong> Incomplete. Figure II’s arm counts are tenant/club counts by season, whereas the primary analysis is pooled at the plot level and applies treatment-group trimming. The final per-arm analyzed and excluded counts are therefore not recoverable from the main article. The exclusion reason is reported, but its per-arm count is not.</p></td></tr></tbody>
+  </table></div>
+</section>
+<section id="data">
+  <h2>Structured data</h2>
+  <p>The HTML’s diagram, evidence table, completion score, and downloadable JSON are generated from one record. The embedded JSON below is byte-for-byte equivalent in data content to <code>report.json</code>.</p>
+  <a class="download" id="download-json" download="report.json" href="#">Download report.json</a>
+  <p class="provenance">Offline report: no external scripts, styles, fonts, or network requests.</p>
+</section>
+</main>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP200",
+  "paper_title": "Moral Hazard: Experimental Evidence from Tenancy Contracts",
+  "source_scope": "Published main article only, including its tables, figures, notes, and footnotes. No appendices, supplements, preregistrations, registries, replication files, code, web sources, external references, prior reviews, or prior conversations were used.",
+  "reviewed_sources": [
+    {
+      "source_id": "EXP200-main-article",
+      "file": "article.pdf",
+      "reviewed_ranges": "PDF pp. 1–68 in full; article text PDF pp. 2–68, printed pp. 281–347. Flow-specific review emphasized PDF pp. 4–5, 17–26, and 30–34 (printed pp. 283–284, 296–305, and 309–313), including Figures II–III, Tables I–II, notes, and footnotes 27–29.",
+      "included": true
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp-1",
+      "name": "Field experiment on tenancy contracts (Seasons 1 and 2)",
+      "mermaid": "flowchart TB\n    E[\"Eligibility<br/>Selected BRAC club members willing to rent under a 50% sharecropping contract\"]\n    R[\"Randomized<br/>300 potential study clubs<br/>(club/village-level)\"]\n    E --> R\n    R --> AC[\"Allocation — Control (C)<br/>100 clubs allocated<br/>Received: Not reported\"]\n    R --> AT1[\"Allocation — High s (T1)<br/>100 clubs allocated<br/>Received: Not reported\"]\n    R --> AT2A[\"Allocation — High w, safe (T2A)<br/>50 clubs allocated<br/>Received: Not reported\"]\n    R --> AT2B[\"Allocation — High w, risky (T2B)<br/>50 clubs allocated<br/>Received: Not reported\"]\n    AC --> FC[\"Follow-up — Control (C)<br/>Primary-outcome losses: Not reported<br/>Reasons: Not reported\"]\n    AT1 --> FT1[\"Follow-up — High s (T1)<br/>Primary-outcome losses: Not reported<br/>Reasons: Not reported\"]\n    AT2A --> FT2A[\"Follow-up — High w, safe (T2A)<br/>Primary-outcome losses: Not reported<br/>Reasons: Not reported\"]\n    AT2B --> FT2B[\"Follow-up — High w, risky (T2B)<br/>Primary-outcome losses: Not reported<br/>Reasons: Not reported\"]\n    FC --> NC[\"Analysis — Control (C)<br/>Analyzed: Unclear; excluded: Not reported<br/>Reason: treatment-group top 1% trimmed\"]\n    FT1 --> NT1[\"Analysis — High s (T1)<br/>Analyzed: Unclear; excluded: Not reported<br/>Reason: treatment-group top 1% trimmed\"]\n    FT2A --> NT2A[\"Analysis — High w, safe (T2A)<br/>Analyzed: Unclear; excluded: Not reported<br/>Reason: treatment-group top 1% trimmed\"]\n    FT2B --> NT2B[\"Analysis — High w, risky (T2B)<br/>Analyzed: Unclear; excluded: Not reported<br/>Reason: treatment-group top 1% trimmed\"]\n    click E href \"#evidence-eligibility\" \"View evidence\"\n    click R href \"#evidence-randomized\" \"View evidence\"\n    click AC href \"#evidence-allocation-c\" \"View evidence\"\n    click AT1 href \"#evidence-allocation-t1\" \"View evidence\"\n    click AT2A href \"#evidence-allocation-t2a\" \"View evidence\"\n    click AT2B href \"#evidence-allocation-t2b\" \"View evidence\"\n    click FC href \"#evidence-follow-up-c\" \"View evidence\"\n    click FT1 href \"#evidence-follow-up-t1\" \"View evidence\"\n    click FT2A href \"#evidence-follow-up-t2a\" \"View evidence\"\n    click FT2B href \"#evidence-follow-up-t2b\" \"View evidence\"\n    click NC href \"#evidence-analysis-c\" \"View evidence\"\n    click NT1 href \"#evidence-analysis-t1\" \"View evidence\"\n    click NT2A href \"#evidence-analysis-t2a\" \"View evidence\"\n    click NT2B href \"#evidence-analysis-t2b\" \"View evidence\"\n",
+      "arms": [
+        "Control (C)",
+        "High s (T1)",
+        "High w, safe (T2A)",
+        "High w, risky (T2B)"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Operational eligibility: membership in a selected BRAC club and willingness to rent a nearby plot under a 50% sharecropping contract for one season; Season 0 tenants had priority for Season 1, with new tenants recruited otherwise.",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_assessed_for_eligibility_optional",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No single number assessed against all tenant-level eligibility criteria is reported; this count is optional and does not affect completeness."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "BRAC then attempted to rent a plot of agricultural land of roughly half an acre close to the club, and searched for up to three club members willing to rent the plot under a s = 0.5 sharecropping contract, with no fixed payment component, for one season.",
+              "locator": "PDF p. 17; printed p. 296; Section III.B.1 (Season 0)"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "Tenants who had cultivated the plots in Season 0 were given priority. Roughly half of the Season 0 tenants decided to continue in Season 1. In the remaining cases new tenants signed up.",
+              "locator": "PDF p. 18; printed p. 297; Section III.B.2 (Seasons 1 and 2)"
+            }
+          ],
+          "assessment": "Complete. The article directly describes the operational entry criteria. The optional assessed count is not scored."
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 300,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "unit",
+              "value": "potential study clubs (club/village-level cluster randomization)",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "analysis_cohort_context",
+              "value": "304 tenants signed at the beginning of Season 1; the introduction describes 304 tenants in 237 villages",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "We grouped the 300 clubs originally designated as potential study sites into clusters of three clubs (henceforth referred to as blocks), with the heuristic objective to minimize within-block geographic distance.",
+              "locator": "PDF p. 23; printed p. 302; Section III.C.4 (Randomization)"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "Assignment to treatment was randomized at the club and hence village level at the beginning of Season 0.",
+              "locator": "PDF p. 23; printed p. 302; Section III.C.4 (Randomization)"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "As a result of these changes 304 tenants signed a 50% sharecropping contract at the beginning of Season 1.",
+              "locator": "PDF p. 18; printed p. 297; Section III.B.2 (Seasons 1 and 2)"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "The experiment was conducted with 304 tenants in 237 villages, and at most 2 tenants per village.",
+              "locator": "PDF p. 4; printed p. 283; Introduction"
+            }
+          ],
+          "assessment": "Complete. The methods identify 300 clubs as the randomized units. The 304-tenant figure describes the later Season 1 cohort, not a different individual-level randomization total."
+        },
+        {
+          "block_id": "allocation-c",
+          "type": "allocation",
+          "arm": "Control (C)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 100,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "allocation_unit",
+              "value": "clubs",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number of tenants in Control (C) who received the allocated contract condition is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "We assigned equal fractions of the 300 potential study clubs to C, T1, and T2, stratified by blocks. Within T2 clubs we assigned 50 clubs to T2A and T2B, stratified by strata.",
+              "locator": "PDF p. 23; printed p. 302; Section III.C.4 (Randomization)"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "Control (C): Tenants keep the s = 0.5 contract.",
+              "locator": "PDF p. 21; printed p. 300; Section III.C.1 (Treatments)"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "After the phone calls the BRAC program assistant delivered a letter to the tenant specifying the updated contract. In addition, all tenants received this information in a text message.",
+              "locator": "PDF p. 21; printed p. 300; Section III.C.1 (Treatments)"
+            }
+          ],
+          "assessment": "Incomplete. Allocation is supported at the randomized club level (100 C, 100 T1, 50 T2A, 50 T2B), but the article does not give a per-arm tenant count that received the condition. The implementation passage describes delivery but supplies no arm-specific denominator or receipt count."
+        },
+        {
+          "block_id": "follow-up-c",
+          "type": "follow_up",
+          "arm": "Control (C)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No primary-outcome loss-to-follow-up count is reported for Control (C)."
+            },
+            {
+              "name": "reasons_for_losses_if_any",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article does not establish the number lost in Control (C), and gives no arm-specific reasons for primary-outcome losses."
+            }
+          ],
+          "evidence": [],
+          "assessment": "Incomplete. No passage or display in the main article reports this arm’s number lost to follow-up for the primary output outcome or arm-specific reasons. Reviewed: PDF pp. 20 and 25–26 (printed pp. 299 and 304–305; Figure II and Section III.E), plus the primary outcome display on PDF p. 31 (printed p. 310; Table II). Overall survey/crop-assessment totals cannot establish an arm-specific loss count."
+        },
+        {
+          "block_id": "analysis-c",
+          "type": "analysis",
+          "arm": "Control (C)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Figure II reports season-specific tenant/club counts for Control (C), while Table II reports 473 pooled plot observations; the main article does not report the final per-arm primary-outcome analytic count."
+            },
+            {
+              "name": "number_excluded_from_primary_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number excluded from the primary output analysis in Control (C) is not reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions_if_any",
+              "value": "Output values above the treatment-group 99th percentile were coded missing (trimmed).",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "analysis_unit",
+              "value": "plots pooled across Seasons 1 and 2",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "75 tenants in 63 clubs",
+              "locator": "PDF p. 20; printed p. 299; Figure II (Experiment Setup), Season 1, Control (C) entry"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "63 tenants in 56 clubs",
+              "locator": "PDF p. 20; printed p. 299; Figure II (Experiment Setup), Season 2, Control (C) entry"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "The figure shows the number of farmers and clubs included in the analysis in Seasons 0, 1, and 2 by treatment assignment.",
+              "locator": "PDF p. 20; printed p. 299; Figure II note"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "Observations                            473                   473                   473                   473",
+              "locator": "PDF p. 31; printed p. 310; Table II, row ‘Observations,’ columns (1)–(4)"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "The table reports ordinary least square estimates based on specification (4) at the plot level for Season 1 and Season 2.",
+              "locator": "PDF p. 31; printed p. 310; Table II note"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "In Table II, output value is trimmed at the top so that the top 99% of each treatment group is coded to missing.",
+              "locator": "PDF p. 34; printed p. 313; Section IV.B.3 (Robustness)"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "This excludes plots on which the measured output was above the 99th percentile of the distribution of measured outputs, which we trimmed.",
+              "locator": "PDF p. 25; printed p. 304; footnote 27 (Season 1); repeated for Season 2 in footnote 29 on PDF p. 26, printed p. 305"
+            }
+          ],
+          "assessment": "Incomplete. Figure II’s arm counts are tenant/club counts by season, whereas the primary analysis is pooled at the plot level and applies treatment-group trimming. The final per-arm analyzed and excluded counts are therefore not recoverable from the main article. The exclusion reason is reported, but its per-arm count is not."
+        },
+        {
+          "block_id": "allocation-t1",
+          "type": "allocation",
+          "arm": "High s (T1)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 100,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "allocation_unit",
+              "value": "clubs",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number of tenants in High s (T1) who received the allocated contract condition is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "We assigned equal fractions of the 300 potential study clubs to C, T1, and T2, stratified by blocks. Within T2 clubs we assigned 50 clubs to T2A and T2B, stratified by strata.",
+              "locator": "PDF p. 23; printed p. 302; Section III.C.4 (Randomization)"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "High s (T1): Tenants are offered a contract with s = 0.75.",
+              "locator": "PDF p. 21; printed p. 300; Section III.C.1 (Treatments)"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "After the phone calls the BRAC program assistant delivered a letter to the tenant specifying the updated contract. In addition, all tenants received this information in a text message.",
+              "locator": "PDF p. 21; printed p. 300; Section III.C.1 (Treatments)"
+            }
+          ],
+          "assessment": "Incomplete. Allocation is supported at the randomized club level (100 C, 100 T1, 50 T2A, 50 T2B), but the article does not give a per-arm tenant count that received the condition. The implementation passage describes delivery but supplies no arm-specific denominator or receipt count."
+        },
+        {
+          "block_id": "follow-up-t1",
+          "type": "follow_up",
+          "arm": "High s (T1)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No primary-outcome loss-to-follow-up count is reported for High s (T1)."
+            },
+            {
+              "name": "reasons_for_losses_if_any",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article does not establish the number lost in High s (T1), and gives no arm-specific reasons for primary-outcome losses."
+            }
+          ],
+          "evidence": [],
+          "assessment": "Incomplete. No passage or display in the main article reports this arm’s number lost to follow-up for the primary output outcome or arm-specific reasons. Reviewed: PDF pp. 20 and 25–26 (printed pp. 299 and 304–305; Figure II and Section III.E), plus the primary outcome display on PDF p. 31 (printed p. 310; Table II). Overall survey/crop-assessment totals cannot establish an arm-specific loss count."
+        },
+        {
+          "block_id": "analysis-t1",
+          "type": "analysis",
+          "arm": "High s (T1)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Figure II reports season-specific tenant/club counts for High s (T1), while Table II reports 473 pooled plot observations; the main article does not report the final per-arm primary-outcome analytic count."
+            },
+            {
+              "name": "number_excluded_from_primary_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number excluded from the primary output analysis in High s (T1) is not reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions_if_any",
+              "value": "Output values above the treatment-group 99th percentile were coded missing (trimmed).",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "analysis_unit",
+              "value": "plots pooled across Seasons 1 and 2",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "77 tenants in 65 clubs",
+              "locator": "PDF p. 20; printed p. 299; Figure II (Experiment Setup), Season 1, High s (T1) entry"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "63 tenants in 54 clubs",
+              "locator": "PDF p. 20; printed p. 299; Figure II (Experiment Setup), Season 2, High s (T1) entry"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "The figure shows the number of farmers and clubs included in the analysis in Seasons 0, 1, and 2 by treatment assignment.",
+              "locator": "PDF p. 20; printed p. 299; Figure II note"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "Observations                            473                   473                   473                   473",
+              "locator": "PDF p. 31; printed p. 310; Table II, row ‘Observations,’ columns (1)–(4)"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "The table reports ordinary least square estimates based on specification (4) at the plot level for Season 1 and Season 2.",
+              "locator": "PDF p. 31; printed p. 310; Table II note"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "In Table II, output value is trimmed at the top so that the top 99% of each treatment group is coded to missing.",
+              "locator": "PDF p. 34; printed p. 313; Section IV.B.3 (Robustness)"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "This excludes plots on which the measured output was above the 99th percentile of the distribution of measured outputs, which we trimmed.",
+              "locator": "PDF p. 25; printed p. 304; footnote 27 (Season 1); repeated for Season 2 in footnote 29 on PDF p. 26, printed p. 305"
+            }
+          ],
+          "assessment": "Incomplete. Figure II’s arm counts are tenant/club counts by season, whereas the primary analysis is pooled at the plot level and applies treatment-group trimming. The final per-arm analyzed and excluded counts are therefore not recoverable from the main article. The exclusion reason is reported, but its per-arm count is not."
+        },
+        {
+          "block_id": "allocation-t2a",
+          "type": "allocation",
+          "arm": "High w, safe (T2A)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 50,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "allocation_unit",
+              "value": "clubs",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number of tenants in High w, safe (T2A) who received the allocated contract condition is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "We assigned equal fractions of the 300 potential study clubs to C, T1, and T2, stratified by blocks. Within T2 clubs we assigned 50 clubs to T2A and T2B, stratified by strata.",
+              "locator": "PDF p. 23; printed p. 302; Section III.C.4 (Randomization)"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "High w, safe (T2A): Tenants keep s = 0.5 and are offered a fixed payment w, with w being set to 25% of Season 0’s median harvest value, to be paid at the time of the next harvest.",
+              "locator": "PDF p. 21; printed p. 300; Section III.C.1 (Treatments)"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "After the phone calls the BRAC program assistant delivered a letter to the tenant specifying the updated contract. In addition, all tenants received this information in a text message.",
+              "locator": "PDF p. 21; printed p. 300; Section III.C.1 (Treatments)"
+            }
+          ],
+          "assessment": "Incomplete. Allocation is supported at the randomized club level (100 C, 100 T1, 50 T2A, 50 T2B), but the article does not give a per-arm tenant count that received the condition. The implementation passage describes delivery but supplies no arm-specific denominator or receipt count."
+        },
+        {
+          "block_id": "follow-up-t2a",
+          "type": "follow_up",
+          "arm": "High w, safe (T2A)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No primary-outcome loss-to-follow-up count is reported for High w, safe (T2A)."
+            },
+            {
+              "name": "reasons_for_losses_if_any",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article does not establish the number lost in High w, safe (T2A), and gives no arm-specific reasons for primary-outcome losses."
+            }
+          ],
+          "evidence": [],
+          "assessment": "Incomplete. No passage or display in the main article reports this arm’s number lost to follow-up for the primary output outcome or arm-specific reasons. Reviewed: PDF pp. 20 and 25–26 (printed pp. 299 and 304–305; Figure II and Section III.E), plus the primary outcome display on PDF p. 31 (printed p. 310; Table II). Overall survey/crop-assessment totals cannot establish an arm-specific loss count."
+        },
+        {
+          "block_id": "analysis-t2a",
+          "type": "analysis",
+          "arm": "High w, safe (T2A)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Figure II reports season-specific tenant/club counts for High w, safe (T2A), while Table II reports 473 pooled plot observations; the main article does not report the final per-arm primary-outcome analytic count."
+            },
+            {
+              "name": "number_excluded_from_primary_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number excluded from the primary output analysis in High w, safe (T2A) is not reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions_if_any",
+              "value": "Output values above the treatment-group 99th percentile were coded missing (trimmed).",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "analysis_unit",
+              "value": "plots pooled across Seasons 1 and 2",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "40 tenants in 32 clubs",
+              "locator": "PDF p. 20; printed p. 299; Figure II (Experiment Setup), Season 1, High w, safe (T2A) entry"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "35 tenants in 29 clubs",
+              "locator": "PDF p. 20; printed p. 299; Figure II (Experiment Setup), Season 2, High w, safe (T2A) entry"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "The figure shows the number of farmers and clubs included in the analysis in Seasons 0, 1, and 2 by treatment assignment.",
+              "locator": "PDF p. 20; printed p. 299; Figure II note"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "Observations                            473                   473                   473                   473",
+              "locator": "PDF p. 31; printed p. 310; Table II, row ‘Observations,’ columns (1)–(4)"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "The table reports ordinary least square estimates based on specification (4) at the plot level for Season 1 and Season 2.",
+              "locator": "PDF p. 31; printed p. 310; Table II note"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "In Table II, output value is trimmed at the top so that the top 99% of each treatment group is coded to missing.",
+              "locator": "PDF p. 34; printed p. 313; Section IV.B.3 (Robustness)"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "This excludes plots on which the measured output was above the 99th percentile of the distribution of measured outputs, which we trimmed.",
+              "locator": "PDF p. 25; printed p. 304; footnote 27 (Season 1); repeated for Season 2 in footnote 29 on PDF p. 26, printed p. 305"
+            }
+          ],
+          "assessment": "Incomplete. Figure II’s arm counts are tenant/club counts by season, whereas the primary analysis is pooled at the plot level and applies treatment-group trimming. The final per-arm analyzed and excluded counts are therefore not recoverable from the main article. The exclusion reason is reported, but its per-arm count is not."
+        },
+        {
+          "block_id": "allocation-t2b",
+          "type": "allocation",
+          "arm": "High w, risky (T2B)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 50,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "allocation_unit",
+              "value": "clubs",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number of tenants in High w, risky (T2B) who received the allocated contract condition is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "We assigned equal fractions of the 300 potential study clubs to C, T1, and T2, stratified by blocks. Within T2 clubs we assigned 50 clubs to T2A and T2B, stratified by strata.",
+              "locator": "PDF p. 23; printed p. 302; Section III.C.4 (Randomization)"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "High w, risky (T2B): Tenants keep s = 0.5 and are offered a payment w, with w being 20% of Season 0’s median harvest value with probability 0.5, and 30% of Season 0’s median harvest value with probability 0.5, to be determined and paid out at harvest time.",
+              "locator": "PDF p. 21; printed p. 300; Section III.C.1 (Treatments)"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "After the phone calls the BRAC program assistant delivered a letter to the tenant specifying the updated contract. In addition, all tenants received this information in a text message.",
+              "locator": "PDF p. 21; printed p. 300; Section III.C.1 (Treatments)"
+            }
+          ],
+          "assessment": "Incomplete. Allocation is supported at the randomized club level (100 C, 100 T1, 50 T2A, 50 T2B), but the article does not give a per-arm tenant count that received the condition. The implementation passage describes delivery but supplies no arm-specific denominator or receipt count."
+        },
+        {
+          "block_id": "follow-up-t2b",
+          "type": "follow_up",
+          "arm": "High w, risky (T2B)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No primary-outcome loss-to-follow-up count is reported for High w, risky (T2B)."
+            },
+            {
+              "name": "reasons_for_losses_if_any",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article does not establish the number lost in High w, risky (T2B), and gives no arm-specific reasons for primary-outcome losses."
+            }
+          ],
+          "evidence": [],
+          "assessment": "Incomplete. No passage or display in the main article reports this arm’s number lost to follow-up for the primary output outcome or arm-specific reasons. Reviewed: PDF pp. 20 and 25–26 (printed pp. 299 and 304–305; Figure II and Section III.E), plus the primary outcome display on PDF p. 31 (printed p. 310; Table II). Overall survey/crop-assessment totals cannot establish an arm-specific loss count."
+        },
+        {
+          "block_id": "analysis-t2b",
+          "type": "analysis",
+          "arm": "High w, risky (T2B)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Figure II reports season-specific tenant/club counts for High w, risky (T2B), while Table II reports 473 pooled plot observations; the main article does not report the final per-arm primary-outcome analytic count."
+            },
+            {
+              "name": "number_excluded_from_primary_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number excluded from the primary output analysis in High w, risky (T2B) is not reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions_if_any",
+              "value": "Output values above the treatment-group 99th percentile were coded missing (trimmed).",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "analysis_unit",
+              "value": "plots pooled across Seasons 1 and 2",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "42 tenants in 34 clubs",
+              "locator": "PDF p. 20; printed p. 299; Figure II (Experiment Setup), Season 1, High w, risky (T2B) entry"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "33 tenants in 27 clubs",
+              "locator": "PDF p. 20; printed p. 299; Figure II (Experiment Setup), Season 2, High w, risky (T2B) entry"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "The figure shows the number of farmers and clubs included in the analysis in Seasons 0, 1, and 2 by treatment assignment.",
+              "locator": "PDF p. 20; printed p. 299; Figure II note"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "Observations                            473                   473                   473                   473",
+              "locator": "PDF p. 31; printed p. 310; Table II, row ‘Observations,’ columns (1)–(4)"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "The table reports ordinary least square estimates based on specification (4) at the plot level for Season 1 and Season 2.",
+              "locator": "PDF p. 31; printed p. 310; Table II note"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "In Table II, output value is trimmed at the top so that the top 99% of each treatment group is coded to missing.",
+              "locator": "PDF p. 34; printed p. 313; Section IV.B.3 (Robustness)"
+            },
+            {
+              "source_id": "EXP200-main-article",
+              "quote": "This excludes plots on which the measured output was above the 99th percentile of the distribution of measured outputs, which we trimmed.",
+              "locator": "PDF p. 25; printed p. 304; footnote 27 (Season 1); repeated for Season 2 in footnote 29 on PDF p. 26, printed p. 305"
+            }
+          ],
+          "assessment": "Incomplete. Figure II’s arm counts are tenant/club counts by season, whereas the primary analysis is pooled at the plot level and applies treatment-group trimming. The final per-arm analyzed and excluded counts are therefore not recoverable from the main article. The exclusion reason is reported, but its per-arm count is not."
+        }
+      ],
+      "completion": {
+        "numerator": 2,
+        "denominator": 14,
+        "percentage": 14.3,
+        "missing_fields": [
+          "Control (C): number who received the allocated intervention",
+          "Control (C): number lost to follow-up for the primary outcome and reasons if losses occurred",
+          "Control (C): final number analyzed for the primary outcome",
+          "Control (C): number excluded from the primary analysis",
+          "High s (T1): number who received the allocated intervention",
+          "High s (T1): number lost to follow-up for the primary outcome and reasons if losses occurred",
+          "High s (T1): final number analyzed for the primary outcome",
+          "High s (T1): number excluded from the primary analysis",
+          "High w, safe (T2A): number who received the allocated intervention",
+          "High w, safe (T2A): number lost to follow-up for the primary outcome and reasons if losses occurred",
+          "High w, safe (T2A): final number analyzed for the primary outcome",
+          "High w, safe (T2A): number excluded from the primary analysis",
+          "High w, risky (T2B): number who received the allocated intervention",
+          "High w, risky (T2B): number lost to follow-up for the primary outcome and reasons if losses occurred",
+          "High w, risky (T2B): final number analyzed for the primary outcome",
+          "High w, risky (T2B): number excluded from the primary analysis"
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function () {
+  var raw = document.getElementById('report-data').textContent;
+  var blob = new Blob([raw + '\n'], {type:'application/json'});
+  document.getElementById('download-json').href = URL.createObjectURL(blob);
+}());
+</script>
+</body>
+</html>

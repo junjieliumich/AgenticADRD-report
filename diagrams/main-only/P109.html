@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P109 participant-flow review</title>
+<style>
+:root { --ink:#17212b; --muted:#586676; --line:#cbd5df; --paper:#fff; --wash:#f4f7fa; --navy:#173f5f; --teal:#087f8c; --amber:#a65f00; --amber-bg:#fff5df; --green:#176b45; --green-bg:#e9f7ef; --red:#9b2c2c; --red-bg:#fff0f0; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+a { color:var(--navy); }
+header { background:linear-gradient(120deg,#103a59,#0b6d75); color:#fff; padding:2rem max(1.2rem,calc((100% - 1180px)/2)); }
+header .eyebrow { text-transform:uppercase; letter-spacing:.12em; font-size:.78rem; opacity:.84; }
+h1 { font-size:clamp(1.65rem,3vw,2.65rem); line-height:1.12; max-width:1050px; margin:.45rem 0 .8rem; }
+header p { max-width:900px; margin:0; opacity:.94; }
+.notice { margin:1rem auto 0; max-width:1180px; padding:1rem 1.2rem; border:3px solid #8b2e2e; background:var(--red-bg); color:#681d1d; font-weight:750; }
+nav { position:sticky; top:0; z-index:5; display:flex; gap:.6rem; flex-wrap:wrap; padding:.7rem max(1.2rem,calc((100% - 1180px)/2)); border-bottom:1px solid var(--line); background:rgba(255,255,255,.96); }
+nav a { text-decoration:none; padding:.35rem .65rem; border-radius:999px; font-weight:650; }
+nav a:hover, nav a:focus { background:#e8f1f5; }
+main { max-width:1180px; margin:auto; padding:1.4rem 1.2rem 4rem; }
+section { scroll-margin-top:5rem; margin:0 0 2.3rem; }
+h2 { color:var(--navy); font-size:1.55rem; border-bottom:2px solid var(--line); padding-bottom:.4rem; }
+h3 { color:var(--navy); }
+.scope { background:var(--wash); border-left:5px solid var(--teal); padding:1rem 1.1rem; }
+.meta { color:var(--muted); }
+.summary { display:grid; grid-template-columns:minmax(190px,250px) 1fr; gap:1rem; align-items:start; }
+.score { padding:1.1rem; background:var(--amber-bg); border-left:6px solid var(--amber); }
+.score strong { display:block; font-size:1.55rem; color:#744100; }
+.diagram-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:var(--wash); padding:.8rem; }
+.flow-svg { display:block; width:100%; min-width:980px; height:auto; }
+.edge { fill:none; stroke:#52606d; stroke-width:2.2; }
+.node rect { stroke-width:2.2; }
+.node.complete rect { fill:var(--green-bg); stroke:var(--green); }
+.node.incomplete rect { fill:var(--amber-bg); stroke:var(--amber); }
+.node-title { font-weight:750; font-size:16px; fill:var(--ink); }
+.node-text { font-size:14px; fill:#354454; }
+.node:hover rect, .node:focus rect { stroke-width:4; }
+.legend { display:flex; gap:1rem; flex-wrap:wrap; margin:.7rem 0; color:var(--muted); font-size:.9rem; }
+.key::before { content:""; display:inline-block; width:.8rem; height:.8rem; margin-right:.35rem; border-radius:3px; vertical-align:-.05rem; }
+.key.complete::before { background:var(--green-bg); border:2px solid var(--green); }
+.key.incomplete::before { background:var(--amber-bg); border:2px solid var(--amber); }
+details { border:1px solid var(--line); border-radius:8px; padding:.65rem .8rem; margin-top:.8rem; }
+summary { font-weight:700; color:var(--navy); cursor:pointer; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; font-size:.82rem; background:#101b26; color:#e8eef4; padding:1rem; border-radius:7px; }
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:.92rem; }
+thead th { background:var(--navy); color:#fff; text-align:left; }
+th,td { padding:.85rem .75rem; border-bottom:1px solid var(--line); vertical-align:top; }
+tbody th { width:18%; text-align:left; color:var(--navy); }
+tbody th span { display:block; color:var(--muted); font-size:.82rem; font-weight:500; }
+.back { float:right; text-decoration:none; }
+.pill { display:inline-block; width:max-content; margin-top:.35rem; padding:.12rem .45rem; border-radius:999px; font-size:.75rem; font-weight:750; }
+.pill.complete { color:var(--green); background:var(--green-bg); }
+.pill.incomplete { color:#744100; background:var(--amber-bg); }
+.field { margin-bottom:.7rem; }
+.field-name { display:block; font-weight:700; }
+.status { display:inline-block; margin:.15rem 0; font-weight:650; }
+.status.not-reported,.status.unclear { color:var(--red); }
+.missing,.assessment,.no-evidence { color:var(--muted); font-size:.86rem; }
+blockquote { margin:0 0 .8rem; padding:.65rem .8rem; background:var(--wash); border-left:4px solid var(--teal); }
+cite { display:block; margin-top:.35rem; color:var(--muted); font-style:normal; font-size:.82rem; }
+.download { display:inline-block; padding:.7rem 1rem; color:#fff; background:var(--navy); border-radius:7px; text-decoration:none; font-weight:750; }
+footer { max-width:1180px; margin:auto; padding:1rem 1.2rem 3rem; color:var(--muted); border-top:1px solid var(--line); }
+@media (max-width:760px) { .summary { grid-template-columns:1fr; } nav { position:static; } th,td { padding:.65rem .55rem; } table { min-width:900px; } }
+@media print { nav,.download { display:none; } header { background:none; color:#000; padding:0 0 1rem; } .notice { break-inside:avoid; } main { max-width:none; padding:0; } .diagram-wrap { overflow:visible; border:0; padding:0; } .flow-svg { min-width:0; } table { font-size:8.5pt; } tr,blockquote,.score { break-inside:avoid; } details { border:0; } details pre { display:block; } @page { size:landscape; margin:12mm; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<header><div class="eyebrow">Independent experimental-reporting review · Paper P109</div><h1>Economic Development, Mobility, and Political Discontent: An Experimental Test of Tocqueville’s Thesis in Pakistan</h1><p>Participant-flow assessment of the published main article</p></header>
+<div class="notice" role="alert">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION. Confirm all quotations, page locators, interpretations, and completeness judgments against the published article before use.</div>
+<nav aria-label="Report navigation"><a href="#scope">Scope</a><a href="#exp1">Experiment 1</a><a href="#diagram">Diagram</a><a href="#evidence">Evidence table</a><a href="#data">JSON</a></nav>
+<main>
+<section id="scope"><h2>Source scope</h2><div class="scope">Published main article only, including its tables, figures, notes, and footnotes. Appendices, online supplements, preregistrations, registries, replication files, code, external references, and web sources were excluded; pointers to excluded material were not treated as evidence.</div><p class="meta"><strong>Reviewed source:</strong> PDF pp. 1–17; printed pp. 605–621; all main-article prose, Tables 1–4, Figures 1–2, table/figure notes, and footnotes 1–30. Participant-flow evidence was concentrated on PDF pp. 5–11 (printed pp. 609–615).</p></section>
+<section id="exp1"><h2>Experiment 1</h2><h3>2 × 2 poverty-prime and mobility-prime survey experiment</h3><div class="summary"><div class="score"><span>Completion</span><strong>1 of 14 blocks</strong><span>7.1% complete</span></div><div><p>The four randomized arms named in the article are <strong>Control</strong>, <strong>Mobility Prime</strong>, <strong>Poverty Prime</strong>, and <strong>Mobility + Poverty Primes</strong>.</p><p>Only the eligibility block is complete. Full completion is prevented by the unreported randomized total; exact allocated and received counts for every arm; primary-outcome loss counts for every arm; and per-arm analyzed and excluded counts. Overall missing-data reasons are described, but their timing relative to randomization and arm-specific application are unclear.</p></div></div></section>
+<section id="diagram"><h2>Participant-flow diagram</h2><p>Select any block to jump to its evidence row. Counts are individuals unless the block says otherwise.</p><div class="legend"><span class="key complete">Complete required block</span><span class="key incomplete">Incomplete required block</span></div><div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1440 880" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant flow for the poverty-prime and mobility-prime experiment</title><desc id="flow-desc">Eligibility flows to randomized, then to four arms. Allocation, follow-up, and analysis counts are not reported for every arm.</desc><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#52606d"/></marker></defs><path class="edge" d="M720,132 V153 H720 V166" marker-end="url(#arrow)"/><path class="edge" d="M720,258 V294 H179 V322" marker-end="url(#arrow)"/><path class="edge" d="M179,442 V479 H179 V508" marker-end="url(#arrow)"/><path class="edge" d="M179,628 V665 H179 V694" marker-end="url(#arrow)"/><path class="edge" d="M720,258 V294 H529 V322" marker-end="url(#arrow)"/><path class="edge" d="M529,442 V479 H529 V508" marker-end="url(#arrow)"/><path class="edge" d="M529,628 V665 H529 V694" marker-end="url(#arrow)"/><path class="edge" d="M720,258 V294 H879 V322" marker-end="url(#arrow)"/><path class="edge" d="M879,442 V479 H879 V508" marker-end="url(#arrow)"/><path class="edge" d="M879,628 V665 H879 V694" marker-end="url(#arrow)"/><path class="edge" d="M720,258 V294 H1229 V322" marker-end="url(#arrow)"/><path class="edge" d="M1229,442 V479 H1229 V508" marker-end="url(#arrow)"/><path class="edge" d="M1229,628 V665 H1229 V694" marker-end="url(#arrow)"/><a href="#evidence-exp1-eligibility" aria-label="View evidence for Eligibility"><g class="node complete"><rect x="525.0" y="28" width="390" height="104" rx="12"/><text class="node-title" x="720.0" y="58" text-anchor="middle">Eligibility</text><text class="node-text" x="720.0" y="83" text-anchor="middle">Rural survey sample in selected</text><text class="node-text" x="720.0" y="108" text-anchor="middle">Punjab, Sindh &amp; KPK districts</text></g></a><a href="#evidence-exp1-randomized" aria-label="View evidence for Randomized"><g class="node incomplete"><rect x="525.0" y="174" width="390" height="84" rx="12"/><text class="node-title" x="720.0" y="204" text-anchor="middle">Randomized</text><text class="node-text" x="720.0" y="229" text-anchor="middle">Total: Not reported</text></g></a><a href="#evidence-exp1-allocation-control" aria-label="View evidence for Allocation — Control"><g class="node incomplete"><rect x="24" y="330" width="310" height="112" rx="12"/><text class="node-title" x="179.0" y="360" text-anchor="middle">Allocation — Control</text><text class="node-text" x="179.0" y="385" text-anchor="middle">Allocated: Not reported</text><text class="node-text" x="179.0" y="410" text-anchor="middle">Received: Not reported</text></g></a><a href="#evidence-exp1-followup-control" aria-label="View evidence for Follow-up — Control"><g class="node incomplete"><rect x="24" y="516" width="310" height="112" rx="12"/><text class="node-title" x="179.0" y="546" text-anchor="middle">Follow-up — Control</text><text class="node-text" x="179.0" y="571" text-anchor="middle">Lost: Not reported</text><text class="node-text" x="179.0" y="596" text-anchor="middle">Reasons: Not reported</text></g></a><a href="#evidence-exp1-analysis-control" aria-label="View evidence for Analysis — Control"><g class="node incomplete"><rect x="24" y="702" width="310" height="136" rx="12"/><text class="node-title" x="179.0" y="732" text-anchor="middle">Analysis — Control</text><text class="node-text" x="179.0" y="757" text-anchor="middle">Analyzed: Not reported</text><text class="node-text" x="179.0" y="782" text-anchor="middle">Excluded: Not reported</text><text class="node-text" x="179.0" y="807" text-anchor="middle">Reasons: Unclear</text></g></a><a href="#evidence-exp1-allocation-mobility" aria-label="View evidence for Allocation — Mobility Prime"><g class="node incomplete"><rect x="374" y="330" width="310" height="112" rx="12"/><text class="node-title" x="529.0" y="360" text-anchor="middle">Allocation — Mobility Prime</text><text class="node-text" x="529.0" y="385" text-anchor="middle">Allocated: Not reported</text><text class="node-text" x="529.0" y="410" text-anchor="middle">Received: Not reported</text></g></a><a href="#evidence-exp1-followup-mobility" aria-label="View evidence for Follow-up — Mobility Prime"><g class="node incomplete"><rect x="374" y="516" width="310" height="112" rx="12"/><text class="node-title" x="529.0" y="546" text-anchor="middle">Follow-up — Mobility Prime</text><text class="node-text" x="529.0" y="571" text-anchor="middle">Lost: Not reported</text><text class="node-text" x="529.0" y="596" text-anchor="middle">Reasons: Not reported</text></g></a><a href="#evidence-exp1-analysis-mobility" aria-label="View evidence for Analysis — Mobility Prime"><g class="node incomplete"><rect x="374" y="702" width="310" height="136" rx="12"/><text class="node-title" x="529.0" y="732" text-anchor="middle">Analysis — Mobility Prime</text><text class="node-text" x="529.0" y="757" text-anchor="middle">Analyzed: Not reported</text><text class="node-text" x="529.0" y="782" text-anchor="middle">Excluded: Not reported</text><text class="node-text" x="529.0" y="807" text-anchor="middle">Reasons: Unclear</text></g></a><a href="#evidence-exp1-allocation-poverty" aria-label="View evidence for Allocation — Poverty Prime"><g class="node incomplete"><rect x="724" y="330" width="310" height="112" rx="12"/><text class="node-title" x="879.0" y="360" text-anchor="middle">Allocation — Poverty Prime</text><text class="node-text" x="879.0" y="385" text-anchor="middle">Allocated: Not reported</text><text class="node-text" x="879.0" y="410" text-anchor="middle">Received: Not reported</text></g></a><a href="#evidence-exp1-followup-poverty" aria-label="View evidence for Follow-up — Poverty Prime"><g class="node incomplete"><rect x="724" y="516" width="310" height="112" rx="12"/><text class="node-title" x="879.0" y="546" text-anchor="middle">Follow-up — Poverty Prime</text><text class="node-text" x="879.0" y="571" text-anchor="middle">Lost: Not reported</text><text class="node-text" x="879.0" y="596" text-anchor="middle">Reasons: Not reported</text></g></a><a href="#evidence-exp1-analysis-poverty" aria-label="View evidence for Analysis — Poverty Prime"><g class="node incomplete"><rect x="724" y="702" width="310" height="136" rx="12"/><text class="node-title" x="879.0" y="732" text-anchor="middle">Analysis — Poverty Prime</text><text class="node-text" x="879.0" y="757" text-anchor="middle">Analyzed: Not reported</text><text class="node-text" x="879.0" y="782" text-anchor="middle">Excluded: Not reported</text><text class="node-text" x="879.0" y="807" text-anchor="middle">Reasons: Unclear</text></g></a><a href="#evidence-exp1-allocation-both" aria-label="View evidence for Allocation — Mobility + Poverty Primes"><g class="node incomplete"><rect x="1074" y="330" width="310" height="112" rx="12"/><text class="node-title" x="1229.0" y="360" text-anchor="middle">Allocation — Mobility + Poverty Primes</text><text class="node-text" x="1229.0" y="385" text-anchor="middle">Allocated: Not reported</text><text class="node-text" x="1229.0" y="410" text-anchor="middle">Received: Not reported</text></g></a><a href="#evidence-exp1-followup-both" aria-label="View evidence for Follow-up — Mobility + Poverty Primes"><g class="node incomplete"><rect x="1074" y="516" width="310" height="112" rx="12"/><text class="node-title" x="1229.0" y="546" text-anchor="middle">Follow-up — Mobility + Poverty Primes</text><text class="node-text" x="1229.0" y="571" text-anchor="middle">Lost: Not reported</text><text class="node-text" x="1229.0" y="596" text-anchor="middle">Reasons: Not reported</text></g></a><a href="#evidence-exp1-analysis-both" aria-label="View evidence for Analysis — Mobility + Poverty Primes"><g class="node incomplete"><rect x="1074" y="702" width="310" height="136" rx="12"/><text class="node-title" x="1229.0" y="732" text-anchor="middle">Analysis — Mobility + Poverty Primes</text><text class="node-text" x="1229.0" y="757" text-anchor="middle">Analyzed: Not reported</text><text class="node-text" x="1229.0" y="782" text-anchor="middle">Excluded: Not reported</text><text class="node-text" x="1229.0" y="807" text-anchor="middle">Reasons: Unclear</text></g></a></svg></div><details><summary>Mermaid source for reproducibility</summary><pre>flowchart TB
+  exp1_eligibility[&quot;Eligibility&lt;br/&gt;Rural survey sample in selected&lt;br/&gt;Punjab, Sindh &amp; KPK districts&quot;]
+  exp1_randomized[&quot;Randomized&lt;br/&gt;Total: Not reported&quot;]
+  exp1_allocation_control[&quot;Allocation — Control&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  exp1_followup_control[&quot;Follow-up — Control&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  exp1_analysis_control[&quot;Analysis — Control&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Unclear&quot;]
+  exp1_allocation_mobility[&quot;Allocation — Mobility Prime&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  exp1_followup_mobility[&quot;Follow-up — Mobility Prime&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  exp1_analysis_mobility[&quot;Analysis — Mobility Prime&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Unclear&quot;]
+  exp1_allocation_poverty[&quot;Allocation — Poverty Prime&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  exp1_followup_poverty[&quot;Follow-up — Poverty Prime&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  exp1_analysis_poverty[&quot;Analysis — Poverty Prime&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Unclear&quot;]
+  exp1_allocation_both[&quot;Allocation — Mobility + Poverty Primes&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  exp1_followup_both[&quot;Follow-up — Mobility + Poverty Primes&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  exp1_analysis_both[&quot;Analysis — Mobility + Poverty Primes&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Unclear&quot;]
+  exp1_eligibility --&gt; exp1_randomized
+  exp1_randomized --&gt; exp1_allocation_control --&gt; exp1_followup_control --&gt; exp1_analysis_control
+  exp1_randomized --&gt; exp1_allocation_mobility --&gt; exp1_followup_mobility --&gt; exp1_analysis_mobility
+  exp1_randomized --&gt; exp1_allocation_poverty --&gt; exp1_followup_poverty --&gt; exp1_analysis_poverty
+  exp1_randomized --&gt; exp1_allocation_both --&gt; exp1_followup_both --&gt; exp1_analysis_both
+  click exp1_eligibility href &quot;#evidence-exp1-eligibility&quot; &quot;View evidence&quot;
+  click exp1_randomized href &quot;#evidence-exp1-randomized&quot; &quot;View evidence&quot;
+  click exp1_allocation_control href &quot;#evidence-exp1-allocation-control&quot; &quot;View evidence&quot;
+  click exp1_followup_control href &quot;#evidence-exp1-followup-control&quot; &quot;View evidence&quot;
+  click exp1_analysis_control href &quot;#evidence-exp1-analysis-control&quot; &quot;View evidence&quot;
+  click exp1_allocation_mobility href &quot;#evidence-exp1-allocation-mobility&quot; &quot;View evidence&quot;
+  click exp1_followup_mobility href &quot;#evidence-exp1-followup-mobility&quot; &quot;View evidence&quot;
+  click exp1_analysis_mobility href &quot;#evidence-exp1-analysis-mobility&quot; &quot;View evidence&quot;
+  click exp1_allocation_poverty href &quot;#evidence-exp1-allocation-poverty&quot; &quot;View evidence&quot;
+  click exp1_followup_poverty href &quot;#evidence-exp1-followup-poverty&quot; &quot;View evidence&quot;
+  click exp1_analysis_poverty href &quot;#evidence-exp1-analysis-poverty&quot; &quot;View evidence&quot;
+  click exp1_allocation_both href &quot;#evidence-exp1-allocation-both&quot; &quot;View evidence&quot;
+  click exp1_followup_both href &quot;#evidence-exp1-followup-both&quot; &quot;View evidence&quot;
+  click exp1_analysis_both href &quot;#evidence-exp1-analysis-both&quot; &quot;View evidence&quot;</pre></details></section>
+<section id="evidence"><h2>Evidence table</h2><p>Quoted entries are exact main-article text or verbatim table entries. “Not reported” means no direct supporting evidence was found; “Unclear” marks evidence that cannot be assigned confidently to the required stage or arm.</p><div class="table-wrap"><table><thead><tr><th>Block</th><th>Fields and status</th><th>Direct evidence and assessment</th></tr></thead><tbody><tr id="evidence-exp1-eligibility"><th scope="row"><a class="back" href="#diagram">↥</a>Eligibility<span>Shared</span><span class="pill complete">Complete</span></th><td><div class="field"><span class="field-name">eligibility criteria</span><span class="status reported">Rural survey respondents drawn through a multistage stratified sample in selected districts of Punjab, Sindh, and KPK; the sampling frame excluded Balochistan, the Federally Administered Tribal Areas, 13 KPK districts (safety), urban villages, and villages over 25,000 population. Household heads and spouses completed surveys.</span></div></td><td><blockquote>“The survey covered 2,090 households in 76 villages in Punjab, Sindh, and Khyber-Pakhtunkhwa (KPK) provinces.”<cite>PDF p. 5; printed p. 609; Data section · source: main_article</cite></blockquote><blockquote>“The RHPS sample was selected using a multistage, stratified sampling technique. Nineteen districts were selected: 12 from Punjab, 5 from Sindh, and 2 from KPK. The sampling frame excluded Balochistan, the Federally Administered Tribal Areas, and 13 of KPK’s 24 districts, due to safety concerns.”<cite>PDF p. 5; printed p. 609; footnote 7 · source: main_article</cite></blockquote><blockquote>“Urban villages and those with populations greater than 25,000 were excluded from the sampling frame.”<cite>PDF p. 5; printed p. 609; footnote 7 · source: main_article</cite></blockquote><blockquote>“The head of each household and his/her spouse completed household surveys.”<cite>PDF p. 5; printed p. 609; Data section · source: main_article</cite></blockquote><p class="assessment"><strong>Assessment:</strong> The article describes the survey sampling frame and respondent roles, although it does not label these as a formal eligibility checklist.</p></td></tr><tr id="evidence-exp1-randomized"><th scope="row"><a class="back" href="#diagram">↥</a>Randomized<span>Shared</span><span class="pill incomplete">Incomplete</span></th><td><div class="field"><span class="field-name">total randomized</span><span class="status not-reported">Not reported</span><div class="missing">The article identifies random assignment and four arms but gives no total number randomized. The 1,540 figure is explicitly a complete-response estimation sample, not explicitly the randomized total.</div></div></td><td><blockquote>“We employ a 2 (poverty prime, no poverty prime) × 2 (mobility prime, no mobility prime) research design to exogenously manipulate individual perceptions of their own poverty level and possibilities for upward mobility in Pakistan.”<cite>PDF p. 5; printed p. 609; Research Design section · source: main_article</cite></blockquote><blockquote>“Households are nearly evenly divided between our four study arms: control, poverty prime, mobility prime, and both primes (see rows (2)–(5) of Table 2).”<cite>PDF p. 7; printed p. 611; Measurement section · source: main_article</cite></blockquote><p class="assessment"><strong>Assessment:</strong> No direct passage in the main article reports the total randomized. Reviewed PDF pp. 5–11 (printed pp. 609–615), including Research Design, Measurement, Results, Tables 2–4, and footnotes 8 and 13.</p></td></tr><tr id="evidence-exp1-allocation-control"><th scope="row"><a class="back" href="#diagram">↥</a>Allocation<span>Control</span><span class="pill incomplete">Incomplete</span></th><td><div class="field"><span class="field-name">number allocated</span><span class="status not-reported">Not reported</span><div class="missing">Table 2 reports a rounded binary-variable mean for this arm, not an exact arm count; the exact number allocated cannot be recovered uniquely.</div></div><div class="field"><span class="field-name">number received allocated intervention</span><span class="status not-reported">Not reported</span><div class="missing">No exact count is reported for participants who received this assigned condition.</div></div></td><td><blockquote>“Assignment | Control | Obs 1,540 | Mean 0.244 | Std. Dev. 0.429 | Min 0 | Max 1”<cite>PDF p. 8; printed p. 612; Table 2, Assignment panel · source: main_article</cite></blockquote><p class="assessment"><strong>Assessment:</strong> The Table 2 ‘Obs’ value is the number of observations used to summarize the assignment indicator, while its three-decimal ‘Mean’ is a rounded proportion. Neither is a directly reported exact arm count. Reviewed PDF pp. 5–11 (printed pp. 609–615), especially Tables 2–4.</p></td></tr><tr id="evidence-exp1-followup-control"><th scope="row"><a class="back" href="#diagram">↥</a>Follow Up<span>Control</span><span class="pill incomplete">Incomplete</span></th><td><div class="field"><span class="field-name">number lost to follow up for primary outcome</span><span class="status not-reported">Not reported</span><div class="missing">The main article does not report a post-randomization primary-outcome loss count for this arm.</div></div><div class="field"><span class="field-name">reasons for losses</span><span class="status not-reported">Not reported</span><div class="missing">Whether any post-randomization primary-outcome losses occurred in this arm is not reported, so reasons cannot be evaluated.</div></div></td><td><p class="no-evidence">No supporting passage in the main article.</p><p class="assessment"><strong>Assessment:</strong> No supporting passage reports primary-outcome follow-up losses for this arm. Footnotes 8 and 13 discuss missing overlap or attrition between survey rounds, but the experiment began in Round 2 and those passages do not give post-randomization losses by arm. Reviewed PDF pp. 5–11 (printed pp. 609–615), including footnotes 8 and 13 and Tables 2–4.</p></td></tr><tr id="evidence-exp1-analysis-control"><th scope="row"><a class="back" href="#diagram">↥</a>Analysis<span>Control</span><span class="pill incomplete">Incomplete</span></th><td><div class="field"><span class="field-name">number analyzed for primary outcome</span><span class="status not-reported">Not reported</span><div class="missing">The article reports 1,540 observations overall in the primary regression, but no exact analyzed count for this arm.</div></div><div class="field"><span class="field-name">number excluded from analysis</span><span class="status not-reported">Not reported</span><div class="missing">No arm-specific analysis-exclusion count is reported.</div></div><div class="field"><span class="field-name">reasons for analysis exclusions</span><span class="status unclear">Unclear</span><div class="missing">Overall missing-data reasons and a complete-case restriction are described, but their timing relative to randomization and their arm-specific application are not reported.</div></div></td><td><blockquote>“we restrict our estimation sample to the 1,540 individuals with complete responses on all questions.”<cite>PDF p. 5; printed p. 609; Data section · source: main_article</cite></blockquote><blockquote>“There are several reasons for missing data that contributed to dropped observations.”<cite>PDF p. 5; printed p. 609; footnote 8 · source: main_article</cite></blockquote><blockquote>“This resulted in an imperfect overlap between individuals across the two rounds.”<cite>PDF p. 5; printed p. 609; footnote 8 · source: main_article</cite></blockquote><blockquote>“If an individual only participated in Round 1 and not Round 2 (or vice versa), we were forced to leave them out of the sample, since our demographic controls and aspiration measures were collected in Round 1 while the governance module and experimental treatment took place in Round 2.”<cite>PDF p. 5; printed p. 609; footnote 8 · source: main_article</cite></blockquote><blockquote>“Observations | 1,540 | 1,540 | 1,540 | 1,540”<cite>PDF p. 11; printed p. 615; Table 3, row ‘Observations,’ columns (1)–(4) · source: main_article</cite></blockquote><p class="assessment"><strong>Assessment:</strong> The 1,540 observations are pooled across all four arms and all four model columns; they do not provide an exact per-arm analyzed count. Reviewed PDF pp. 5–11 (printed pp. 609–615), including Data, footnote 8, and Tables 2–4.</p></td></tr><tr id="evidence-exp1-allocation-mobility"><th scope="row"><a class="back" href="#diagram">↥</a>Allocation<span>Mobility Prime</span><span class="pill incomplete">Incomplete</span></th><td><div class="field"><span class="field-name">number allocated</span><span class="status not-reported">Not reported</span><div class="missing">Table 2 reports a rounded binary-variable mean for this arm, not an exact arm count; the exact number allocated cannot be recovered uniquely.</div></div><div class="field"><span class="field-name">number received allocated intervention</span><span class="status not-reported">Not reported</span><div class="missing">No exact count is reported for participants who received this assigned condition.</div></div></td><td><blockquote>“Assignment | Mobility Prime | Obs 1,540 | Mean 0.259 | Std. Dev. 0.438 | Min 0 | Max 1”<cite>PDF p. 8; printed p. 612; Table 2, Assignment panel · source: main_article</cite></blockquote><p class="assessment"><strong>Assessment:</strong> The Table 2 ‘Obs’ value is the number of observations used to summarize the assignment indicator, while its three-decimal ‘Mean’ is a rounded proportion. Neither is a directly reported exact arm count. Reviewed PDF pp. 5–11 (printed pp. 609–615), especially Tables 2–4.</p></td></tr><tr id="evidence-exp1-followup-mobility"><th scope="row"><a class="back" href="#diagram">↥</a>Follow Up<span>Mobility Prime</span><span class="pill incomplete">Incomplete</span></th><td><div class="field"><span class="field-name">number lost to follow up for primary outcome</span><span class="status not-reported">Not reported</span><div class="missing">The main article does not report a post-randomization primary-outcome loss count for this arm.</div></div><div class="field"><span class="field-name">reasons for losses</span><span class="status not-reported">Not reported</span><div class="missing">Whether any post-randomization primary-outcome losses occurred in this arm is not reported, so reasons cannot be evaluated.</div></div></td><td><p class="no-evidence">No supporting passage in the main article.</p><p class="assessment"><strong>Assessment:</strong> No supporting passage reports primary-outcome follow-up losses for this arm. Footnotes 8 and 13 discuss missing overlap or attrition between survey rounds, but the experiment began in Round 2 and those passages do not give post-randomization losses by arm. Reviewed PDF pp. 5–11 (printed pp. 609–615), including footnotes 8 and 13 and Tables 2–4.</p></td></tr><tr id="evidence-exp1-analysis-mobility"><th scope="row"><a class="back" href="#diagram">↥</a>Analysis<span>Mobility Prime</span><span class="pill incomplete">Incomplete</span></th><td><div class="field"><span class="field-name">number analyzed for primary outcome</span><span class="status not-reported">Not reported</span><div class="missing">The article reports 1,540 observations overall in the primary regression, but no exact analyzed count for this arm.</div></div><div class="field"><span class="field-name">number excluded from analysis</span><span class="status not-reported">Not reported</span><div class="missing">No arm-specific analysis-exclusion count is reported.</div></div><div class="field"><span class="field-name">reasons for analysis exclusions</span><span class="status unclear">Unclear</span><div class="missing">Overall missing-data reasons and a complete-case restriction are described, but their timing relative to randomization and their arm-specific application are not reported.</div></div></td><td><blockquote>“we restrict our estimation sample to the 1,540 individuals with complete responses on all questions.”<cite>PDF p. 5; printed p. 609; Data section · source: main_article</cite></blockquote><blockquote>“There are several reasons for missing data that contributed to dropped observations.”<cite>PDF p. 5; printed p. 609; footnote 8 · source: main_article</cite></blockquote><blockquote>“This resulted in an imperfect overlap between individuals across the two rounds.”<cite>PDF p. 5; printed p. 609; footnote 8 · source: main_article</cite></blockquote><blockquote>“If an individual only participated in Round 1 and not Round 2 (or vice versa), we were forced to leave them out of the sample, since our demographic controls and aspiration measures were collected in Round 1 while the governance module and experimental treatment took place in Round 2.”<cite>PDF p. 5; printed p. 609; footnote 8 · source: main_article</cite></blockquote><blockquote>“Observations | 1,540 | 1,540 | 1,540 | 1,540”<cite>PDF p. 11; printed p. 615; Table 3, row ‘Observations,’ columns (1)–(4) · source: main_article</cite></blockquote><p class="assessment"><strong>Assessment:</strong> The 1,540 observations are pooled across all four arms and all four model columns; they do not provide an exact per-arm analyzed count. Reviewed PDF pp. 5–11 (printed pp. 609–615), including Data, footnote 8, and Tables 2–4.</p></td></tr><tr id="evidence-exp1-allocation-poverty"><th scope="row"><a class="back" href="#diagram">↥</a>Allocation<span>Poverty Prime</span><span class="pill incomplete">Incomplete</span></th><td><div class="field"><span class="field-name">number allocated</span><span class="status not-reported">Not reported</span><div class="missing">Table 2 reports a rounded binary-variable mean for this arm, not an exact arm count; the exact number allocated cannot be recovered uniquely.</div></div><div class="field"><span class="field-name">number received allocated intervention</span><span class="status not-reported">Not reported</span><div class="missing">No exact count is reported for participants who received this assigned condition.</div></div></td><td><blockquote>“Assignment | Poverty Prime | Obs 1,540 | Mean 0.249 | Std. Dev. 0.432 | Min 0 | Max 1”<cite>PDF p. 8; printed p. 612; Table 2, Assignment panel · source: main_article</cite></blockquote><p class="assessment"><strong>Assessment:</strong> The Table 2 ‘Obs’ value is the number of observations used to summarize the assignment indicator, while its three-decimal ‘Mean’ is a rounded proportion. Neither is a directly reported exact arm count. Reviewed PDF pp. 5–11 (printed pp. 609–615), especially Tables 2–4.</p></td></tr><tr id="evidence-exp1-followup-poverty"><th scope="row"><a class="back" href="#diagram">↥</a>Follow Up<span>Poverty Prime</span><span class="pill incomplete">Incomplete</span></th><td><div class="field"><span class="field-name">number lost to follow up for primary outcome</span><span class="status not-reported">Not reported</span><div class="missing">The main article does not report a post-randomization primary-outcome loss count for this arm.</div></div><div class="field"><span class="field-name">reasons for losses</span><span class="status not-reported">Not reported</span><div class="missing">Whether any post-randomization primary-outcome losses occurred in this arm is not reported, so reasons cannot be evaluated.</div></div></td><td><p class="no-evidence">No supporting passage in the main article.</p><p class="assessment"><strong>Assessment:</strong> No supporting passage reports primary-outcome follow-up losses for this arm. Footnotes 8 and 13 discuss missing overlap or attrition between survey rounds, but the experiment began in Round 2 and those passages do not give post-randomization losses by arm. Reviewed PDF pp. 5–11 (printed pp. 609–615), including footnotes 8 and 13 and Tables 2–4.</p></td></tr><tr id="evidence-exp1-analysis-poverty"><th scope="row"><a class="back" href="#diagram">↥</a>Analysis<span>Poverty Prime</span><span class="pill incomplete">Incomplete</span></th><td><div class="field"><span class="field-name">number analyzed for primary outcome</span><span class="status not-reported">Not reported</span><div class="missing">The article reports 1,540 observations overall in the primary regression, but no exact analyzed count for this arm.</div></div><div class="field"><span class="field-name">number excluded from analysis</span><span class="status not-reported">Not reported</span><div class="missing">No arm-specific analysis-exclusion count is reported.</div></div><div class="field"><span class="field-name">reasons for analysis exclusions</span><span class="status unclear">Unclear</span><div class="missing">Overall missing-data reasons and a complete-case restriction are described, but their timing relative to randomization and their arm-specific application are not reported.</div></div></td><td><blockquote>“we restrict our estimation sample to the 1,540 individuals with complete responses on all questions.”<cite>PDF p. 5; printed p. 609; Data section · source: main_article</cite></blockquote><blockquote>“There are several reasons for missing data that contributed to dropped observations.”<cite>PDF p. 5; printed p. 609; footnote 8 · source: main_article</cite></blockquote><blockquote>“This resulted in an imperfect overlap between individuals across the two rounds.”<cite>PDF p. 5; printed p. 609; footnote 8 · source: main_article</cite></blockquote><blockquote>“If an individual only participated in Round 1 and not Round 2 (or vice versa), we were forced to leave them out of the sample, since our demographic controls and aspiration measures were collected in Round 1 while the governance module and experimental treatment took place in Round 2.”<cite>PDF p. 5; printed p. 609; footnote 8 · source: main_article</cite></blockquote><blockquote>“Observations | 1,540 | 1,540 | 1,540 | 1,540”<cite>PDF p. 11; printed p. 615; Table 3, row ‘Observations,’ columns (1)–(4) · source: main_article</cite></blockquote><p class="assessment"><strong>Assessment:</strong> The 1,540 observations are pooled across all four arms and all four model columns; they do not provide an exact per-arm analyzed count. Reviewed PDF pp. 5–11 (printed pp. 609–615), including Data, footnote 8, and Tables 2–4.</p></td></tr><tr id="evidence-exp1-allocation-both"><th scope="row"><a class="back" href="#diagram">↥</a>Allocation<span>Mobility + Poverty Primes</span><span class="pill incomplete">Incomplete</span></th><td><div class="field"><span class="field-name">number allocated</span><span class="status not-reported">Not reported</span><div class="missing">Table 2 reports a rounded binary-variable mean for this arm, not an exact arm count; the exact number allocated cannot be recovered uniquely.</div></div><div class="field"><span class="field-name">number received allocated intervention</span><span class="status not-reported">Not reported</span><div class="missing">No exact count is reported for participants who received this assigned condition.</div></div></td><td><blockquote>“Assignment | Mobility + Poverty Primes | Obs 1,540 | Mean 0.249 | Std. Dev. 0.432 | Min 0 | Max 1”<cite>PDF p. 8; printed p. 612; Table 2, Assignment panel · source: main_article</cite></blockquote><p class="assessment"><strong>Assessment:</strong> The Table 2 ‘Obs’ value is the number of observations used to summarize the assignment indicator, while its three-decimal ‘Mean’ is a rounded proportion. Neither is a directly reported exact arm count. Reviewed PDF pp. 5–11 (printed pp. 609–615), especially Tables 2–4.</p></td></tr><tr id="evidence-exp1-followup-both"><th scope="row"><a class="back" href="#diagram">↥</a>Follow Up<span>Mobility + Poverty Primes</span><span class="pill incomplete">Incomplete</span></th><td><div class="field"><span class="field-name">number lost to follow up for primary outcome</span><span class="status not-reported">Not reported</span><div class="missing">The main article does not report a post-randomization primary-outcome loss count for this arm.</div></div><div class="field"><span class="field-name">reasons for losses</span><span class="status not-reported">Not reported</span><div class="missing">Whether any post-randomization primary-outcome losses occurred in this arm is not reported, so reasons cannot be evaluated.</div></div></td><td><p class="no-evidence">No supporting passage in the main article.</p><p class="assessment"><strong>Assessment:</strong> No supporting passage reports primary-outcome follow-up losses for this arm. Footnotes 8 and 13 discuss missing overlap or attrition between survey rounds, but the experiment began in Round 2 and those passages do not give post-randomization losses by arm. Reviewed PDF pp. 5–11 (printed pp. 609–615), including footnotes 8 and 13 and Tables 2–4.</p></td></tr><tr id="evidence-exp1-analysis-both"><th scope="row"><a class="back" href="#diagram">↥</a>Analysis<span>Mobility + Poverty Primes</span><span class="pill incomplete">Incomplete</span></th><td><div class="field"><span class="field-name">number analyzed for primary outcome</span><span class="status not-reported">Not reported</span><div class="missing">The article reports 1,540 observations overall in the primary regression, but no exact analyzed count for this arm.</div></div><div class="field"><span class="field-name">number excluded from analysis</span><span class="status not-reported">Not reported</span><div class="missing">No arm-specific analysis-exclusion count is reported.</div></div><div class="field"><span class="field-name">reasons for analysis exclusions</span><span class="status unclear">Unclear</span><div class="missing">Overall missing-data reasons and a complete-case restriction are described, but their timing relative to randomization and their arm-specific application are not reported.</div></div></td><td><blockquote>“we restrict our estimation sample to the 1,540 individuals with complete responses on all questions.”<cite>PDF p. 5; printed p. 609; Data section · source: main_article</cite></blockquote><blockquote>“There are several reasons for missing data that contributed to dropped observations.”<cite>PDF p. 5; printed p. 609; footnote 8 · source: main_article</cite></blockquote><blockquote>“This resulted in an imperfect overlap between individuals across the two rounds.”<cite>PDF p. 5; printed p. 609; footnote 8 · source: main_article</cite></blockquote><blockquote>“If an individual only participated in Round 1 and not Round 2 (or vice versa), we were forced to leave them out of the sample, since our demographic controls and aspiration measures were collected in Round 1 while the governance module and experimental treatment took place in Round 2.”<cite>PDF p. 5; printed p. 609; footnote 8 · source: main_article</cite></blockquote><blockquote>“Observations | 1,540 | 1,540 | 1,540 | 1,540”<cite>PDF p. 11; printed p. 615; Table 3, row ‘Observations,’ columns (1)–(4) · source: main_article</cite></blockquote><p class="assessment"><strong>Assessment:</strong> The 1,540 observations are pooled across all four arms and all four model columns; they do not provide an exact per-arm analyzed count. Reviewed PDF pp. 5–11 (printed pp. 609–615), including Data, footnote 8, and Tables 2–4.</p></td></tr></tbody></table></div></section>
+<section id="data"><h2>Structured data</h2><p>The downloadable JSON and this report are generated from the same records. The exact JSON is also embedded below.</p><a class="download" id="download-json" download="report.json" href="#">Download report.json</a></section>
+</main>
+<footer>Prepared from the published main article only. Human verification required.</footer>
+<script id="report-data" type="application/json">{
+  "paper_id": "P109",
+  "paper_title": "Economic Development, Mobility, and Political Discontent: An Experimental Test of Tocqueville’s Thesis in Pakistan",
+  "source_scope": "Published main article only, including its tables, figures, notes, and footnotes. Appendices, online supplements, preregistrations, registries, replication files, code, external references, and web sources were excluded; pointers to excluded material were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "main_article",
+      "description": "article.pdf — published main article",
+      "reviewed_page_ranges": "PDF pp. 1–17; printed pp. 605–621; all main-article prose, Tables 1–4, Figures 1–2, table/figure notes, and footnotes 1–30. Participant-flow evidence was concentrated on PDF pp. 5–11 (printed pp. 609–615)."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "2 × 2 poverty-prime and mobility-prime survey experiment",
+      "mermaid": "flowchart TB\n  exp1_eligibility[\"Eligibility<br/>Rural survey sample in selected<br/>Punjab, Sindh & KPK districts\"]\n  exp1_randomized[\"Randomized<br/>Total: Not reported\"]\n  exp1_allocation_control[\"Allocation — Control<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  exp1_followup_control[\"Follow-up — Control<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  exp1_analysis_control[\"Analysis — Control<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Unclear\"]\n  exp1_allocation_mobility[\"Allocation — Mobility Prime<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  exp1_followup_mobility[\"Follow-up — Mobility Prime<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  exp1_analysis_mobility[\"Analysis — Mobility Prime<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Unclear\"]\n  exp1_allocation_poverty[\"Allocation — Poverty Prime<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  exp1_followup_poverty[\"Follow-up — Poverty Prime<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  exp1_analysis_poverty[\"Analysis — Poverty Prime<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Unclear\"]\n  exp1_allocation_both[\"Allocation — Mobility + Poverty Primes<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  exp1_followup_both[\"Follow-up — Mobility + Poverty Primes<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  exp1_analysis_both[\"Analysis — Mobility + Poverty Primes<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Unclear\"]\n  exp1_eligibility --> exp1_randomized\n  exp1_randomized --> exp1_allocation_control --> exp1_followup_control --> exp1_analysis_control\n  exp1_randomized --> exp1_allocation_mobility --> exp1_followup_mobility --> exp1_analysis_mobility\n  exp1_randomized --> exp1_allocation_poverty --> exp1_followup_poverty --> exp1_analysis_poverty\n  exp1_randomized --> exp1_allocation_both --> exp1_followup_both --> exp1_analysis_both\n  click exp1_eligibility href \"#evidence-exp1-eligibility\" \"View evidence\"\n  click exp1_randomized href \"#evidence-exp1-randomized\" \"View evidence\"\n  click exp1_allocation_control href \"#evidence-exp1-allocation-control\" \"View evidence\"\n  click exp1_followup_control href \"#evidence-exp1-followup-control\" \"View evidence\"\n  click exp1_analysis_control href \"#evidence-exp1-analysis-control\" \"View evidence\"\n  click exp1_allocation_mobility href \"#evidence-exp1-allocation-mobility\" \"View evidence\"\n  click exp1_followup_mobility href \"#evidence-exp1-followup-mobility\" \"View evidence\"\n  click exp1_analysis_mobility href \"#evidence-exp1-analysis-mobility\" \"View evidence\"\n  click exp1_allocation_poverty href \"#evidence-exp1-allocation-poverty\" \"View evidence\"\n  click exp1_followup_poverty href \"#evidence-exp1-followup-poverty\" \"View evidence\"\n  click exp1_analysis_poverty href \"#evidence-exp1-analysis-poverty\" \"View evidence\"\n  click exp1_allocation_both href \"#evidence-exp1-allocation-both\" \"View evidence\"\n  click exp1_followup_both href \"#evidence-exp1-followup-both\" \"View evidence\"\n  click exp1_analysis_both href \"#evidence-exp1-analysis-both\" \"View evidence\"",
+      "arms": [
+        "Control",
+        "Mobility Prime",
+        "Poverty Prime",
+        "Mobility + Poverty Primes"
+      ],
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Rural survey respondents drawn through a multistage stratified sample in selected districts of Punjab, Sindh, and KPK; the sampling frame excluded Balochistan, the Federally Administered Tribal Areas, 13 KPK districts (safety), urban villages, and villages over 25,000 population. Household heads and spouses completed surveys.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "The survey covered 2,090 households in 76 villages in Punjab, Sindh, and Khyber-Pakhtunkhwa (KPK) provinces.",
+              "locator": "PDF p. 5; printed p. 609; Data section"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "The RHPS sample was selected using a multistage, stratified sampling technique. Nineteen districts were selected: 12 from Punjab, 5 from Sindh, and 2 from KPK. The sampling frame excluded Balochistan, the Federally Administered Tribal Areas, and 13 of KPK’s 24 districts, due to safety concerns.",
+              "locator": "PDF p. 5; printed p. 609; footnote 7"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Urban villages and those with populations greater than 25,000 were excluded from the sampling frame.",
+              "locator": "PDF p. 5; printed p. 609; footnote 7"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "The head of each household and his/her spouse completed household surveys.",
+              "locator": "PDF p. 5; printed p. 609; Data section"
+            }
+          ],
+          "note": "The article describes the survey sampling frame and respondent roles, although it does not label these as a formal eligibility checklist."
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article identifies random assignment and four arms but gives no total number randomized. The 1,540 figure is explicitly a complete-response estimation sample, not explicitly the randomized total."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "We employ a 2 (poverty prime, no poverty prime) × 2 (mobility prime, no mobility prime) research design to exogenously manipulate individual perceptions of their own poverty level and possibilities for upward mobility in Pakistan.",
+              "locator": "PDF p. 5; printed p. 609; Research Design section"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Households are nearly evenly divided between our four study arms: control, poverty prime, mobility prime, and both primes (see rows (2)–(5) of Table 2).",
+              "locator": "PDF p. 7; printed p. 611; Measurement section"
+            }
+          ],
+          "note": "No direct passage in the main article reports the total randomized. Reviewed PDF pp. 5–11 (printed pp. 609–615), including Research Design, Measurement, Results, Tables 2–4, and footnotes 8 and 13."
+        },
+        {
+          "block_id": "exp1-allocation-control",
+          "type": "allocation",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Table 2 reports a rounded binary-variable mean for this arm, not an exact arm count; the exact number allocated cannot be recovered uniquely."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No exact count is reported for participants who received this assigned condition."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Assignment | Control | Obs 1,540 | Mean 0.244 | Std. Dev. 0.429 | Min 0 | Max 1",
+              "locator": "PDF p. 8; printed p. 612; Table 2, Assignment panel"
+            }
+          ],
+          "note": "The Table 2 ‘Obs’ value is the number of observations used to summarize the assignment indicator, while its three-decimal ‘Mean’ is a rounded proportion. Neither is a directly reported exact arm count. Reviewed PDF pp. 5–11 (printed pp. 609–615), especially Tables 2–4."
+        },
+        {
+          "block_id": "exp1-followup-control",
+          "type": "follow_up",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The main article does not report a post-randomization primary-outcome loss count for this arm."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any post-randomization primary-outcome losses occurred in this arm is not reported, so reasons cannot be evaluated."
+            }
+          ],
+          "evidence": [],
+          "note": "No supporting passage reports primary-outcome follow-up losses for this arm. Footnotes 8 and 13 discuss missing overlap or attrition between survey rounds, but the experiment began in Round 2 and those passages do not give post-randomization losses by arm. Reviewed PDF pp. 5–11 (printed pp. 609–615), including footnotes 8 and 13 and Tables 2–4."
+        },
+        {
+          "block_id": "exp1-analysis-control",
+          "type": "analysis",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article reports 1,540 observations overall in the primary regression, but no exact analyzed count for this arm."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Overall missing-data reasons and a complete-case restriction are described, but their timing relative to randomization and their arm-specific application are not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "we restrict our estimation sample to the 1,540 individuals with complete responses on all questions.",
+              "locator": "PDF p. 5; printed p. 609; Data section"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "There are several reasons for missing data that contributed to dropped observations.",
+              "locator": "PDF p. 5; printed p. 609; footnote 8"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "This resulted in an imperfect overlap between individuals across the two rounds.",
+              "locator": "PDF p. 5; printed p. 609; footnote 8"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "If an individual only participated in Round 1 and not Round 2 (or vice versa), we were forced to leave them out of the sample, since our demographic controls and aspiration measures were collected in Round 1 while the governance module and experimental treatment took place in Round 2.",
+              "locator": "PDF p. 5; printed p. 609; footnote 8"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Observations | 1,540 | 1,540 | 1,540 | 1,540",
+              "locator": "PDF p. 11; printed p. 615; Table 3, row ‘Observations,’ columns (1)–(4)"
+            }
+          ],
+          "note": "The 1,540 observations are pooled across all four arms and all four model columns; they do not provide an exact per-arm analyzed count. Reviewed PDF pp. 5–11 (printed pp. 609–615), including Data, footnote 8, and Tables 2–4."
+        },
+        {
+          "block_id": "exp1-allocation-mobility",
+          "type": "allocation",
+          "arm": "Mobility Prime",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Table 2 reports a rounded binary-variable mean for this arm, not an exact arm count; the exact number allocated cannot be recovered uniquely."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No exact count is reported for participants who received this assigned condition."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Assignment | Mobility Prime | Obs 1,540 | Mean 0.259 | Std. Dev. 0.438 | Min 0 | Max 1",
+              "locator": "PDF p. 8; printed p. 612; Table 2, Assignment panel"
+            }
+          ],
+          "note": "The Table 2 ‘Obs’ value is the number of observations used to summarize the assignment indicator, while its three-decimal ‘Mean’ is a rounded proportion. Neither is a directly reported exact arm count. Reviewed PDF pp. 5–11 (printed pp. 609–615), especially Tables 2–4."
+        },
+        {
+          "block_id": "exp1-followup-mobility",
+          "type": "follow_up",
+          "arm": "Mobility Prime",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The main article does not report a post-randomization primary-outcome loss count for this arm."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any post-randomization primary-outcome losses occurred in this arm is not reported, so reasons cannot be evaluated."
+            }
+          ],
+          "evidence": [],
+          "note": "No supporting passage reports primary-outcome follow-up losses for this arm. Footnotes 8 and 13 discuss missing overlap or attrition between survey rounds, but the experiment began in Round 2 and those passages do not give post-randomization losses by arm. Reviewed PDF pp. 5–11 (printed pp. 609–615), including footnotes 8 and 13 and Tables 2–4."
+        },
+        {
+          "block_id": "exp1-analysis-mobility",
+          "type": "analysis",
+          "arm": "Mobility Prime",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article reports 1,540 observations overall in the primary regression, but no exact analyzed count for this arm."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Overall missing-data reasons and a complete-case restriction are described, but their timing relative to randomization and their arm-specific application are not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "we restrict our estimation sample to the 1,540 individuals with complete responses on all questions.",
+              "locator": "PDF p. 5; printed p. 609; Data section"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "There are several reasons for missing data that contributed to dropped observations.",
+              "locator": "PDF p. 5; printed p. 609; footnote 8"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "This resulted in an imperfect overlap between individuals across the two rounds.",
+              "locator": "PDF p. 5; printed p. 609; footnote 8"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "If an individual only participated in Round 1 and not Round 2 (or vice versa), we were forced to leave them out of the sample, since our demographic controls and aspiration measures were collected in Round 1 while the governance module and experimental treatment took place in Round 2.",
+              "locator": "PDF p. 5; printed p. 609; footnote 8"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Observations | 1,540 | 1,540 | 1,540 | 1,540",
+              "locator": "PDF p. 11; printed p. 615; Table 3, row ‘Observations,’ columns (1)–(4)"
+            }
+          ],
+          "note": "The 1,540 observations are pooled across all four arms and all four model columns; they do not provide an exact per-arm analyzed count. Reviewed PDF pp. 5–11 (printed pp. 609–615), including Data, footnote 8, and Tables 2–4."
+        },
+        {
+          "block_id": "exp1-allocation-poverty",
+          "type": "allocation",
+          "arm": "Poverty Prime",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Table 2 reports a rounded binary-variable mean for this arm, not an exact arm count; the exact number allocated cannot be recovered uniquely."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No exact count is reported for participants who received this assigned condition."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Assignment | Poverty Prime | Obs 1,540 | Mean 0.249 | Std. Dev. 0.432 | Min 0 | Max 1",
+              "locator": "PDF p. 8; printed p. 612; Table 2, Assignment panel"
+            }
+          ],
+          "note": "The Table 2 ‘Obs’ value is the number of observations used to summarize the assignment indicator, while its three-decimal ‘Mean’ is a rounded proportion. Neither is a directly reported exact arm count. Reviewed PDF pp. 5–11 (printed pp. 609–615), especially Tables 2–4."
+        },
+        {
+          "block_id": "exp1-followup-poverty",
+          "type": "follow_up",
+          "arm": "Poverty Prime",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The main article does not report a post-randomization primary-outcome loss count for this arm."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any post-randomization primary-outcome losses occurred in this arm is not reported, so reasons cannot be evaluated."
+            }
+          ],
+          "evidence": [],
+          "note": "No supporting passage reports primary-outcome follow-up losses for this arm. Footnotes 8 and 13 discuss missing overlap or attrition between survey rounds, but the experiment began in Round 2 and those passages do not give post-randomization losses by arm. Reviewed PDF pp. 5–11 (printed pp. 609–615), including footnotes 8 and 13 and Tables 2–4."
+        },
+        {
+          "block_id": "exp1-analysis-poverty",
+          "type": "analysis",
+          "arm": "Poverty Prime",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article reports 1,540 observations overall in the primary regression, but no exact analyzed count for this arm."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Overall missing-data reasons and a complete-case restriction are described, but their timing relative to randomization and their arm-specific application are not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "we restrict our estimation sample to the 1,540 individuals with complete responses on all questions.",
+              "locator": "PDF p. 5; printed p. 609; Data section"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "There are several reasons for missing data that contributed to dropped observations.",
+              "locator": "PDF p. 5; printed p. 609; footnote 8"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "This resulted in an imperfect overlap between individuals across the two rounds.",
+              "locator": "PDF p. 5; printed p. 609; footnote 8"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "If an individual only participated in Round 1 and not Round 2 (or vice versa), we were forced to leave them out of the sample, since our demographic controls and aspiration measures were collected in Round 1 while the governance module and experimental treatment took place in Round 2.",
+              "locator": "PDF p. 5; printed p. 609; footnote 8"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Observations | 1,540 | 1,540 | 1,540 | 1,540",
+              "locator": "PDF p. 11; printed p. 615; Table 3, row ‘Observations,’ columns (1)–(4)"
+            }
+          ],
+          "note": "The 1,540 observations are pooled across all four arms and all four model columns; they do not provide an exact per-arm analyzed count. Reviewed PDF pp. 5–11 (printed pp. 609–615), including Data, footnote 8, and Tables 2–4."
+        },
+        {
+          "block_id": "exp1-allocation-both",
+          "type": "allocation",
+          "arm": "Mobility + Poverty Primes",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Table 2 reports a rounded binary-variable mean for this arm, not an exact arm count; the exact number allocated cannot be recovered uniquely."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No exact count is reported for participants who received this assigned condition."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Assignment | Mobility + Poverty Primes | Obs 1,540 | Mean 0.249 | Std. Dev. 0.432 | Min 0 | Max 1",
+              "locator": "PDF p. 8; printed p. 612; Table 2, Assignment panel"
+            }
+          ],
+          "note": "The Table 2 ‘Obs’ value is the number of observations used to summarize the assignment indicator, while its three-decimal ‘Mean’ is a rounded proportion. Neither is a directly reported exact arm count. Reviewed PDF pp. 5–11 (printed pp. 609–615), especially Tables 2–4."
+        },
+        {
+          "block_id": "exp1-followup-both",
+          "type": "follow_up",
+          "arm": "Mobility + Poverty Primes",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The main article does not report a post-randomization primary-outcome loss count for this arm."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any post-randomization primary-outcome losses occurred in this arm is not reported, so reasons cannot be evaluated."
+            }
+          ],
+          "evidence": [],
+          "note": "No supporting passage reports primary-outcome follow-up losses for this arm. Footnotes 8 and 13 discuss missing overlap or attrition between survey rounds, but the experiment began in Round 2 and those passages do not give post-randomization losses by arm. Reviewed PDF pp. 5–11 (printed pp. 609–615), including footnotes 8 and 13 and Tables 2–4."
+        },
+        {
+          "block_id": "exp1-analysis-both",
+          "type": "analysis",
+          "arm": "Mobility + Poverty Primes",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article reports 1,540 observations overall in the primary regression, but no exact analyzed count for this arm."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Overall missing-data reasons and a complete-case restriction are described, but their timing relative to randomization and their arm-specific application are not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "we restrict our estimation sample to the 1,540 individuals with complete responses on all questions.",
+              "locator": "PDF p. 5; printed p. 609; Data section"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "There are several reasons for missing data that contributed to dropped observations.",
+              "locator": "PDF p. 5; printed p. 609; footnote 8"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "This resulted in an imperfect overlap between individuals across the two rounds.",
+              "locator": "PDF p. 5; printed p. 609; footnote 8"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "If an individual only participated in Round 1 and not Round 2 (or vice versa), we were forced to leave them out of the sample, since our demographic controls and aspiration measures were collected in Round 1 while the governance module and experimental treatment took place in Round 2.",
+              "locator": "PDF p. 5; printed p. 609; footnote 8"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Observations | 1,540 | 1,540 | 1,540 | 1,540",
+              "locator": "PDF p. 11; printed p. 615; Table 3, row ‘Observations,’ columns (1)–(4)"
+            }
+          ],
+          "note": "The 1,540 observations are pooled across all four arms and all four model columns; they do not provide an exact per-arm analyzed count. Reviewed PDF pp. 5–11 (printed pp. 609–615), including Data, footnote 8, and Tables 2–4."
+        }
+      ],
+      "completion": {
+        "numerator": 1,
+        "denominator": 14,
+        "percentage": 7.1,
+        "missing_fields": [
+          "randomized.total_randomized",
+          "allocation.Control.number_allocated",
+          "allocation.Control.number_received_allocated_intervention",
+          "follow_up.Control.number_lost_to_follow_up_for_primary_outcome",
+          "analysis.Control.number_analyzed_for_primary_outcome",
+          "analysis.Control.number_excluded_from_analysis",
+          "analysis.Control.reasons_for_analysis_exclusions (timing/arm applicability unclear)",
+          "allocation.Mobility Prime.number_allocated",
+          "allocation.Mobility Prime.number_received_allocated_intervention",
+          "follow_up.Mobility Prime.number_lost_to_follow_up_for_primary_outcome",
+          "analysis.Mobility Prime.number_analyzed_for_primary_outcome",
+          "analysis.Mobility Prime.number_excluded_from_analysis",
+          "analysis.Mobility Prime.reasons_for_analysis_exclusions (timing/arm applicability unclear)",
+          "allocation.Poverty Prime.number_allocated",
+          "allocation.Poverty Prime.number_received_allocated_intervention",
+          "follow_up.Poverty Prime.number_lost_to_follow_up_for_primary_outcome",
+          "analysis.Poverty Prime.number_analyzed_for_primary_outcome",
+          "analysis.Poverty Prime.number_excluded_from_analysis",
+          "analysis.Poverty Prime.reasons_for_analysis_exclusions (timing/arm applicability unclear)",
+          "allocation.Mobility + Poverty Primes.number_allocated",
+          "allocation.Mobility + Poverty Primes.number_received_allocated_intervention",
+          "follow_up.Mobility + Poverty Primes.number_lost_to_follow_up_for_primary_outcome",
+          "analysis.Mobility + Poverty Primes.number_analyzed_for_primary_outcome",
+          "analysis.Mobility + Poverty Primes.number_excluded_from_analysis",
+          "analysis.Mobility + Poverty Primes.reasons_for_analysis_exclusions (timing/arm applicability unclear)"
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function(){
+  const raw = document.getElementById('report-data').textContent;
+  const blob = new Blob([raw + '\n'], {type:'application/json'});
+  document.getElementById('download-json').href = URL.createObjectURL(blob);
+})();
+</script>
+</body>
+</html>

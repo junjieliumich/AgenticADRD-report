@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP073 participant-flow review</title>
+<style>
+:root {--ink:#172033;--muted:#596579;--paper:#f6f8fb;--panel:#fff;--line:#cbd3df;--blue:#155eef;--blue-soft:#eaf1ff;--green:#147a52;--green-soft:#e8f6ef;--amber:#9a6700;--amber-soft:#fff4d6;--red:#b42318;--red-soft:#fff0ee;}
+* {box-sizing:border-box} html {scroll-behavior:smooth} body {margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a {color:var(--blue)} .wrap {max-width:1320px;margin:auto;padding:24px} header,section {background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:20px}
+h1 {font-size:clamp(1.65rem,3vw,2.45rem);line-height:1.16;margin:0 0 12px} h2 {font-size:1.45rem;margin:0 0 14px} h3 {font-size:1.12rem;margin:22px 0 10px} p {margin:8px 0}
+.eyebrow {font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)} .notice {background:var(--amber-soft);border:2px solid var(--amber);border-radius:12px;padding:14px 18px;font-weight:800;margin:18px 0}
+.meta {display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:16px} .meta div {background:var(--paper);border-radius:10px;padding:12px} .meta strong {display:block}
+nav {display:flex;flex-wrap:wrap;gap:10px;margin-top:18px} nav a,.download {display:inline-block;border:1px solid var(--blue);border-radius:999px;padding:8px 13px;text-decoration:none;font-weight:700;background:var(--blue-soft)}
+.completion {display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--green-soft);border-left:6px solid var(--green);padding:14px 18px;border-radius:10px;margin:14px 0} .score {font-size:1.6rem;font-weight:850} .subtle {color:var(--muted)}
+.diagram-shell {overflow-x:auto;border:1px solid var(--line);border-radius:12px;padding:10px;background:#fbfcfe} .flow-svg {display:block;width:100%;min-width:860px;height:auto;max-height:900px}
+.flow-svg .edge {fill:none;stroke:#758197;stroke-width:2} .flow-svg marker path {fill:#758197} .flow-svg .node rect {stroke-width:2} .flow-svg .node text {font-size:14px;fill:var(--ink)} .flow-svg .node-title {font-size:15px;font-weight:800} .flow-svg a:hover rect,.flow-svg a:focus rect {stroke-width:4}
+.flow-svg .complete rect {fill:var(--green-soft);stroke:var(--green)} .flow-svg .unclear rect {fill:var(--amber-soft);stroke:var(--amber)} .flow-svg .missing rect {fill:var(--red-soft);stroke:var(--red)} .legend rect {fill:#fff;stroke:var(--line)} .legend text,.svg-note {fill:var(--muted);font-size:14px} .key.complete-key {fill:var(--green)} .key.unclear-key {fill:var(--amber)} .key.missing-key {fill:var(--red)}
+details {margin-top:12px} summary {font-weight:750} pre {white-space:pre-wrap;overflow-wrap:anywhere;background:#101828;color:#eaf1ff;padding:14px;border-radius:10px;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+.table-wrap {overflow-x:auto} table {width:100%;border-collapse:collapse;font-size:13px} th {background:#edf1f7;text-align:left;position:sticky;top:0} th,td {padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top} td:nth-child(1) {min-width:145px} td:nth-child(2) {min-width:190px} td:nth-child(4) {min-width:300px} td:nth-child(5) {min-width:440px}
+.status {display:inline-block;border-radius:999px;padding:2px 8px;font-weight:800} .status.complete {background:var(--green-soft);color:var(--green)} .status.incomplete {background:var(--red-soft);color:var(--red)} .field {margin-bottom:8px} code {font-size:12px} .ok {color:var(--green);font-weight:750} .unclear-text {color:var(--amber);font-weight:800} .not-reported {color:var(--red);font-weight:800} .missing-detail,.review-note {color:var(--muted);font-size:12px;margin-top:3px} blockquote {margin:0 0 10px;border-left:3px solid var(--blue);padding-left:10px} cite {display:block;color:var(--muted);font-style:normal;margin-top:4px} .block-id {font-size:11px;color:var(--muted)} .row-anchor {font-weight:800}
+.missing-list {columns:2;column-gap:30px} footer {color:var(--muted);text-align:center;padding:4px 0 24px}
+@media (max-width:720px) {.wrap {padding:12px} header,section {padding:16px;border-radius:10px} .missing-list {columns:1} .table-wrap {overflow:visible} table,thead,tbody,tr,th,td {display:block} thead {position:absolute;clip:rect(0 0 0 0);clip-path:inset(50%)} tr {border:1px solid var(--line);border-radius:10px;margin:0 0 14px;padding:8px} td {min-width:0!important;border:0;padding:7px 8px} td::before {content:attr(data-label);display:block;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-size:11px;font-weight:800;margin-bottom:2px}}
+@media print {@page {size:landscape;margin:10mm} body {background:#fff;font-size:10pt} .wrap {max-width:none;padding:0} header,section {border:0;padding:0;margin:0 0 12mm;break-inside:avoid} nav,.download {display:none} .diagram-shell {overflow:visible} .flow-svg {min-width:0;max-height:170mm} table {font-size:8pt} th {position:static} tr {break-inside:avoid} .notice {border-width:1px} details {display:block} details summary {display:none} pre {color:#000;background:#fff;border:1px solid #999}}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="wrap">
+<header id="top">
+  <div class="eyebrow">Independent experimental-reporting review · EXP073</div>
+  <h1>Encouraging the resumption of economic activity after COVID-19: Evidence from a large scale-field experiment in China</h1>
+  <div class="notice" role="alert">AI-generated review — awaiting human verification before use.</div>
+  <p><strong>Source scope:</strong> Published main article only, including its main-text figures, figure notes, Methods, and footnotes. Supporting information, appendices, preregistration/registry materials, replication files, code, external references, and linked data were excluded; pointers to them were not treated as evidence.</p>
+  <div class="meta">
+    <div><strong>Reviewed source</strong>article.pdf, PDF pp. 1–8; printed pp. 1–8</div>
+    <div><strong>Experiments identified</strong>1 field experiment</div>
+    <div><strong>Primary outcome used for flow</strong>Self-reported weekend restaurant visit</div>
+  </div>
+  <nav aria-label="Report navigation"><a href="#experiment-1">Experiment 1</a><a href="#evidence-exp1">Evidence table</a><a href="#scope-notes">Scope notes</a><a class="download" id="download-json" download="report.json" href="#">Download JSON</a></nav>
+</header>
+
+<main>
+<section id="experiment-1">
+  <h2>Experiment 1 — Zhengzhou field experiment</h2>
+  <p>The main article identifies two independently randomized interventions and four equally likely possible assignments. The park procedure was repeated in the same sample and is treated as a secondary/placebo activity, not a separate randomized experiment.</p>
+  <div class="completion"><div class="score">5 of 14 required blocks complete (35.7%)</div><div>Complete: randomized block and four follow-up blocks. Optional pre-randomization exclusions are not scored.</div></div>
+  <p class="subtle">Eligibility is incomplete because “valid residents” and screening criteria are undefined. Every allocation block lacks allocated/received counts. Every analysis block lacks analyzed/excluded counts.</p>
+  <h3 id="diagram-exp1">Participant-flow diagram</h3>
+  <div class="diagram-shell"><svg class="flow-svg" viewBox="0 0 1120 1050" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant flow for the Zhengzhou field experiment</title><desc id="flow-desc">Eligibility leads to 622 randomized participants, then four randomized assignment branches. Allocation and analysis counts are not reported; all participants reported the primary weekend outcome, so follow-up loss is zero.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><a href="#ev-exp1-eligibility" aria-label="Eligibility — Unclear; view evidence"><g class="node unclear"><rect x="310" y="18" width="500" height="100" rx="12"/><text x="560.0" y="45" class="node-title" text-anchor="middle">Eligibility — Unclear</text><text x="560.0" y="70" text-anchor="middle">Zhengzhou residents working around the CBD</text><text x="560.0" y="89" text-anchor="middle">Consent obtained; screening criteria not defined</text></g></a><path class="edge" d="M560,118 L560,155" marker-end="url(#arrow)"/><a href="#ev-exp1-randomized" aria-label="Randomized; view evidence"><g class="node complete"><rect x="405" y="155" width="310" height="76" rx="12"/><text x="560.0" y="182" class="node-title" text-anchor="middle">Randomized</text><text x="560.0" y="207" text-anchor="middle">622 participants</text></g></a><path class="edge" d="M560,231 L560,264"/><path class="edge" d="M140,264 L980,264"/><path class="edge" d="M140,264 L140,298" marker-end="url(#arrow)"/><path class="edge" d="M420,264 L420,298" marker-end="url(#arrow)"/><path class="edge" d="M700,264 L700,298" marker-end="url(#arrow)"/><path class="edge" d="M980,264 L980,298" marker-end="url(#arrow)"/><a href="#ev-exp1-allocation-1" aria-label="Allocation — Control for both; view evidence"><g class="node missing"><rect x="15" y="298" width="250" height="112" rx="12"/><text x="140.0" y="325" class="node-title" text-anchor="middle">Allocation — Control for both</text><text x="140.0" y="350" text-anchor="middle">Allocated: Not reported</text><text x="140.0" y="369" text-anchor="middle">Received: Not reported</text></g></a><path class="edge" d="M140,410 L140,447" marker-end="url(#arrow)"/><a href="#ev-exp1-follow-up-1" aria-label="Follow-up; view evidence"><g class="node complete"><rect x="15" y="447" width="250" height="94" rx="12"/><text x="140.0" y="474" class="node-title" text-anchor="middle">Follow-up</text><text x="140.0" y="499" text-anchor="middle">Lost to primary outcome: 0</text><text x="140.0" y="518" text-anchor="middle">participants</text></g></a><path class="edge" d="M140,541 L140,578" marker-end="url(#arrow)"/><a href="#ev-exp1-analysis-1" aria-label="Analysis; view evidence"><g class="node missing"><rect x="15" y="578" width="250" height="112" rx="12"/><text x="140.0" y="605" class="node-title" text-anchor="middle">Analysis</text><text x="140.0" y="630" text-anchor="middle">Analyzed: Not reported</text><text x="140.0" y="649" text-anchor="middle">Excluded: Not reported</text></g></a><a href="#ev-exp1-allocation-2" aria-label="Allocation — Descriptive norm only; view evidence"><g class="node missing"><rect x="295" y="298" width="250" height="112" rx="12"/><text x="420.0" y="325" class="node-title" text-anchor="middle">Allocation — Descriptive norm only</text><text x="420.0" y="350" text-anchor="middle">Allocated: Not reported</text><text x="420.0" y="369" text-anchor="middle">Received: Not reported</text></g></a><path class="edge" d="M420,410 L420,447" marker-end="url(#arrow)"/><a href="#ev-exp1-follow-up-2" aria-label="Follow-up; view evidence"><g class="node complete"><rect x="295" y="447" width="250" height="94" rx="12"/><text x="420.0" y="474" class="node-title" text-anchor="middle">Follow-up</text><text x="420.0" y="499" text-anchor="middle">Lost to primary outcome: 0</text><text x="420.0" y="518" text-anchor="middle">participants</text></g></a><path class="edge" d="M420,541 L420,578" marker-end="url(#arrow)"/><a href="#ev-exp1-analysis-2" aria-label="Analysis; view evidence"><g class="node missing"><rect x="295" y="578" width="250" height="112" rx="12"/><text x="420.0" y="605" class="node-title" text-anchor="middle">Analysis</text><text x="420.0" y="630" text-anchor="middle">Analyzed: Not reported</text><text x="420.0" y="649" text-anchor="middle">Excluded: Not reported</text></g></a><a href="#ev-exp1-allocation-3" aria-label="Allocation — Certificate only; view evidence"><g class="node missing"><rect x="575" y="298" width="250" height="112" rx="12"/><text x="700.0" y="325" class="node-title" text-anchor="middle">Allocation — Certificate only</text><text x="700.0" y="350" text-anchor="middle">Allocated: Not reported</text><text x="700.0" y="369" text-anchor="middle">Received: Not reported</text></g></a><path class="edge" d="M700,410 L700,447" marker-end="url(#arrow)"/><a href="#ev-exp1-follow-up-3" aria-label="Follow-up; view evidence"><g class="node complete"><rect x="575" y="447" width="250" height="94" rx="12"/><text x="700.0" y="474" class="node-title" text-anchor="middle">Follow-up</text><text x="700.0" y="499" text-anchor="middle">Lost to primary outcome: 0</text><text x="700.0" y="518" text-anchor="middle">participants</text></g></a><path class="edge" d="M700,541 L700,578" marker-end="url(#arrow)"/><a href="#ev-exp1-analysis-3" aria-label="Analysis; view evidence"><g class="node missing"><rect x="575" y="578" width="250" height="112" rx="12"/><text x="700.0" y="605" class="node-title" text-anchor="middle">Analysis</text><text x="700.0" y="630" text-anchor="middle">Analyzed: Not reported</text><text x="700.0" y="649" text-anchor="middle">Excluded: Not reported</text></g></a><a href="#ev-exp1-allocation-4" aria-label="Allocation — Both interventions; view evidence"><g class="node missing"><rect x="855" y="298" width="250" height="112" rx="12"/><text x="980.0" y="325" class="node-title" text-anchor="middle">Allocation — Both interventions</text><text x="980.0" y="350" text-anchor="middle">Allocated: Not reported</text><text x="980.0" y="369" text-anchor="middle">Received: Not reported</text></g></a><path class="edge" d="M980,410 L980,447" marker-end="url(#arrow)"/><a href="#ev-exp1-follow-up-4" aria-label="Follow-up; view evidence"><g class="node complete"><rect x="855" y="447" width="250" height="94" rx="12"/><text x="980.0" y="474" class="node-title" text-anchor="middle">Follow-up</text><text x="980.0" y="499" text-anchor="middle">Lost to primary outcome: 0</text><text x="980.0" y="518" text-anchor="middle">participants</text></g></a><path class="edge" d="M980,541 L980,578" marker-end="url(#arrow)"/><a href="#ev-exp1-analysis-4" aria-label="Analysis; view evidence"><g class="node missing"><rect x="855" y="578" width="250" height="112" rx="12"/><text x="980.0" y="605" class="node-title" text-anchor="middle">Analysis</text><text x="980.0" y="630" text-anchor="middle">Analyzed: Not reported</text><text x="980.0" y="649" text-anchor="middle">Excluded: Not reported</text></g></a><g class="legend" aria-label="Status legend"><rect x="270" y="738" width="580" height="72" rx="10"/><circle class="key complete-key" cx="315" cy="774" r="8"/><text x="332" y="780">Complete</text><circle class="key unclear-key" cx="490" cy="774" r="8"/><text x="507" y="780">Unclear</text><circle class="key missing-key" cx="650" cy="774" r="8"/><text x="667" y="780">Not reported</text></g><text class="svg-note" x="560" y="855" text-anchor="middle">Click any block to jump to its evidence row.</text></svg></div>
+  <details><summary>Mermaid source for reproducibility</summary><pre>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;Zhengzhou residents working around the CBD;&lt;br/&gt;consent + screening criteria unclear&quot;]
+  R[&quot;Randomized&lt;br/&gt;622 participants&quot;]
+  E --&gt; R
+  R --&gt; A1[&quot;Allocation — Control arm for both interventions&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A1 --&gt; F1[&quot;Follow-up&lt;br/&gt;Lost to primary outcome: 0&quot;]
+  F1 --&gt; N1[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; A2[&quot;Allocation — Descriptive norm intervention only&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A2 --&gt; F2[&quot;Follow-up&lt;br/&gt;Lost to primary outcome: 0&quot;]
+  F2 --&gt; N2[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; A3[&quot;Allocation — Restaurant certificate intervention only&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A3 --&gt; F3[&quot;Follow-up&lt;br/&gt;Lost to primary outcome: 0&quot;]
+  F3 --&gt; N3[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; A4[&quot;Allocation — Both interventions&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A4 --&gt; F4[&quot;Follow-up&lt;br/&gt;Lost to primary outcome: 0&quot;]
+  F4 --&gt; N4[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  click E &quot;#ev-exp1-eligibility&quot; &quot;View evidence&quot;
+  click R &quot;#ev-exp1-randomized&quot; &quot;View evidence&quot;
+  click A1 &quot;#ev-exp1-allocation-1&quot; &quot;View evidence&quot;
+  click F1 &quot;#ev-exp1-follow-up-1&quot; &quot;View evidence&quot;
+  click N1 &quot;#ev-exp1-analysis-1&quot; &quot;View evidence&quot;
+  click A2 &quot;#ev-exp1-allocation-2&quot; &quot;View evidence&quot;
+  click F2 &quot;#ev-exp1-follow-up-2&quot; &quot;View evidence&quot;
+  click N2 &quot;#ev-exp1-analysis-2&quot; &quot;View evidence&quot;
+  click A3 &quot;#ev-exp1-allocation-3&quot; &quot;View evidence&quot;
+  click F3 &quot;#ev-exp1-follow-up-3&quot; &quot;View evidence&quot;
+  click N3 &quot;#ev-exp1-analysis-3&quot; &quot;View evidence&quot;
+  click A4 &quot;#ev-exp1-allocation-4&quot; &quot;View evidence&quot;
+  click F4 &quot;#ev-exp1-follow-up-4&quot; &quot;View evidence&quot;
+  click N4 &quot;#ev-exp1-analysis-4&quot; &quot;View evidence&quot;</pre></details>
+
+  <h3 id="evidence-exp1">Evidence table</h3>
+  <p>Each quotation is exact article text. “No count passage found” reflects review of the entire eight-page main article and its displays; excluded sources were not consulted.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Block</th><th>Arm</th><th>Status</th><th>Fields</th><th>Direct evidence and locator</th></tr></thead>
+    <tbody><tr id="ev-exp1-eligibility">
+      <td data-label="Block"><a class="row-anchor" href="#diagram-exp1">Eligibility</a><div class="block-id">exp1-eligibility</div></td>
+      <td data-label="Arm">Shared</td>
+      <td data-label="Status"><span class="status incomplete">Incomplete</span></td>
+      <td data-label="Fields"><div class="field"><code>eligibility_criteria</code>: <span class="unclear-text">Unclear</span> — Zhengzhou residents working around the central business district who agreed to participate, signed informed consent, and completed a short screening questionnaire.<div class="missing-detail">The article calls the sample ‘valid residents’ and mentions screening, but does not define ‘valid’ or report the screening eligibility criteria.</div></div></td>
+      <td data-label="Evidence"><blockquote>“We recruited 622 subjects from the city’s residents who work in the central business district of the city.”<cite>PDF p. 2; printed p. 2 of 8; Experimental Design</cite></blockquote><blockquote>“In total, we recruited 622 valid residents working around the central business district of the city, via text messages and phone calls, to participate in the study.”<cite>PDF pp. 6–7; printed pp. 6–7 of 8; Methods—Recruitment (sentence continues across the page break)</cite></blockquote><blockquote>“When individuals agreed to participate and signed the informed consent, a group of local assistants explained the study purpose in more detail, answered general questions about the experiment, supported individuals with technical difficulties in installing the smartphone app, and asked the participants to complete a short screening questionnaire.”<cite>PDF p. 7; printed p. 7 of 8; Methods—Recruitment</cite></blockquote></td>
+    </tr><tr id="ev-exp1-randomized">
+      <td data-label="Block"><a class="row-anchor" href="#diagram-exp1">Randomized</a><div class="block-id">exp1-randomized</div></td>
+      <td data-label="Arm">Shared</td>
+      <td data-label="Status"><span class="status complete">Complete</span></td>
+      <td data-label="Fields"><div class="field"><code>total_randomized</code>: <span class="ok">Reported</span> — 622</div></td>
+      <td data-label="Evidence"><blockquote>“In total, we recruited 622 valid residents working around the central business district of the city, via text messages and phone calls, to participate in the study.”<cite>PDF pp. 6–7; printed pp. 6–7 of 8; Methods—Recruitment (sentence continues across the page break)</cite></blockquote><blockquote>“Upon recruitment, subjects were randomized into either a treatment group or a control with equal probability via block randomization (Methods for details).”<cite>PDF p. 2; printed p. 2 of 8; Experimental Design</cite></blockquote></td>
+    </tr><tr id="ev-exp1-allocation-1">
+      <td data-label="Block"><a class="row-anchor" href="#diagram-exp1">Allocation</a><div class="block-id">exp1-allocation-1</div></td>
+      <td data-label="Arm">Control arm for both interventions</td>
+      <td data-label="Status"><span class="status incomplete">Incomplete</span></td>
+      <td data-label="Fields"><div class="field"><code>number_allocated</code>: <span class="not-reported">Not reported</span> — —<div class="missing-detail">The number allocated to ‘Control arm for both interventions’ is not reported.</div></div><div class="field"><code>number_received_allocated_intervention</code>: <span class="not-reported">Not reported</span> — —<div class="missing-detail">The number in ‘Control arm for both interventions’ who received the allocated intervention(s) is not reported.</div></div></td>
+      <td data-label="Evidence"><blockquote>“Consequently, for each individual within a stratum, there were the following four possible assignments, with equal likelihood: 1) control arm for both interventions, 2) descriptive norm intervention only, 3) restaurant certificate intervention only, and 4) both the descriptive norm and restaurant certificate interventions.”<cite>PDF p. 7; printed p. 7 of 8; Methods—Randomization Strategy</cite></blockquote><p class="review-note"><strong>No count passage found:</strong> PDF pp. 1–8, Figs. 1–3 and Methods were reviewed; the cited passage establishes the arm only.</p></td>
+    </tr><tr id="ev-exp1-follow-up-1">
+      <td data-label="Block"><a class="row-anchor" href="#diagram-exp1">Follow Up</a><div class="block-id">exp1-follow-up-1</div></td>
+      <td data-label="Arm">Control arm for both interventions</td>
+      <td data-label="Status"><span class="status complete">Complete</span></td>
+      <td data-label="Fields"><div class="field"><code>number_lost_to_follow_up_for_primary_outcome</code>: <span class="ok">Reported</span> — 0</div><div class="field"><code>loss_reasons</code>: <span class="ok">Not applicable</span> — —</div></td>
+      <td data-label="Evidence"><blockquote>“On Sunday night, all participants reported whether they had been to any restaurants or parks during the weekend and, if so, the time of their visit and the name of the place they went to.”<cite>PDF p. 7; printed p. 7 of 8; Methods—Descriptive Norm Intervention, ‘Over the weekend,’ step 2</cite></blockquote></td>
+    </tr><tr id="ev-exp1-analysis-1">
+      <td data-label="Block"><a class="row-anchor" href="#diagram-exp1">Analysis</a><div class="block-id">exp1-analysis-1</div></td>
+      <td data-label="Arm">Control arm for both interventions</td>
+      <td data-label="Status"><span class="status incomplete">Incomplete</span></td>
+      <td data-label="Fields"><div class="field"><code>number_analyzed_for_primary_outcome</code>: <span class="not-reported">Not reported</span> — —<div class="missing-detail">The number analyzed for the primary outcome in ‘Control arm for both interventions’ is not reported.</div></div><div class="field"><code>number_excluded_from_analysis</code>: <span class="not-reported">Not reported</span> — —<div class="missing-detail">The number excluded from the primary analysis in ‘Control arm for both interventions’ is not reported.</div></div><div class="field"><code>analysis_exclusion_reason</code>: <span class="ok">Reported</span> — Only each participant’s first week was used, to avoid confounding from previous weeks’ information treatment.</div></td>
+      <td data-label="Evidence"><blockquote>“Our main estimation of treatment effects focuses on the participant’s first week after he/she entered our experiment, to avoid the confounding impacts of the previous weeks’ information treatment.”<cite>PDF p. 8; printed p. 8 of 8; Methods—Main Econometric Analysis</cite></blockquote><p class="review-note"><strong>No arm-level count passage found:</strong> PDF pp. 1–8, Figs. 1–3 (including notes) and Methods were reviewed; the cited passage supplies the restriction/reason only.</p></td>
+    </tr><tr id="ev-exp1-allocation-2">
+      <td data-label="Block"><a class="row-anchor" href="#diagram-exp1">Allocation</a><div class="block-id">exp1-allocation-2</div></td>
+      <td data-label="Arm">Descriptive norm intervention only</td>
+      <td data-label="Status"><span class="status incomplete">Incomplete</span></td>
+      <td data-label="Fields"><div class="field"><code>number_allocated</code>: <span class="not-reported">Not reported</span> — —<div class="missing-detail">The number allocated to ‘Descriptive norm intervention only’ is not reported.</div></div><div class="field"><code>number_received_allocated_intervention</code>: <span class="not-reported">Not reported</span> — —<div class="missing-detail">The number in ‘Descriptive norm intervention only’ who received the allocated intervention(s) is not reported.</div></div></td>
+      <td data-label="Evidence"><blockquote>“Consequently, for each individual within a stratum, there were the following four possible assignments, with equal likelihood: 1) control arm for both interventions, 2) descriptive norm intervention only, 3) restaurant certificate intervention only, and 4) both the descriptive norm and restaurant certificate interventions.”<cite>PDF p. 7; printed p. 7 of 8; Methods—Randomization Strategy</cite></blockquote><p class="review-note"><strong>No count passage found:</strong> PDF pp. 1–8, Figs. 1–3 and Methods were reviewed; the cited passage establishes the arm only.</p></td>
+    </tr><tr id="ev-exp1-follow-up-2">
+      <td data-label="Block"><a class="row-anchor" href="#diagram-exp1">Follow Up</a><div class="block-id">exp1-follow-up-2</div></td>
+      <td data-label="Arm">Descriptive norm intervention only</td>
+      <td data-label="Status"><span class="status complete">Complete</span></td>
+      <td data-label="Fields"><div class="field"><code>number_lost_to_follow_up_for_primary_outcome</code>: <span class="ok">Reported</span> — 0</div><div class="field"><code>loss_reasons</code>: <span class="ok">Not applicable</span> — —</div></td>
+      <td data-label="Evidence"><blockquote>“On Sunday night, all participants reported whether they had been to any restaurants or parks during the weekend and, if so, the time of their visit and the name of the place they went to.”<cite>PDF p. 7; printed p. 7 of 8; Methods—Descriptive Norm Intervention, ‘Over the weekend,’ step 2</cite></blockquote></td>
+    </tr><tr id="ev-exp1-analysis-2">
+      <td data-label="Block"><a class="row-anchor" href="#diagram-exp1">Analysis</a><div class="block-id">exp1-analysis-2</div></td>
+      <td data-label="Arm">Descriptive norm intervention only</td>
+      <td data-label="Status"><span class="status incomplete">Incomplete</span></td>
+      <td data-label="Fields"><div class="field"><code>number_analyzed_for_primary_outcome</code>: <span class="not-reported">Not reported</span> — —<div class="missing-detail">The number analyzed for the primary outcome in ‘Descriptive norm intervention only’ is not reported.</div></div><div class="field"><code>number_excluded_from_analysis</code>: <span class="not-reported">Not reported</span> — —<div class="missing-detail">The number excluded from the primary analysis in ‘Descriptive norm intervention only’ is not reported.</div></div><div class="field"><code>analysis_exclusion_reason</code>: <span class="ok">Reported</span> — Only each participant’s first week was used, to avoid confounding from previous weeks’ information treatment.</div></td>
+      <td data-label="Evidence"><blockquote>“Our main estimation of treatment effects focuses on the participant’s first week after he/she entered our experiment, to avoid the confounding impacts of the previous weeks’ information treatment.”<cite>PDF p. 8; printed p. 8 of 8; Methods—Main Econometric Analysis</cite></blockquote><p class="review-note"><strong>No arm-level count passage found:</strong> PDF pp. 1–8, Figs. 1–3 (including notes) and Methods were reviewed; the cited passage supplies the restriction/reason only.</p></td>
+    </tr><tr id="ev-exp1-allocation-3">
+      <td data-label="Block"><a class="row-anchor" href="#diagram-exp1">Allocation</a><div class="block-id">exp1-allocation-3</div></td>
+      <td data-label="Arm">Restaurant certificate intervention only</td>
+      <td data-label="Status"><span class="status incomplete">Incomplete</span></td>
+      <td data-label="Fields"><div class="field"><code>number_allocated</code>: <span class="not-reported">Not reported</span> — —<div class="missing-detail">The number allocated to ‘Restaurant certificate intervention only’ is not reported.</div></div><div class="field"><code>number_received_allocated_intervention</code>: <span class="not-reported">Not reported</span> — —<div class="missing-detail">The number in ‘Restaurant certificate intervention only’ who received the allocated intervention(s) is not reported.</div></div></td>
+      <td data-label="Evidence"><blockquote>“Consequently, for each individual within a stratum, there were the following four possible assignments, with equal likelihood: 1) control arm for both interventions, 2) descriptive norm intervention only, 3) restaurant certificate intervention only, and 4) both the descriptive norm and restaurant certificate interventions.”<cite>PDF p. 7; printed p. 7 of 8; Methods—Randomization Strategy</cite></blockquote><p class="review-note"><strong>No count passage found:</strong> PDF pp. 1–8, Figs. 1–3 and Methods were reviewed; the cited passage establishes the arm only.</p></td>
+    </tr><tr id="ev-exp1-follow-up-3">
+      <td data-label="Block"><a class="row-anchor" href="#diagram-exp1">Follow Up</a><div class="block-id">exp1-follow-up-3</div></td>
+      <td data-label="Arm">Restaurant certificate intervention only</td>
+      <td data-label="Status"><span class="status complete">Complete</span></td>
+      <td data-label="Fields"><div class="field"><code>number_lost_to_follow_up_for_primary_outcome</code>: <span class="ok">Reported</span> — 0</div><div class="field"><code>loss_reasons</code>: <span class="ok">Not applicable</span> — —</div></td>
+      <td data-label="Evidence"><blockquote>“On Sunday night, all participants reported whether they had been to any restaurants or parks during the weekend and, if so, the time of their visit and the name of the place they went to.”<cite>PDF p. 7; printed p. 7 of 8; Methods—Descriptive Norm Intervention, ‘Over the weekend,’ step 2</cite></blockquote></td>
+    </tr><tr id="ev-exp1-analysis-3">
+      <td data-label="Block"><a class="row-anchor" href="#diagram-exp1">Analysis</a><div class="block-id">exp1-analysis-3</div></td>
+      <td data-label="Arm">Restaurant certificate intervention only</td>
+      <td data-label="Status"><span class="status incomplete">Incomplete</span></td>
+      <td data-label="Fields"><div class="field"><code>number_analyzed_for_primary_outcome</code>: <span class="not-reported">Not reported</span> — —<div class="missing-detail">The number analyzed for the primary outcome in ‘Restaurant certificate intervention only’ is not reported.</div></div><div class="field"><code>number_excluded_from_analysis</code>: <span class="not-reported">Not reported</span> — —<div class="missing-detail">The number excluded from the primary analysis in ‘Restaurant certificate intervention only’ is not reported.</div></div><div class="field"><code>analysis_exclusion_reason</code>: <span class="ok">Reported</span> — Only each participant’s first week was used, to avoid confounding from previous weeks’ information treatment.</div></td>
+      <td data-label="Evidence"><blockquote>“Our main estimation of treatment effects focuses on the participant’s first week after he/she entered our experiment, to avoid the confounding impacts of the previous weeks’ information treatment.”<cite>PDF p. 8; printed p. 8 of 8; Methods—Main Econometric Analysis</cite></blockquote><p class="review-note"><strong>No arm-level count passage found:</strong> PDF pp. 1–8, Figs. 1–3 (including notes) and Methods were reviewed; the cited passage supplies the restriction/reason only.</p></td>
+    </tr><tr id="ev-exp1-allocation-4">
+      <td data-label="Block"><a class="row-anchor" href="#diagram-exp1">Allocation</a><div class="block-id">exp1-allocation-4</div></td>
+      <td data-label="Arm">Both the descriptive norm and restaurant certificate interventions</td>
+      <td data-label="Status"><span class="status incomplete">Incomplete</span></td>
+      <td data-label="Fields"><div class="field"><code>number_allocated</code>: <span class="not-reported">Not reported</span> — —<div class="missing-detail">The number allocated to ‘Both the descriptive norm and restaurant certificate interventions’ is not reported.</div></div><div class="field"><code>number_received_allocated_intervention</code>: <span class="not-reported">Not reported</span> — —<div class="missing-detail">The number in ‘Both the descriptive norm and restaurant certificate interventions’ who received the allocated intervention(s) is not reported.</div></div></td>
+      <td data-label="Evidence"><blockquote>“Consequently, for each individual within a stratum, there were the following four possible assignments, with equal likelihood: 1) control arm for both interventions, 2) descriptive norm intervention only, 3) restaurant certificate intervention only, and 4) both the descriptive norm and restaurant certificate interventions.”<cite>PDF p. 7; printed p. 7 of 8; Methods—Randomization Strategy</cite></blockquote><p class="review-note"><strong>No count passage found:</strong> PDF pp. 1–8, Figs. 1–3 and Methods were reviewed; the cited passage establishes the arm only.</p></td>
+    </tr><tr id="ev-exp1-follow-up-4">
+      <td data-label="Block"><a class="row-anchor" href="#diagram-exp1">Follow Up</a><div class="block-id">exp1-follow-up-4</div></td>
+      <td data-label="Arm">Both the descriptive norm and restaurant certificate interventions</td>
+      <td data-label="Status"><span class="status complete">Complete</span></td>
+      <td data-label="Fields"><div class="field"><code>number_lost_to_follow_up_for_primary_outcome</code>: <span class="ok">Reported</span> — 0</div><div class="field"><code>loss_reasons</code>: <span class="ok">Not applicable</span> — —</div></td>
+      <td data-label="Evidence"><blockquote>“On Sunday night, all participants reported whether they had been to any restaurants or parks during the weekend and, if so, the time of their visit and the name of the place they went to.”<cite>PDF p. 7; printed p. 7 of 8; Methods—Descriptive Norm Intervention, ‘Over the weekend,’ step 2</cite></blockquote></td>
+    </tr><tr id="ev-exp1-analysis-4">
+      <td data-label="Block"><a class="row-anchor" href="#diagram-exp1">Analysis</a><div class="block-id">exp1-analysis-4</div></td>
+      <td data-label="Arm">Both the descriptive norm and restaurant certificate interventions</td>
+      <td data-label="Status"><span class="status incomplete">Incomplete</span></td>
+      <td data-label="Fields"><div class="field"><code>number_analyzed_for_primary_outcome</code>: <span class="not-reported">Not reported</span> — —<div class="missing-detail">The number analyzed for the primary outcome in ‘Both the descriptive norm and restaurant certificate interventions’ is not reported.</div></div><div class="field"><code>number_excluded_from_analysis</code>: <span class="not-reported">Not reported</span> — —<div class="missing-detail">The number excluded from the primary analysis in ‘Both the descriptive norm and restaurant certificate interventions’ is not reported.</div></div><div class="field"><code>analysis_exclusion_reason</code>: <span class="ok">Reported</span> — Only each participant’s first week was used, to avoid confounding from previous weeks’ information treatment.</div></td>
+      <td data-label="Evidence"><blockquote>“Our main estimation of treatment effects focuses on the participant’s first week after he/she entered our experiment, to avoid the confounding impacts of the previous weeks’ information treatment.”<cite>PDF p. 8; printed p. 8 of 8; Methods—Main Econometric Analysis</cite></blockquote><p class="review-note"><strong>No arm-level count passage found:</strong> PDF pp. 1–8, Figs. 1–3 (including notes) and Methods were reviewed; the cited passage supplies the restriction/reason only.</p></td>
+    </tr></tbody>
+  </table></div>
+
+  <h3>Completion summary</h3>
+  <p><strong>Numerator:</strong> 5 complete required blocks. <strong>Denominator:</strong> 2 shared blocks + (3 × 4 arms) = 14. <strong>Percentage:</strong> 35.7%.</p>
+  <ul class="missing-list"><li>Eligibility: definition of ‘valid residents’ and the screening eligibility criteria.</li><li>Allocation—Control arm for both interventions: number allocated and number receiving the allocated intervention(s).</li><li>Analysis—Control arm for both interventions: number analyzed and number excluded from analysis.</li><li>Allocation—Descriptive norm intervention only: number allocated and number receiving the allocated intervention(s).</li><li>Analysis—Descriptive norm intervention only: number analyzed and number excluded from analysis.</li><li>Allocation—Restaurant certificate intervention only: number allocated and number receiving the allocated intervention(s).</li><li>Analysis—Restaurant certificate intervention only: number analyzed and number excluded from analysis.</li><li>Allocation—Both the descriptive norm and restaurant certificate interventions: number allocated and number receiving the allocated intervention(s).</li><li>Analysis—Both the descriptive norm and restaurant certificate interventions: number analyzed and number excluded from analysis.</li></ul>
+</section>
+
+<section id="scope-notes">
+  <h2>Source and interpretation notes</h2>
+  <p><strong>Pages and displays reviewed:</strong> PDF pages 1–8 in full, corresponding to printed pages 1 of 8 through 8 of 8; title, abstract, Experimental Design, Results, Discussion, Methods, Figs. 1–3 and figure notes, author footnotes, and Data Availability. The main article contains no tables.</p>
+  <p><strong>Excluded:</strong> every Supporting Information/“SI Appendix” pointer, registry/preregistration material, Dataverse data, code, questionnaires, and external references. A pointer to excluded material was not counted as evidence.</p>
+  <p><strong>Arm interpretation:</strong> Methods—Randomization Strategy explicitly lists four possible assignments. The article’s simpler “treatment group” versus “control” wording describes the descriptive-norm contrast, but does not erase the independently randomized certificate intervention.</p>
+  <p><strong>Follow-up interpretation:</strong> the statement that “all participants reported” the weekend outcome directly supports zero losses for that outcome across every assignment. It does not supply arm sizes or analysis counts.</p>
+</section>
+</main>
+<footer>Prepared for human verification · Paper ID EXP073</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP073",
+  "source_scope": "Published main article only, including its main-text figures, figure notes, Methods, and footnotes. Supporting information, appendices, preregistration/registry materials, replication files, code, external references, and linked data were excluded; pointers to them were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "main-article",
+      "description": "article.pdf — published main article",
+      "reviewed_page_ranges": "PDF pages 1–8 (entire file); printed pages 1 of 8 through 8 of 8",
+      "reviewed_paragraph_ranges": "Entire main article, including title/abstract, Experimental Design, Results, Discussion, Methods, Figs. 1–3 and their notes, author footnotes, and Data Availability. No main-article tables were present."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "experiment-1",
+      "name": "Zhengzhou field experiment: descriptive norm and restaurant certificate interventions",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>Zhengzhou residents working around the CBD;<br/>consent + screening criteria unclear\"]\n  R[\"Randomized<br/>622 participants\"]\n  E --> R\n  R --> A1[\"Allocation — Control arm for both interventions<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A1 --> F1[\"Follow-up<br/>Lost to primary outcome: 0\"]\n  F1 --> N1[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  R --> A2[\"Allocation — Descriptive norm intervention only<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A2 --> F2[\"Follow-up<br/>Lost to primary outcome: 0\"]\n  F2 --> N2[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  R --> A3[\"Allocation — Restaurant certificate intervention only<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A3 --> F3[\"Follow-up<br/>Lost to primary outcome: 0\"]\n  F3 --> N3[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  R --> A4[\"Allocation — Both interventions<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A4 --> F4[\"Follow-up<br/>Lost to primary outcome: 0\"]\n  F4 --> N4[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  click E \"#ev-exp1-eligibility\" \"View evidence\"\n  click R \"#ev-exp1-randomized\" \"View evidence\"\n  click A1 \"#ev-exp1-allocation-1\" \"View evidence\"\n  click F1 \"#ev-exp1-follow-up-1\" \"View evidence\"\n  click N1 \"#ev-exp1-analysis-1\" \"View evidence\"\n  click A2 \"#ev-exp1-allocation-2\" \"View evidence\"\n  click F2 \"#ev-exp1-follow-up-2\" \"View evidence\"\n  click N2 \"#ev-exp1-analysis-2\" \"View evidence\"\n  click A3 \"#ev-exp1-allocation-3\" \"View evidence\"\n  click F3 \"#ev-exp1-follow-up-3\" \"View evidence\"\n  click N3 \"#ev-exp1-analysis-3\" \"View evidence\"\n  click A4 \"#ev-exp1-allocation-4\" \"View evidence\"\n  click F4 \"#ev-exp1-follow-up-4\" \"View evidence\"\n  click N4 \"#ev-exp1-analysis-4\" \"View evidence\"",
+      "arms": [
+        "Control arm for both interventions",
+        "Descriptive norm intervention only",
+        "Restaurant certificate intervention only",
+        "Both the descriptive norm and restaurant certificate interventions"
+      ],
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Zhengzhou residents working around the central business district who agreed to participate, signed informed consent, and completed a short screening questionnaire.",
+              "status": "Unclear",
+              "missing_information": "The article calls the sample ‘valid residents’ and mentions screening, but does not define ‘valid’ or report the screening eligibility criteria."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "We recruited 622 subjects from the city’s residents who work in the central business district of the city.",
+              "locator": "PDF p. 2; printed p. 2 of 8; Experimental Design"
+            },
+            {
+              "source_id": "main-article",
+              "quote": "In total, we recruited 622 valid residents working around the central business district of the city, via text messages and phone calls, to participate in the study.",
+              "locator": "PDF pp. 6–7; printed pp. 6–7 of 8; Methods—Recruitment (sentence continues across the page break)"
+            },
+            {
+              "source_id": "main-article",
+              "quote": "When individuals agreed to participate and signed the informed consent, a group of local assistants explained the study purpose in more detail, answered general questions about the experiment, supported individuals with technical difficulties in installing the smartphone app, and asked the participants to complete a short screening questionnaire.",
+              "locator": "PDF p. 7; printed p. 7 of 8; Methods—Recruitment"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 622,
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "In total, we recruited 622 valid residents working around the central business district of the city, via text messages and phone calls, to participate in the study.",
+              "locator": "PDF pp. 6–7; printed pp. 6–7 of 8; Methods—Recruitment (sentence continues across the page break)"
+            },
+            {
+              "source_id": "main-article",
+              "quote": "Upon recruitment, subjects were randomized into either a treatment group or a control with equal probability via block randomization (Methods for details).",
+              "locator": "PDF p. 2; printed p. 2 of 8; Experimental Design"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-1",
+          "type": "allocation",
+          "arm": "Control arm for both interventions",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number allocated to ‘Control arm for both interventions’ is not reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number in ‘Control arm for both interventions’ who received the allocated intervention(s) is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "Consequently, for each individual within a stratum, there were the following four possible assignments, with equal likelihood: 1) control arm for both interventions, 2) descriptive norm intervention only, 3) restaurant certificate intervention only, and 4) both the descriptive norm and restaurant certificate interventions.",
+              "locator": "PDF p. 7; printed p. 7 of 8; Methods—Randomization Strategy"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-up-1",
+          "type": "follow_up",
+          "arm": "Control arm for both interventions",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": 0,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "loss_reasons",
+              "value": null,
+              "status": "Not applicable",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "On Sunday night, all participants reported whether they had been to any restaurants or parks during the weekend and, if so, the time of their visit and the name of the place they went to.",
+              "locator": "PDF p. 7; printed p. 7 of 8; Methods—Descriptive Norm Intervention, ‘Over the weekend,’ step 2"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-1",
+          "type": "analysis",
+          "arm": "Control arm for both interventions",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number analyzed for the primary outcome in ‘Control arm for both interventions’ is not reported."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number excluded from the primary analysis in ‘Control arm for both interventions’ is not reported."
+            },
+            {
+              "name": "analysis_exclusion_reason",
+              "value": "Only each participant’s first week was used, to avoid confounding from previous weeks’ information treatment.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "Our main estimation of treatment effects focuses on the participant’s first week after he/she entered our experiment, to avoid the confounding impacts of the previous weeks’ information treatment.",
+              "locator": "PDF p. 8; printed p. 8 of 8; Methods—Main Econometric Analysis"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-2",
+          "type": "allocation",
+          "arm": "Descriptive norm intervention only",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number allocated to ‘Descriptive norm intervention only’ is not reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number in ‘Descriptive norm intervention only’ who received the allocated intervention(s) is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "Consequently, for each individual within a stratum, there were the following four possible assignments, with equal likelihood: 1) control arm for both interventions, 2) descriptive norm intervention only, 3) restaurant certificate intervention only, and 4) both the descriptive norm and restaurant certificate interventions.",
+              "locator": "PDF p. 7; printed p. 7 of 8; Methods—Randomization Strategy"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-up-2",
+          "type": "follow_up",
+          "arm": "Descriptive norm intervention only",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": 0,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "loss_reasons",
+              "value": null,
+              "status": "Not applicable",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "On Sunday night, all participants reported whether they had been to any restaurants or parks during the weekend and, if so, the time of their visit and the name of the place they went to.",
+              "locator": "PDF p. 7; printed p. 7 of 8; Methods—Descriptive Norm Intervention, ‘Over the weekend,’ step 2"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-2",
+          "type": "analysis",
+          "arm": "Descriptive norm intervention only",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number analyzed for the primary outcome in ‘Descriptive norm intervention only’ is not reported."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number excluded from the primary analysis in ‘Descriptive norm intervention only’ is not reported."
+            },
+            {
+              "name": "analysis_exclusion_reason",
+              "value": "Only each participant’s first week was used, to avoid confounding from previous weeks’ information treatment.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "Our main estimation of treatment effects focuses on the participant’s first week after he/she entered our experiment, to avoid the confounding impacts of the previous weeks’ information treatment.",
+              "locator": "PDF p. 8; printed p. 8 of 8; Methods—Main Econometric Analysis"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-3",
+          "type": "allocation",
+          "arm": "Restaurant certificate intervention only",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number allocated to ‘Restaurant certificate intervention only’ is not reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number in ‘Restaurant certificate intervention only’ who received the allocated intervention(s) is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "Consequently, for each individual within a stratum, there were the following four possible assignments, with equal likelihood: 1) control arm for both interventions, 2) descriptive norm intervention only, 3) restaurant certificate intervention only, and 4) both the descriptive norm and restaurant certificate interventions.",
+              "locator": "PDF p. 7; printed p. 7 of 8; Methods—Randomization Strategy"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-up-3",
+          "type": "follow_up",
+          "arm": "Restaurant certificate intervention only",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": 0,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "loss_reasons",
+              "value": null,
+              "status": "Not applicable",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "On Sunday night, all participants reported whether they had been to any restaurants or parks during the weekend and, if so, the time of their visit and the name of the place they went to.",
+              "locator": "PDF p. 7; printed p. 7 of 8; Methods—Descriptive Norm Intervention, ‘Over the weekend,’ step 2"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-3",
+          "type": "analysis",
+          "arm": "Restaurant certificate intervention only",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number analyzed for the primary outcome in ‘Restaurant certificate intervention only’ is not reported."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number excluded from the primary analysis in ‘Restaurant certificate intervention only’ is not reported."
+            },
+            {
+              "name": "analysis_exclusion_reason",
+              "value": "Only each participant’s first week was used, to avoid confounding from previous weeks’ information treatment.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "Our main estimation of treatment effects focuses on the participant’s first week after he/she entered our experiment, to avoid the confounding impacts of the previous weeks’ information treatment.",
+              "locator": "PDF p. 8; printed p. 8 of 8; Methods—Main Econometric Analysis"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-4",
+          "type": "allocation",
+          "arm": "Both the descriptive norm and restaurant certificate interventions",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number allocated to ‘Both the descriptive norm and restaurant certificate interventions’ is not reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number in ‘Both the descriptive norm and restaurant certificate interventions’ who received the allocated intervention(s) is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "Consequently, for each individual within a stratum, there were the following four possible assignments, with equal likelihood: 1) control arm for both interventions, 2) descriptive norm intervention only, 3) restaurant certificate intervention only, and 4) both the descriptive norm and restaurant certificate interventions.",
+              "locator": "PDF p. 7; printed p. 7 of 8; Methods—Randomization Strategy"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-up-4",
+          "type": "follow_up",
+          "arm": "Both the descriptive norm and restaurant certificate interventions",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": 0,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "loss_reasons",
+              "value": null,
+              "status": "Not applicable",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "On Sunday night, all participants reported whether they had been to any restaurants or parks during the weekend and, if so, the time of their visit and the name of the place they went to.",
+              "locator": "PDF p. 7; printed p. 7 of 8; Methods—Descriptive Norm Intervention, ‘Over the weekend,’ step 2"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-4",
+          "type": "analysis",
+          "arm": "Both the descriptive norm and restaurant certificate interventions",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number analyzed for the primary outcome in ‘Both the descriptive norm and restaurant certificate interventions’ is not reported."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number excluded from the primary analysis in ‘Both the descriptive norm and restaurant certificate interventions’ is not reported."
+            },
+            {
+              "name": "analysis_exclusion_reason",
+              "value": "Only each participant’s first week was used, to avoid confounding from previous weeks’ information treatment.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "Our main estimation of treatment effects focuses on the participant’s first week after he/she entered our experiment, to avoid the confounding impacts of the previous weeks’ information treatment.",
+              "locator": "PDF p. 8; printed p. 8 of 8; Methods—Main Econometric Analysis"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 5,
+        "denominator": 14,
+        "percentage": 35.7,
+        "missing_fields": [
+          "Eligibility: definition of ‘valid residents’ and the screening eligibility criteria.",
+          "Allocation—Control arm for both interventions: number allocated and number receiving the allocated intervention(s).",
+          "Analysis—Control arm for both interventions: number analyzed and number excluded from analysis.",
+          "Allocation—Descriptive norm intervention only: number allocated and number receiving the allocated intervention(s).",
+          "Analysis—Descriptive norm intervention only: number analyzed and number excluded from analysis.",
+          "Allocation—Restaurant certificate intervention only: number allocated and number receiving the allocated intervention(s).",
+          "Analysis—Restaurant certificate intervention only: number analyzed and number excluded from analysis.",
+          "Allocation—Both the descriptive norm and restaurant certificate interventions: number allocated and number receiving the allocated intervention(s).",
+          "Analysis—Both the descriptive norm and restaurant certificate interventions: number analyzed and number excluded from analysis."
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function() {
+  var data = document.getElementById('report-data').textContent;
+  var blob = new Blob([data + '\n'], {type:'application/json'});
+  document.getElementById('download-json').href = URL.createObjectURL(blob);
+})();
+</script>
+</body>
+</html>

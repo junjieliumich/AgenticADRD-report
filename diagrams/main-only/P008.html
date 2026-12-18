@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P008 participant-flow review</title>
+<style>
+:root{--ink:#18222d;--muted:#52606d;--paper:#fff;--bg:#eef2f5;--line:#c7d0d9;--navy:#173f63;--blue:#e8f1f8;--green:#247a3f;--green-bg:#e8f5ec;--amber:#9a5200;--amber-bg:#fff3df;--red:#9b1c1c;--red-bg:#ffebeb}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:var(--navy)}header,main,footer{max-width:1500px;margin:auto}header{padding:2rem clamp(1rem,4vw,4rem) 1rem}h1{font-size:clamp(1.8rem,4vw,3rem);line-height:1.13;margin:.3rem 0}.kicker{text-transform:uppercase;letter-spacing:.12em;font-weight:800;color:var(--navy);font-size:.8rem}.subtitle{color:var(--muted);max-width:75ch}.notice{margin:1.25rem 0;background:var(--red-bg);border-left:7px solid var(--red);padding:1rem 1.2rem;font-weight:800;color:#681414}.scope{background:var(--blue);border:1px solid #bdd2e3;padding:1rem 1.2rem}.toolbar{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1rem}.button{display:inline-block;border:1px solid var(--navy);background:var(--paper);padding:.6rem .85rem;border-radius:.35rem;text-decoration:none;font-weight:700}.button.primary{background:var(--navy);color:#fff}nav{background:var(--paper);border-block:1px solid var(--line);padding:.65rem clamp(1rem,4vw,4rem);position:sticky;top:0;z-index:2}nav a{font-weight:700;margin-right:1.2rem}main{padding:1rem clamp(.7rem,3vw,3rem) 3rem}.panel{background:var(--paper);border:1px solid var(--line);border-radius:.6rem;padding:clamp(1rem,2.5vw,2rem);margin:1rem 0;box-shadow:0 2px 8px #17212b12}h2{font-size:clamp(1.5rem,3vw,2.2rem);margin:0 0 .5rem}h3{margin:1.5rem 0 .5rem}.completion{display:grid;grid-template-columns:minmax(170px,260px) 1fr;gap:1.2rem;align-items:center;background:var(--amber-bg);border-left:7px solid var(--amber);padding:1rem 1.2rem;margin:1rem 0}.score{font-size:1.35rem;font-weight:900}.score strong{font-size:2.15rem;display:block}.diagram-shell{overflow:auto;border:1px solid var(--line);border-radius:.5rem;background:#fbfcfd;padding:.6rem}.flow-svg{display:block;width:100%;min-width:860px;height:auto}.flow-svg .node rect{stroke-width:2.5}.complete-node rect,.complete-swatch{fill:var(--green-bg);stroke:var(--green)}.incomplete-node rect,.incomplete-swatch{fill:var(--amber-bg);stroke:var(--amber)}.flow-svg .node-title{font:700 21px system-ui,sans-serif;fill:var(--ink)}.flow-svg .node-text{font:17px system-ui,sans-serif;fill:var(--ink)}.flow-svg .edge{fill:none;stroke:#5d6b78;stroke-width:3;marker-end:none}.flow-svg marker path{fill:#5d6b78}.flow-svg .legend text{font:16px system-ui,sans-serif;fill:var(--ink)}.flow-svg a:hover rect,.flow-svg a:focus rect{stroke-width:5;filter:brightness(.97)}details{margin-top:1rem;border:1px solid var(--line);border-radius:.4rem;padding:.7rem 1rem}summary{font-weight:800}.mermaid-source{white-space:pre;overflow:auto;background:#14202b;color:#eef5fa;padding:1rem;border-radius:.35rem;font:13px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:1050px;font-size:.92rem}caption{text-align:left;font-weight:700;margin-bottom:.6rem}th,td{border-bottom:1px solid var(--line);padding:.85rem;vertical-align:top;text-align:left}thead th{background:#edf2f6;color:#243442;position:sticky;top:0}tbody th{width:17%}tbody td:nth-child(2){width:34%}.field+.field{margin-top:.6rem}.field-note,.evidence-note{color:var(--muted);font-size:.87rem;margin:.2rem 0}.status{display:inline-block;border-radius:999px;padding:.15rem .5rem;font-weight:800;font-size:.78rem}.status.complete{background:var(--green-bg);color:#17572c}.status.incomplete,.status.missing{background:var(--amber-bg);color:#713d00}.back-link{font-weight:800;text-decoration:none}blockquote{margin:0 0 .7rem;padding:.65rem .8rem;background:#f6f8fa;border-left:4px solid #7595ad}cite{display:block;color:var(--muted);font-size:.84rem;margin-top:.35rem;font-style:normal}.no-evidence{color:var(--red)}footer{padding:0 clamp(1rem,4vw,4rem) 3rem;color:var(--muted);font-size:.9rem}.method-note{color:var(--muted)}
+@media(max-width:720px){body{font-size:15px}header{padding-top:1rem}nav{position:static}.completion{grid-template-columns:1fr}.panel{border-radius:0;margin-inline:-.7rem}.diagram-shell{padding:.2rem}.flow-svg{min-width:760px}.toolbar .button{width:100%;text-align:center}}
+@media print{body{background:#fff;font-size:10.5pt}header,main,footer{max-width:none}nav,.toolbar{display:none}.panel{box-shadow:none;border:0;padding:0;margin:1rem 0}.notice,.scope,.completion{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}.diagram-shell{overflow:visible;border:0}.flow-svg{min-width:0}.evidence-section{break-before:page}table{min-width:0;font-size:8.2pt}thead th{position:static}tr,blockquote{break-inside:avoid}details{display:block}details>summary{display:none}.mermaid-source{white-space:pre-wrap;color:#000;background:#fff;border:1px solid #999}}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<header>
+  <div class="kicker">Independent experimental-reporting review · P008</div>
+  <h1>Regime Support and Gender Quotas in Autocracies</h1>
+  <p class="subtitle">Participant-flow assessment of every randomized experiment identifiable in the published main article.</p>
+  <div class="notice" role="alert">AI-generated review — awaits human verification before use or citation.</div>
+  <div class="scope"><strong>Source scope.</strong> Published main article only, including its tables, figures, notes, and footnotes. No appendices, supplementary material, preregistrations, registries, replication files, code, web sources, external references, or prior reviews were consulted. Pointers to supplementary material were treated only as pointers and not as evidence.</div>
+  <div class="toolbar"><a class="button primary" id="json-download" download="report.json" href="#">Download report.json</a><a class="button" href="#evidence">Jump to evidence</a></div>
+</header>
+<nav aria-label="Report navigation"><a href="#overview">Overview</a><a href="#exp-1">Algeria Survey Experiment</a><a href="#evidence">Evidence table</a><a href="#sources">Sources reviewed</a></nav>
+<main>
+  <section class="panel" id="overview">
+    <h2>Review overview</h2>
+    <p>One randomized experiment is identified: the Algeria Survey Experiment. The preceding Arab Barometer analysis is observational and is not treated as a randomized experiment.</p>
+    <p class="method-note">Scoring counts eligibility and randomization once, then allocation, follow-up, and analysis separately for each of four arms: 2 + (3 × 4) = 14 required blocks.</p>
+  </section>
+  <article class="panel" id="exp-1">
+    <h2>Algeria Survey Experiment</h2>
+    <p><strong>Randomized arms:</strong> Control, Women, Regime, and Trade-off.</p>
+    <div class="completion" aria-label="Completion score">
+      <div class="score"><strong>2 of 14</strong>required blocks complete (14.3%)</div>
+      <div><strong>Fields preventing full completion.</strong> All four allocation blocks lack numbers allocated and numbers receiving the assigned condition; all four follow-up blocks lack arm-specific loss counts, so the conditional reason requirement cannot be assessed; and all four analysis blocks lack arm-specific exclusion counts. The article reports analyzed arm sizes and the overall attention-check exclusion reason, but not the original arm-level flow counts.</div>
+    </div>
+    <h3 id="diagram-exp-1">Participant-flow diagram</h3>
+    <p class="method-note">Counts refer to respondents. Green blocks are complete; amber blocks have at least one required field without direct main-article support. Select a block to open its evidence row.</p>
+    <div class="diagram-shell"><svg class="flow-svg" viewBox="0 0 1500 1275" role="img" aria-labelledby="flow-title flow-desc"><title id="flow-title">Participant flow for the Algeria Survey Experiment</title><desc id="flow-desc">Eligibility and total randomization are reported. Four randomized arms branch to allocation, follow-up, and analysis. Allocation and follow-up counts are not reported. Analysis counts are reported but arm-specific exclusions are not.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><a href="#evidence-eligibility" aria-label="Open evidence for Eligibility"><g class="node complete-node"><rect x="500" y="30" width="500" height="128" rx="14"/><text class="node-title" x="750.0" y="64" text-anchor="middle">Eligibility</text><text class="node-text" x="750.0" y="91" text-anchor="middle">Adult Algerians via Facebook</text><text class="node-text" x="750.0" y="118" text-anchor="middle">Consent before survey</text></g></a><path class="edge complete-edge" d="M750 158 L750 215" marker-end="url(#arrow)"/><a href="#evidence-randomized" aria-label="Open evidence for Randomized"><g class="node complete-node"><rect x="570" y="225" width="360" height="105" rx="14"/><text class="node-title" x="750.0" y="259" text-anchor="middle">Randomized</text><text class="node-text" x="750.0" y="286" text-anchor="middle">Total n = 1,119</text></g></a><path class="edge" d="M750 330 L750 350"/><path class="edge" d="M205.0 350 L1300.0 350"/><path class="edge" d="M205.0 350 L205.0 360" marker-end="url(#arrow)"/><a href="#evidence-allocation-control" aria-label="Open evidence for Allocation — Control"><g class="node incomplete-node"><rect x="40" y="360" width="330" height="155" rx="14"/><text class="node-title" x="205.0" y="394" text-anchor="middle">Allocation — Control</text><text class="node-text" x="205.0" y="421" text-anchor="middle">Allocated: Not reported</text><text class="node-text" x="205.0" y="448" text-anchor="middle">Received: Not reported</text></g></a><path class="edge" d="M205.0 515 L205.0 615" marker-end="url(#arrow)"/><a href="#evidence-follow-up-control" aria-label="Open evidence for Follow-up — Control"><g class="node incomplete-node"><rect x="40" y="615" width="330" height="155" rx="14"/><text class="node-title" x="205.0" y="649" text-anchor="middle">Follow-up — Control</text><text class="node-text" x="205.0" y="676" text-anchor="middle">Lost: Not reported</text><text class="node-text" x="205.0" y="703" text-anchor="middle">Reasons: conditional / unknown</text></g></a><path class="edge" d="M205.0 770 L205.0 870" marker-end="url(#arrow)"/><a href="#evidence-analysis-control" aria-label="Open evidence for Analysis — Control"><g class="node incomplete-node"><rect x="40" y="870" width="330" height="205" rx="14"/><text class="node-title" x="205.0" y="904" text-anchor="middle">Analysis — Control</text><text class="node-text" x="205.0" y="931" text-anchor="middle">Analyzed: n = 236</text><text class="node-text" x="205.0" y="958" text-anchor="middle">Excluded: Not reported</text><text class="node-text" x="205.0" y="985" text-anchor="middle">Reason overall:</text><text class="node-text" x="205.0" y="1012" text-anchor="middle">failed attention check</text></g></a><path class="edge" d="M570.0 350 L570.0 360" marker-end="url(#arrow)"/><a href="#evidence-allocation-women" aria-label="Open evidence for Allocation — Women"><g class="node incomplete-node"><rect x="405" y="360" width="330" height="155" rx="14"/><text class="node-title" x="570.0" y="394" text-anchor="middle">Allocation — Women</text><text class="node-text" x="570.0" y="421" text-anchor="middle">Allocated: Not reported</text><text class="node-text" x="570.0" y="448" text-anchor="middle">Received: Not reported</text></g></a><path class="edge" d="M570.0 515 L570.0 615" marker-end="url(#arrow)"/><a href="#evidence-follow-up-women" aria-label="Open evidence for Follow-up — Women"><g class="node incomplete-node"><rect x="405" y="615" width="330" height="155" rx="14"/><text class="node-title" x="570.0" y="649" text-anchor="middle">Follow-up — Women</text><text class="node-text" x="570.0" y="676" text-anchor="middle">Lost: Not reported</text><text class="node-text" x="570.0" y="703" text-anchor="middle">Reasons: conditional / unknown</text></g></a><path class="edge" d="M570.0 770 L570.0 870" marker-end="url(#arrow)"/><a href="#evidence-analysis-women" aria-label="Open evidence for Analysis — Women"><g class="node incomplete-node"><rect x="405" y="870" width="330" height="205" rx="14"/><text class="node-title" x="570.0" y="904" text-anchor="middle">Analysis — Women</text><text class="node-text" x="570.0" y="931" text-anchor="middle">Analyzed: n = 212</text><text class="node-text" x="570.0" y="958" text-anchor="middle">Excluded: Not reported</text><text class="node-text" x="570.0" y="985" text-anchor="middle">Reason overall:</text><text class="node-text" x="570.0" y="1012" text-anchor="middle">failed attention check</text></g></a><path class="edge" d="M935.0 350 L935.0 360" marker-end="url(#arrow)"/><a href="#evidence-allocation-regime" aria-label="Open evidence for Allocation — Regime"><g class="node incomplete-node"><rect x="770" y="360" width="330" height="155" rx="14"/><text class="node-title" x="935.0" y="394" text-anchor="middle">Allocation — Regime</text><text class="node-text" x="935.0" y="421" text-anchor="middle">Allocated: Not reported</text><text class="node-text" x="935.0" y="448" text-anchor="middle">Received: Not reported</text></g></a><path class="edge" d="M935.0 515 L935.0 615" marker-end="url(#arrow)"/><a href="#evidence-follow-up-regime" aria-label="Open evidence for Follow-up — Regime"><g class="node incomplete-node"><rect x="770" y="615" width="330" height="155" rx="14"/><text class="node-title" x="935.0" y="649" text-anchor="middle">Follow-up — Regime</text><text class="node-text" x="935.0" y="676" text-anchor="middle">Lost: Not reported</text><text class="node-text" x="935.0" y="703" text-anchor="middle">Reasons: conditional / unknown</text></g></a><path class="edge" d="M935.0 770 L935.0 870" marker-end="url(#arrow)"/><a href="#evidence-analysis-regime" aria-label="Open evidence for Analysis — Regime"><g class="node incomplete-node"><rect x="770" y="870" width="330" height="205" rx="14"/><text class="node-title" x="935.0" y="904" text-anchor="middle">Analysis — Regime</text><text class="node-text" x="935.0" y="931" text-anchor="middle">Analyzed: n = 224</text><text class="node-text" x="935.0" y="958" text-anchor="middle">Excluded: Not reported</text><text class="node-text" x="935.0" y="985" text-anchor="middle">Reason overall:</text><text class="node-text" x="935.0" y="1012" text-anchor="middle">failed attention check</text></g></a><path class="edge" d="M1300.0 350 L1300.0 360" marker-end="url(#arrow)"/><a href="#evidence-allocation-trade-off" aria-label="Open evidence for Allocation — Trade-off"><g class="node incomplete-node"><rect x="1135" y="360" width="330" height="155" rx="14"/><text class="node-title" x="1300.0" y="394" text-anchor="middle">Allocation — Trade-off</text><text class="node-text" x="1300.0" y="421" text-anchor="middle">Allocated: Not reported</text><text class="node-text" x="1300.0" y="448" text-anchor="middle">Received: Not reported</text></g></a><path class="edge" d="M1300.0 515 L1300.0 615" marker-end="url(#arrow)"/><a href="#evidence-follow-up-trade-off" aria-label="Open evidence for Follow-up — Trade-off"><g class="node incomplete-node"><rect x="1135" y="615" width="330" height="155" rx="14"/><text class="node-title" x="1300.0" y="649" text-anchor="middle">Follow-up — Trade-off</text><text class="node-text" x="1300.0" y="676" text-anchor="middle">Lost: Not reported</text><text class="node-text" x="1300.0" y="703" text-anchor="middle">Reasons: conditional / unknown</text></g></a><path class="edge" d="M1300.0 770 L1300.0 870" marker-end="url(#arrow)"/><a href="#evidence-analysis-trade-off" aria-label="Open evidence for Analysis — Trade-off"><g class="node incomplete-node"><rect x="1135" y="870" width="330" height="205" rx="14"/><text class="node-title" x="1300.0" y="904" text-anchor="middle">Analysis — Trade-off</text><text class="node-text" x="1300.0" y="931" text-anchor="middle">Analyzed: n = 239</text><text class="node-text" x="1300.0" y="958" text-anchor="middle">Excluded: Not reported</text><text class="node-text" x="1300.0" y="985" text-anchor="middle">Reason overall:</text><text class="node-text" x="1300.0" y="1012" text-anchor="middle">failed attention check</text></g></a><g class="legend" aria-label="Diagram legend"><rect x="475" y="1140" width="20" height="20" rx="3" class="complete-swatch"/><text x="505" y="1157">Complete required block</text><rect x="760" y="1140" width="20" height="20" rx="3" class="incomplete-swatch"/><text x="790" y="1157">Incomplete required block</text><text x="750" y="1215" text-anchor="middle">Select any block to jump to its evidence row.</text></g></svg></div>
+    <details>
+      <summary>Mermaid source for reproducibility</summary>
+      <pre class="mermaid-source">flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;Adult Algerians recruited via Facebook&lt;br/&gt;Consent before survey&quot;]
+  R[&quot;Randomized&lt;br/&gt;Total n = 1,119&quot;]
+  E --&gt; R
+  R --&gt; A1[&quot;Allocation — Control&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A1 --&gt; F1[&quot;Follow-up — Control&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons: conditional; cannot assess&quot;]
+  F1 --&gt; N1[&quot;Analysis — Control&lt;br/&gt;Analyzed: n = 236&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reason overall: failed attention check&quot;]
+  click A1 &quot;#evidence-allocation-control&quot; &quot;Evidence: Control allocation&quot;
+  click F1 &quot;#evidence-follow-up-control&quot; &quot;Evidence: Control follow-up&quot;
+  click N1 &quot;#evidence-analysis-control&quot; &quot;Evidence: Control analysis&quot;
+  R --&gt; A2[&quot;Allocation — Women&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A2 --&gt; F2[&quot;Follow-up — Women&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons: conditional; cannot assess&quot;]
+  F2 --&gt; N2[&quot;Analysis — Women&lt;br/&gt;Analyzed: n = 212&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reason overall: failed attention check&quot;]
+  click A2 &quot;#evidence-allocation-women&quot; &quot;Evidence: Women allocation&quot;
+  click F2 &quot;#evidence-follow-up-women&quot; &quot;Evidence: Women follow-up&quot;
+  click N2 &quot;#evidence-analysis-women&quot; &quot;Evidence: Women analysis&quot;
+  R --&gt; A3[&quot;Allocation — Regime&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A3 --&gt; F3[&quot;Follow-up — Regime&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons: conditional; cannot assess&quot;]
+  F3 --&gt; N3[&quot;Analysis — Regime&lt;br/&gt;Analyzed: n = 224&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reason overall: failed attention check&quot;]
+  click A3 &quot;#evidence-allocation-regime&quot; &quot;Evidence: Regime allocation&quot;
+  click F3 &quot;#evidence-follow-up-regime&quot; &quot;Evidence: Regime follow-up&quot;
+  click N3 &quot;#evidence-analysis-regime&quot; &quot;Evidence: Regime analysis&quot;
+  R --&gt; A4[&quot;Allocation — Trade-off&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A4 --&gt; F4[&quot;Follow-up — Trade-off&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons: conditional; cannot assess&quot;]
+  F4 --&gt; N4[&quot;Analysis — Trade-off&lt;br/&gt;Analyzed: n = 239&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reason overall: failed attention check&quot;]
+  click A4 &quot;#evidence-allocation-trade-off&quot; &quot;Evidence: Trade-off allocation&quot;
+  click F4 &quot;#evidence-follow-up-trade-off&quot; &quot;Evidence: Trade-off follow-up&quot;
+  click N4 &quot;#evidence-analysis-trade-off&quot; &quot;Evidence: Trade-off analysis&quot;
+  click E &quot;#evidence-eligibility&quot; &quot;Evidence: eligibility&quot;
+  click R &quot;#evidence-randomized&quot; &quot;Evidence: randomization&quot;
+  classDef complete fill:#e8f5ec,stroke:#247a3f,color:#12351e,stroke-width:2px;
+  classDef incomplete fill:#fff3df,stroke:#a85b00,color:#4d2a00,stroke-width:2px;
+  class E,R complete;
+  class A1,A2,A3,A4,F1,F2,F3,F4,N1,N2,N3,N4 incomplete;</pre>
+    </details>
+  </article>
+  <section class="panel evidence-section" id="evidence">
+    <h2>Evidence table</h2>
+    <p>Exact quotations and verbatim table entries are reproduced below. Table 1 arm sizes sum to 911 and are used only as analyzed counts because the article expressly defines 911 as the analysis subset.</p>
+    <div class="table-wrap">
+      <table>
+        <caption>One row per displayed diagram block</caption>
+        <thead><tr><th scope="col">Block</th><th scope="col">Fields and status</th><th scope="col">Main-article evidence</th></tr></thead>
+        <tbody><tr id="evidence-eligibility"><th scope="row"><a class="back-link" href="#diagram-exp-1">Eligibility</a><div><span class="status complete">Complete</span></div></th><td><div class="field"><strong>Eligibility Criteria:</strong> Adult Algerians recruited through Facebook advertisements; consent was obtained in Qualtrics before the survey.</div><div class="field"><strong>Number Assessed For Eligibility Optional:</strong> <span class="status missing">Not reported</span><div class="field-note">Optional field; no assessed count is reported.</div></div></td><td><blockquote>“we conducted our survey online, recruiting Algerians through Facebook advertisements.”<cite>article.pdf — PDF p. 8; printed p. 713; Survey Methodology, right column</cite></blockquote><blockquote>“we purchased advertisements on Facebook shown to all adult Algerians.”<cite>article.pdf — PDF p. 8; printed p. 713; Survey Methodology, right column</cite></blockquote><blockquote>“Clicking on the advertisement took users out of Facebook and into Qualtrics, where they first agreed to a consent form before viewing the survey.”<cite>article.pdf — PDF p. 8; printed p. 713; Survey Methodology, right column</cite></blockquote></td></tr><tr id="evidence-randomized"><th scope="row"><a class="back-link" href="#diagram-exp-1">Randomized</a><div><span class="status complete">Complete</span></div></th><td><div class="field"><strong>Total Randomized:</strong> 1119</div></td><td><blockquote>“Between February 5 and 21, 2020, 1,119 Algerians clicked on the advertisement and completed the survey experiment”<cite>article.pdf — PDF p. 8; printed p. 713; Survey Methodology, right column</cite></blockquote><blockquote>“Respondents were randomly sorted into either a control group or one of three treatment groups (Table 1).”<cite>article.pdf — PDF p. 8; printed p. 713; Survey Experiment, right column</cite></blockquote></td></tr><tr id="evidence-allocation-control"><th scope="row"><a class="back-link" href="#diagram-exp-1">Allocation — Control</a><div><span class="status incomplete">Incomplete</span></div></th><td><div class="field"><strong>Number Allocated:</strong> <span class="status missing">Not reported</span><div class="field-note">Original randomized allocation count for the Control arm is not reported. Table 1 counts are for the 911-person analysis subset, not the original 1,119 randomized respondents.</div></div><div class="field"><strong>Number Received Allocated Intervention:</strong> <span class="status missing">Not reported</span><div class="field-note">The article does not report how many originally randomized respondents in the Control arm received the allocated condition.</div></div></td><td><blockquote>“For all analyses, we subset to the 911 survey respondents who correctly answered an attention check question”<cite>article.pdf — PDF p. 8; printed p. 713; Survey Methodology, right column</cite></blockquote><blockquote>“Control (N = 236)”<cite>article.pdf — PDF p. 9; printed p. 714; Table 1, row ‘Control’; table title ‘Algeria Survey Experiment (N = 911)’</cite></blockquote><p class="evidence-note">The Table 1 arm entry is shown to document the available analyzed-arm count and why it is not used as the original allocation count. No main-article passage supplies an original arm-level allocation or recipient count.</p></td></tr><tr id="evidence-follow-up-control"><th scope="row"><a class="back-link" href="#diagram-exp-1">Follow Up — Control</a><div><span class="status incomplete">Incomplete</span></div></th><td><div class="field"><strong>Number Lost To Follow Up For Primary Outcome:</strong> <span class="status missing">Not reported</span><div class="field-note">No arm-specific loss-to-follow-up count (including an explicit zero) is reported for the Control arm.</div></div><div class="field"><strong>Reasons For Losses If Any:</strong> <span class="status missing">Conditional—cannot assess</span><div class="field-note">Reasons are required only if losses occurred; applicability cannot be determined because the Control loss count is not reported.</div></div></td><td><p class="no-evidence"><strong>No supporting passage.</strong></p><p class="evidence-note">No supporting passage was found in the published main article. Reviewed PDF pages 1–18 (printed pages 706–723), with focused review of Survey Methodology and Survey Experiment on PDF pages 8–14 (printed pages 713–719), including Tables 1–4, Figures 3–8, notes, and footnotes.</p></td></tr><tr id="evidence-analysis-control"><th scope="row"><a class="back-link" href="#diagram-exp-1">Analysis — Control</a><div><span class="status incomplete">Incomplete</span></div></th><td><div class="field"><strong>Number Analyzed For Primary Outcome:</strong> 236</div><div class="field"><strong>Number Excluded From Analysis:</strong> <span class="status missing">Not reported</span><div class="field-note">The reported totals imply that 208 respondents were omitted from analysis overall (1,119 minus 911), but the number excluded from the Control arm is not reported.</div></div><div class="field"><strong>Reasons For Analysis Exclusions If Any:</strong> Incorrect answer to the attention check (reported only for the overall sample).</div></td><td><blockquote>“Control (N = 236)”<cite>article.pdf — PDF p. 9; printed p. 714; Table 1, row ‘Control’; table title ‘Algeria Survey Experiment (N = 911)’</cite></blockquote><blockquote>“Between February 5 and 21, 2020, 1,119 Algerians clicked on the advertisement and completed the survey experiment”<cite>article.pdf — PDF p. 8; printed p. 713; Survey Methodology, right column</cite></blockquote><blockquote>“For all analyses, we subset to the 911 survey respondents (81%) who correctly answered 30%.”<cite>article.pdf — PDF p. 9; printed p. 714; Survey Experiment, left column, attention-check paragraph</cite></blockquote><blockquote>“There is no correlation between treatment group and passing the attention check, and results hold when including those who failed the test.”<cite>article.pdf — PDF p. 9; printed p. 714; footnote 19</cite></blockquote><p class="evidence-note">The analyzed count and the overall exclusion reason are supported. The arm-level excluded count required to complete the Control analysis block is not reported.</p></td></tr><tr id="evidence-allocation-women"><th scope="row"><a class="back-link" href="#diagram-exp-1">Allocation — Women</a><div><span class="status incomplete">Incomplete</span></div></th><td><div class="field"><strong>Number Allocated:</strong> <span class="status missing">Not reported</span><div class="field-note">Original randomized allocation count for the Women arm is not reported. Table 1 counts are for the 911-person analysis subset, not the original 1,119 randomized respondents.</div></div><div class="field"><strong>Number Received Allocated Intervention:</strong> <span class="status missing">Not reported</span><div class="field-note">The article does not report how many originally randomized respondents in the Women arm received the allocated condition.</div></div></td><td><blockquote>“For all analyses, we subset to the 911 survey respondents who correctly answered an attention check question”<cite>article.pdf — PDF p. 8; printed p. 713; Survey Methodology, right column</cite></blockquote><blockquote>“Women (N = 212)”<cite>article.pdf — PDF p. 9; printed p. 714; Table 1, row ‘Women’; table title ‘Algeria Survey Experiment (N = 911)’</cite></blockquote><p class="evidence-note">The Table 1 arm entry is shown to document the available analyzed-arm count and why it is not used as the original allocation count. No main-article passage supplies an original arm-level allocation or recipient count.</p></td></tr><tr id="evidence-follow-up-women"><th scope="row"><a class="back-link" href="#diagram-exp-1">Follow Up — Women</a><div><span class="status incomplete">Incomplete</span></div></th><td><div class="field"><strong>Number Lost To Follow Up For Primary Outcome:</strong> <span class="status missing">Not reported</span><div class="field-note">No arm-specific loss-to-follow-up count (including an explicit zero) is reported for the Women arm.</div></div><div class="field"><strong>Reasons For Losses If Any:</strong> <span class="status missing">Conditional—cannot assess</span><div class="field-note">Reasons are required only if losses occurred; applicability cannot be determined because the Women loss count is not reported.</div></div></td><td><p class="no-evidence"><strong>No supporting passage.</strong></p><p class="evidence-note">No supporting passage was found in the published main article. Reviewed PDF pages 1–18 (printed pages 706–723), with focused review of Survey Methodology and Survey Experiment on PDF pages 8–14 (printed pages 713–719), including Tables 1–4, Figures 3–8, notes, and footnotes.</p></td></tr><tr id="evidence-analysis-women"><th scope="row"><a class="back-link" href="#diagram-exp-1">Analysis — Women</a><div><span class="status incomplete">Incomplete</span></div></th><td><div class="field"><strong>Number Analyzed For Primary Outcome:</strong> 212</div><div class="field"><strong>Number Excluded From Analysis:</strong> <span class="status missing">Not reported</span><div class="field-note">The reported totals imply that 208 respondents were omitted from analysis overall (1,119 minus 911), but the number excluded from the Women arm is not reported.</div></div><div class="field"><strong>Reasons For Analysis Exclusions If Any:</strong> Incorrect answer to the attention check (reported only for the overall sample).</div></td><td><blockquote>“Women (N = 212)”<cite>article.pdf — PDF p. 9; printed p. 714; Table 1, row ‘Women’; table title ‘Algeria Survey Experiment (N = 911)’</cite></blockquote><blockquote>“Between February 5 and 21, 2020, 1,119 Algerians clicked on the advertisement and completed the survey experiment”<cite>article.pdf — PDF p. 8; printed p. 713; Survey Methodology, right column</cite></blockquote><blockquote>“For all analyses, we subset to the 911 survey respondents (81%) who correctly answered 30%.”<cite>article.pdf — PDF p. 9; printed p. 714; Survey Experiment, left column, attention-check paragraph</cite></blockquote><blockquote>“There is no correlation between treatment group and passing the attention check, and results hold when including those who failed the test.”<cite>article.pdf — PDF p. 9; printed p. 714; footnote 19</cite></blockquote><p class="evidence-note">The analyzed count and the overall exclusion reason are supported. The arm-level excluded count required to complete the Women analysis block is not reported.</p></td></tr><tr id="evidence-allocation-regime"><th scope="row"><a class="back-link" href="#diagram-exp-1">Allocation — Regime</a><div><span class="status incomplete">Incomplete</span></div></th><td><div class="field"><strong>Number Allocated:</strong> <span class="status missing">Not reported</span><div class="field-note">Original randomized allocation count for the Regime arm is not reported. Table 1 counts are for the 911-person analysis subset, not the original 1,119 randomized respondents.</div></div><div class="field"><strong>Number Received Allocated Intervention:</strong> <span class="status missing">Not reported</span><div class="field-note">The article does not report how many originally randomized respondents in the Regime arm received the allocated condition.</div></div></td><td><blockquote>“For all analyses, we subset to the 911 survey respondents who correctly answered an attention check question”<cite>article.pdf — PDF p. 8; printed p. 713; Survey Methodology, right column</cite></blockquote><blockquote>“Regime (N = 224)”<cite>article.pdf — PDF p. 9; printed p. 714; Table 1, row ‘Regime’; table title ‘Algeria Survey Experiment (N = 911)’</cite></blockquote><p class="evidence-note">The Table 1 arm entry is shown to document the available analyzed-arm count and why it is not used as the original allocation count. No main-article passage supplies an original arm-level allocation or recipient count.</p></td></tr><tr id="evidence-follow-up-regime"><th scope="row"><a class="back-link" href="#diagram-exp-1">Follow Up — Regime</a><div><span class="status incomplete">Incomplete</span></div></th><td><div class="field"><strong>Number Lost To Follow Up For Primary Outcome:</strong> <span class="status missing">Not reported</span><div class="field-note">No arm-specific loss-to-follow-up count (including an explicit zero) is reported for the Regime arm.</div></div><div class="field"><strong>Reasons For Losses If Any:</strong> <span class="status missing">Conditional—cannot assess</span><div class="field-note">Reasons are required only if losses occurred; applicability cannot be determined because the Regime loss count is not reported.</div></div></td><td><p class="no-evidence"><strong>No supporting passage.</strong></p><p class="evidence-note">No supporting passage was found in the published main article. Reviewed PDF pages 1–18 (printed pages 706–723), with focused review of Survey Methodology and Survey Experiment on PDF pages 8–14 (printed pages 713–719), including Tables 1–4, Figures 3–8, notes, and footnotes.</p></td></tr><tr id="evidence-analysis-regime"><th scope="row"><a class="back-link" href="#diagram-exp-1">Analysis — Regime</a><div><span class="status incomplete">Incomplete</span></div></th><td><div class="field"><strong>Number Analyzed For Primary Outcome:</strong> 224</div><div class="field"><strong>Number Excluded From Analysis:</strong> <span class="status missing">Not reported</span><div class="field-note">The reported totals imply that 208 respondents were omitted from analysis overall (1,119 minus 911), but the number excluded from the Regime arm is not reported.</div></div><div class="field"><strong>Reasons For Analysis Exclusions If Any:</strong> Incorrect answer to the attention check (reported only for the overall sample).</div></td><td><blockquote>“Regime (N = 224)”<cite>article.pdf — PDF p. 9; printed p. 714; Table 1, row ‘Regime’; table title ‘Algeria Survey Experiment (N = 911)’</cite></blockquote><blockquote>“Between February 5 and 21, 2020, 1,119 Algerians clicked on the advertisement and completed the survey experiment”<cite>article.pdf — PDF p. 8; printed p. 713; Survey Methodology, right column</cite></blockquote><blockquote>“For all analyses, we subset to the 911 survey respondents (81%) who correctly answered 30%.”<cite>article.pdf — PDF p. 9; printed p. 714; Survey Experiment, left column, attention-check paragraph</cite></blockquote><blockquote>“There is no correlation between treatment group and passing the attention check, and results hold when including those who failed the test.”<cite>article.pdf — PDF p. 9; printed p. 714; footnote 19</cite></blockquote><p class="evidence-note">The analyzed count and the overall exclusion reason are supported. The arm-level excluded count required to complete the Regime analysis block is not reported.</p></td></tr><tr id="evidence-allocation-trade-off"><th scope="row"><a class="back-link" href="#diagram-exp-1">Allocation — Trade-off</a><div><span class="status incomplete">Incomplete</span></div></th><td><div class="field"><strong>Number Allocated:</strong> <span class="status missing">Not reported</span><div class="field-note">Original randomized allocation count for the Trade-off arm is not reported. Table 1 counts are for the 911-person analysis subset, not the original 1,119 randomized respondents.</div></div><div class="field"><strong>Number Received Allocated Intervention:</strong> <span class="status missing">Not reported</span><div class="field-note">The article does not report how many originally randomized respondents in the Trade-off arm received the allocated condition.</div></div></td><td><blockquote>“For all analyses, we subset to the 911 survey respondents who correctly answered an attention check question”<cite>article.pdf — PDF p. 8; printed p. 713; Survey Methodology, right column</cite></blockquote><blockquote>“Trade-off (N = 239)”<cite>article.pdf — PDF p. 9; printed p. 714; Table 1, row ‘Trade-off’; table title ‘Algeria Survey Experiment (N = 911)’</cite></blockquote><p class="evidence-note">The Table 1 arm entry is shown to document the available analyzed-arm count and why it is not used as the original allocation count. No main-article passage supplies an original arm-level allocation or recipient count.</p></td></tr><tr id="evidence-follow-up-trade-off"><th scope="row"><a class="back-link" href="#diagram-exp-1">Follow Up — Trade-off</a><div><span class="status incomplete">Incomplete</span></div></th><td><div class="field"><strong>Number Lost To Follow Up For Primary Outcome:</strong> <span class="status missing">Not reported</span><div class="field-note">No arm-specific loss-to-follow-up count (including an explicit zero) is reported for the Trade-off arm.</div></div><div class="field"><strong>Reasons For Losses If Any:</strong> <span class="status missing">Conditional—cannot assess</span><div class="field-note">Reasons are required only if losses occurred; applicability cannot be determined because the Trade-off loss count is not reported.</div></div></td><td><p class="no-evidence"><strong>No supporting passage.</strong></p><p class="evidence-note">No supporting passage was found in the published main article. Reviewed PDF pages 1–18 (printed pages 706–723), with focused review of Survey Methodology and Survey Experiment on PDF pages 8–14 (printed pages 713–719), including Tables 1–4, Figures 3–8, notes, and footnotes.</p></td></tr><tr id="evidence-analysis-trade-off"><th scope="row"><a class="back-link" href="#diagram-exp-1">Analysis — Trade-off</a><div><span class="status incomplete">Incomplete</span></div></th><td><div class="field"><strong>Number Analyzed For Primary Outcome:</strong> 239</div><div class="field"><strong>Number Excluded From Analysis:</strong> <span class="status missing">Not reported</span><div class="field-note">The reported totals imply that 208 respondents were omitted from analysis overall (1,119 minus 911), but the number excluded from the Trade-off arm is not reported.</div></div><div class="field"><strong>Reasons For Analysis Exclusions If Any:</strong> Incorrect answer to the attention check (reported only for the overall sample).</div></td><td><blockquote>“Trade-off (N = 239)”<cite>article.pdf — PDF p. 9; printed p. 714; Table 1, row ‘Trade-off’; table title ‘Algeria Survey Experiment (N = 911)’</cite></blockquote><blockquote>“Between February 5 and 21, 2020, 1,119 Algerians clicked on the advertisement and completed the survey experiment”<cite>article.pdf — PDF p. 8; printed p. 713; Survey Methodology, right column</cite></blockquote><blockquote>“For all analyses, we subset to the 911 survey respondents (81%) who correctly answered 30%.”<cite>article.pdf — PDF p. 9; printed p. 714; Survey Experiment, left column, attention-check paragraph</cite></blockquote><blockquote>“There is no correlation between treatment group and passing the attention check, and results hold when including those who failed the test.”<cite>article.pdf — PDF p. 9; printed p. 714; footnote 19</cite></blockquote><p class="evidence-note">The analyzed count and the overall exclusion reason are supported. The arm-level excluded count required to complete the Trade-off analysis block is not reported.</p></td></tr></tbody>
+      </table>
+    </div>
+  </section>
+  <section class="panel" id="sources">
+    <h2>Sources reviewed</h2>
+    <p><strong>article.pdf:</strong> full published main article, PDF pages 1–18 (printed pages 706–723). Focused participant-flow review covered Survey Methodology and Survey Experiment on PDF pages 8–14 (printed pages 713–719), Tables 1–4, Figures 3–8, notes, and footnotes 16–27. The entire article was searched for eligibility, randomization, allocation, receipt, follow-up, attrition, exclusion, and analysis information.</p>
+    <p>References to supplementary material on printed pages 713–715 were not followed and do not count as evidence.</p>
+  </section>
+</main>
+<footer>Prepared as an independent structured review. Human verification remains required.</footer>
+<script id="report-data" type="application/json">{
+  "paper_id": "P008",
+  "paper_title": "Regime Support and Gender Quotas in Autocracies",
+  "source_scope": "Published main article only, including its tables, figures, notes, and footnotes. No appendices, supplementary material, preregistrations, registries, replication files, code, web sources, external references, or prior reviews were consulted. Pointers to supplementary material were treated only as pointers and not as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "article.pdf",
+      "description": "Published main article",
+      "pdf_pages": "1–18",
+      "printed_pages": "706–723",
+      "reviewed_ranges": [
+        "Full article: PDF pp. 1–18 / printed pp. 706–723",
+        "Focused participant-flow review: Survey Methodology and Survey Experiment, PDF pp. 8–14 / printed pp. 713–719",
+        "Displays reviewed: Tables 1–4; Figures 3–8; associated notes and footnotes 16–27"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp-1",
+      "name": "Algeria Survey Experiment",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>Adult Algerians recruited via Facebook<br/>Consent before survey\"]\n  R[\"Randomized<br/>Total n = 1,119\"]\n  E --> R\n  R --> A1[\"Allocation — Control<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A1 --> F1[\"Follow-up — Control<br/>Lost for primary outcome: Not reported<br/>Reasons: conditional; cannot assess\"]\n  F1 --> N1[\"Analysis — Control<br/>Analyzed: n = 236<br/>Excluded: Not reported<br/>Reason overall: failed attention check\"]\n  click A1 \"#evidence-allocation-control\" \"Evidence: Control allocation\"\n  click F1 \"#evidence-follow-up-control\" \"Evidence: Control follow-up\"\n  click N1 \"#evidence-analysis-control\" \"Evidence: Control analysis\"\n  R --> A2[\"Allocation — Women<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A2 --> F2[\"Follow-up — Women<br/>Lost for primary outcome: Not reported<br/>Reasons: conditional; cannot assess\"]\n  F2 --> N2[\"Analysis — Women<br/>Analyzed: n = 212<br/>Excluded: Not reported<br/>Reason overall: failed attention check\"]\n  click A2 \"#evidence-allocation-women\" \"Evidence: Women allocation\"\n  click F2 \"#evidence-follow-up-women\" \"Evidence: Women follow-up\"\n  click N2 \"#evidence-analysis-women\" \"Evidence: Women analysis\"\n  R --> A3[\"Allocation — Regime<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A3 --> F3[\"Follow-up — Regime<br/>Lost for primary outcome: Not reported<br/>Reasons: conditional; cannot assess\"]\n  F3 --> N3[\"Analysis — Regime<br/>Analyzed: n = 224<br/>Excluded: Not reported<br/>Reason overall: failed attention check\"]\n  click A3 \"#evidence-allocation-regime\" \"Evidence: Regime allocation\"\n  click F3 \"#evidence-follow-up-regime\" \"Evidence: Regime follow-up\"\n  click N3 \"#evidence-analysis-regime\" \"Evidence: Regime analysis\"\n  R --> A4[\"Allocation — Trade-off<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A4 --> F4[\"Follow-up — Trade-off<br/>Lost for primary outcome: Not reported<br/>Reasons: conditional; cannot assess\"]\n  F4 --> N4[\"Analysis — Trade-off<br/>Analyzed: n = 239<br/>Excluded: Not reported<br/>Reason overall: failed attention check\"]\n  click A4 \"#evidence-allocation-trade-off\" \"Evidence: Trade-off allocation\"\n  click F4 \"#evidence-follow-up-trade-off\" \"Evidence: Trade-off follow-up\"\n  click N4 \"#evidence-analysis-trade-off\" \"Evidence: Trade-off analysis\"\n  click E \"#evidence-eligibility\" \"Evidence: eligibility\"\n  click R \"#evidence-randomized\" \"Evidence: randomization\"\n  classDef complete fill:#e8f5ec,stroke:#247a3f,color:#12351e,stroke-width:2px;\n  classDef incomplete fill:#fff3df,stroke:#a85b00,color:#4d2a00,stroke-width:2px;\n  class E,R complete;\n  class A1,A2,A3,A4,F1,F2,F3,F4,N1,N2,N3,N4 incomplete;",
+      "arms": [
+        "Control",
+        "Women",
+        "Regime",
+        "Trade-off"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Adult Algerians recruited through Facebook advertisements; consent was obtained in Qualtrics before the survey.",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_assessed_for_eligibility_optional",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Optional field; no assessed count is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "we conducted our survey online, recruiting Algerians through Facebook advertisements.",
+              "locator": "PDF p. 8; printed p. 713; Survey Methodology, right column"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "we purchased advertisements on Facebook shown to all adult Algerians.",
+              "locator": "PDF p. 8; printed p. 713; Survey Methodology, right column"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Clicking on the advertisement took users out of Facebook and into Qualtrics, where they first agreed to a consent form before viewing the survey.",
+              "locator": "PDF p. 8; printed p. 713; Survey Methodology, right column"
+            }
+          ]
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 1119,
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Between February 5 and 21, 2020, 1,119 Algerians clicked on the advertisement and completed the survey experiment",
+              "locator": "PDF p. 8; printed p. 713; Survey Methodology, right column"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Respondents were randomly sorted into either a control group or one of three treatment groups (Table 1).",
+              "locator": "PDF p. 8; printed p. 713; Survey Experiment, right column"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-control",
+          "type": "allocation",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Original randomized allocation count for the Control arm is not reported. Table 1 counts are for the 911-person analysis subset, not the original 1,119 randomized respondents."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article does not report how many originally randomized respondents in the Control arm received the allocated condition."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "For all analyses, we subset to the 911 survey respondents who correctly answered an attention check question",
+              "locator": "PDF p. 8; printed p. 713; Survey Methodology, right column"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Control (N = 236)",
+              "locator": "PDF p. 9; printed p. 714; Table 1, row ‘Control’; table title ‘Algeria Survey Experiment (N = 911)’"
+            }
+          ],
+          "evidence_note": "The Table 1 arm entry is shown to document the available analyzed-arm count and why it is not used as the original allocation count. No main-article passage supplies an original arm-level allocation or recipient count."
+        },
+        {
+          "block_id": "follow-up-control",
+          "type": "follow_up",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific loss-to-follow-up count (including an explicit zero) is reported for the Control arm."
+            },
+            {
+              "name": "reasons_for_losses_if_any",
+              "value": null,
+              "status": "Conditional—cannot assess",
+              "missing_information": "Reasons are required only if losses occurred; applicability cannot be determined because the Control loss count is not reported."
+            }
+          ],
+          "evidence": [],
+          "evidence_note": "No supporting passage was found in the published main article. Reviewed PDF pages 1–18 (printed pages 706–723), with focused review of Survey Methodology and Survey Experiment on PDF pages 8–14 (printed pages 713–719), including Tables 1–4, Figures 3–8, notes, and footnotes."
+        },
+        {
+          "block_id": "analysis-control",
+          "type": "analysis",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": 236,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The reported totals imply that 208 respondents were omitted from analysis overall (1,119 minus 911), but the number excluded from the Control arm is not reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions_if_any",
+              "value": "Incorrect answer to the attention check (reported only for the overall sample).",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Control (N = 236)",
+              "locator": "PDF p. 9; printed p. 714; Table 1, row ‘Control’; table title ‘Algeria Survey Experiment (N = 911)’"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Between February 5 and 21, 2020, 1,119 Algerians clicked on the advertisement and completed the survey experiment",
+              "locator": "PDF p. 8; printed p. 713; Survey Methodology, right column"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "For all analyses, we subset to the 911 survey respondents (81%) who correctly answered 30%.",
+              "locator": "PDF p. 9; printed p. 714; Survey Experiment, left column, attention-check paragraph"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "There is no correlation between treatment group and passing the attention check, and results hold when including those who failed the test.",
+              "locator": "PDF p. 9; printed p. 714; footnote 19"
+            }
+          ],
+          "evidence_note": "The analyzed count and the overall exclusion reason are supported. The arm-level excluded count required to complete the Control analysis block is not reported."
+        },
+        {
+          "block_id": "allocation-women",
+          "type": "allocation",
+          "arm": "Women",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Original randomized allocation count for the Women arm is not reported. Table 1 counts are for the 911-person analysis subset, not the original 1,119 randomized respondents."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article does not report how many originally randomized respondents in the Women arm received the allocated condition."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "For all analyses, we subset to the 911 survey respondents who correctly answered an attention check question",
+              "locator": "PDF p. 8; printed p. 713; Survey Methodology, right column"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Women (N = 212)",
+              "locator": "PDF p. 9; printed p. 714; Table 1, row ‘Women’; table title ‘Algeria Survey Experiment (N = 911)’"
+            }
+          ],
+          "evidence_note": "The Table 1 arm entry is shown to document the available analyzed-arm count and why it is not used as the original allocation count. No main-article passage supplies an original arm-level allocation or recipient count."
+        },
+        {
+          "block_id": "follow-up-women",
+          "type": "follow_up",
+          "arm": "Women",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific loss-to-follow-up count (including an explicit zero) is reported for the Women arm."
+            },
+            {
+              "name": "reasons_for_losses_if_any",
+              "value": null,
+              "status": "Conditional—cannot assess",
+              "missing_information": "Reasons are required only if losses occurred; applicability cannot be determined because the Women loss count is not reported."
+            }
+          ],
+          "evidence": [],
+          "evidence_note": "No supporting passage was found in the published main article. Reviewed PDF pages 1–18 (printed pages 706–723), with focused review of Survey Methodology and Survey Experiment on PDF pages 8–14 (printed pages 713–719), including Tables 1–4, Figures 3–8, notes, and footnotes."
+        },
+        {
+          "block_id": "analysis-women",
+          "type": "analysis",
+          "arm": "Women",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": 212,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The reported totals imply that 208 respondents were omitted from analysis overall (1,119 minus 911), but the number excluded from the Women arm is not reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions_if_any",
+              "value": "Incorrect answer to the attention check (reported only for the overall sample).",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Women (N = 212)",
+              "locator": "PDF p. 9; printed p. 714; Table 1, row ‘Women’; table title ‘Algeria Survey Experiment (N = 911)’"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Between February 5 and 21, 2020, 1,119 Algerians clicked on the advertisement and completed the survey experiment",
+              "locator": "PDF p. 8; printed p. 713; Survey Methodology, right column"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "For all analyses, we subset to the 911 survey respondents (81%) who correctly answered 30%.",
+              "locator": "PDF p. 9; printed p. 714; Survey Experiment, left column, attention-check paragraph"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "There is no correlation between treatment group and passing the attention check, and results hold when including those who failed the test.",
+              "locator": "PDF p. 9; printed p. 714; footnote 19"
+            }
+          ],
+          "evidence_note": "The analyzed count and the overall exclusion reason are supported. The arm-level excluded count required to complete the Women analysis block is not reported."
+        },
+        {
+          "block_id": "allocation-regime",
+          "type": "allocation",
+          "arm": "Regime",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Original randomized allocation count for the Regime arm is not reported. Table 1 counts are for the 911-person analysis subset, not the original 1,119 randomized respondents."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article does not report how many originally randomized respondents in the Regime arm received the allocated condition."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "For all analyses, we subset to the 911 survey respondents who correctly answered an attention check question",
+              "locator": "PDF p. 8; printed p. 713; Survey Methodology, right column"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Regime (N = 224)",
+              "locator": "PDF p. 9; printed p. 714; Table 1, row ‘Regime’; table title ‘Algeria Survey Experiment (N = 911)’"
+            }
+          ],
+          "evidence_note": "The Table 1 arm entry is shown to document the available analyzed-arm count and why it is not used as the original allocation count. No main-article passage supplies an original arm-level allocation or recipient count."
+        },
+        {
+          "block_id": "follow-up-regime",
+          "type": "follow_up",
+          "arm": "Regime",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific loss-to-follow-up count (including an explicit zero) is reported for the Regime arm."
+            },
+            {
+              "name": "reasons_for_losses_if_any",
+              "value": null,
+              "status": "Conditional—cannot assess",
+              "missing_information": "Reasons are required only if losses occurred; applicability cannot be determined because the Regime loss count is not reported."
+            }
+          ],
+          "evidence": [],
+          "evidence_note": "No supporting passage was found in the published main article. Reviewed PDF pages 1–18 (printed pages 706–723), with focused review of Survey Methodology and Survey Experiment on PDF pages 8–14 (printed pages 713–719), including Tables 1–4, Figures 3–8, notes, and footnotes."
+        },
+        {
+          "block_id": "analysis-regime",
+          "type": "analysis",
+          "arm": "Regime",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": 224,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The reported totals imply that 208 respondents were omitted from analysis overall (1,119 minus 911), but the number excluded from the Regime arm is not reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions_if_any",
+              "value": "Incorrect answer to the attention check (reported only for the overall sample).",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Regime (N = 224)",
+              "locator": "PDF p. 9; printed p. 714; Table 1, row ‘Regime’; table title ‘Algeria Survey Experiment (N = 911)’"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Between February 5 and 21, 2020, 1,119 Algerians clicked on the advertisement and completed the survey experiment",
+              "locator": "PDF p. 8; printed p. 713; Survey Methodology, right column"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "For all analyses, we subset to the 911 survey respondents (81%) who correctly answered 30%.",
+              "locator": "PDF p. 9; printed p. 714; Survey Experiment, left column, attention-check paragraph"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "There is no correlation between treatment group and passing the attention check, and results hold when including those who failed the test.",
+              "locator": "PDF p. 9; printed p. 714; footnote 19"
+            }
+          ],
+          "evidence_note": "The analyzed count and the overall exclusion reason are supported. The arm-level excluded count required to complete the Regime analysis block is not reported."
+        },
+        {
+          "block_id": "allocation-trade-off",
+          "type": "allocation",
+          "arm": "Trade-off",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Original randomized allocation count for the Trade-off arm is not reported. Table 1 counts are for the 911-person analysis subset, not the original 1,119 randomized respondents."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article does not report how many originally randomized respondents in the Trade-off arm received the allocated condition."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "For all analyses, we subset to the 911 survey respondents who correctly answered an attention check question",
+              "locator": "PDF p. 8; printed p. 713; Survey Methodology, right column"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Trade-off (N = 239)",
+              "locator": "PDF p. 9; printed p. 714; Table 1, row ‘Trade-off’; table title ‘Algeria Survey Experiment (N = 911)’"
+            }
+          ],
+          "evidence_note": "The Table 1 arm entry is shown to document the available analyzed-arm count and why it is not used as the original allocation count. No main-article passage supplies an original arm-level allocation or recipient count."
+        },
+        {
+          "block_id": "follow-up-trade-off",
+          "type": "follow_up",
+          "arm": "Trade-off",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific loss-to-follow-up count (including an explicit zero) is reported for the Trade-off arm."
+            },
+            {
+              "name": "reasons_for_losses_if_any",
+              "value": null,
+              "status": "Conditional—cannot assess",
+              "missing_information": "Reasons are required only if losses occurred; applicability cannot be determined because the Trade-off loss count is not reported."
+            }
+          ],
+          "evidence": [],
+          "evidence_note": "No supporting passage was found in the published main article. Reviewed PDF pages 1–18 (printed pages 706–723), with focused review of Survey Methodology and Survey Experiment on PDF pages 8–14 (printed pages 713–719), including Tables 1–4, Figures 3–8, notes, and footnotes."
+        },
+        {
+          "block_id": "analysis-trade-off",
+          "type": "analysis",
+          "arm": "Trade-off",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": 239,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The reported totals imply that 208 respondents were omitted from analysis overall (1,119 minus 911), but the number excluded from the Trade-off arm is not reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions_if_any",
+              "value": "Incorrect answer to the attention check (reported only for the overall sample).",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Trade-off (N = 239)",
+              "locator": "PDF p. 9; printed p. 714; Table 1, row ‘Trade-off’; table title ‘Algeria Survey Experiment (N = 911)’"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Between February 5 and 21, 2020, 1,119 Algerians clicked on the advertisement and completed the survey experiment",
+              "locator": "PDF p. 8; printed p. 713; Survey Methodology, right column"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "For all analyses, we subset to the 911 survey respondents (81%) who correctly answered 30%.",
+              "locator": "PDF p. 9; printed p. 714; Survey Experiment, left column, attention-check paragraph"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "There is no correlation between treatment group and passing the attention check, and results hold when including those who failed the test.",
+              "locator": "PDF p. 9; printed p. 714; footnote 19"
+            }
+          ],
+          "evidence_note": "The analyzed count and the overall exclusion reason are supported. The arm-level excluded count required to complete the Trade-off analysis block is not reported."
+        }
+      ],
+      "completion": {
+        "numerator": 2,
+        "denominator": 14,
+        "percentage": 14.3,
+        "missing_fields": [
+          {
+            "block_id": "allocation-control",
+            "arm": "Control",
+            "field": "number_allocated",
+            "status": "Not reported",
+            "missing_information": "Original randomized allocation count for the Control arm is not reported. Table 1 counts are for the 911-person analysis subset, not the original 1,119 randomized respondents."
+          },
+          {
+            "block_id": "allocation-control",
+            "arm": "Control",
+            "field": "number_received_allocated_intervention",
+            "status": "Not reported",
+            "missing_information": "The article does not report how many originally randomized respondents in the Control arm received the allocated condition."
+          },
+          {
+            "block_id": "follow-up-control",
+            "arm": "Control",
+            "field": "number_lost_to_follow_up_for_primary_outcome",
+            "status": "Not reported",
+            "missing_information": "No arm-specific loss-to-follow-up count (including an explicit zero) is reported for the Control arm."
+          },
+          {
+            "block_id": "analysis-control",
+            "arm": "Control",
+            "field": "number_excluded_from_analysis",
+            "status": "Not reported",
+            "missing_information": "The reported totals imply that 208 respondents were omitted from analysis overall (1,119 minus 911), but the number excluded from the Control arm is not reported."
+          },
+          {
+            "block_id": "allocation-women",
+            "arm": "Women",
+            "field": "number_allocated",
+            "status": "Not reported",
+            "missing_information": "Original randomized allocation count for the Women arm is not reported. Table 1 counts are for the 911-person analysis subset, not the original 1,119 randomized respondents."
+          },
+          {
+            "block_id": "allocation-women",
+            "arm": "Women",
+            "field": "number_received_allocated_intervention",
+            "status": "Not reported",
+            "missing_information": "The article does not report how many originally randomized respondents in the Women arm received the allocated condition."
+          },
+          {
+            "block_id": "follow-up-women",
+            "arm": "Women",
+            "field": "number_lost_to_follow_up_for_primary_outcome",
+            "status": "Not reported",
+            "missing_information": "No arm-specific loss-to-follow-up count (including an explicit zero) is reported for the Women arm."
+          },
+          {
+            "block_id": "analysis-women",
+            "arm": "Women",
+            "field": "number_excluded_from_analysis",
+            "status": "Not reported",
+            "missing_information": "The reported totals imply that 208 respondents were omitted from analysis overall (1,119 minus 911), but the number excluded from the Women arm is not reported."
+          },
+          {
+            "block_id": "allocation-regime",
+            "arm": "Regime",
+            "field": "number_allocated",
+            "status": "Not reported",
+            "missing_information": "Original randomized allocation count for the Regime arm is not reported. Table 1 counts are for the 911-person analysis subset, not the original 1,119 randomized respondents."
+          },
+          {
+            "block_id": "allocation-regime",
+            "arm": "Regime",
+            "field": "number_received_allocated_intervention",
+            "status": "Not reported",
+            "missing_information": "The article does not report how many originally randomized respondents in the Regime arm received the allocated condition."
+          },
+          {
+            "block_id": "follow-up-regime",
+            "arm": "Regime",
+            "field": "number_lost_to_follow_up_for_primary_outcome",
+            "status": "Not reported",
+            "missing_information": "No arm-specific loss-to-follow-up count (including an explicit zero) is reported for the Regime arm."
+          },
+          {
+            "block_id": "analysis-regime",
+            "arm": "Regime",
+            "field": "number_excluded_from_analysis",
+            "status": "Not reported",
+            "missing_information": "The reported totals imply that 208 respondents were omitted from analysis overall (1,119 minus 911), but the number excluded from the Regime arm is not reported."
+          },
+          {
+            "block_id": "allocation-trade-off",
+            "arm": "Trade-off",
+            "field": "number_allocated",
+            "status": "Not reported",
+            "missing_information": "Original randomized allocation count for the Trade-off arm is not reported. Table 1 counts are for the 911-person analysis subset, not the original 1,119 randomized respondents."
+          },
+          {
+            "block_id": "allocation-trade-off",
+            "arm": "Trade-off",
+            "field": "number_received_allocated_intervention",
+            "status": "Not reported",
+            "missing_information": "The article does not report how many originally randomized respondents in the Trade-off arm received the allocated condition."
+          },
+          {
+            "block_id": "follow-up-trade-off",
+            "arm": "Trade-off",
+            "field": "number_lost_to_follow_up_for_primary_outcome",
+            "status": "Not reported",
+            "missing_information": "No arm-specific loss-to-follow-up count (including an explicit zero) is reported for the Trade-off arm."
+          },
+          {
+            "block_id": "analysis-trade-off",
+            "arm": "Trade-off",
+            "field": "number_excluded_from_analysis",
+            "status": "Not reported",
+            "missing_information": "The reported totals imply that 208 respondents were omitted from analysis overall (1,119 minus 911), but the number excluded from the Trade-off arm is not reported."
+          }
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function(){
+  const data = document.getElementById('report-data').textContent;
+  const blob = new Blob([data + '\n'], {type:'application/json'});
+  document.getElementById('json-download').href = URL.createObjectURL(blob);
+})();
+</script>
+</body>
+</html>

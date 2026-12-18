@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AJPS091 participant-flow review</title>
+<style>
+:root { --ink:#172033; --muted:#5c667a; --paper:#ffffff; --wash:#f4f6fa; --line:#d7dce5; --blue:#185abd; --blue-soft:#eaf2ff; --amber:#9a4d00; --amber-soft:#fff4df; --green:#12633c; --green-soft:#eaf8f0; --red:#9b1c31; --red-soft:#fff0f2; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:var(--wash); font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; line-height:1.55; }
+a { color:var(--blue); }
+.shell { max-width:1240px; margin:0 auto; background:var(--paper); min-height:100vh; box-shadow:0 0 28px rgba(23,32,51,.08); }
+header { padding:2.5rem clamp(1rem,4vw,3.5rem) 1.5rem; border-bottom:1px solid var(--line); }
+.eyebrow { color:var(--blue); text-transform:uppercase; letter-spacing:.08em; font-weight:750; font-size:.78rem; }
+h1 { max-width:980px; margin:.4rem 0 .7rem; font-family:Georgia,serif; font-size:clamp(1.85rem,4vw,3.2rem); line-height:1.12; }
+.paper-id { color:var(--muted); margin:0; }
+.notice { margin:1.4rem 0 0; padding:1rem 1.15rem; border-left:6px solid var(--red); background:var(--red-soft); color:#5c1120; font-weight:750; font-size:1.05rem; }
+nav { padding:.8rem clamp(1rem,4vw,3.5rem); background:#f8faff; border-bottom:1px solid var(--line); display:flex; gap:1rem; flex-wrap:wrap; align-items:center; }
+nav a { font-weight:700; text-decoration:none; }
+nav .download { margin-left:auto; padding:.45rem .75rem; border:1px solid #9db8e4; border-radius:7px; background:var(--paper); }
+main { padding:1.6rem clamp(1rem,4vw,3.5rem) 3.5rem; }
+section { scroll-margin-top:1rem; }
+h2 { margin:2.2rem 0 .75rem; font-family:Georgia,serif; font-size:clamp(1.45rem,3vw,2.2rem); }
+h3 { margin:1.7rem 0 .6rem; font-size:1.15rem; }
+.scope { padding:1rem 1.15rem; background:var(--wash); border:1px solid var(--line); border-radius:10px; }
+.scope p { margin:.25rem 0; }
+.scope strong { color:var(--ink); }
+.summary { display:grid; grid-template-columns:minmax(200px,280px) 1fr; gap:1rem; margin:1rem 0; }
+.score { padding:1.1rem; background:var(--blue-soft); border-radius:10px; }
+.score .big { display:block; font-size:2rem; line-height:1.15; font-weight:800; color:#123f82; }
+.score p { margin:.25rem 0 0; }
+.missing-list { margin:0; padding:1rem 1rem 1rem 2rem; background:var(--amber-soft); border-radius:10px; }
+.diagram-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:#fbfcff; padding:.5rem; }
+.flow-svg { display:block; min-width:850px; width:100%; height:auto; }
+.connectors path { fill:none; stroke:#65718a; stroke-width:2.4; marker-end:url(#arrow); }
+#arrow path { fill:#65718a; }
+.node rect { stroke-width:2.2; transition:stroke-width .15s; }
+.node.complete rect { fill:var(--green-soft); stroke:var(--green); }
+.node.incomplete rect { fill:var(--amber-soft); stroke:var(--amber); stroke-dasharray:8 4; }
+.node-title { text-anchor:middle; font-size:16px; font-weight:750; fill:var(--ink); }
+.node-line { text-anchor:middle; font-size:14px; fill:#344057; }
+svg a:focus .node rect, svg a:hover .node rect { stroke-width:4; }
+.legend text { font-size:14px; fill:#3c465b; }
+.legend-complete { fill:var(--green-soft); stroke:var(--green); }
+.legend-incomplete { fill:var(--amber-soft); stroke:var(--amber); stroke-dasharray:4 2; }
+details { margin-top:.8rem; border:1px solid var(--line); border-radius:9px; background:#fbfcff; }
+summary { padding:.7rem .9rem; font-weight:700; cursor:pointer; }
+pre { margin:0; padding:1rem; overflow:auto; border-top:1px solid var(--line); font-size:.78rem; line-height:1.45; white-space:pre; }
+.table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:10px; }
+table { width:100%; border-collapse:collapse; min-width:900px; }
+caption { text-align:left; padding:.85rem 1rem; font-weight:700; background:#f7f9fc; }
+th,td { padding:.9rem; vertical-align:top; text-align:left; border-bottom:1px solid var(--line); }
+thead th { background:#eef2f8; font-size:.82rem; text-transform:uppercase; letter-spacing:.04em; }
+tbody th { width:19%; background:#fbfcfe; }
+tbody td:nth-child(2) { width:31%; }
+tr:target { outline:3px solid #6a9fe8; outline-offset:-3px; }
+.arm-label { display:block; font-weight:500; color:var(--muted); margin-top:.2rem; }
+.status { display:inline-block; margin-top:.45rem; padding:.14rem .45rem; border-radius:999px; font-size:.74rem; font-weight:800; }
+.complete-status { color:var(--green); background:var(--green-soft); }
+.incomplete-status { color:var(--amber); background:var(--amber-soft); }
+.field-name { font-weight:700; }
+.not-reported { color:var(--red); font-weight:800; }
+.missing-detail { margin:.25rem 0 .7rem; color:var(--muted); font-size:.88rem; }
+blockquote { margin:0 0 .35rem; padding:.55rem .75rem; border-left:4px solid #91add6; background:#f7faff; font-family:Georgia,serif; }
+.locator { margin:.15rem 0 .8rem; color:var(--muted); font-size:.82rem; }
+.source-id { color:#344057; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:700; }
+.no-evidence { margin:0; color:var(--muted); }
+.back-link { float:right; text-decoration:none; font-size:1.2rem; }
+.judgment { padding:.8rem 1rem; border-left:4px solid var(--amber); background:var(--amber-soft); }
+footer { padding:1.2rem clamp(1rem,4vw,3.5rem) 2rem; border-top:1px solid var(--line); color:var(--muted); font-size:.9rem; }
+@media (max-width:760px) { .summary { grid-template-columns:1fr; } nav .download { margin-left:0; } header { padding-top:1.5rem; } }
+@media print { body,.shell { background:#fff; box-shadow:none; } nav,.download,details { display:none !important; } header,main,footer { padding-left:.35in; padding-right:.35in; } .notice,.scope,.score,.missing-list,.judgment { print-color-adjust:exact; -webkit-print-color-adjust:exact; } .diagram-wrap,.table-wrap { overflow:visible; border-color:#aaa; } .flow-svg { min-width:0; } table { min-width:0; font-size:9pt; } th,td { padding:.35rem; } h2 { break-before:page; } h2:first-of-type { break-before:auto; } tr,blockquote { break-inside:avoid; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="shell">
+<header>
+  <div class="eyebrow">Independent experimental-reporting review · AJPS091</div>
+  <h1>When Are Monetary Policy Preferences Egocentric? Evidence from American Surveys and an Experiment</h1>
+  <p class="paper-id">Paper ID: AJPS091</p>
+  <div class="notice" role="alert">AI-generated review — awaits human verification before use or citation.</div>
+</header>
+<nav aria-label="Report navigation">
+  <a href="#scope">Scope</a>
+  <a href="#exp1">Vignette Survey Experiment</a>
+  <a href="#evidence">Evidence table</a>
+  <a class="download" id="download-json" href="AJPS091.json" download="report.json">Download JSON</a>
+</nav>
+<main>
+<section id="scope">
+  <h2>Source scope and experiment enumeration</h2>
+  <div class="scope">
+    <p><strong>Included:</strong> Published main article only: article.pdf, one-based PDF pages 1–14 (printed pages 178–191). The bound Appendix beginning on PDF page 15 (printed page 192), references on excluded pages, and all external or supplementary materials were excluded.</p>
+    <p><strong>Reviewed:</strong> all main-article paragraphs through the Conclusion, Tables 1–7 and notes, and footnotes on PDF pages 1–14 (printed pages 178–191).</p>
+    <p><strong>Experiment count:</strong> one. The article labels the randomized study “Vignette Survey Experiment.” The 2012 MT, 2012 CCES, and 2013 CCES observational surveys were not treated as separate experiments because the main article does not report randomized arms for them.</p>
+  </div>
+</section>
+
+<section id="exp1">
+  <h2>Vignette Survey Experiment</h2>
+  <div class="summary" aria-label="Completion summary">
+    <div class="score"><span class="big">5 of 11</span><p>required blocks complete <strong>(45.5%)</strong></p></div>
+    <ul class="missing-list"><li>Follow-up loss count is not reported for each of the three arms.</li><li>Analysis-exclusion count is not explicitly reported for each arm.</li></ul>
+  </div>
+  <p class="judgment"><strong>Conservative zero-count judgment:</strong> Table 5 observation counts equal the reported randomized/receiving counts in all three arms. That supports the numbers analyzed, but without an explicit statement that nobody was excluded or lost, this review does not infer zero exclusions or zero follow-up losses.</p>
+  <h3>Participant-flow diagram</h3>
+  <p>Units are participants throughout. Select any block to jump to its evidence row.</p>
+  <div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1120 835" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant flow for the Vignette Survey Experiment</title><desc id="flow-desc">Eligibility and randomization lead to three vignette arms, each followed by follow-up and analysis blocks. Every block links to its evidence-table row.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><g class="connectors"><path d="M560 112 L560 148"/><path d="M560 240 L560 270 L190 270 L190 302"/><path d="M560 270 L560 302"/><path d="M560 270 L930 270 L930 302"/><path d="M190 394 L190 466"/><path d="M560 394 L560 466"/><path d="M930 394 L930 466"/><path d="M190 558 L190 630"/><path d="M560 558 L560 630"/><path d="M930 558 L930 630"/></g><a href="#evidence-exp1-eligibility" aria-label="Eligibility: jump to evidence"><g class="node complete" id="diagram-exp1-eligibility"><rect x="410" y="20" width="300" height="92" rx="12"/><text x="560" y="51" class="node-title">Eligibility</text><text x="560" y="77" class="node-line">American voting-age individuals</text></g></a><a href="#evidence-exp1-randomized" aria-label="Randomized: jump to evidence"><g class="node complete" id="diagram-exp1-randomized"><rect x="410" y="148" width="300" height="92" rx="12"/><text x="560" y="179" class="node-title">Randomized</text><text x="560" y="205" class="node-line">n = 1,383 participants</text></g></a><a href="#evidence-exp1-allocation-no-vignette" aria-label="Allocation — No Vignette: jump to evidence"><g class="node complete" id="diagram-exp1-allocation-no-vignette"><rect x="40" y="302" width="300" height="92" rx="12"/><text x="190" y="333" class="node-title">Allocation — No Vignette</text><text x="190" y="359" class="node-line">Allocated: 456</text><text x="190" y="380" class="node-line">Received: 456</text></g></a><a href="#evidence-exp1-allocation-cces-vignette" aria-label="Allocation — CCES Vignette: jump to evidence"><g class="node complete" id="diagram-exp1-allocation-cces-vignette"><rect x="410" y="302" width="300" height="92" rx="12"/><text x="560" y="333" class="node-title">Allocation — CCES Vignette</text><text x="560" y="359" class="node-line">Allocated: 467</text><text x="560" y="380" class="node-line">Received: 467</text></g></a><a href="#evidence-exp1-allocation-mt-vignette" aria-label="Allocation — MT Vignette: jump to evidence"><g class="node complete" id="diagram-exp1-allocation-mt-vignette"><rect x="780" y="302" width="300" height="92" rx="12"/><text x="930" y="333" class="node-title">Allocation — MT Vignette</text><text x="930" y="359" class="node-line">Allocated: 460</text><text x="930" y="380" class="node-line">Received: 460</text></g></a><a href="#evidence-exp1-follow-up-no-vignette" aria-label="Follow-up — No Vignette: jump to evidence"><g class="node incomplete" id="diagram-exp1-follow-up-no-vignette"><rect x="40" y="466" width="300" height="92" rx="12"/><text x="190" y="497" class="node-title">Follow-up — No Vignette</text><text x="190" y="523" class="node-line">Lost: Not reported</text></g></a><a href="#evidence-exp1-follow-up-cces-vignette" aria-label="Follow-up — CCES Vignette: jump to evidence"><g class="node incomplete" id="diagram-exp1-follow-up-cces-vignette"><rect x="410" y="466" width="300" height="92" rx="12"/><text x="560" y="497" class="node-title">Follow-up — CCES Vignette</text><text x="560" y="523" class="node-line">Lost: Not reported</text></g></a><a href="#evidence-exp1-follow-up-mt-vignette" aria-label="Follow-up — MT Vignette: jump to evidence"><g class="node incomplete" id="diagram-exp1-follow-up-mt-vignette"><rect x="780" y="466" width="300" height="92" rx="12"/><text x="930" y="497" class="node-title">Follow-up — MT Vignette</text><text x="930" y="523" class="node-line">Lost: Not reported</text></g></a><a href="#evidence-exp1-analysis-no-vignette" aria-label="Analysis — No Vignette: jump to evidence"><g class="node incomplete" id="diagram-exp1-analysis-no-vignette"><rect x="40" y="630" width="300" height="92" rx="12"/><text x="190" y="661" class="node-title">Analysis — No Vignette</text><text x="190" y="687" class="node-line">Analyzed: 456</text><text x="190" y="708" class="node-line">Excluded: Not reported</text></g></a><a href="#evidence-exp1-analysis-cces-vignette" aria-label="Analysis — CCES Vignette: jump to evidence"><g class="node incomplete" id="diagram-exp1-analysis-cces-vignette"><rect x="410" y="630" width="300" height="92" rx="12"/><text x="560" y="661" class="node-title">Analysis — CCES Vignette</text><text x="560" y="687" class="node-line">Analyzed: 467</text><text x="560" y="708" class="node-line">Excluded: Not reported</text></g></a><a href="#evidence-exp1-analysis-mt-vignette" aria-label="Analysis — MT Vignette: jump to evidence"><g class="node incomplete" id="diagram-exp1-analysis-mt-vignette"><rect x="780" y="630" width="300" height="92" rx="12"/><text x="930" y="661" class="node-title">Analysis — MT Vignette</text><text x="930" y="687" class="node-line">Analyzed: 460</text><text x="930" y="708" class="node-line">Excluded: Not reported</text></g></a><g class="legend" aria-label="Legend"><rect x="310" y="772" width="16" height="16" rx="3" class="legend-complete"/><text x="334" y="785">Complete required block</text><rect x="570" y="772" width="16" height="16" rx="3" class="legend-incomplete"/><text x="594" y="785">Incomplete required block</text></g></svg></div>
+  <details><summary>Mermaid source for reproducibility</summary><pre>flowchart TB
+    ELIG[&quot;Eligibility&lt;br/&gt;American voting-age individuals&quot;] --&gt; RAND[&quot;Randomized&lt;br/&gt;n = 1,383 participants&quot;]
+    RAND --&gt; A1[&quot;Allocation — No Vignette&lt;br/&gt;Allocated: 456; received: 456&quot;]
+    RAND --&gt; A2[&quot;Allocation — CCES Vignette&lt;br/&gt;Allocated: 467; received: 467&quot;]
+    RAND --&gt; A3[&quot;Allocation — MT Vignette&lt;br/&gt;Allocated: 460; received: 460&quot;]
+    A1 --&gt; F1[&quot;Follow-up — No Vignette&lt;br/&gt;Lost: Not reported&quot;] --&gt; N1[&quot;Analysis — No Vignette&lt;br/&gt;Analyzed: 456; excluded: Not reported&quot;]
+    A2 --&gt; F2[&quot;Follow-up — CCES Vignette&lt;br/&gt;Lost: Not reported&quot;] --&gt; N2[&quot;Analysis — CCES Vignette&lt;br/&gt;Analyzed: 467; excluded: Not reported&quot;]
+    A3 --&gt; F3[&quot;Follow-up — MT Vignette&lt;br/&gt;Lost: Not reported&quot;] --&gt; N3[&quot;Analysis — MT Vignette&lt;br/&gt;Analyzed: 460; excluded: Not reported&quot;]
+    click ELIG &quot;#evidence-exp1-eligibility&quot; &quot;View evidence&quot;
+    click RAND &quot;#evidence-exp1-randomized&quot; &quot;View evidence&quot;
+    click A1 &quot;#evidence-exp1-allocation-no-vignette&quot; &quot;View evidence&quot;
+    click F1 &quot;#evidence-exp1-follow-up-no-vignette&quot; &quot;View evidence&quot;
+    click N1 &quot;#evidence-exp1-analysis-no-vignette&quot; &quot;View evidence&quot;
+    click A2 &quot;#evidence-exp1-allocation-cces-vignette&quot; &quot;View evidence&quot;
+    click F2 &quot;#evidence-exp1-follow-up-cces-vignette&quot; &quot;View evidence&quot;
+    click N2 &quot;#evidence-exp1-analysis-cces-vignette&quot; &quot;View evidence&quot;
+    click A3 &quot;#evidence-exp1-allocation-mt-vignette&quot; &quot;View evidence&quot;
+    click F3 &quot;#evidence-exp1-follow-up-mt-vignette&quot; &quot;View evidence&quot;
+    click N3 &quot;#evidence-exp1-analysis-mt-vignette&quot; &quot;View evidence&quot;</pre></details>
+</section>
+
+<section id="evidence">
+  <h2>Evidence table</h2>
+  <div class="table-wrap">
+  <table>
+    <caption>One row per displayed diagram block. Quotations and table entries are reproduced from the included main-article scope.</caption>
+    <thead><tr><th scope="col">Block</th><th scope="col">Required fields</th><th scope="col">Direct evidence and locator</th></tr></thead>
+    <tbody><tr id="evidence-exp1-eligibility"><th scope="row"><a class="back-link" href="#diagram-exp1-eligibility" aria-label="Return to diagram block">↥</a>Eligibility<span class="status complete-status">Complete</span></th><td><div><span class="field-name">eligibility criteria:</span> American voting-age individuals</div></td><td><blockquote>“our survey experiment was administered to 1,383 American voting-age individuals”</blockquote><p class="locator"><span class="source-id">article_main</span> — PDF p. 11; printed p. 188; Vignette Survey Experiment, paragraph beginning “We thus conducted…” and continuing in the right column</p></td></tr><tr id="evidence-exp1-randomized"><th scope="row"><a class="back-link" href="#diagram-exp1-randomized" aria-label="Return to diagram block">↥</a>Randomized<span class="status complete-status">Complete</span></th><td><div><span class="field-name">total randomized:</span> 1,383</div></td><td><blockquote>“Including both waves, our survey experiment was administered to 1,383 American voting-age individuals, with 456 randomly receiving no vignette, 467 receiving the shorter CCES vignette, and 460 receiving the longer MT vignette.”</blockquote><p class="locator"><span class="source-id">article_main</span> — PDF p. 11; printed p. 188; Vignette Survey Experiment, paragraph beginning “We thus conducted…” and continuing in the right column</p></td></tr><tr id="evidence-exp1-allocation-no-vignette"><th scope="row"><a class="back-link" href="#diagram-exp1-allocation-no-vignette" aria-label="Return to diagram block">↥</a>Allocation<span class="arm-label">No Vignette</span><span class="status complete-status">Complete</span></th><td><div><span class="field-name">number allocated:</span> 456</div><div><span class="field-name">number received allocated intervention:</span> 456</div></td><td><blockquote>“Including both waves, our survey experiment was administered to 1,383 American voting-age individuals, with 456 randomly receiving no vignette, 467 receiving the shorter CCES vignette, and 460 receiving the longer MT vignette.”</blockquote><p class="locator"><span class="source-id">article_main</span> — PDF p. 11; printed p. 188; Vignette Survey Experiment, paragraph beginning “We thus conducted…” and continuing in the right column</p></td></tr><tr id="evidence-exp1-follow-up-no-vignette"><th scope="row"><a class="back-link" href="#diagram-exp1-follow-up-no-vignette" aria-label="Return to diagram block">↥</a>Follow-up<span class="arm-label">No Vignette</span><span class="status incomplete-status">Incomplete</span></th><td><div><span class="field-name">number lost to follow up for primary outcome:</span> <span class="not-reported">Not reported</span><div class="missing-detail">The number lost to follow-up for the primary outcome is not stated. No supporting passage was found in the main article (PDF pp. 1–14; printed pp. 178–191), including the Vignette Survey Experiment section (printed p. 188), Tables 4–5 and their notes (printed pp. 188–189), or the discussion of the experimental models (printed p. 189).</div></div></td><td><p class="no-evidence"><strong>No supporting passage.</strong> The reviewed scope is stated with the missing field.</p></td></tr><tr id="evidence-exp1-analysis-no-vignette"><th scope="row"><a class="back-link" href="#diagram-exp1-analysis-no-vignette" aria-label="Return to diagram block">↥</a>Analysis<span class="arm-label">No Vignette</span><span class="status incomplete-status">Incomplete</span></th><td><div><span class="field-name">number analyzed for primary outcome:</span> 456</div><div><span class="field-name">number excluded from analysis:</span> <span class="not-reported">Not reported</span><div class="missing-detail">The number excluded from the primary-outcome analysis is not explicitly stated. The arm&#x27;s randomized/receiving count and Table 5 observation count match, but the article does not say that there were zero exclusions; under the stated direct-support standard, zero was not inferred. The main article was reviewed at PDF pp. 1–14 (printed pp. 178–191), with particular attention to the Vignette Survey Experiment section and Tables 4–5 and their notes (printed pp. 188–189).</div></div></td><td><blockquote>“Observations | 456”</blockquote><p class="locator"><span class="source-id">article_main</span> — PDF p. 12; printed p. 189; Table 5, row “Observations,” column “No Vignette (Model 5.2)”</p><blockquote>“The next three models use only the restricted subsamples: those receiving no vignette (Model 5.2), those receiving the CCES vignette (Model 5.3), and those receiving the MT vignette (Model 5.4).”</blockquote><p class="locator"><span class="source-id">article_main</span> — PDF pp. 11–12; printed pp. 188–189; Vignette Survey Experiment, sentence spanning the page break immediately before Table 5</p></td></tr><tr id="evidence-exp1-allocation-cces-vignette"><th scope="row"><a class="back-link" href="#diagram-exp1-allocation-cces-vignette" aria-label="Return to diagram block">↥</a>Allocation<span class="arm-label">CCES Vignette</span><span class="status complete-status">Complete</span></th><td><div><span class="field-name">number allocated:</span> 467</div><div><span class="field-name">number received allocated intervention:</span> 467</div></td><td><blockquote>“Including both waves, our survey experiment was administered to 1,383 American voting-age individuals, with 456 randomly receiving no vignette, 467 receiving the shorter CCES vignette, and 460 receiving the longer MT vignette.”</blockquote><p class="locator"><span class="source-id">article_main</span> — PDF p. 11; printed p. 188; Vignette Survey Experiment, paragraph beginning “We thus conducted…” and continuing in the right column</p></td></tr><tr id="evidence-exp1-follow-up-cces-vignette"><th scope="row"><a class="back-link" href="#diagram-exp1-follow-up-cces-vignette" aria-label="Return to diagram block">↥</a>Follow-up<span class="arm-label">CCES Vignette</span><span class="status incomplete-status">Incomplete</span></th><td><div><span class="field-name">number lost to follow up for primary outcome:</span> <span class="not-reported">Not reported</span><div class="missing-detail">The number lost to follow-up for the primary outcome is not stated. No supporting passage was found in the main article (PDF pp. 1–14; printed pp. 178–191), including the Vignette Survey Experiment section (printed p. 188), Tables 4–5 and their notes (printed pp. 188–189), or the discussion of the experimental models (printed p. 189).</div></div></td><td><p class="no-evidence"><strong>No supporting passage.</strong> The reviewed scope is stated with the missing field.</p></td></tr><tr id="evidence-exp1-analysis-cces-vignette"><th scope="row"><a class="back-link" href="#diagram-exp1-analysis-cces-vignette" aria-label="Return to diagram block">↥</a>Analysis<span class="arm-label">CCES Vignette</span><span class="status incomplete-status">Incomplete</span></th><td><div><span class="field-name">number analyzed for primary outcome:</span> 467</div><div><span class="field-name">number excluded from analysis:</span> <span class="not-reported">Not reported</span><div class="missing-detail">The number excluded from the primary-outcome analysis is not explicitly stated. The arm&#x27;s randomized/receiving count and Table 5 observation count match, but the article does not say that there were zero exclusions; under the stated direct-support standard, zero was not inferred. The main article was reviewed at PDF pp. 1–14 (printed pp. 178–191), with particular attention to the Vignette Survey Experiment section and Tables 4–5 and their notes (printed pp. 188–189).</div></div></td><td><blockquote>“Observations | 467”</blockquote><p class="locator"><span class="source-id">article_main</span> — PDF p. 12; printed p. 189; Table 5, row “Observations,” column “CCES Vignette (Model 5.3)”</p><blockquote>“The next three models use only the restricted subsamples: those receiving no vignette (Model 5.2), those receiving the CCES vignette (Model 5.3), and those receiving the MT vignette (Model 5.4).”</blockquote><p class="locator"><span class="source-id">article_main</span> — PDF pp. 11–12; printed pp. 188–189; Vignette Survey Experiment, sentence spanning the page break immediately before Table 5</p></td></tr><tr id="evidence-exp1-allocation-mt-vignette"><th scope="row"><a class="back-link" href="#diagram-exp1-allocation-mt-vignette" aria-label="Return to diagram block">↥</a>Allocation<span class="arm-label">MT Vignette</span><span class="status complete-status">Complete</span></th><td><div><span class="field-name">number allocated:</span> 460</div><div><span class="field-name">number received allocated intervention:</span> 460</div></td><td><blockquote>“Including both waves, our survey experiment was administered to 1,383 American voting-age individuals, with 456 randomly receiving no vignette, 467 receiving the shorter CCES vignette, and 460 receiving the longer MT vignette.”</blockquote><p class="locator"><span class="source-id">article_main</span> — PDF p. 11; printed p. 188; Vignette Survey Experiment, paragraph beginning “We thus conducted…” and continuing in the right column</p></td></tr><tr id="evidence-exp1-follow-up-mt-vignette"><th scope="row"><a class="back-link" href="#diagram-exp1-follow-up-mt-vignette" aria-label="Return to diagram block">↥</a>Follow-up<span class="arm-label">MT Vignette</span><span class="status incomplete-status">Incomplete</span></th><td><div><span class="field-name">number lost to follow up for primary outcome:</span> <span class="not-reported">Not reported</span><div class="missing-detail">The number lost to follow-up for the primary outcome is not stated. No supporting passage was found in the main article (PDF pp. 1–14; printed pp. 178–191), including the Vignette Survey Experiment section (printed p. 188), Tables 4–5 and their notes (printed pp. 188–189), or the discussion of the experimental models (printed p. 189).</div></div></td><td><p class="no-evidence"><strong>No supporting passage.</strong> The reviewed scope is stated with the missing field.</p></td></tr><tr id="evidence-exp1-analysis-mt-vignette"><th scope="row"><a class="back-link" href="#diagram-exp1-analysis-mt-vignette" aria-label="Return to diagram block">↥</a>Analysis<span class="arm-label">MT Vignette</span><span class="status incomplete-status">Incomplete</span></th><td><div><span class="field-name">number analyzed for primary outcome:</span> 460</div><div><span class="field-name">number excluded from analysis:</span> <span class="not-reported">Not reported</span><div class="missing-detail">The number excluded from the primary-outcome analysis is not explicitly stated. The arm&#x27;s randomized/receiving count and Table 5 observation count match, but the article does not say that there were zero exclusions; under the stated direct-support standard, zero was not inferred. The main article was reviewed at PDF pp. 1–14 (printed pp. 178–191), with particular attention to the Vignette Survey Experiment section and Tables 4–5 and their notes (printed pp. 188–189).</div></div></td><td><blockquote>“Observations | 460”</blockquote><p class="locator"><span class="source-id">article_main</span> — PDF p. 12; printed p. 189; Table 5, row “Observations,” column “MT Vignette (Model 5.4)”</p><blockquote>“The next three models use only the restricted subsamples: those receiving no vignette (Model 5.2), those receiving the CCES vignette (Model 5.3), and those receiving the MT vignette (Model 5.4).”</blockquote><p class="locator"><span class="source-id">article_main</span> — PDF pp. 11–12; printed pp. 188–189; Vignette Survey Experiment, sentence spanning the page break immediately before Table 5</p></td></tr></tbody>
+  </table>
+  </div>
+</section>
+</main>
+<footer>Prepared from the published main article only. “Not reported” means no direct supporting statement was found in the reviewed main-article scope; it is not an assertion that the event did not occur.</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "AJPS091",
+  "paper_title": "When Are Monetary Policy Preferences Egocentric? Evidence from American Surveys and an Experiment",
+  "source_scope": "Published main article only: article.pdf, one-based PDF pages 1–14 (printed pages 178–191). The bound Appendix beginning on PDF page 15 (printed page 192), references on excluded pages, and all external or supplementary materials were excluded.",
+  "reviewed_sources": [
+    {
+      "source_id": "article_main",
+      "file": "article.pdf",
+      "reviewed_pdf_pages": "1–14",
+      "reviewed_printed_pages": "178–191",
+      "reviewed_ranges": "All main-article paragraphs from title/abstract through the Conclusion; Tables 1–7 and their notes; and footnotes appearing on those pages. The randomized experiment is reported in the Vignette Survey Experiment section on printed pp. 188–189 and Tables 4–5.",
+      "excluded_ranges": "Bound Appendix beginning PDF p. 15 / printed p. 192 and all material after the main article's Conclusion; all external and supplementary sources."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "Vignette Survey Experiment",
+      "mermaid": "flowchart TB\n    ELIG[\"Eligibility\u003cbr/>American voting-age individuals\"] --> RAND[\"Randomized\u003cbr/>n = 1,383 participants\"]\n    RAND --> A1[\"Allocation — No Vignette\u003cbr/>Allocated: 456; received: 456\"]\n    RAND --> A2[\"Allocation — CCES Vignette\u003cbr/>Allocated: 467; received: 467\"]\n    RAND --> A3[\"Allocation — MT Vignette\u003cbr/>Allocated: 460; received: 460\"]\n    A1 --> F1[\"Follow-up — No Vignette\u003cbr/>Lost: Not reported\"] --> N1[\"Analysis — No Vignette\u003cbr/>Analyzed: 456; excluded: Not reported\"]\n    A2 --> F2[\"Follow-up — CCES Vignette\u003cbr/>Lost: Not reported\"] --> N2[\"Analysis — CCES Vignette\u003cbr/>Analyzed: 467; excluded: Not reported\"]\n    A3 --> F3[\"Follow-up — MT Vignette\u003cbr/>Lost: Not reported\"] --> N3[\"Analysis — MT Vignette\u003cbr/>Analyzed: 460; excluded: Not reported\"]\n    click ELIG \"#evidence-exp1-eligibility\" \"View evidence\"\n    click RAND \"#evidence-exp1-randomized\" \"View evidence\"\n    click A1 \"#evidence-exp1-allocation-no-vignette\" \"View evidence\"\n    click F1 \"#evidence-exp1-follow-up-no-vignette\" \"View evidence\"\n    click N1 \"#evidence-exp1-analysis-no-vignette\" \"View evidence\"\n    click A2 \"#evidence-exp1-allocation-cces-vignette\" \"View evidence\"\n    click F2 \"#evidence-exp1-follow-up-cces-vignette\" \"View evidence\"\n    click N2 \"#evidence-exp1-analysis-cces-vignette\" \"View evidence\"\n    click A3 \"#evidence-exp1-allocation-mt-vignette\" \"View evidence\"\n    click F3 \"#evidence-exp1-follow-up-mt-vignette\" \"View evidence\"\n    click N3 \"#evidence-exp1-analysis-mt-vignette\" \"View evidence\"",
+      "arms": [
+        "No Vignette",
+        "CCES Vignette",
+        "MT Vignette"
+      ],
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "American voting-age individuals",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "locator": "PDF p. 11; printed p. 188; Vignette Survey Experiment, paragraph beginning “We thus conducted…” and continuing in the right column",
+              "quote": "our survey experiment was administered to 1,383 American voting-age individuals"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 1383,
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "locator": "PDF p. 11; printed p. 188; Vignette Survey Experiment, paragraph beginning “We thus conducted…” and continuing in the right column",
+              "quote": "Including both waves, our survey experiment was administered to 1,383 American voting-age individuals, with 456 randomly receiving no vignette, 467 receiving the shorter CCES vignette, and 460 receiving the longer MT vignette."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-no-vignette",
+          "type": "allocation",
+          "arm": "No Vignette",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 456,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 456,
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "locator": "PDF p. 11; printed p. 188; Vignette Survey Experiment, paragraph beginning “We thus conducted…” and continuing in the right column",
+              "quote": "Including both waves, our survey experiment was administered to 1,383 American voting-age individuals, with 456 randomly receiving no vignette, 467 receiving the shorter CCES vignette, and 460 receiving the longer MT vignette."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-up-no-vignette",
+          "type": "follow_up",
+          "arm": "No Vignette",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number lost to follow-up for the primary outcome is not stated. No supporting passage was found in the main article (PDF pp. 1–14; printed pp. 178–191), including the Vignette Survey Experiment section (printed p. 188), Tables 4–5 and their notes (printed pp. 188–189), or the discussion of the experimental models (printed p. 189)."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp1-analysis-no-vignette",
+          "type": "analysis",
+          "arm": "No Vignette",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": 456,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number excluded from the primary-outcome analysis is not explicitly stated. The arm's randomized/receiving count and Table 5 observation count match, but the article does not say that there were zero exclusions; under the stated direct-support standard, zero was not inferred. The main article was reviewed at PDF pp. 1–14 (printed pp. 178–191), with particular attention to the Vignette Survey Experiment section and Tables 4–5 and their notes (printed pp. 188–189)."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "locator": "PDF p. 12; printed p. 189; Table 5, row “Observations,” column “No Vignette (Model 5.2)”",
+              "quote": "Observations | 456"
+            },
+            {
+              "source_id": "article_main",
+              "locator": "PDF pp. 11–12; printed pp. 188–189; Vignette Survey Experiment, sentence spanning the page break immediately before Table 5",
+              "quote": "The next three models use only the restricted subsamples: those receiving no vignette (Model 5.2), those receiving the CCES vignette (Model 5.3), and those receiving the MT vignette (Model 5.4)."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-cces-vignette",
+          "type": "allocation",
+          "arm": "CCES Vignette",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 467,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 467,
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "locator": "PDF p. 11; printed p. 188; Vignette Survey Experiment, paragraph beginning “We thus conducted…” and continuing in the right column",
+              "quote": "Including both waves, our survey experiment was administered to 1,383 American voting-age individuals, with 456 randomly receiving no vignette, 467 receiving the shorter CCES vignette, and 460 receiving the longer MT vignette."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-up-cces-vignette",
+          "type": "follow_up",
+          "arm": "CCES Vignette",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number lost to follow-up for the primary outcome is not stated. No supporting passage was found in the main article (PDF pp. 1–14; printed pp. 178–191), including the Vignette Survey Experiment section (printed p. 188), Tables 4–5 and their notes (printed pp. 188–189), or the discussion of the experimental models (printed p. 189)."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp1-analysis-cces-vignette",
+          "type": "analysis",
+          "arm": "CCES Vignette",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": 467,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number excluded from the primary-outcome analysis is not explicitly stated. The arm's randomized/receiving count and Table 5 observation count match, but the article does not say that there were zero exclusions; under the stated direct-support standard, zero was not inferred. The main article was reviewed at PDF pp. 1–14 (printed pp. 178–191), with particular attention to the Vignette Survey Experiment section and Tables 4–5 and their notes (printed pp. 188–189)."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "locator": "PDF p. 12; printed p. 189; Table 5, row “Observations,” column “CCES Vignette (Model 5.3)”",
+              "quote": "Observations | 467"
+            },
+            {
+              "source_id": "article_main",
+              "locator": "PDF pp. 11–12; printed pp. 188–189; Vignette Survey Experiment, sentence spanning the page break immediately before Table 5",
+              "quote": "The next three models use only the restricted subsamples: those receiving no vignette (Model 5.2), those receiving the CCES vignette (Model 5.3), and those receiving the MT vignette (Model 5.4)."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-mt-vignette",
+          "type": "allocation",
+          "arm": "MT Vignette",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 460,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 460,
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "locator": "PDF p. 11; printed p. 188; Vignette Survey Experiment, paragraph beginning “We thus conducted…” and continuing in the right column",
+              "quote": "Including both waves, our survey experiment was administered to 1,383 American voting-age individuals, with 456 randomly receiving no vignette, 467 receiving the shorter CCES vignette, and 460 receiving the longer MT vignette."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-up-mt-vignette",
+          "type": "follow_up",
+          "arm": "MT Vignette",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number lost to follow-up for the primary outcome is not stated. No supporting passage was found in the main article (PDF pp. 1–14; printed pp. 178–191), including the Vignette Survey Experiment section (printed p. 188), Tables 4–5 and their notes (printed pp. 188–189), or the discussion of the experimental models (printed p. 189)."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp1-analysis-mt-vignette",
+          "type": "analysis",
+          "arm": "MT Vignette",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": 460,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number excluded from the primary-outcome analysis is not explicitly stated. The arm's randomized/receiving count and Table 5 observation count match, but the article does not say that there were zero exclusions; under the stated direct-support standard, zero was not inferred. The main article was reviewed at PDF pp. 1–14 (printed pp. 178–191), with particular attention to the Vignette Survey Experiment section and Tables 4–5 and their notes (printed pp. 188–189)."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "locator": "PDF p. 12; printed p. 189; Table 5, row “Observations,” column “MT Vignette (Model 5.4)”",
+              "quote": "Observations | 460"
+            },
+            {
+              "source_id": "article_main",
+              "locator": "PDF pp. 11–12; printed pp. 188–189; Vignette Survey Experiment, sentence spanning the page break immediately before Table 5",
+              "quote": "The next three models use only the restricted subsamples: those receiving no vignette (Model 5.2), those receiving the CCES vignette (Model 5.3), and those receiving the MT vignette (Model 5.4)."
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 5,
+        "denominator": 11,
+        "percentage": 45.5,
+        "missing_fields": [
+          "No Vignette: number lost to follow-up for the primary outcome",
+          "No Vignette: number excluded from analysis",
+          "CCES Vignette: number lost to follow-up for the primary outcome",
+          "CCES Vignette: number excluded from analysis",
+          "MT Vignette: number lost to follow-up for the primary outcome",
+          "MT Vignette: number excluded from analysis"
+        ]
+      }
+    }
+  ]
+}
+</script>
+<script>
+(function () {
+  var el = document.getElementById('report-data');
+  var link = document.getElementById('download-json');
+  try {
+    JSON.parse(el.textContent);
+    var blob = new Blob([el.textContent + '\n'], {type:'application/json'});
+    link.href = URL.createObjectURL(blob);
+  } catch (error) {
+    link.href = 'AJPS091.json';
+  }
+}());
+</script>
+</body>
+</html>

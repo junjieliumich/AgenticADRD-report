@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP067 participant-flow review</title>
+<style>
+:root{--ink:#162332;--muted:#52616f;--paper:#fff;--wash:#f3f6f8;--line:#cad4dc;--navy:#153b5b;--blue:#dcecf7;--blue-line:#34749d;--rose:#fff0ee;--rose-line:#b65349;--gold:#fff7db;--gold-line:#a37a15;--green:#e9f5ef;--green-line:#3d7d59}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--wash);color:var(--ink);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:#0b5d91} a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #e49a24;outline-offset:3px}
+.shell{max-width:1240px;margin:auto;background:var(--paper);min-height:100vh;box-shadow:0 0 35px #20304018}
+header{padding:42px clamp(20px,5vw,68px) 30px;background:linear-gradient(135deg,#123a58,#245f7a);color:#fff}
+.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:750;opacity:.85} h1{font-family:Georgia,serif;font-size:clamp(1.8rem,4vw,3rem);line-height:1.14;margin:.35rem 0 1rem;max-width:1000px} header p{max-width:900px;margin:.35rem 0;color:#edf7fc}
+.notice{margin-top:22px;padding:13px 16px;border:2px solid #ffd16a;background:#fff4ce;color:#3f2c00;font-weight:800;border-radius:8px;display:inline-block}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:10px;flex-wrap:wrap;padding:12px clamp(20px,5vw,68px);background:#ffffffee;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)} nav a,.download{display:inline-flex;align-items:center;min-height:38px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--navy);font-weight:700;text-decoration:none;font:inherit;cursor:pointer} .download{background:var(--navy);color:#fff;border-color:var(--navy)}
+main{padding:28px clamp(20px,5vw,68px) 70px} section{scroll-margin-top:80px} h2{font-family:Georgia,serif;font-size:clamp(1.45rem,3vw,2.15rem);line-height:1.2;margin:2rem 0 .75rem} h3{font-size:1.12rem;margin:1.7rem 0 .6rem} .scope{border-left:5px solid var(--blue-line);padding:4px 0 4px 16px;max-width:1000px} .meta{color:var(--muted)}
+.summary{display:grid;grid-template-columns:minmax(210px,300px) 1fr;gap:18px;margin:22px 0} .score,.gaps{border:1px solid var(--line);border-radius:12px;padding:18px;background:#fff} .score strong{font-size:2rem;line-height:1;display:block;color:var(--navy)} .score span{display:block;margin-top:8px;color:var(--muted)} .gaps ul{margin:.35rem 0 0;padding-left:1.2rem}
+.diagram-wrap{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fbfdfe} .diagram-scroll{overflow-x:auto} .diagram-scroll svg{display:block;width:100%;min-width:720px;height:auto} .diagram-caption{color:var(--muted);margin:0 0 8px} .edges{stroke:#496474;stroke-width:2.2} .optional-edge{stroke-dasharray:7 6} .node rect{stroke-width:2} .node text{font-size:16px;fill:var(--ink)} .node-title{font-size:18px;font-weight:800} .node.complete rect{fill:var(--green);stroke:var(--green-line)} .node.incomplete rect{fill:var(--rose);stroke:var(--rose-line)} .node.optional rect{fill:var(--gold);stroke:var(--gold-line);stroke-dasharray:6 4} .node:hover rect{filter:brightness(.97);stroke-width:3} .arm-label{font-size:18px;font-weight:800;fill:var(--navy)} .legend text,.units{font-size:14px;fill:var(--muted)} .legend-complete{fill:var(--green);stroke:var(--green-line)} .legend-incomplete{fill:var(--rose);stroke:var(--rose-line)} .legend-optional{fill:var(--gold);stroke:var(--gold-line)} marker path{fill:#496474}
+details{margin-top:14px;border:1px solid var(--line);border-radius:8px;background:#fff} summary{padding:10px 13px;font-weight:750;cursor:pointer} pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:14px;border-top:1px solid var(--line);font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;background:#f7f9fa}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px} table{width:100%;border-collapse:collapse;min-width:940px} th,td{text-align:left;vertical-align:top;padding:15px;border-bottom:1px solid var(--line)} thead th{background:#eaf1f5;color:var(--navy);font-size:.82rem;text-transform:uppercase;letter-spacing:.05em} tbody th{width:20%;background:#f8fafb} tbody td:nth-child(2){width:35%} tbody tr:target th,tbody tr:target td{background:#fff7d8} .row-anchor{color:var(--ink);text-decoration:none} .pill{display:block;width:max-content;margin-top:8px;padding:2px 8px;border-radius:999px;font-size:.75rem} .pill.ok{background:var(--green);color:#24583a} .pill.gap{background:var(--rose);color:#81362f} .field{margin-bottom:9px} .field-name{font-weight:750} .field-note,.locator,.review-note{font-size:.88rem;color:var(--muted)} .review-note{border-top:1px dashed var(--line);padding-top:8px} .status.missing{color:#9a312a} .status.unclear{color:#805d00} blockquote{margin:0 0 5px;padding-left:12px;border-left:3px solid var(--blue-line);font-family:Georgia,serif} .locator{margin-bottom:15px}
+footer{padding:22px clamp(20px,5vw,68px);background:#eaf1f5;color:var(--muted)}
+@media(max-width:700px){header{padding-top:28px}nav{position:static}.summary{grid-template-columns:1fr}main{padding-top:15px}.diagram-wrap{padding:9px}}
+@media print{@page{size:landscape;margin:12mm} body{background:#fff;font-size:10pt}.shell{max-width:none;box-shadow:none}nav,.download{display:none!important}header{background:#fff;color:#000;padding:0 0 12px;border-bottom:2px solid #000}header p{color:#000}.notice{border-color:#000;background:#fff}main{padding:0}section{break-before:page}section:first-of-type{break-before:auto}.diagram-wrap,.score,.gaps{break-inside:avoid}.diagram-scroll{overflow:visible}.diagram-scroll svg{min-width:0;max-height:178mm}details{display:block}details summary{display:none}details pre{display:block;font-size:7pt}.table-wrap{overflow:visible;border:0}table{min-width:0;font-size:8pt}th,td{padding:6px}tr{break-inside:avoid}footer{padding:10px 0;background:#fff}}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="shell">
+<header>
+  <div class="eyebrow">Independent experimental-reporting review · EXP067</div>
+  <h1>A scalable empathic supervision intervention to mitigate recidivism from probation and parole</h1>
+  <p>Participant-flow assessment of the published main article.</p>
+  <div class="notice" role="alert">AI-generated review — awaits human verification</div>
+</header>
+<nav aria-label="Report navigation">
+  <a href="#scope">Source scope</a>
+  <a href="#exp-1">Experiment 1</a>
+  <a href="#diagram-exp-1">Diagram</a>
+  <a href="#evidence">Evidence</a>
+  <button id="download-json" class="download" type="button">Download report.json</button>
+</nav>
+<main>
+<section id="scope">
+  <h2>Source scope</h2>
+  <p class="scope">Published main article only. The review includes the article’s tables, figures, notes, captions, and footnotes and excludes the SI Appendix, supporting information, preregistration, external references, data, code, and all other outside material. Main-article pointers to excluded sources were not treated as evidence.</p>
+  <p class="meta"><strong>Reviewed:</strong> PDF pp. 1–6 (printed pp. 1–6 of 6), including abstract, Significance, study-description prose, Results, Table 1 and its note, Figs. 1–2 and their captions, Materials and Methods, footnotes, and references. No appendix was bound after the six-page article. Citations and live pointers to supporting information were not followed.</p>
+</section>
+<section id="exp-1">
+  <h2>Experiment 1</h2>
+  <p><strong>Longitudinal randomized placebo-controlled field experiment with probation and parole officers</strong></p>
+  <p class="meta">Randomized units and participant-flow counts are PPOs. The approximately 20,478 adults on probation or parole under their supervision are outcome-population context, not randomized units.</p>
+  <div class="summary" aria-label="Completion summary">
+    <div class="score"><strong>4 of 8</strong><span>required blocks complete (50%)</span></div>
+    <div class="gaps"><strong>Fields preventing full completion</strong><ul><li>Treatment condition allocation: number allocated and number receiving the allocated intervention</li><li>Control condition allocation: number allocated and number receiving the allocated intervention</li><li>Treatment condition analysis: number analyzed for the primary outcome</li><li>Control condition analysis: number analyzed for the primary outcome</li></ul></div>
+  </div>
+  <h3 id="diagram-exp-1">Participant-flow diagram</h3>
+  <p class="diagram-caption">Select any block to jump to its evidence row. Dashed styling marks the optional pre-randomization block, which does not affect scoring.</p>
+  <div class="diagram-wrap"><div class="diagram-scroll"><svg viewBox="0 0 980 975" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant flow for experiment 1</title><desc id="flow-desc">Two-arm participant flow from eligibility through analysis. Select any block to jump to its evidence row.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><g class="edges" fill="none" marker-end="url(#arrow)"><path d="M490 112 V168"/><path class="optional-edge" d="M650 66 H738"/><path d="M490 258 V310 H245 V342"/><path d="M490 258 V310 H735 V342"/><path d="M245 452 V508"/><path d="M245 638 V694"/><path d="M735 452 V508"/><path d="M735 638 V694"/></g><a href="#evidence-eligibility" aria-label="Open evidence for Eligibility">
+      <g class="node complete">
+        <rect x="330" y="22" width="320" height="90" rx="10" />
+        <text x="490.0" y="51" text-anchor="middle"><tspan x="490.0" dy="0" class="node-title">Eligibility</tspan><tspan x="490.0" dy="21">290 PPOs invited; consent required</tspan></text>
+      </g>
+    </a><a href="#evidence-exclusions-pre" aria-label="Open evidence for Pre-randomization">
+      <g class="node incomplete optional">
+        <rect x="738" y="22" width="220" height="90" rx="10" />
+        <text x="848.0" y="51" text-anchor="middle"><tspan x="848.0" dy="0" class="node-title">Pre-randomization</tspan><tspan x="848.0" dy="21">30 never entered</tspan><tspan x="848.0" dy="21">Optional block</tspan></text>
+      </g>
+    </a><a href="#evidence-randomized" aria-label="Open evidence for Randomized">
+      <g class="node complete">
+        <rect x="330" y="168" width="320" height="90" rx="10" />
+        <text x="490.0" y="197" text-anchor="middle"><tspan x="490.0" dy="0" class="node-title">Randomized</tspan><tspan x="490.0" dy="21">260 PPOs assigned to condition</tspan></text>
+      </g>
+    </a><text class="arm-label" x="245" y="326" text-anchor="middle">Treatment condition</text><text class="arm-label" x="735" y="326" text-anchor="middle">Control condition</text><a href="#evidence-allocation-treatment" aria-label="Open evidence for Allocation">
+      <g class="node incomplete">
+        <rect x="55" y="342" width="380" height="110" rx="10" />
+        <text x="245.0" y="371" text-anchor="middle"><tspan x="245.0" dy="0" class="node-title">Allocation</tspan><tspan x="245.0" dy="21">Allocated: Not reported</tspan><tspan x="245.0" dy="21">Received: Not reported</tspan></text>
+      </g>
+    </a><a href="#evidence-allocation-control" aria-label="Open evidence for Allocation">
+      <g class="node incomplete">
+        <rect x="545" y="342" width="380" height="110" rx="10" />
+        <text x="735.0" y="371" text-anchor="middle"><tspan x="735.0" dy="0" class="node-title">Allocation</tspan><tspan x="735.0" dy="21">Allocated: Not reported</tspan><tspan x="735.0" dy="21">Received: Not reported</tspan></text>
+      </g>
+    </a><a href="#evidence-follow-treatment" aria-label="Open evidence for Follow-up">
+      <g class="node complete">
+        <rect x="55" y="508" width="380" height="130" rx="10" />
+        <text x="245.0" y="537" text-anchor="middle"><tspan x="245.0" dy="0" class="node-title">Follow-up</tspan><tspan x="245.0" dy="21">Lost for primary outcome: 10</tspan><tspan x="245.0" dy="21">Reason: could not match</tspan><tspan x="245.0" dy="21">departmental records</tspan></text>
+      </g>
+    </a><a href="#evidence-follow-control" aria-label="Open evidence for Follow-up">
+      <g class="node complete">
+        <rect x="545" y="508" width="380" height="130" rx="10" />
+        <text x="735.0" y="537" text-anchor="middle"><tspan x="735.0" dy="0" class="node-title">Follow-up</tspan><tspan x="735.0" dy="21">Lost for primary outcome: 12</tspan><tspan x="735.0" dy="21">Reason: could not match</tspan><tspan x="735.0" dy="21">departmental records</tspan></text>
+      </g>
+    </a><a href="#evidence-analysis-treatment" aria-label="Open evidence for Analysis">
+      <g class="node incomplete">
+        <rect x="55" y="694" width="380" height="150" rx="10" />
+        <text x="245.0" y="723" text-anchor="middle"><tspan x="245.0" dy="0" class="node-title">Analysis</tspan><tspan x="245.0" dy="21">Analyzed: Not reported</tspan><tspan x="245.0" dy="21">Excluded: 23</tspan><tspan x="245.0" dy="21">13 survey + 10 records</tspan></text>
+      </g>
+    </a><a href="#evidence-analysis-control" aria-label="Open evidence for Analysis">
+      <g class="node incomplete">
+        <rect x="545" y="694" width="380" height="150" rx="10" />
+        <text x="735.0" y="723" text-anchor="middle"><tspan x="735.0" dy="0" class="node-title">Analysis</tspan><tspan x="735.0" dy="21">Analyzed: Not reported</tspan><tspan x="735.0" dy="21">Excluded: 21</tspan><tspan x="735.0" dy="21">9 survey + 12 records</tspan></text>
+      </g>
+    </a><g class="legend"><rect x="210" y="902" width="18" height="18" rx="3" class="legend-complete"/><text x="238" y="917">Complete required block</text><rect x="470" y="902" width="18" height="18" rx="3" class="legend-incomplete"/><text x="498" y="917">Incomplete required block</text><rect x="750" y="902" width="18" height="18" rx="3" class="legend-optional"/><text x="778" y="917">Optional block</text></g><text class="units" x="490" y="958" text-anchor="middle">Units at every stage: probation and parole officers (PPOs)</text></svg></div></div>
+  <details><summary>Mermaid source (reproducibility)</summary><pre>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;290 PPOs in the department invited; consent required&quot;]
+  X[&quot;Pre-randomization (optional)&lt;br/&gt;30 never entered the program&quot;]
+  R[&quot;Randomized&lt;br/&gt;260 PPOs assigned to condition&quot;]
+  AT[&quot;Allocation — Treatment condition&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  FT[&quot;Follow-up — Treatment condition&lt;br/&gt;10 lost for primary outcome&lt;br/&gt;Could not match departmental records&quot;]
+  NT[&quot;Analysis — Treatment condition&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: 23 (13 survey + 10 records)&quot;]
+  AC[&quot;Allocation — Control condition&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  FC[&quot;Follow-up — Control condition&lt;br/&gt;12 lost for primary outcome&lt;br/&gt;Could not match departmental records&quot;]
+  NC[&quot;Analysis — Control condition&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: 21 (9 survey + 12 records)&quot;]
+  E --&gt; R
+  E -.-&gt; X
+  R --&gt; AT --&gt; FT --&gt; NT
+  R --&gt; AC --&gt; FC --&gt; NC
+  click E &quot;#evidence-eligibility&quot; &quot;Evidence for eligibility&quot;
+  click X &quot;#evidence-exclusions-pre&quot; &quot;Evidence for pre-randomization exclusions&quot;
+  click R &quot;#evidence-randomized&quot; &quot;Evidence for randomization&quot;
+  click AT &quot;#evidence-allocation-treatment&quot; &quot;Evidence for treatment allocation&quot;
+  click FT &quot;#evidence-follow-treatment&quot; &quot;Evidence for treatment follow-up&quot;
+  click NT &quot;#evidence-analysis-treatment&quot; &quot;Evidence for treatment analysis&quot;
+  click AC &quot;#evidence-allocation-control&quot; &quot;Evidence for control allocation&quot;
+  click FC &quot;#evidence-follow-control&quot; &quot;Evidence for control follow-up&quot;
+  click NC &quot;#evidence-analysis-control&quot; &quot;Evidence for control analysis&quot;</pre></details>
+  <h3 id="evidence">Evidence table</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">Displayed block</th><th scope="col">Fields and assessment</th><th scope="col">Direct main-article evidence</th></tr></thead>
+    <tbody><tr id="evidence-eligibility">
+          <th scope="row"><a class="row-anchor" href="#diagram-exp-1">Eligibility</a><span class="pill ok">Complete</span></th>
+          <td><div class="field"><span class="field-name">eligibility criteria:</span> Probation and parole officers (PPOs) in the participating department who consented to voluntary participation.<div class="field-note">The article operationalizes the eligible population through department-wide invitation and consent; it does not list additional inclusion or exclusion criteria.</div></div><div class="field"><span class="field-name">number assessed for eligibility optional:</span> 290</div><p class="review-note">Complete. The eligibility criterion and optional assessed count are directly supported.</p></td>
+          <td><blockquote>“All 290 PPOs in the department were invited to participate in this experiment.”</blockquote><div class="locator"><strong>article.pdf</strong> — PDF p. 2; printed p. 2 of 6; study-description paragraph beginning ‘We tested this intervention’.</div><blockquote>“One unit at a time, officers accessed the online study from a computer laboratory in their department and consented to participation.”</blockquote><div class="locator"><strong>article.pdf</strong> — PDF p. 2; printed p. 2 of 6; same study-description paragraph.</div><blockquote>“The first page of the online module included a consent form that was approved by the IRB and explains that pressing the ‘next page’ arrow button would opt them into participation in the voluntary study.”</blockquote><div class="locator"><strong>article.pdf</strong> — PDF p. 5; printed p. 5 of 6; Materials and Methods, Control Condition.</div></td>
+        </tr><tr id="evidence-exclusions-pre">
+          <th scope="row"><a class="row-anchor" href="#diagram-exp-1">Exclusions before randomization (optional)</a><span class="pill gap">Optional / incomplete</span></th>
+          <td><div class="field"><span class="field-name">number excluded before randomization optional:</span> 30<div class="field-note">Described as never entering the program, before 260 were assigned.</div></div><div class="field"><span class="field-name">number not meeting inclusion criteria optional:</span> <strong class="status missing">Not reported</strong><div class="field-note">Missing: No count is reported.</div></div><div class="field"><span class="field-name">number declining to participate optional:</span> <strong class="status missing">Not reported</strong><div class="field-note">Missing: No count is reported; the article does not say whether the 30 who never entered had declined.</div></div><div class="field"><span class="field-name">other reason optional:</span> Never entered the program</div><p class="review-note">Optional block; incompleteness does not affect the score. Counts for failure to meet criteria and declining were not reported after review of PDF pp. 1–6 (printed pp. 1–6 of 6), including abstract, Significance, study-description prose, Results, Table 1 and its note, Figs. 1–2 and their captions, Materials and Methods, footnotes, and references.</p></td>
+          <td><blockquote>“A total of 30 PPOs never entered the program, leaving 260 assigned to condition.”</blockquote><div class="locator"><strong>article.pdf</strong> — PDF p. 2; printed p. 2 of 6; study-description paragraph beginning ‘We tested this intervention’.</div></td>
+        </tr><tr id="evidence-randomized">
+          <th scope="row"><a class="row-anchor" href="#diagram-exp-1">Randomized</a><span class="pill ok">Complete</span></th>
+          <td><div class="field"><span class="field-name">total randomized:</span> 260</div><p class="review-note">Complete. ‘Assigned to condition’ is explicitly connected to random assignment in the immediately following procedure text.</p></td>
+          <td><blockquote>“A total of 30 PPOs never entered the program, leaving 260 assigned to condition.”</blockquote><div class="locator"><strong>article.pdf</strong> — PDF p. 2; printed p. 2 of 6; study-description paragraph beginning ‘We tested this intervention’.</div><blockquote>“Officers who consented to participate were randomly assigned to treatment or control condition (stratified by race and gender).”</blockquote><div class="locator"><strong>article.pdf</strong> — PDF p. 2; printed p. 2 of 6; procedure paragraph continuing across columns.</div></td>
+        </tr><tr id="evidence-allocation-treatment">
+          <th scope="row"><a class="row-anchor" href="#diagram-exp-1">Allocation — Treatment condition</a><span class="pill gap">Incomplete</span></th>
+          <td><div class="field"><span class="field-name">number allocated:</span> <strong class="status missing">Not reported</strong><div class="field-note">Missing: The main article does not report how many of the 260 were allocated to the treatment condition.</div></div><div class="field"><span class="field-name">number received allocated intervention:</span> <strong class="status missing">Not reported</strong><div class="field-note">Missing: The main article states that PPOs completed exercises but gives no treatment-condition count.</div></div><p class="review-note">Not reported: both required counts. Reviewed PDF pp. 1–6 (printed pp. 1–6 of 6), including abstract, Significance, study-description prose, Results, Table 1 and its note, Figs. 1–2 and their captions, Materials and Methods, footnotes, and references. The SI Appendix pointer was excluded by the source restriction.</p></td>
+          <td><blockquote>“PPOs in the treatment and control conditions completed similar exercises.”</blockquote><div class="locator"><strong>article.pdf</strong> — PDF p. 2; printed p. 2 of 6; procedure paragraph continuing across columns.</div><blockquote>“The only difference was that content in the treatment condition was about empathic supervision to APPs whereas the content in the control condition was about using technology to be better organized.”</blockquote><div class="locator"><strong>article.pdf</strong> — PDF p. 2; printed p. 2 of 6; same procedure paragraph.</div></td>
+        </tr><tr id="evidence-follow-treatment">
+          <th scope="row"><a class="row-anchor" href="#diagram-exp-1">Follow-up — Treatment condition</a><span class="pill ok">Complete</span></th>
+          <td><div class="field"><span class="field-name">number lost to follow up for primary outcome:</span> 10</div><div class="field"><span class="field-name">reason for loss:</span> Could not be matched to departmental records</div><p class="review-note">Complete for primary-outcome follow-up. The separate follow-up-survey mismatch is not counted here because the article identifies official departmental records as the source of the primary outcomes.</p></td>
+          <td><blockquote>“an additional 22 PPOs (12 control; 10 treatment) could not be matched to departmental records”</blockquote><div class="locator"><strong>article.pdf</strong> — PDF p. 2; printed p. 2 of 6; study-description paragraph beginning ‘We tested this intervention’.</div><blockquote>“Primary outcomes come from official departmental records.”</blockquote><div class="locator"><strong>article.pdf</strong> — PDF p. 2; printed p. 2 of 6; paragraph beginning ‘Primary outcomes’.</div></td>
+        </tr><tr id="evidence-analysis-treatment">
+          <th scope="row"><a class="row-anchor" href="#diagram-exp-1">Analysis — Treatment condition</a><span class="pill gap">Incomplete</span></th>
+          <td><div class="field"><span class="field-name">number analyzed for primary outcome:</span> <strong class="status missing">Not reported</strong><div class="field-note">Missing: Only the combined final sample (216 PPOs), model observation totals, and no per-condition analyzed count are reported.</div></div><div class="field"><span class="field-name">number excluded from analysis:</span> 23<div class="field-note">13 + 10 from the two explicitly reported treatment-condition mismatch categories; the following sentence identifies 216 as the final sample.</div></div><div class="field"><span class="field-name">reasons for exclusion:</span> <ul><li>13 could not be matched with follow-up survey data</li><li>10 could not be matched to departmental records</li></ul></div><p class="review-note">Not reported: number analyzed for the primary outcome in this arm. The excluded total is transparent arithmetic from the two arm-specific counts. Reviewed PDF pp. 1–6 (printed pp. 1–6 of 6), including abstract, Significance, study-description prose, Results, Table 1 and its note, Figs. 1–2 and their captions, Materials and Methods, footnotes, and references.</p></td>
+          <td><blockquote>“While 22 PPOs (9 control; 13 treatment) could not be matched with follow-up survey data, an additional 22 PPOs (12 control; 10 treatment) could not be matched to departmental records (see consort diagram in SI Appendix, Fig. S1 and Materials). The final sample was 216 PPOs”</blockquote><div class="locator"><strong>article.pdf</strong> — PDF p. 2; printed p. 2 of 6; study-description paragraph beginning ‘We tested this intervention’.</div><blockquote>“Observations                                                1,921                                 2,114”</blockquote><div class="locator"><strong>article.pdf</strong> — PDF p. 3; printed p. 3 of 6; Table 1, row ‘Observations’; columns ‘Recidivism (Model 1)’ and ‘Violations (Model 2)’. These are repeated-measure observations, not per-condition PPO counts.</div></td>
+        </tr><tr id="evidence-allocation-control">
+          <th scope="row"><a class="row-anchor" href="#diagram-exp-1">Allocation — Control condition</a><span class="pill gap">Incomplete</span></th>
+          <td><div class="field"><span class="field-name">number allocated:</span> <strong class="status missing">Not reported</strong><div class="field-note">Missing: The main article does not report how many of the 260 were allocated to the control condition.</div></div><div class="field"><span class="field-name">number received allocated intervention:</span> <strong class="status missing">Not reported</strong><div class="field-note">Missing: The main article states that PPOs completed exercises but gives no control-condition count.</div></div><p class="review-note">Not reported: both required counts. Reviewed PDF pp. 1–6 (printed pp. 1–6 of 6), including abstract, Significance, study-description prose, Results, Table 1 and its note, Figs. 1–2 and their captions, Materials and Methods, footnotes, and references. The SI Appendix pointer was excluded by the source restriction.</p></td>
+          <td><blockquote>“PPOs in the treatment and control conditions completed similar exercises.”</blockquote><div class="locator"><strong>article.pdf</strong> — PDF p. 2; printed p. 2 of 6; procedure paragraph continuing across columns.</div><blockquote>“The only difference was that content in the treatment condition was about empathic supervision to APPs whereas the content in the control condition was about using technology to be better organized.”</blockquote><div class="locator"><strong>article.pdf</strong> — PDF p. 2; printed p. 2 of 6; same procedure paragraph.</div></td>
+        </tr><tr id="evidence-follow-control">
+          <th scope="row"><a class="row-anchor" href="#diagram-exp-1">Follow-up — Control condition</a><span class="pill ok">Complete</span></th>
+          <td><div class="field"><span class="field-name">number lost to follow up for primary outcome:</span> 12</div><div class="field"><span class="field-name">reason for loss:</span> Could not be matched to departmental records</div><p class="review-note">Complete for primary-outcome follow-up. The separate follow-up-survey mismatch is not counted here because the article identifies official departmental records as the source of the primary outcomes.</p></td>
+          <td><blockquote>“an additional 22 PPOs (12 control; 10 treatment) could not be matched to departmental records”</blockquote><div class="locator"><strong>article.pdf</strong> — PDF p. 2; printed p. 2 of 6; study-description paragraph beginning ‘We tested this intervention’.</div><blockquote>“Primary outcomes come from official departmental records.”</blockquote><div class="locator"><strong>article.pdf</strong> — PDF p. 2; printed p. 2 of 6; paragraph beginning ‘Primary outcomes’.</div></td>
+        </tr><tr id="evidence-analysis-control">
+          <th scope="row"><a class="row-anchor" href="#diagram-exp-1">Analysis — Control condition</a><span class="pill gap">Incomplete</span></th>
+          <td><div class="field"><span class="field-name">number analyzed for primary outcome:</span> <strong class="status missing">Not reported</strong><div class="field-note">Missing: Only the combined final sample (216 PPOs), model observation totals, and no per-condition analyzed count are reported.</div></div><div class="field"><span class="field-name">number excluded from analysis:</span> 21<div class="field-note">9 + 12 from the two explicitly reported control-condition mismatch categories; the following sentence identifies 216 as the final sample.</div></div><div class="field"><span class="field-name">reasons for exclusion:</span> <ul><li>9 could not be matched with follow-up survey data</li><li>12 could not be matched to departmental records</li></ul></div><p class="review-note">Not reported: number analyzed for the primary outcome in this arm. The excluded total is transparent arithmetic from the two arm-specific counts. Reviewed PDF pp. 1–6 (printed pp. 1–6 of 6), including abstract, Significance, study-description prose, Results, Table 1 and its note, Figs. 1–2 and their captions, Materials and Methods, footnotes, and references.</p></td>
+          <td><blockquote>“While 22 PPOs (9 control; 13 treatment) could not be matched with follow-up survey data, an additional 22 PPOs (12 control; 10 treatment) could not be matched to departmental records (see consort diagram in SI Appendix, Fig. S1 and Materials). The final sample was 216 PPOs”</blockquote><div class="locator"><strong>article.pdf</strong> — PDF p. 2; printed p. 2 of 6; study-description paragraph beginning ‘We tested this intervention’.</div><blockquote>“Observations                                                1,921                                 2,114”</blockquote><div class="locator"><strong>article.pdf</strong> — PDF p. 3; printed p. 3 of 6; Table 1, row ‘Observations’; columns ‘Recidivism (Model 1)’ and ‘Violations (Model 2)’. These are repeated-measure observations, not per-condition PPO counts.</div></td>
+        </tr></tbody>
+  </table>
+  </div>
+  <h3>Completion determination</h3>
+  <p><strong>4 of 8 required blocks complete (50%).</strong> The denominator is 2 shared blocks (eligibility and randomization) + 3 blocks × 2 arms = 8. Complete blocks are eligibility, randomization, and primary-outcome follow-up for each arm. Allocation is incomplete in both arms because allocated and received counts are not reported. Analysis is incomplete in both arms because the number analyzed for the primary outcome is not reported by arm. The optional exclusions-before-randomization block is not scored.</p>
+</section>
+</main>
+<footer>Prepared from article.pdf only · Paper ID EXP067 · AI-generated review awaiting human verification</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP067",
+  "paper_title": "A scalable empathic supervision intervention to mitigate recidivism from probation and parole",
+  "source_scope": "Published main article only. The review includes the article’s tables, figures, notes, captions, and footnotes and excludes the SI Appendix, supporting information, preregistration, external references, data, code, and all other outside material. Main-article pointers to excluded sources were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "article.pdf",
+      "reviewed_ranges": [
+        "PDF pp. 1–6 / printed pp. 1–6 of 6: complete published main article",
+        "PDF p. 2 / printed p. 2: recruitment, assignment, attrition, final-sample, procedure, and primary-outcome paragraphs",
+        "PDF p. 3 / printed p. 3: Results and Table 1 including note",
+        "PDF pp. 4–5 / printed pp. 4–5: Figs. 1–2 captions and Materials and Methods",
+        "PDF pp. 1 and 6 / printed pp. 1 and 6: abstract, footnotes, and references checked for additional flow information"
+      ],
+      "excluded_bound_material": "None present after printed p. 6; the PDF ends with the main article. All pointers to SI Appendix/supporting information were excluded."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp-1",
+      "name": "Longitudinal randomized placebo-controlled field experiment with probation and parole officers",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>290 PPOs in the department invited; consent required\"]\n  X[\"Pre-randomization (optional)<br/>30 never entered the program\"]\n  R[\"Randomized<br/>260 PPOs assigned to condition\"]\n  AT[\"Allocation — Treatment condition<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  FT[\"Follow-up — Treatment condition<br/>10 lost for primary outcome<br/>Could not match departmental records\"]\n  NT[\"Analysis — Treatment condition<br/>Analyzed: Not reported<br/>Excluded: 23 (13 survey + 10 records)\"]\n  AC[\"Allocation — Control condition<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  FC[\"Follow-up — Control condition<br/>12 lost for primary outcome<br/>Could not match departmental records\"]\n  NC[\"Analysis — Control condition<br/>Analyzed: Not reported<br/>Excluded: 21 (9 survey + 12 records)\"]\n  E --> R\n  E -.-> X\n  R --> AT --> FT --> NT\n  R --> AC --> FC --> NC\n  click E \"#evidence-eligibility\" \"Evidence for eligibility\"\n  click X \"#evidence-exclusions-pre\" \"Evidence for pre-randomization exclusions\"\n  click R \"#evidence-randomized\" \"Evidence for randomization\"\n  click AT \"#evidence-allocation-treatment\" \"Evidence for treatment allocation\"\n  click FT \"#evidence-follow-treatment\" \"Evidence for treatment follow-up\"\n  click NT \"#evidence-analysis-treatment\" \"Evidence for treatment analysis\"\n  click AC \"#evidence-allocation-control\" \"Evidence for control allocation\"\n  click FC \"#evidence-follow-control\" \"Evidence for control follow-up\"\n  click NC \"#evidence-analysis-control\" \"Evidence for control analysis\"",
+      "arms": [
+        "Treatment condition",
+        "Control condition"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Probation and parole officers (PPOs) in the participating department who consented to voluntary participation.",
+              "status": "reported",
+              "missing_information": null,
+              "note": "The article operationalizes the eligible population through department-wide invitation and consent; it does not list additional inclusion or exclusion criteria."
+            },
+            {
+              "name": "number_assessed_for_eligibility_optional",
+              "value": 290,
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "All 290 PPOs in the department were invited to participate in this experiment.",
+              "locator": "PDF p. 2; printed p. 2 of 6; study-description paragraph beginning ‘We tested this intervention’."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "One unit at a time, officers accessed the online study from a computer laboratory in their department and consented to participation.",
+              "locator": "PDF p. 2; printed p. 2 of 6; same study-description paragraph."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "The first page of the online module included a consent form that was approved by the IRB and explains that pressing the ‘next page’ arrow button would opt them into participation in the voluntary study.",
+              "locator": "PDF p. 5; printed p. 5 of 6; Materials and Methods, Control Condition."
+            }
+          ],
+          "review_note": "Complete. The eligibility criterion and optional assessed count are directly supported."
+        },
+        {
+          "block_id": "exclusions-pre",
+          "type": "exclusions_before_randomization",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_excluded_before_randomization_optional",
+              "value": 30,
+              "status": "reported",
+              "missing_information": null,
+              "note": "Described as never entering the program, before 260 were assigned."
+            },
+            {
+              "name": "number_not_meeting_inclusion_criteria_optional",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No count is reported."
+            },
+            {
+              "name": "number_declining_to_participate_optional",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No count is reported; the article does not say whether the 30 who never entered had declined."
+            },
+            {
+              "name": "other_reason_optional",
+              "value": "Never entered the program",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "A total of 30 PPOs never entered the program, leaving 260 assigned to condition.",
+              "locator": "PDF p. 2; printed p. 2 of 6; study-description paragraph beginning ‘We tested this intervention’."
+            }
+          ],
+          "review_note": "Optional block; incompleteness does not affect the score. Counts for failure to meet criteria and declining were not reported after review of PDF pp. 1–6 (printed pp. 1–6 of 6), including abstract, Significance, study-description prose, Results, Table 1 and its note, Figs. 1–2 and their captions, Materials and Methods, footnotes, and references."
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 260,
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "A total of 30 PPOs never entered the program, leaving 260 assigned to condition.",
+              "locator": "PDF p. 2; printed p. 2 of 6; study-description paragraph beginning ‘We tested this intervention’."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Officers who consented to participate were randomly assigned to treatment or control condition (stratified by race and gender).",
+              "locator": "PDF p. 2; printed p. 2 of 6; procedure paragraph continuing across columns."
+            }
+          ],
+          "review_note": "Complete. ‘Assigned to condition’ is explicitly connected to random assignment in the immediately following procedure text."
+        },
+        {
+          "block_id": "allocation-treatment",
+          "type": "allocation",
+          "arm": "Treatment condition",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The main article does not report how many of the 260 were allocated to the treatment condition."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The main article states that PPOs completed exercises but gives no treatment-condition count."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "PPOs in the treatment and control conditions completed similar exercises.",
+              "locator": "PDF p. 2; printed p. 2 of 6; procedure paragraph continuing across columns."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "The only difference was that content in the treatment condition was about empathic supervision to APPs whereas the content in the control condition was about using technology to be better organized.",
+              "locator": "PDF p. 2; printed p. 2 of 6; same procedure paragraph."
+            }
+          ],
+          "review_note": "Not reported: both required counts. Reviewed PDF pp. 1–6 (printed pp. 1–6 of 6), including abstract, Significance, study-description prose, Results, Table 1 and its note, Figs. 1–2 and their captions, Materials and Methods, footnotes, and references. The SI Appendix pointer was excluded by the source restriction."
+        },
+        {
+          "block_id": "follow-treatment",
+          "type": "follow_up",
+          "arm": "Treatment condition",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": 10,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "reason_for_loss",
+              "value": "Could not be matched to departmental records",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "an additional 22 PPOs (12 control; 10 treatment) could not be matched to departmental records",
+              "locator": "PDF p. 2; printed p. 2 of 6; study-description paragraph beginning ‘We tested this intervention’."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Primary outcomes come from official departmental records.",
+              "locator": "PDF p. 2; printed p. 2 of 6; paragraph beginning ‘Primary outcomes’."
+            }
+          ],
+          "review_note": "Complete for primary-outcome follow-up. The separate follow-up-survey mismatch is not counted here because the article identifies official departmental records as the source of the primary outcomes."
+        },
+        {
+          "block_id": "analysis-treatment",
+          "type": "analysis",
+          "arm": "Treatment condition",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Only the combined final sample (216 PPOs), model observation totals, and no per-condition analyzed count are reported."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 23,
+              "status": "reported",
+              "missing_information": null,
+              "note": "13 + 10 from the two explicitly reported treatment-condition mismatch categories; the following sentence identifies 216 as the final sample."
+            },
+            {
+              "name": "reasons_for_exclusion",
+              "value": [
+                "13 could not be matched with follow-up survey data",
+                "10 could not be matched to departmental records"
+              ],
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "While 22 PPOs (9 control; 13 treatment) could not be matched with follow-up survey data, an additional 22 PPOs (12 control; 10 treatment) could not be matched to departmental records (see consort diagram in SI Appendix, Fig. S1 and Materials). The final sample was 216 PPOs",
+              "locator": "PDF p. 2; printed p. 2 of 6; study-description paragraph beginning ‘We tested this intervention’."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Observations                                                1,921                                 2,114",
+              "locator": "PDF p. 3; printed p. 3 of 6; Table 1, row ‘Observations’; columns ‘Recidivism (Model 1)’ and ‘Violations (Model 2)’. These are repeated-measure observations, not per-condition PPO counts."
+            }
+          ],
+          "review_note": "Not reported: number analyzed for the primary outcome in this arm. The excluded total is transparent arithmetic from the two arm-specific counts. Reviewed PDF pp. 1–6 (printed pp. 1–6 of 6), including abstract, Significance, study-description prose, Results, Table 1 and its note, Figs. 1–2 and their captions, Materials and Methods, footnotes, and references."
+        },
+        {
+          "block_id": "allocation-control",
+          "type": "allocation",
+          "arm": "Control condition",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The main article does not report how many of the 260 were allocated to the control condition."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The main article states that PPOs completed exercises but gives no control-condition count."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "PPOs in the treatment and control conditions completed similar exercises.",
+              "locator": "PDF p. 2; printed p. 2 of 6; procedure paragraph continuing across columns."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "The only difference was that content in the treatment condition was about empathic supervision to APPs whereas the content in the control condition was about using technology to be better organized.",
+              "locator": "PDF p. 2; printed p. 2 of 6; same procedure paragraph."
+            }
+          ],
+          "review_note": "Not reported: both required counts. Reviewed PDF pp. 1–6 (printed pp. 1–6 of 6), including abstract, Significance, study-description prose, Results, Table 1 and its note, Figs. 1–2 and their captions, Materials and Methods, footnotes, and references. The SI Appendix pointer was excluded by the source restriction."
+        },
+        {
+          "block_id": "follow-control",
+          "type": "follow_up",
+          "arm": "Control condition",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": 12,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "reason_for_loss",
+              "value": "Could not be matched to departmental records",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "an additional 22 PPOs (12 control; 10 treatment) could not be matched to departmental records",
+              "locator": "PDF p. 2; printed p. 2 of 6; study-description paragraph beginning ‘We tested this intervention’."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Primary outcomes come from official departmental records.",
+              "locator": "PDF p. 2; printed p. 2 of 6; paragraph beginning ‘Primary outcomes’."
+            }
+          ],
+          "review_note": "Complete for primary-outcome follow-up. The separate follow-up-survey mismatch is not counted here because the article identifies official departmental records as the source of the primary outcomes."
+        },
+        {
+          "block_id": "analysis-control",
+          "type": "analysis",
+          "arm": "Control condition",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Only the combined final sample (216 PPOs), model observation totals, and no per-condition analyzed count are reported."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 21,
+              "status": "reported",
+              "missing_information": null,
+              "note": "9 + 12 from the two explicitly reported control-condition mismatch categories; the following sentence identifies 216 as the final sample."
+            },
+            {
+              "name": "reasons_for_exclusion",
+              "value": [
+                "9 could not be matched with follow-up survey data",
+                "12 could not be matched to departmental records"
+              ],
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "While 22 PPOs (9 control; 13 treatment) could not be matched with follow-up survey data, an additional 22 PPOs (12 control; 10 treatment) could not be matched to departmental records (see consort diagram in SI Appendix, Fig. S1 and Materials). The final sample was 216 PPOs",
+              "locator": "PDF p. 2; printed p. 2 of 6; study-description paragraph beginning ‘We tested this intervention’."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Observations                                                1,921                                 2,114",
+              "locator": "PDF p. 3; printed p. 3 of 6; Table 1, row ‘Observations’; columns ‘Recidivism (Model 1)’ and ‘Violations (Model 2)’. These are repeated-measure observations, not per-condition PPO counts."
+            }
+          ],
+          "review_note": "Not reported: number analyzed for the primary outcome in this arm. The excluded total is transparent arithmetic from the two arm-specific counts. Reviewed PDF pp. 1–6 (printed pp. 1–6 of 6), including abstract, Significance, study-description prose, Results, Table 1 and its note, Figs. 1–2 and their captions, Materials and Methods, footnotes, and references."
+        }
+      ],
+      "completion": {
+        "numerator": 4,
+        "denominator": 8,
+        "percentage": 50.0,
+        "missing_fields": [
+          "Treatment condition allocation: number allocated and number receiving the allocated intervention",
+          "Control condition allocation: number allocated and number receiving the allocated intervention",
+          "Treatment condition analysis: number analyzed for the primary outcome",
+          "Control condition analysis: number analyzed for the primary outcome"
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function(){
+  var button = document.getElementById('download-json');
+  button.addEventListener('click', function(){
+    var data = document.getElementById('report-data').textContent;
+    var blob = new Blob([data + '\n'], {type:'application/json'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'EXP067.json'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  });
+})();
+</script>
+</body>
+</html>

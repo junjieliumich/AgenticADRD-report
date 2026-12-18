@@ -1,0 +1,1765 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AJPS118 participant-flow review</title>
+<style>
+:root{--ink:#17212b;--muted:#566574;--paper:#fff;--wash:#f3f6f8;--line:#cbd5df;--blue:#1769aa;--bluewash:#eaf4fb;--amber:#8b4c00;--amberwash:#fff4df;--red:#9d2d2d;--redwash:#fff0f0;--green:#23643c;--greenwash:#eaf7ef}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--wash);color:var(--ink);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:var(--blue)} .shell{max-width:1500px;margin:auto;background:var(--paper);min-height:100vh} header{padding:34px clamp(20px,4vw,64px) 24px;border-bottom:1px solid var(--line)}
+.kicker{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700} h1{font-size:clamp(1.8rem,4vw,3.2rem);line-height:1.08;margin:.35rem 0 .6rem} h2{font-size:1.55rem;margin:0 0 .8rem} h3{font-size:1.1rem;margin:0 0 .6rem} p{margin:.4rem 0 1rem}
+.notice{margin-top:20px;padding:14px 18px;border-left:5px solid var(--amber);background:var(--amberwash);font-weight:750;font-size:1.05rem}
+nav{position:sticky;top:0;z-index:3;padding:10px clamp(20px,4vw,64px);background:rgba(255,255,255,.97);border-bottom:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap} nav a,.download{display:inline-block;padding:7px 11px;border:1px solid var(--line);border-radius:8px;text-decoration:none;background:#fff;color:var(--ink)}
+main{padding:24px clamp(16px,4vw,64px) 60px} section{scroll-margin-top:72px;margin:0 0 42px} .scope{max-width:95ch} .summary{display:grid;grid-template-columns:minmax(210px,.6fr) 2fr;gap:22px;background:var(--bluewash);padding:20px;border-radius:12px;margin:18px 0} .score{font-size:2rem;line-height:1.15;font-weight:800;color:var(--blue)}
+.diagram-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fbfdff;padding:12px} .flow-svg{display:block;min-width:1150px;width:100%;height:auto} .flow-svg .node rect{stroke-width:2;fill:#fff} .flow-svg .complete rect{stroke:var(--green);fill:var(--greenwash)} .flow-svg .incomplete rect{stroke:var(--red);fill:var(--redwash)} .flow-svg text{font:14px system-ui,sans-serif;fill:var(--ink)} .flow-svg .node-title{font-weight:750;font-size:15px} .flow-svg .edge{stroke:#667788;stroke-width:2;fill:none;marker-end:url(#arrow)} .flow-svg .trunk{marker-end:none} .flow-svg a:hover rect,.flow-svg a:focus rect{stroke-width:4}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0;color:var(--muted)} .swatch{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px} .swatch.good{background:var(--greenwash);border:2px solid var(--green)} .swatch.bad{background:var(--redwash);border:2px solid var(--red)}
+details{margin-top:12px} pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#15202b;color:#edf5fa;padding:16px;border-radius:10px;font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px} table{border-collapse:collapse;width:100%;min-width:1050px} th,td{padding:14px;vertical-align:top;border-bottom:1px solid var(--line);text-align:left} thead th{background:#eef3f6;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em} tbody th{width:210px;background:#fafcfd} tbody td:nth-child(2){width:355px} tr:target{outline:4px solid #f1b94b;outline-offset:-4px;background:#fff9e8} .arm-label{font-weight:500;color:var(--muted);margin-top:2px} .pill{display:inline-block;margin-top:8px;padding:2px 8px;border-radius:999px;font-size:.75rem} .complete-pill{background:var(--greenwash);color:var(--green)} .incomplete-pill{background:var(--redwash);color:var(--red)} .status.missing{font-weight:750;color:var(--red)} .detail{color:var(--muted);font-size:.88rem;margin:2px 0 8px} blockquote{margin:0 0 11px;padding:0 0 0 12px;border-left:3px solid var(--blue);font-size:.92rem} cite{display:block;margin-top:4px;color:var(--muted);font-style:normal;font-size:.82rem} .no-evidence{color:var(--red);font-weight:650} .back{float:right;text-decoration:none;font-size:1.1rem}
+.missing-list{columns:2;column-gap:34px} .missing-list li{break-inside:avoid;margin-bottom:5px} footer{padding:20px clamp(20px,4vw,64px);border-top:1px solid var(--line);color:var(--muted)}
+@media(max-width:760px){.summary{grid-template-columns:1fr} .missing-list{columns:1} header{padding-top:22px} nav{position:static}}
+@media print{body{background:#fff;font-size:10pt} .shell{max-width:none} nav,.download{display:none} header,main,footer{padding-left:0;padding-right:0} section{break-before:page} #overview{break-before:auto} .diagram-wrap,.table-wrap{overflow:visible;border:none} .flow-svg{min-width:0} table{min-width:0;font-size:7.2pt} th,td{padding:6px} details{display:block} details summary{display:none} pre{font-size:6.5pt;color:#000;background:#f2f2f2} tr{break-inside:avoid}}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div><div class="shell">
+<header><div class="kicker">Independent experimental-reporting review · AJPS118</div><h1>Sectarian Framing in the Syrian Civil War</h1><p>Participant-flow reporting in the published main article</p><div class="notice" role="alert">AI-generated review — awaits human verification before use.</div></header>
+<nav aria-label="Report navigation"><a href="#overview">Overview</a><a href="#experiment-1">Experiment 1</a><a href="#diagram">Diagram</a><a href="#evidence">Evidence</a><a href="#json">JSON</a></nav>
+<main>
+<section id="overview"><h2>Source scope</h2><p class="scope">Published main article only, including its tables, figures, notes, and footnotes. Online supporting information, appendices, replication materials, preregistrations, registries, code, external references, and the article’s pointers to those materials were excluded.</p><p class="scope"><strong>Reviewed:</strong> PDF pp. 1–15 (printed pp. 441–455), full article. Participant-flow search concentrated on Data and Methods / Refugee Sample / Experimental Design (PDF pp. 4–6; printed pp. 444–446), Outcome Measures and Figures 1–5 (PDF pp. 6–13; printed pp. 446–453), Table 1 and note (PDF pp. 8–9; printed pp. 448–449), footnotes 5–10, conclusion, references, and the Supporting Information pointer (PDF pp. 14–15; printed pp. 454–455).</p></section>
+<section id="experiment-1"><div class="kicker">Experiment 1 of 1</div><h2>Randomized conflict-framing experiment</h2><div class="summary"><div><div class="score">2 of 26</div><strong>required blocks complete (7.7%)</strong></div><div><strong>What prevents full completion</strong><p>For each of the eight arms, the main article does not report the number allocated, number receiving the assigned prompt, number lost to primary-outcome follow-up, or arm-level analyzed and excluded counts. It also does not report reasons at arm level where their conditional applicability cannot be established. The pooled Table 1 N = 1,781 and pooled exclusion note are retained as context, not reassigned to arms.</p></div></div>
+<section id="diagram"><h3>Participant-flow diagram</h3><p>Counts are participants. Select any block to jump to its evidence row.</p><div class="legend"><span><i class="swatch good"></i>Complete required block</span><span><i class="swatch bad"></i>Incomplete required block</span></div><div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1510 1660" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant flow for the randomized conflict-framing experiment</title><desc id="flow-desc">Two shared blocks lead to eight randomized arms. Allocation, follow-up, and analysis quantities are not reported for every arm. Every block links to its evidence table row.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><a href="#ev-eligibility" aria-label="Eligibility: view evidence"><g class="node complete"><rect x="500" y="20" width="510" height="105" rx="12"/><text x="755.0" y="46" text-anchor="middle"><tspan class="node-title" x="755.0" dy="0">Eligibility</tspan><tspan x="755.0" dy="20">Displaced Syrians in sampled Lebanon areas; age ≥20</tspan><tspan x="755.0" dy="20">Assessed: Not reported (optional)</tspan></text></g></a><path class="edge" d="M755 125 V175"/><a href="#ev-randomized" aria-label="Randomized: view evidence"><g class="node complete"><rect x="580" y="175" width="350" height="82" rx="12"/><text x="755.0" y="201" text-anchor="middle"><tspan class="node-title" x="755.0" dy="0">Randomized</tspan><tspan x="755.0" dy="20">2,000 participants</tspan></text></g></a><path class="edge trunk" d="M755 257 V320 H350 V1535"/><path class="edge" d="M350 380 H420"/><a href="#ev-arm1-allocation" aria-label="Allocation — Control: view evidence"><g class="node incomplete"><rect x="420" y="320" width="310" height="120" rx="12"/><text x="575.0" y="346" text-anchor="middle"><tspan class="node-title" x="575.0" dy="0">Allocation — Control</tspan><tspan x="575.0" dy="20">Allocated: Not reported</tspan><tspan x="575.0" dy="20">Received: Not reported</tspan></text></g></a><path class="edge" d="M730 380 H790"/><a href="#ev-arm1-follow-up" aria-label="Follow-up — Control: view evidence"><g class="node incomplete"><rect x="790" y="320" width="290" height="120" rx="12"/><text x="935.0" y="346" text-anchor="middle"><tspan class="node-title" x="935.0" dy="0">Follow-up — Control</tspan><tspan x="935.0" dy="20">Lost: Not reported</tspan><tspan x="935.0" dy="20">Reasons: Not reported</tspan></text></g></a><path class="edge" d="M1080 380 H1140"/><a href="#ev-arm1-analysis" aria-label="Analysis — Control: view evidence"><g class="node incomplete"><rect x="1140" y="320" width="330" height="120" rx="12"/><text x="1305.0" y="346" text-anchor="middle"><tspan class="node-title" x="1305.0" dy="0">Analysis — Control</tspan><tspan x="1305.0" dy="20">Analyzed: Not reported</tspan><tspan x="1305.0" dy="20">Excluded: Not reported</tspan><tspan x="1305.0" dy="20">Reasons: Not reported</tspan></text></g></a><path class="edge" d="M350 545 H420"/><a href="#ev-arm2-allocation" aria-label="Allocation — Democracy: view evidence"><g class="node incomplete"><rect x="420" y="485" width="310" height="120" rx="12"/><text x="575.0" y="511" text-anchor="middle"><tspan class="node-title" x="575.0" dy="0">Allocation — Democracy</tspan><tspan x="575.0" dy="20">Allocated: Not reported</tspan><tspan x="575.0" dy="20">Received: Not reported</tspan></text></g></a><path class="edge" d="M730 545 H790"/><a href="#ev-arm2-follow-up" aria-label="Follow-up — Democracy: view evidence"><g class="node incomplete"><rect x="790" y="485" width="290" height="120" rx="12"/><text x="935.0" y="511" text-anchor="middle"><tspan class="node-title" x="935.0" dy="0">Follow-up — Democracy</tspan><tspan x="935.0" dy="20">Lost: Not reported</tspan><tspan x="935.0" dy="20">Reasons: Not reported</tspan></text></g></a><path class="edge" d="M1080 545 H1140"/><a href="#ev-arm2-analysis" aria-label="Analysis — Democracy: view evidence"><g class="node incomplete"><rect x="1140" y="485" width="330" height="120" rx="12"/><text x="1305.0" y="511" text-anchor="middle"><tspan class="node-title" x="1305.0" dy="0">Analysis — Democracy</tspan><tspan x="1305.0" dy="20">Analyzed: Not reported</tspan><tspan x="1305.0" dy="20">Excluded: Not reported</tspan><tspan x="1305.0" dy="20">Reasons: Not reported</tspan></text></g></a><path class="edge" d="M350 710 H420"/><a href="#ev-arm3-allocation" aria-label="Allocation — Secularism: view evidence"><g class="node incomplete"><rect x="420" y="650" width="310" height="120" rx="12"/><text x="575.0" y="676" text-anchor="middle"><tspan class="node-title" x="575.0" dy="0">Allocation — Secularism</tspan><tspan x="575.0" dy="20">Allocated: Not reported</tspan><tspan x="575.0" dy="20">Received: Not reported</tspan></text></g></a><path class="edge" d="M730 710 H790"/><a href="#ev-arm3-follow-up" aria-label="Follow-up — Secularism: view evidence"><g class="node incomplete"><rect x="790" y="650" width="290" height="120" rx="12"/><text x="935.0" y="676" text-anchor="middle"><tspan class="node-title" x="935.0" dy="0">Follow-up — Secularism</tspan><tspan x="935.0" dy="20">Lost: Not reported</tspan><tspan x="935.0" dy="20">Reasons: Not reported</tspan></text></g></a><path class="edge" d="M1080 710 H1140"/><a href="#ev-arm3-analysis" aria-label="Analysis — Secularism: view evidence"><g class="node incomplete"><rect x="1140" y="650" width="330" height="120" rx="12"/><text x="1305.0" y="676" text-anchor="middle"><tspan class="node-title" x="1305.0" dy="0">Analysis — Secularism</tspan><tspan x="1305.0" dy="20">Analyzed: Not reported</tspan><tspan x="1305.0" dy="20">Excluded: Not reported</tspan><tspan x="1305.0" dy="20">Reasons: Not reported</tspan></text></g></a><path class="edge" d="M350 875 H420"/><a href="#ev-arm4-allocation" aria-label="Allocation — Foreigners: view evidence"><g class="node incomplete"><rect x="420" y="815" width="310" height="120" rx="12"/><text x="575.0" y="841" text-anchor="middle"><tspan class="node-title" x="575.0" dy="0">Allocation — Foreigners</tspan><tspan x="575.0" dy="20">Allocated: Not reported</tspan><tspan x="575.0" dy="20">Received: Not reported</tspan></text></g></a><path class="edge" d="M730 875 H790"/><a href="#ev-arm4-follow-up" aria-label="Follow-up — Foreigners: view evidence"><g class="node incomplete"><rect x="790" y="815" width="290" height="120" rx="12"/><text x="935.0" y="841" text-anchor="middle"><tspan class="node-title" x="935.0" dy="0">Follow-up — Foreigners</tspan><tspan x="935.0" dy="20">Lost: Not reported</tspan><tspan x="935.0" dy="20">Reasons: Not reported</tspan></text></g></a><path class="edge" d="M1080 875 H1140"/><a href="#ev-arm4-analysis" aria-label="Analysis — Foreigners: view evidence"><g class="node incomplete"><rect x="1140" y="815" width="330" height="120" rx="12"/><text x="1305.0" y="841" text-anchor="middle"><tspan class="node-title" x="1305.0" dy="0">Analysis — Foreigners</tspan><tspan x="1305.0" dy="20">Analyzed: Not reported</tspan><tspan x="1305.0" dy="20">Excluded: Not reported</tspan><tspan x="1305.0" dy="20">Reasons: Not reported</tspan></text></g></a><path class="edge" d="M350 1040 H420"/><a href="#ev-arm5-allocation" aria-label="Allocation — Sectarianism: view evidence"><g class="node incomplete"><rect x="420" y="980" width="310" height="120" rx="12"/><text x="575.0" y="1006" text-anchor="middle"><tspan class="node-title" x="575.0" dy="0">Allocation — Sectarianism</tspan><tspan x="575.0" dy="20">Allocated: Not reported</tspan><tspan x="575.0" dy="20">Received: Not reported</tspan></text></g></a><path class="edge" d="M730 1040 H790"/><a href="#ev-arm5-follow-up" aria-label="Follow-up — Sectarianism: view evidence"><g class="node incomplete"><rect x="790" y="980" width="290" height="120" rx="12"/><text x="935.0" y="1006" text-anchor="middle"><tspan class="node-title" x="935.0" dy="0">Follow-up — Sectarianism</tspan><tspan x="935.0" dy="20">Lost: Not reported</tspan><tspan x="935.0" dy="20">Reasons: Not reported</tspan></text></g></a><path class="edge" d="M1080 1040 H1140"/><a href="#ev-arm5-analysis" aria-label="Analysis — Sectarianism: view evidence"><g class="node incomplete"><rect x="1140" y="980" width="330" height="120" rx="12"/><text x="1305.0" y="1006" text-anchor="middle"><tspan class="node-title" x="1305.0" dy="0">Analysis — Sectarianism</tspan><tspan x="1305.0" dy="20">Analyzed: Not reported</tspan><tspan x="1305.0" dy="20">Excluded: Not reported</tspan><tspan x="1305.0" dy="20">Reasons: Not reported</tspan></text></g></a><path class="edge" d="M350 1205 H420"/><a href="#ev-arm6-allocation" aria-label="Allocation — Sectarianism × Democracy: view evidence"><g class="node incomplete"><rect x="420" y="1145" width="310" height="120" rx="12"/><text x="575.0" y="1171" text-anchor="middle"><tspan class="node-title" x="575.0" dy="0">Allocation — Sectarianism × Democracy</tspan><tspan x="575.0" dy="20">Allocated: Not reported</tspan><tspan x="575.0" dy="20">Received: Not reported</tspan></text></g></a><path class="edge" d="M730 1205 H790"/><a href="#ev-arm6-follow-up" aria-label="Follow-up — Sectarianism × Democracy: view evidence"><g class="node incomplete"><rect x="790" y="1145" width="290" height="120" rx="12"/><text x="935.0" y="1171" text-anchor="middle"><tspan class="node-title" x="935.0" dy="0">Follow-up — Sectarianism × Democracy</tspan><tspan x="935.0" dy="20">Lost: Not reported</tspan><tspan x="935.0" dy="20">Reasons: Not reported</tspan></text></g></a><path class="edge" d="M1080 1205 H1140"/><a href="#ev-arm6-analysis" aria-label="Analysis — Sectarianism × Democracy: view evidence"><g class="node incomplete"><rect x="1140" y="1145" width="330" height="120" rx="12"/><text x="1305.0" y="1171" text-anchor="middle"><tspan class="node-title" x="1305.0" dy="0">Analysis — Sectarianism × Democracy</tspan><tspan x="1305.0" dy="20">Analyzed: Not reported</tspan><tspan x="1305.0" dy="20">Excluded: Not reported</tspan><tspan x="1305.0" dy="20">Reasons: Not reported</tspan></text></g></a><path class="edge" d="M350 1370 H420"/><a href="#ev-arm7-allocation" aria-label="Allocation — Sectarianism × Secularism: view evidence"><g class="node incomplete"><rect x="420" y="1310" width="310" height="120" rx="12"/><text x="575.0" y="1336" text-anchor="middle"><tspan class="node-title" x="575.0" dy="0">Allocation — Sectarianism × Secularism</tspan><tspan x="575.0" dy="20">Allocated: Not reported</tspan><tspan x="575.0" dy="20">Received: Not reported</tspan></text></g></a><path class="edge" d="M730 1370 H790"/><a href="#ev-arm7-follow-up" aria-label="Follow-up — Sectarianism × Secularism: view evidence"><g class="node incomplete"><rect x="790" y="1310" width="290" height="120" rx="12"/><text x="935.0" y="1336" text-anchor="middle"><tspan class="node-title" x="935.0" dy="0">Follow-up — Sectarianism × Secularism</tspan><tspan x="935.0" dy="20">Lost: Not reported</tspan><tspan x="935.0" dy="20">Reasons: Not reported</tspan></text></g></a><path class="edge" d="M1080 1370 H1140"/><a href="#ev-arm7-analysis" aria-label="Analysis — Sectarianism × Secularism: view evidence"><g class="node incomplete"><rect x="1140" y="1310" width="330" height="120" rx="12"/><text x="1305.0" y="1336" text-anchor="middle"><tspan class="node-title" x="1305.0" dy="0">Analysis — Sectarianism × Secularism</tspan><tspan x="1305.0" dy="20">Analyzed: Not reported</tspan><tspan x="1305.0" dy="20">Excluded: Not reported</tspan><tspan x="1305.0" dy="20">Reasons: Not reported</tspan></text></g></a><path class="edge" d="M350 1535 H420"/><a href="#ev-arm8-allocation" aria-label="Allocation — Sectarianism × Foreigners: view evidence"><g class="node incomplete"><rect x="420" y="1475" width="310" height="120" rx="12"/><text x="575.0" y="1501" text-anchor="middle"><tspan class="node-title" x="575.0" dy="0">Allocation — Sectarianism × Foreigners</tspan><tspan x="575.0" dy="20">Allocated: Not reported</tspan><tspan x="575.0" dy="20">Received: Not reported</tspan></text></g></a><path class="edge" d="M730 1535 H790"/><a href="#ev-arm8-follow-up" aria-label="Follow-up — Sectarianism × Foreigners: view evidence"><g class="node incomplete"><rect x="790" y="1475" width="290" height="120" rx="12"/><text x="935.0" y="1501" text-anchor="middle"><tspan class="node-title" x="935.0" dy="0">Follow-up — Sectarianism × Foreigners</tspan><tspan x="935.0" dy="20">Lost: Not reported</tspan><tspan x="935.0" dy="20">Reasons: Not reported</tspan></text></g></a><path class="edge" d="M1080 1535 H1140"/><a href="#ev-arm8-analysis" aria-label="Analysis — Sectarianism × Foreigners: view evidence"><g class="node incomplete"><rect x="1140" y="1475" width="330" height="120" rx="12"/><text x="1305.0" y="1501" text-anchor="middle"><tspan class="node-title" x="1305.0" dy="0">Analysis — Sectarianism × Foreigners</tspan><tspan x="1305.0" dy="20">Analyzed: Not reported</tspan><tspan x="1305.0" dy="20">Excluded: Not reported</tspan><tspan x="1305.0" dy="20">Reasons: Not reported</tspan></text></g></a></svg></div><details><summary>Mermaid source (reproducibility)</summary><pre>flowchart TD
+  E[&quot;Eligibility&lt;br/&gt;Displaced Syrians in sampled Lebanon areas; age ≥20&lt;br/&gt;Assessed: Not reported (optional)&quot;]
+  R[&quot;Randomized&lt;br/&gt;2,000 participants&quot;]
+  E --&gt; R
+  click E &quot;#ev-eligibility&quot; &quot;View evidence&quot;
+  click R &quot;#ev-randomized&quot; &quot;View evidence&quot;
+  A1[&quot;Allocation — Control&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F1[&quot;Follow-up — Control&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  N1[&quot;Analysis — Control&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  R --&gt; A1 --&gt; F1 --&gt; N1
+  click A1 &quot;#ev-arm1-allocation&quot; &quot;View evidence&quot;
+  click F1 &quot;#ev-arm1-follow-up&quot; &quot;View evidence&quot;
+  click N1 &quot;#ev-arm1-analysis&quot; &quot;View evidence&quot;
+  A2[&quot;Allocation — Democracy&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F2[&quot;Follow-up — Democracy&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  N2[&quot;Analysis — Democracy&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  R --&gt; A2 --&gt; F2 --&gt; N2
+  click A2 &quot;#ev-arm2-allocation&quot; &quot;View evidence&quot;
+  click F2 &quot;#ev-arm2-follow-up&quot; &quot;View evidence&quot;
+  click N2 &quot;#ev-arm2-analysis&quot; &quot;View evidence&quot;
+  A3[&quot;Allocation — Secularism&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F3[&quot;Follow-up — Secularism&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  N3[&quot;Analysis — Secularism&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  R --&gt; A3 --&gt; F3 --&gt; N3
+  click A3 &quot;#ev-arm3-allocation&quot; &quot;View evidence&quot;
+  click F3 &quot;#ev-arm3-follow-up&quot; &quot;View evidence&quot;
+  click N3 &quot;#ev-arm3-analysis&quot; &quot;View evidence&quot;
+  A4[&quot;Allocation — Foreigners&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F4[&quot;Follow-up — Foreigners&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  N4[&quot;Analysis — Foreigners&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  R --&gt; A4 --&gt; F4 --&gt; N4
+  click A4 &quot;#ev-arm4-allocation&quot; &quot;View evidence&quot;
+  click F4 &quot;#ev-arm4-follow-up&quot; &quot;View evidence&quot;
+  click N4 &quot;#ev-arm4-analysis&quot; &quot;View evidence&quot;
+  A5[&quot;Allocation — Sectarianism&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F5[&quot;Follow-up — Sectarianism&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  N5[&quot;Analysis — Sectarianism&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  R --&gt; A5 --&gt; F5 --&gt; N5
+  click A5 &quot;#ev-arm5-allocation&quot; &quot;View evidence&quot;
+  click F5 &quot;#ev-arm5-follow-up&quot; &quot;View evidence&quot;
+  click N5 &quot;#ev-arm5-analysis&quot; &quot;View evidence&quot;
+  A6[&quot;Allocation — Sectarianism × Democracy&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F6[&quot;Follow-up — Sectarianism × Democracy&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  N6[&quot;Analysis — Sectarianism × Democracy&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  R --&gt; A6 --&gt; F6 --&gt; N6
+  click A6 &quot;#ev-arm6-allocation&quot; &quot;View evidence&quot;
+  click F6 &quot;#ev-arm6-follow-up&quot; &quot;View evidence&quot;
+  click N6 &quot;#ev-arm6-analysis&quot; &quot;View evidence&quot;
+  A7[&quot;Allocation — Sectarianism × Secularism&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F7[&quot;Follow-up — Sectarianism × Secularism&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  N7[&quot;Analysis — Sectarianism × Secularism&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  R --&gt; A7 --&gt; F7 --&gt; N7
+  click A7 &quot;#ev-arm7-allocation&quot; &quot;View evidence&quot;
+  click F7 &quot;#ev-arm7-follow-up&quot; &quot;View evidence&quot;
+  click N7 &quot;#ev-arm7-analysis&quot; &quot;View evidence&quot;
+  A8[&quot;Allocation — Sectarianism × Foreigners&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F8[&quot;Follow-up — Sectarianism × Foreigners&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  N8[&quot;Analysis — Sectarianism × Foreigners&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  R --&gt; A8 --&gt; F8 --&gt; N8
+  click A8 &quot;#ev-arm8-allocation&quot; &quot;View evidence&quot;
+  click F8 &quot;#ev-arm8-follow-up&quot; &quot;View evidence&quot;
+  click N8 &quot;#ev-arm8-analysis&quot; &quot;View evidence&quot;</pre></details></section>
+<section id="evidence"><h3>Evidence table</h3><p>Exact quotations and verbatim display entries are cited by one-based PDF page and printed page. “Not reported” never implies zero.</p><div class="table-wrap"><table><thead><tr><th>Block</th><th>Fields</th><th>Main-article evidence</th></tr></thead><tbody><tr id="ev-eligibility"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Eligibility<span class="pill complete-pill">Complete</span></th><td><div><strong>Eligibility criteria:</strong> Syrians displaced by the civil war and living in sampled areas of Lebanon, whether or not UNHCR-registered; resident Syrian household members aged 20 years or older. Arsal was outside the sampled geography.</div><div><strong>Number assessed for eligibility:</strong> <span class="status missing">Not reported</span><div class="detail">Optional field: the number assessed for eligibility is not reported.</div></div></td><td><blockquote>“We use the term refugee exclusively to refer to Syrians displaced by the civil war, regardless of whether or not they are registered formally with the United Nations (UNHCR).”<cite>article.pdf — PDF p. 4; printed p. 444; Data and Methods</cite></blockquote><blockquote>“Enumerators solicited interviews from randomly drawn household members 20 years old or older, skipped households with no resident Syrians, and included one follow-up visit if the selected member was not home before declaring a unit nonresponse.”<cite>article.pdf — PDF p. 5; printed p. 445; Refugee Sample, footnote 5</cite></blockquote><blockquote>“Lastly, security constraints imposed by the Lebanese army prevented us from sampling in the border town of Arsal.”<cite>article.pdf — PDF p. 5; printed p. 445; Refugee Sample</cite></blockquote></td></tr><tr id="ev-randomized"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Randomized<span class="pill complete-pill">Complete</span></th><td><div><strong>Total randomized:</strong> 2000</div></td><td><blockquote>“Ultimately, we drew a sample of 2,000 adult subjects between May 19 and June 12, 2015, with a response rate of 91%.”<cite>article.pdf — PDF p. 5; printed p. 445; Refugee Sample</cite></blockquote><blockquote>“To do so, we expose subjects to randomized descriptions of the war, mirroring established procedures in the experimental literature on issue framing.”<cite>article.pdf — PDF p. 5; printed p. 445; Experimental Design</cite></blockquote><blockquote>“In total, we have one control group, four-single frame conditions, and three competing frame groups, for a total of eight experimental conditions.”<cite>article.pdf — PDF p. 6; printed p. 446; Experimental Design</cite></blockquote></td></tr><tr id="ev-arm1-allocation"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Allocation<div class="arm-label">Control</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number allocated:</strong> <span class="status missing">Not reported</span><div class="detail">Number allocated to Control is not reported.</div></div><div><strong>Number received allocated intervention:</strong> <span class="status missing">Not reported</span><div class="detail">Number who received the Control prompt is not reported.</div></div></td><td><blockquote>“Control group subjects received an innocuous, unframed prompt:”<cite>article.pdf — PDF p. 5; printed p. 445; Experimental Design</cite></blockquote></td></tr><tr id="ev-arm1-follow-up"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Follow-up<div class="arm-label">Control</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number lost to follow up for primary outcome:</strong> <span class="status missing">Not reported</span><div class="detail">No arm-specific loss-to-follow-up count for Control is reported; zero cannot be assumed.</div></div><div><strong>Reasons for losses:</strong> <span class="status missing">Not reported</span><div class="detail">Whether losses occurred is not reported, so the conditional reason requirement cannot be assessed.</div></div></td><td><p class="no-evidence">No supporting passage in the published main article. PDF pp. 1–15 (printed pp. 441–455), including all displays, notes, and footnotes, were reviewed.</p></td></tr><tr id="ev-arm1-analysis"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Analysis<div class="arm-label">Control</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number analyzed for primary outcome:</strong> <span class="status missing">Not reported</span><div class="detail">Table 1 reports pooled N = 1,781, not the number analyzed in Control.</div></div><div><strong>Number excluded from analysis:</strong> <span class="status missing">Not reported</span><div class="detail">Number excluded from analysis in Control is not reported.</div></div><div><strong>Reasons for analysis exclusions:</strong> <span class="status missing">Not reported</span><div class="detail">The article gives a pooled reason—models exclude subjects who did not identify with a faction—but not arm-specific exclusion counts or reasons.</div></div></td><td><blockquote>“N 1,781”<cite>article.pdf — PDF p. 9; printed p. 449; Table 1 Continued, row ‘N’ (all outcome columns)</cite></blockquote><blockquote>“Models exclude subjects who did not identify with a faction; results are similar when including them.”<cite>article.pdf — PDF p. 9; printed p. 449; Table 1 note</cite></blockquote></td></tr><tr id="ev-arm2-allocation"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Allocation<div class="arm-label">Democracy</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number allocated:</strong> <span class="status missing">Not reported</span><div class="detail">Number allocated to Democracy is not reported.</div></div><div><strong>Number received allocated intervention:</strong> <span class="status missing">Not reported</span><div class="detail">Number who received the Democracy prompt is not reported.</div></div></td><td><blockquote>““democracy and dictatorship” (Democracy)”<cite>article.pdf — PDF p. 6; printed p. 446; Experimental Design, frame list</cite></blockquote></td></tr><tr id="ev-arm2-follow-up"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Follow-up<div class="arm-label">Democracy</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number lost to follow up for primary outcome:</strong> <span class="status missing">Not reported</span><div class="detail">No arm-specific loss-to-follow-up count for Democracy is reported; zero cannot be assumed.</div></div><div><strong>Reasons for losses:</strong> <span class="status missing">Not reported</span><div class="detail">Whether losses occurred is not reported, so the conditional reason requirement cannot be assessed.</div></div></td><td><p class="no-evidence">No supporting passage in the published main article. PDF pp. 1–15 (printed pp. 441–455), including all displays, notes, and footnotes, were reviewed.</p></td></tr><tr id="ev-arm2-analysis"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Analysis<div class="arm-label">Democracy</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number analyzed for primary outcome:</strong> <span class="status missing">Not reported</span><div class="detail">Table 1 reports pooled N = 1,781, not the number analyzed in Democracy.</div></div><div><strong>Number excluded from analysis:</strong> <span class="status missing">Not reported</span><div class="detail">Number excluded from analysis in Democracy is not reported.</div></div><div><strong>Reasons for analysis exclusions:</strong> <span class="status missing">Not reported</span><div class="detail">The article gives a pooled reason—models exclude subjects who did not identify with a faction—but not arm-specific exclusion counts or reasons.</div></div></td><td><blockquote>“N 1,781”<cite>article.pdf — PDF p. 9; printed p. 449; Table 1 Continued, row ‘N’ (all outcome columns)</cite></blockquote><blockquote>“Models exclude subjects who did not identify with a faction; results are similar when including them.”<cite>article.pdf — PDF p. 9; printed p. 449; Table 1 note</cite></blockquote></td></tr><tr id="ev-arm3-allocation"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Allocation<div class="arm-label">Secularism</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number allocated:</strong> <span class="status missing">Not reported</span><div class="detail">Number allocated to Secularism is not reported.</div></div><div><strong>Number received allocated intervention:</strong> <span class="status missing">Not reported</span><div class="detail">Number who received the Secularism prompt is not reported.</div></div></td><td><blockquote>““religion and secularism” (Secularism)”<cite>article.pdf — PDF p. 6; printed p. 446; Experimental Design, frame list</cite></blockquote></td></tr><tr id="ev-arm3-follow-up"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Follow-up<div class="arm-label">Secularism</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number lost to follow up for primary outcome:</strong> <span class="status missing">Not reported</span><div class="detail">No arm-specific loss-to-follow-up count for Secularism is reported; zero cannot be assumed.</div></div><div><strong>Reasons for losses:</strong> <span class="status missing">Not reported</span><div class="detail">Whether losses occurred is not reported, so the conditional reason requirement cannot be assessed.</div></div></td><td><p class="no-evidence">No supporting passage in the published main article. PDF pp. 1–15 (printed pp. 441–455), including all displays, notes, and footnotes, were reviewed.</p></td></tr><tr id="ev-arm3-analysis"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Analysis<div class="arm-label">Secularism</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number analyzed for primary outcome:</strong> <span class="status missing">Not reported</span><div class="detail">Table 1 reports pooled N = 1,781, not the number analyzed in Secularism.</div></div><div><strong>Number excluded from analysis:</strong> <span class="status missing">Not reported</span><div class="detail">Number excluded from analysis in Secularism is not reported.</div></div><div><strong>Reasons for analysis exclusions:</strong> <span class="status missing">Not reported</span><div class="detail">The article gives a pooled reason—models exclude subjects who did not identify with a faction—but not arm-specific exclusion counts or reasons.</div></div></td><td><blockquote>“N 1,781”<cite>article.pdf — PDF p. 9; printed p. 449; Table 1 Continued, row ‘N’ (all outcome columns)</cite></blockquote><blockquote>“Models exclude subjects who did not identify with a faction; results are similar when including them.”<cite>article.pdf — PDF p. 9; printed p. 449; Table 1 note</cite></blockquote></td></tr><tr id="ev-arm4-allocation"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Allocation<div class="arm-label">Foreigners</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number allocated:</strong> <span class="status missing">Not reported</span><div class="detail">Number allocated to Foreigners is not reported.</div></div><div><strong>Number received allocated intervention:</strong> <span class="status missing">Not reported</span><div class="detail">Number who received the Foreigners prompt is not reported.</div></div></td><td><blockquote>““foreign forces fought on Syrian soil” (Foreigners).”<cite>article.pdf — PDF p. 6; printed p. 446; Experimental Design, frame list</cite></blockquote></td></tr><tr id="ev-arm4-follow-up"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Follow-up<div class="arm-label">Foreigners</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number lost to follow up for primary outcome:</strong> <span class="status missing">Not reported</span><div class="detail">No arm-specific loss-to-follow-up count for Foreigners is reported; zero cannot be assumed.</div></div><div><strong>Reasons for losses:</strong> <span class="status missing">Not reported</span><div class="detail">Whether losses occurred is not reported, so the conditional reason requirement cannot be assessed.</div></div></td><td><p class="no-evidence">No supporting passage in the published main article. PDF pp. 1–15 (printed pp. 441–455), including all displays, notes, and footnotes, were reviewed.</p></td></tr><tr id="ev-arm4-analysis"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Analysis<div class="arm-label">Foreigners</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number analyzed for primary outcome:</strong> <span class="status missing">Not reported</span><div class="detail">Table 1 reports pooled N = 1,781, not the number analyzed in Foreigners.</div></div><div><strong>Number excluded from analysis:</strong> <span class="status missing">Not reported</span><div class="detail">Number excluded from analysis in Foreigners is not reported.</div></div><div><strong>Reasons for analysis exclusions:</strong> <span class="status missing">Not reported</span><div class="detail">The article gives a pooled reason—models exclude subjects who did not identify with a faction—but not arm-specific exclusion counts or reasons.</div></div></td><td><blockquote>“N 1,781”<cite>article.pdf — PDF p. 9; printed p. 449; Table 1 Continued, row ‘N’ (all outcome columns)</cite></blockquote><blockquote>“Models exclude subjects who did not identify with a faction; results are similar when including them.”<cite>article.pdf — PDF p. 9; printed p. 449; Table 1 note</cite></blockquote></td></tr><tr id="ev-arm5-allocation"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Allocation<div class="arm-label">Sectarianism</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number allocated:</strong> <span class="status missing">Not reported</span><div class="detail">Number allocated to Sectarianism is not reported.</div></div><div><strong>Number received allocated intervention:</strong> <span class="status missing">Not reported</span><div class="detail">Number who received the Sectarianism prompt is not reported.</div></div></td><td><blockquote>““Sunnis and Alawis” (Sectarianism)”<cite>article.pdf — PDF p. 6; printed p. 446; Experimental Design, frame list</cite></blockquote></td></tr><tr id="ev-arm5-follow-up"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Follow-up<div class="arm-label">Sectarianism</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number lost to follow up for primary outcome:</strong> <span class="status missing">Not reported</span><div class="detail">No arm-specific loss-to-follow-up count for Sectarianism is reported; zero cannot be assumed.</div></div><div><strong>Reasons for losses:</strong> <span class="status missing">Not reported</span><div class="detail">Whether losses occurred is not reported, so the conditional reason requirement cannot be assessed.</div></div></td><td><p class="no-evidence">No supporting passage in the published main article. PDF pp. 1–15 (printed pp. 441–455), including all displays, notes, and footnotes, were reviewed.</p></td></tr><tr id="ev-arm5-analysis"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Analysis<div class="arm-label">Sectarianism</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number analyzed for primary outcome:</strong> <span class="status missing">Not reported</span><div class="detail">Table 1 reports pooled N = 1,781, not the number analyzed in Sectarianism.</div></div><div><strong>Number excluded from analysis:</strong> <span class="status missing">Not reported</span><div class="detail">Number excluded from analysis in Sectarianism is not reported.</div></div><div><strong>Reasons for analysis exclusions:</strong> <span class="status missing">Not reported</span><div class="detail">The article gives a pooled reason—models exclude subjects who did not identify with a faction—but not arm-specific exclusion counts or reasons.</div></div></td><td><blockquote>“N 1,781”<cite>article.pdf — PDF p. 9; printed p. 449; Table 1 Continued, row ‘N’ (all outcome columns)</cite></blockquote><blockquote>“Models exclude subjects who did not identify with a faction; results are similar when including them.”<cite>article.pdf — PDF p. 9; printed p. 449; Table 1 note</cite></blockquote></td></tr><tr id="ev-arm6-allocation"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Allocation<div class="arm-label">Sectarianism × Democracy</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number allocated:</strong> <span class="status missing">Not reported</span><div class="detail">Number allocated to Sectarianism × Democracy is not reported.</div></div><div><strong>Number received allocated intervention:</strong> <span class="status missing">Not reported</span><div class="detail">Number who received the Sectarianism × Democracy prompt is not reported.</div></div></td><td><blockquote>“Sectarianism × Democracy”<cite>article.pdf — PDF p. 8; printed p. 448; Table 1, treatment row label</cite></blockquote></td></tr><tr id="ev-arm6-follow-up"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Follow-up<div class="arm-label">Sectarianism × Democracy</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number lost to follow up for primary outcome:</strong> <span class="status missing">Not reported</span><div class="detail">No arm-specific loss-to-follow-up count for Sectarianism × Democracy is reported; zero cannot be assumed.</div></div><div><strong>Reasons for losses:</strong> <span class="status missing">Not reported</span><div class="detail">Whether losses occurred is not reported, so the conditional reason requirement cannot be assessed.</div></div></td><td><p class="no-evidence">No supporting passage in the published main article. PDF pp. 1–15 (printed pp. 441–455), including all displays, notes, and footnotes, were reviewed.</p></td></tr><tr id="ev-arm6-analysis"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Analysis<div class="arm-label">Sectarianism × Democracy</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number analyzed for primary outcome:</strong> <span class="status missing">Not reported</span><div class="detail">Table 1 reports pooled N = 1,781, not the number analyzed in Sectarianism × Democracy.</div></div><div><strong>Number excluded from analysis:</strong> <span class="status missing">Not reported</span><div class="detail">Number excluded from analysis in Sectarianism × Democracy is not reported.</div></div><div><strong>Reasons for analysis exclusions:</strong> <span class="status missing">Not reported</span><div class="detail">The article gives a pooled reason—models exclude subjects who did not identify with a faction—but not arm-specific exclusion counts or reasons.</div></div></td><td><blockquote>“N 1,781”<cite>article.pdf — PDF p. 9; printed p. 449; Table 1 Continued, row ‘N’ (all outcome columns)</cite></blockquote><blockquote>“Models exclude subjects who did not identify with a faction; results are similar when including them.”<cite>article.pdf — PDF p. 9; printed p. 449; Table 1 note</cite></blockquote></td></tr><tr id="ev-arm7-allocation"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Allocation<div class="arm-label">Sectarianism × Secularism</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number allocated:</strong> <span class="status missing">Not reported</span><div class="detail">Number allocated to Sectarianism × Secularism is not reported.</div></div><div><strong>Number received allocated intervention:</strong> <span class="status missing">Not reported</span><div class="detail">Number who received the Sectarianism × Secularism prompt is not reported.</div></div></td><td><blockquote>“Sectarianism × Secularism”<cite>article.pdf — PDF p. 8; printed p. 448; Table 1, treatment row label</cite></blockquote></td></tr><tr id="ev-arm7-follow-up"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Follow-up<div class="arm-label">Sectarianism × Secularism</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number lost to follow up for primary outcome:</strong> <span class="status missing">Not reported</span><div class="detail">No arm-specific loss-to-follow-up count for Sectarianism × Secularism is reported; zero cannot be assumed.</div></div><div><strong>Reasons for losses:</strong> <span class="status missing">Not reported</span><div class="detail">Whether losses occurred is not reported, so the conditional reason requirement cannot be assessed.</div></div></td><td><p class="no-evidence">No supporting passage in the published main article. PDF pp. 1–15 (printed pp. 441–455), including all displays, notes, and footnotes, were reviewed.</p></td></tr><tr id="ev-arm7-analysis"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Analysis<div class="arm-label">Sectarianism × Secularism</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number analyzed for primary outcome:</strong> <span class="status missing">Not reported</span><div class="detail">Table 1 reports pooled N = 1,781, not the number analyzed in Sectarianism × Secularism.</div></div><div><strong>Number excluded from analysis:</strong> <span class="status missing">Not reported</span><div class="detail">Number excluded from analysis in Sectarianism × Secularism is not reported.</div></div><div><strong>Reasons for analysis exclusions:</strong> <span class="status missing">Not reported</span><div class="detail">The article gives a pooled reason—models exclude subjects who did not identify with a faction—but not arm-specific exclusion counts or reasons.</div></div></td><td><blockquote>“N 1,781”<cite>article.pdf — PDF p. 9; printed p. 449; Table 1 Continued, row ‘N’ (all outcome columns)</cite></blockquote><blockquote>“Models exclude subjects who did not identify with a faction; results are similar when including them.”<cite>article.pdf — PDF p. 9; printed p. 449; Table 1 note</cite></blockquote></td></tr><tr id="ev-arm8-allocation"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Allocation<div class="arm-label">Sectarianism × Foreigners</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number allocated:</strong> <span class="status missing">Not reported</span><div class="detail">Number allocated to Sectarianism × Foreigners is not reported.</div></div><div><strong>Number received allocated intervention:</strong> <span class="status missing">Not reported</span><div class="detail">Number who received the Sectarianism × Foreigners prompt is not reported.</div></div></td><td><blockquote>“Sectarianism × Foreigners”<cite>article.pdf — PDF p. 8; printed p. 448; Table 1, treatment row label</cite></blockquote></td></tr><tr id="ev-arm8-follow-up"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Follow-up<div class="arm-label">Sectarianism × Foreigners</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number lost to follow up for primary outcome:</strong> <span class="status missing">Not reported</span><div class="detail">No arm-specific loss-to-follow-up count for Sectarianism × Foreigners is reported; zero cannot be assumed.</div></div><div><strong>Reasons for losses:</strong> <span class="status missing">Not reported</span><div class="detail">Whether losses occurred is not reported, so the conditional reason requirement cannot be assessed.</div></div></td><td><p class="no-evidence">No supporting passage in the published main article. PDF pp. 1–15 (printed pp. 441–455), including all displays, notes, and footnotes, were reviewed.</p></td></tr><tr id="ev-arm8-analysis"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Analysis<div class="arm-label">Sectarianism × Foreigners</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number analyzed for primary outcome:</strong> <span class="status missing">Not reported</span><div class="detail">Table 1 reports pooled N = 1,781, not the number analyzed in Sectarianism × Foreigners.</div></div><div><strong>Number excluded from analysis:</strong> <span class="status missing">Not reported</span><div class="detail">Number excluded from analysis in Sectarianism × Foreigners is not reported.</div></div><div><strong>Reasons for analysis exclusions:</strong> <span class="status missing">Not reported</span><div class="detail">The article gives a pooled reason—models exclude subjects who did not identify with a faction—but not arm-specific exclusion counts or reasons.</div></div></td><td><blockquote>“N 1,781”<cite>article.pdf — PDF p. 9; printed p. 449; Table 1 Continued, row ‘N’ (all outcome columns)</cite></blockquote><blockquote>“Models exclude subjects who did not identify with a faction; results are similar when including them.”<cite>article.pdf — PDF p. 9; printed p. 449; Table 1 note</cite></blockquote></td></tr></tbody></table></div></section>
+<section><h3>Missing fields by arm</h3><ul class="missing-list"><li>Control: number allocated</li><li>Control: number received allocated intervention</li><li>Control: number lost to follow-up for the primary outcome (and reasons if any)</li><li>Control: number analyzed for the primary outcome</li><li>Control: number excluded from analysis (and reasons if any)</li><li>Democracy: number allocated</li><li>Democracy: number received allocated intervention</li><li>Democracy: number lost to follow-up for the primary outcome (and reasons if any)</li><li>Democracy: number analyzed for the primary outcome</li><li>Democracy: number excluded from analysis (and reasons if any)</li><li>Secularism: number allocated</li><li>Secularism: number received allocated intervention</li><li>Secularism: number lost to follow-up for the primary outcome (and reasons if any)</li><li>Secularism: number analyzed for the primary outcome</li><li>Secularism: number excluded from analysis (and reasons if any)</li><li>Foreigners: number allocated</li><li>Foreigners: number received allocated intervention</li><li>Foreigners: number lost to follow-up for the primary outcome (and reasons if any)</li><li>Foreigners: number analyzed for the primary outcome</li><li>Foreigners: number excluded from analysis (and reasons if any)</li><li>Sectarianism: number allocated</li><li>Sectarianism: number received allocated intervention</li><li>Sectarianism: number lost to follow-up for the primary outcome (and reasons if any)</li><li>Sectarianism: number analyzed for the primary outcome</li><li>Sectarianism: number excluded from analysis (and reasons if any)</li><li>Sectarianism × Democracy: number allocated</li><li>Sectarianism × Democracy: number received allocated intervention</li><li>Sectarianism × Democracy: number lost to follow-up for the primary outcome (and reasons if any)</li><li>Sectarianism × Democracy: number analyzed for the primary outcome</li><li>Sectarianism × Democracy: number excluded from analysis (and reasons if any)</li><li>Sectarianism × Secularism: number allocated</li><li>Sectarianism × Secularism: number received allocated intervention</li><li>Sectarianism × Secularism: number lost to follow-up for the primary outcome (and reasons if any)</li><li>Sectarianism × Secularism: number analyzed for the primary outcome</li><li>Sectarianism × Secularism: number excluded from analysis (and reasons if any)</li><li>Sectarianism × Foreigners: number allocated</li><li>Sectarianism × Foreigners: number received allocated intervention</li><li>Sectarianism × Foreigners: number lost to follow-up for the primary outcome (and reasons if any)</li><li>Sectarianism × Foreigners: number analyzed for the primary outcome</li><li>Sectarianism × Foreigners: number excluded from analysis (and reasons if any)</li></ul></section>
+<section id="json"><h2>Structured data</h2><p>The JSON below is the same record used to generate the diagram, evidence table, and completion result.</p><a class="download" id="download-json" download="report.json" href="#">Download report.json</a><details><summary>View embedded JSON</summary><pre>{
+  &quot;paper_id&quot;: &quot;AJPS118&quot;,
+  &quot;paper_title&quot;: &quot;Sectarian Framing in the Syrian Civil War&quot;,
+  &quot;source_scope&quot;: &quot;Published main article only, including its tables, figures, notes, and footnotes. Online supporting information, appendices, replication materials, preregistrations, registries, code, external references, and the article’s pointers to those materials were excluded.&quot;,
+  &quot;reviewed_sources&quot;: [
+    {
+      &quot;source_id&quot;: &quot;article.pdf&quot;,
+      &quot;description&quot;: &quot;Published main article&quot;,
+      &quot;reviewed_page_paragraph_ranges&quot;: &quot;PDF pp. 1–15 (printed pp. 441–455), full article. Participant-flow search concentrated on Data and Methods / Refugee Sample / Experimental Design (PDF pp. 4–6; printed pp. 444–446), Outcome Measures and Figures 1–5 (PDF pp. 6–13; printed pp. 446–453), Table 1 and note (PDF pp. 8–9; printed pp. 448–449), footnotes 5–10, conclusion, references, and the Supporting Information pointer (PDF pp. 14–15; printed pp. 454–455).&quot;
+    }
+  ],
+  &quot;experiments&quot;: [
+    {
+      &quot;experiment_id&quot;: &quot;exp1&quot;,
+      &quot;name&quot;: &quot;Randomized conflict-framing experiment&quot;,
+      &quot;mermaid&quot;: &quot;flowchart TD\n  E[\&quot;Eligibility&lt;br/&gt;Displaced Syrians in sampled Lebanon areas; age ≥20&lt;br/&gt;Assessed: Not reported (optional)\&quot;]\n  R[\&quot;Randomized&lt;br/&gt;2,000 participants\&quot;]\n  E --&gt; R\n  click E \&quot;#ev-eligibility\&quot; \&quot;View evidence\&quot;\n  click R \&quot;#ev-randomized\&quot; \&quot;View evidence\&quot;\n  A1[\&quot;Allocation — Control&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported\&quot;]\n  F1[\&quot;Follow-up — Control&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported\&quot;]\n  N1[\&quot;Analysis — Control&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported\&quot;]\n  R --&gt; A1 --&gt; F1 --&gt; N1\n  click A1 \&quot;#ev-arm1-allocation\&quot; \&quot;View evidence\&quot;\n  click F1 \&quot;#ev-arm1-follow-up\&quot; \&quot;View evidence\&quot;\n  click N1 \&quot;#ev-arm1-analysis\&quot; \&quot;View evidence\&quot;\n  A2[\&quot;Allocation — Democracy&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported\&quot;]\n  F2[\&quot;Follow-up — Democracy&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported\&quot;]\n  N2[\&quot;Analysis — Democracy&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported\&quot;]\n  R --&gt; A2 --&gt; F2 --&gt; N2\n  click A2 \&quot;#ev-arm2-allocation\&quot; \&quot;View evidence\&quot;\n  click F2 \&quot;#ev-arm2-follow-up\&quot; \&quot;View evidence\&quot;\n  click N2 \&quot;#ev-arm2-analysis\&quot; \&quot;View evidence\&quot;\n  A3[\&quot;Allocation — Secularism&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported\&quot;]\n  F3[\&quot;Follow-up — Secularism&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported\&quot;]\n  N3[\&quot;Analysis — Secularism&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported\&quot;]\n  R --&gt; A3 --&gt; F3 --&gt; N3\n  click A3 \&quot;#ev-arm3-allocation\&quot; \&quot;View evidence\&quot;\n  click F3 \&quot;#ev-arm3-follow-up\&quot; \&quot;View evidence\&quot;\n  click N3 \&quot;#ev-arm3-analysis\&quot; \&quot;View evidence\&quot;\n  A4[\&quot;Allocation — Foreigners&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported\&quot;]\n  F4[\&quot;Follow-up — Foreigners&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported\&quot;]\n  N4[\&quot;Analysis — Foreigners&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported\&quot;]\n  R --&gt; A4 --&gt; F4 --&gt; N4\n  click A4 \&quot;#ev-arm4-allocation\&quot; \&quot;View evidence\&quot;\n  click F4 \&quot;#ev-arm4-follow-up\&quot; \&quot;View evidence\&quot;\n  click N4 \&quot;#ev-arm4-analysis\&quot; \&quot;View evidence\&quot;\n  A5[\&quot;Allocation — Sectarianism&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported\&quot;]\n  F5[\&quot;Follow-up — Sectarianism&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported\&quot;]\n  N5[\&quot;Analysis — Sectarianism&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported\&quot;]\n  R --&gt; A5 --&gt; F5 --&gt; N5\n  click A5 \&quot;#ev-arm5-allocation\&quot; \&quot;View evidence\&quot;\n  click F5 \&quot;#ev-arm5-follow-up\&quot; \&quot;View evidence\&quot;\n  click N5 \&quot;#ev-arm5-analysis\&quot; \&quot;View evidence\&quot;\n  A6[\&quot;Allocation — Sectarianism × Democracy&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported\&quot;]\n  F6[\&quot;Follow-up — Sectarianism × Democracy&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported\&quot;]\n  N6[\&quot;Analysis — Sectarianism × Democracy&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported\&quot;]\n  R --&gt; A6 --&gt; F6 --&gt; N6\n  click A6 \&quot;#ev-arm6-allocation\&quot; \&quot;View evidence\&quot;\n  click F6 \&quot;#ev-arm6-follow-up\&quot; \&quot;View evidence\&quot;\n  click N6 \&quot;#ev-arm6-analysis\&quot; \&quot;View evidence\&quot;\n  A7[\&quot;Allocation — Sectarianism × Secularism&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported\&quot;]\n  F7[\&quot;Follow-up — Sectarianism × Secularism&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported\&quot;]\n  N7[\&quot;Analysis — Sectarianism × Secularism&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported\&quot;]\n  R --&gt; A7 --&gt; F7 --&gt; N7\n  click A7 \&quot;#ev-arm7-allocation\&quot; \&quot;View evidence\&quot;\n  click F7 \&quot;#ev-arm7-follow-up\&quot; \&quot;View evidence\&quot;\n  click N7 \&quot;#ev-arm7-analysis\&quot; \&quot;View evidence\&quot;\n  A8[\&quot;Allocation — Sectarianism × Foreigners&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported\&quot;]\n  F8[\&quot;Follow-up — Sectarianism × Foreigners&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported\&quot;]\n  N8[\&quot;Analysis — Sectarianism × Foreigners&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported\&quot;]\n  R --&gt; A8 --&gt; F8 --&gt; N8\n  click A8 \&quot;#ev-arm8-allocation\&quot; \&quot;View evidence\&quot;\n  click F8 \&quot;#ev-arm8-follow-up\&quot; \&quot;View evidence\&quot;\n  click N8 \&quot;#ev-arm8-analysis\&quot; \&quot;View evidence\&quot;&quot;,
+      &quot;arms&quot;: [
+        &quot;Control&quot;,
+        &quot;Democracy&quot;,
+        &quot;Secularism&quot;,
+        &quot;Foreigners&quot;,
+        &quot;Sectarianism&quot;,
+        &quot;Sectarianism × Democracy&quot;,
+        &quot;Sectarianism × Secularism&quot;,
+        &quot;Sectarianism × Foreigners&quot;
+      ],
+      &quot;blocks&quot;: [
+        {
+          &quot;block_id&quot;: &quot;eligibility&quot;,
+          &quot;type&quot;: &quot;eligibility&quot;,
+          &quot;arm&quot;: null,
+          &quot;complete&quot;: true,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;eligibility_criteria&quot;,
+              &quot;value&quot;: &quot;Syrians displaced by the civil war and living in sampled areas of Lebanon, whether or not UNHCR-registered; resident Syrian household members aged 20 years or older. Arsal was outside the sampled geography.&quot;,
+              &quot;status&quot;: &quot;reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;number_assessed_for_eligibility&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Optional field: the number assessed for eligibility is not reported.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;We use the term refugee exclusively to refer to Syrians displaced by the civil war, regardless of whether or not they are registered formally with the United Nations (UNHCR).&quot;,
+              &quot;locator&quot;: &quot;PDF p. 4; printed p. 444; Data and Methods&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;Enumerators solicited interviews from randomly drawn household members 20 years old or older, skipped households with no resident Syrians, and included one follow-up visit if the selected member was not home before declaring a unit nonresponse.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 5; printed p. 445; Refugee Sample, footnote 5&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;Lastly, security constraints imposed by the Lebanese army prevented us from sampling in the border town of Arsal.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 5; printed p. 445; Refugee Sample&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;randomized&quot;,
+          &quot;type&quot;: &quot;randomized&quot;,
+          &quot;arm&quot;: null,
+          &quot;complete&quot;: true,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;total_randomized&quot;,
+              &quot;value&quot;: 2000,
+              &quot;status&quot;: &quot;reported&quot;,
+              &quot;missing_information&quot;: null
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;Ultimately, we drew a sample of 2,000 adult subjects between May 19 and June 12, 2015, with a response rate of 91%.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 5; printed p. 445; Refugee Sample&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;To do so, we expose subjects to randomized descriptions of the war, mirroring established procedures in the experimental literature on issue framing.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 5; printed p. 445; Experimental Design&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;In total, we have one control group, four-single frame conditions, and three competing frame groups, for a total of eight experimental conditions.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 6; printed p. 446; Experimental Design&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;arm1-allocation&quot;,
+          &quot;type&quot;: &quot;allocation&quot;,
+          &quot;arm&quot;: &quot;Control&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_allocated&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Number allocated to Control is not reported.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_received_allocated_intervention&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Number who received the Control prompt is not reported.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;Control group subjects received an innocuous, unframed prompt:&quot;,
+              &quot;locator&quot;: &quot;PDF p. 5; printed p. 445; Experimental Design&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;arm1-follow-up&quot;,
+          &quot;type&quot;: &quot;follow_up&quot;,
+          &quot;arm&quot;: &quot;Control&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_lost_to_follow_up_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No arm-specific loss-to-follow-up count for Control is reported; zero cannot be assumed.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_losses&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Whether losses occurred is not reported, so the conditional reason requirement cannot be assessed.&quot;
+            }
+          ],
+          &quot;evidence&quot;: []
+        },
+        {
+          &quot;block_id&quot;: &quot;arm1-analysis&quot;,
+          &quot;type&quot;: &quot;analysis&quot;,
+          &quot;arm&quot;: &quot;Control&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_analyzed_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Table 1 reports pooled N = 1,781, not the number analyzed in Control.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_excluded_from_analysis&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Number excluded from analysis in Control is not reported.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_analysis_exclusions&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;The article gives a pooled reason—models exclude subjects who did not identify with a faction—but not arm-specific exclusion counts or reasons.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;N 1,781&quot;,
+              &quot;locator&quot;: &quot;PDF p. 9; printed p. 449; Table 1 Continued, row ‘N’ (all outcome columns)&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;Models exclude subjects who did not identify with a faction; results are similar when including them.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 9; printed p. 449; Table 1 note&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;arm2-allocation&quot;,
+          &quot;type&quot;: &quot;allocation&quot;,
+          &quot;arm&quot;: &quot;Democracy&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_allocated&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Number allocated to Democracy is not reported.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_received_allocated_intervention&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Number who received the Democracy prompt is not reported.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;“democracy and dictatorship” (Democracy)&quot;,
+              &quot;locator&quot;: &quot;PDF p. 6; printed p. 446; Experimental Design, frame list&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;arm2-follow-up&quot;,
+          &quot;type&quot;: &quot;follow_up&quot;,
+          &quot;arm&quot;: &quot;Democracy&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_lost_to_follow_up_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No arm-specific loss-to-follow-up count for Democracy is reported; zero cannot be assumed.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_losses&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Whether losses occurred is not reported, so the conditional reason requirement cannot be assessed.&quot;
+            }
+          ],
+          &quot;evidence&quot;: []
+        },
+        {
+          &quot;block_id&quot;: &quot;arm2-analysis&quot;,
+          &quot;type&quot;: &quot;analysis&quot;,
+          &quot;arm&quot;: &quot;Democracy&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_analyzed_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Table 1 reports pooled N = 1,781, not the number analyzed in Democracy.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_excluded_from_analysis&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Number excluded from analysis in Democracy is not reported.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_analysis_exclusions&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;The article gives a pooled reason—models exclude subjects who did not identify with a faction—but not arm-specific exclusion counts or reasons.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;N 1,781&quot;,
+              &quot;locator&quot;: &quot;PDF p. 9; printed p. 449; Table 1 Continued, row ‘N’ (all outcome columns)&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;Models exclude subjects who did not identify with a faction; results are similar when including them.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 9; printed p. 449; Table 1 note&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;arm3-allocation&quot;,
+          &quot;type&quot;: &quot;allocation&quot;,
+          &quot;arm&quot;: &quot;Secularism&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_allocated&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Number allocated to Secularism is not reported.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_received_allocated_intervention&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Number who received the Secularism prompt is not reported.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;“religion and secularism” (Secularism)&quot;,
+              &quot;locator&quot;: &quot;PDF p. 6; printed p. 446; Experimental Design, frame list&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;arm3-follow-up&quot;,
+          &quot;type&quot;: &quot;follow_up&quot;,
+          &quot;arm&quot;: &quot;Secularism&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_lost_to_follow_up_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No arm-specific loss-to-follow-up count for Secularism is reported; zero cannot be assumed.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_losses&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Whether losses occurred is not reported, so the conditional reason requirement cannot be assessed.&quot;
+            }
+          ],
+          &quot;evidence&quot;: []
+        },
+        {
+          &quot;block_id&quot;: &quot;arm3-analysis&quot;,
+          &quot;type&quot;: &quot;analysis&quot;,
+          &quot;arm&quot;: &quot;Secularism&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_analyzed_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Table 1 reports pooled N = 1,781, not the number analyzed in Secularism.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_excluded_from_analysis&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Number excluded from analysis in Secularism is not reported.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_analysis_exclusions&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;The article gives a pooled reason—models exclude subjects who did not identify with a faction—but not arm-specific exclusion counts or reasons.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;N 1,781&quot;,
+              &quot;locator&quot;: &quot;PDF p. 9; printed p. 449; Table 1 Continued, row ‘N’ (all outcome columns)&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;Models exclude subjects who did not identify with a faction; results are similar when including them.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 9; printed p. 449; Table 1 note&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;arm4-allocation&quot;,
+          &quot;type&quot;: &quot;allocation&quot;,
+          &quot;arm&quot;: &quot;Foreigners&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_allocated&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Number allocated to Foreigners is not reported.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_received_allocated_intervention&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Number who received the Foreigners prompt is not reported.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;“foreign forces fought on Syrian soil” (Foreigners).&quot;,
+              &quot;locator&quot;: &quot;PDF p. 6; printed p. 446; Experimental Design, frame list&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;arm4-follow-up&quot;,
+          &quot;type&quot;: &quot;follow_up&quot;,
+          &quot;arm&quot;: &quot;Foreigners&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_lost_to_follow_up_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No arm-specific loss-to-follow-up count for Foreigners is reported; zero cannot be assumed.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_losses&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Whether losses occurred is not reported, so the conditional reason requirement cannot be assessed.&quot;
+            }
+          ],
+          &quot;evidence&quot;: []
+        },
+        {
+          &quot;block_id&quot;: &quot;arm4-analysis&quot;,
+          &quot;type&quot;: &quot;analysis&quot;,
+          &quot;arm&quot;: &quot;Foreigners&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_analyzed_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Table 1 reports pooled N = 1,781, not the number analyzed in Foreigners.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_excluded_from_analysis&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Number excluded from analysis in Foreigners is not reported.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_analysis_exclusions&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;The article gives a pooled reason—models exclude subjects who did not identify with a faction—but not arm-specific exclusion counts or reasons.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;N 1,781&quot;,
+              &quot;locator&quot;: &quot;PDF p. 9; printed p. 449; Table 1 Continued, row ‘N’ (all outcome columns)&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;Models exclude subjects who did not identify with a faction; results are similar when including them.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 9; printed p. 449; Table 1 note&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;arm5-allocation&quot;,
+          &quot;type&quot;: &quot;allocation&quot;,
+          &quot;arm&quot;: &quot;Sectarianism&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_allocated&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Number allocated to Sectarianism is not reported.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_received_allocated_intervention&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Number who received the Sectarianism prompt is not reported.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;“Sunnis and Alawis” (Sectarianism)&quot;,
+              &quot;locator&quot;: &quot;PDF p. 6; printed p. 446; Experimental Design, frame list&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;arm5-follow-up&quot;,
+          &quot;type&quot;: &quot;follow_up&quot;,
+          &quot;arm&quot;: &quot;Sectarianism&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_lost_to_follow_up_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No arm-specific loss-to-follow-up count for Sectarianism is reported; zero cannot be assumed.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_losses&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Whether losses occurred is not reported, so the conditional reason requirement cannot be assessed.&quot;
+            }
+          ],
+          &quot;evidence&quot;: []
+        },
+        {
+          &quot;block_id&quot;: &quot;arm5-analysis&quot;,
+          &quot;type&quot;: &quot;analysis&quot;,
+          &quot;arm&quot;: &quot;Sectarianism&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_analyzed_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Table 1 reports pooled N = 1,781, not the number analyzed in Sectarianism.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_excluded_from_analysis&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Number excluded from analysis in Sectarianism is not reported.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_analysis_exclusions&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;The article gives a pooled reason—models exclude subjects who did not identify with a faction—but not arm-specific exclusion counts or reasons.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;N 1,781&quot;,
+              &quot;locator&quot;: &quot;PDF p. 9; printed p. 449; Table 1 Continued, row ‘N’ (all outcome columns)&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;Models exclude subjects who did not identify with a faction; results are similar when including them.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 9; printed p. 449; Table 1 note&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;arm6-allocation&quot;,
+          &quot;type&quot;: &quot;allocation&quot;,
+          &quot;arm&quot;: &quot;Sectarianism × Democracy&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_allocated&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Number allocated to Sectarianism × Democracy is not reported.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_received_allocated_intervention&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Number who received the Sectarianism × Democracy prompt is not reported.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;Sectarianism × Democracy&quot;,
+              &quot;locator&quot;: &quot;PDF p. 8; printed p. 448; Table 1, treatment row label&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;arm6-follow-up&quot;,
+          &quot;type&quot;: &quot;follow_up&quot;,
+          &quot;arm&quot;: &quot;Sectarianism × Democracy&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_lost_to_follow_up_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No arm-specific loss-to-follow-up count for Sectarianism × Democracy is reported; zero cannot be assumed.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_losses&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Whether losses occurred is not reported, so the conditional reason requirement cannot be assessed.&quot;
+            }
+          ],
+          &quot;evidence&quot;: []
+        },
+        {
+          &quot;block_id&quot;: &quot;arm6-analysis&quot;,
+          &quot;type&quot;: &quot;analysis&quot;,
+          &quot;arm&quot;: &quot;Sectarianism × Democracy&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_analyzed_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Table 1 reports pooled N = 1,781, not the number analyzed in Sectarianism × Democracy.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_excluded_from_analysis&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Number excluded from analysis in Sectarianism × Democracy is not reported.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_analysis_exclusions&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;The article gives a pooled reason—models exclude subjects who did not identify with a faction—but not arm-specific exclusion counts or reasons.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;N 1,781&quot;,
+              &quot;locator&quot;: &quot;PDF p. 9; printed p. 449; Table 1 Continued, row ‘N’ (all outcome columns)&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;Models exclude subjects who did not identify with a faction; results are similar when including them.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 9; printed p. 449; Table 1 note&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;arm7-allocation&quot;,
+          &quot;type&quot;: &quot;allocation&quot;,
+          &quot;arm&quot;: &quot;Sectarianism × Secularism&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_allocated&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Number allocated to Sectarianism × Secularism is not reported.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_received_allocated_intervention&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Number who received the Sectarianism × Secularism prompt is not reported.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;Sectarianism × Secularism&quot;,
+              &quot;locator&quot;: &quot;PDF p. 8; printed p. 448; Table 1, treatment row label&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;arm7-follow-up&quot;,
+          &quot;type&quot;: &quot;follow_up&quot;,
+          &quot;arm&quot;: &quot;Sectarianism × Secularism&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_lost_to_follow_up_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No arm-specific loss-to-follow-up count for Sectarianism × Secularism is reported; zero cannot be assumed.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_losses&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Whether losses occurred is not reported, so the conditional reason requirement cannot be assessed.&quot;
+            }
+          ],
+          &quot;evidence&quot;: []
+        },
+        {
+          &quot;block_id&quot;: &quot;arm7-analysis&quot;,
+          &quot;type&quot;: &quot;analysis&quot;,
+          &quot;arm&quot;: &quot;Sectarianism × Secularism&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_analyzed_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Table 1 reports pooled N = 1,781, not the number analyzed in Sectarianism × Secularism.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_excluded_from_analysis&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Number excluded from analysis in Sectarianism × Secularism is not reported.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_analysis_exclusions&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;The article gives a pooled reason—models exclude subjects who did not identify with a faction—but not arm-specific exclusion counts or reasons.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;N 1,781&quot;,
+              &quot;locator&quot;: &quot;PDF p. 9; printed p. 449; Table 1 Continued, row ‘N’ (all outcome columns)&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;Models exclude subjects who did not identify with a faction; results are similar when including them.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 9; printed p. 449; Table 1 note&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;arm8-allocation&quot;,
+          &quot;type&quot;: &quot;allocation&quot;,
+          &quot;arm&quot;: &quot;Sectarianism × Foreigners&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_allocated&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Number allocated to Sectarianism × Foreigners is not reported.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_received_allocated_intervention&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Number who received the Sectarianism × Foreigners prompt is not reported.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;Sectarianism × Foreigners&quot;,
+              &quot;locator&quot;: &quot;PDF p. 8; printed p. 448; Table 1, treatment row label&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;arm8-follow-up&quot;,
+          &quot;type&quot;: &quot;follow_up&quot;,
+          &quot;arm&quot;: &quot;Sectarianism × Foreigners&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_lost_to_follow_up_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No arm-specific loss-to-follow-up count for Sectarianism × Foreigners is reported; zero cannot be assumed.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_losses&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Whether losses occurred is not reported, so the conditional reason requirement cannot be assessed.&quot;
+            }
+          ],
+          &quot;evidence&quot;: []
+        },
+        {
+          &quot;block_id&quot;: &quot;arm8-analysis&quot;,
+          &quot;type&quot;: &quot;analysis&quot;,
+          &quot;arm&quot;: &quot;Sectarianism × Foreigners&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_analyzed_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Table 1 reports pooled N = 1,781, not the number analyzed in Sectarianism × Foreigners.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_excluded_from_analysis&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Number excluded from analysis in Sectarianism × Foreigners is not reported.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_analysis_exclusions&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;The article gives a pooled reason—models exclude subjects who did not identify with a faction—but not arm-specific exclusion counts or reasons.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;N 1,781&quot;,
+              &quot;locator&quot;: &quot;PDF p. 9; printed p. 449; Table 1 Continued, row ‘N’ (all outcome columns)&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article.pdf&quot;,
+              &quot;quote&quot;: &quot;Models exclude subjects who did not identify with a faction; results are similar when including them.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 9; printed p. 449; Table 1 note&quot;
+            }
+          ]
+        }
+      ],
+      &quot;completion&quot;: {
+        &quot;numerator&quot;: 2,
+        &quot;denominator&quot;: 26,
+        &quot;percentage&quot;: 7.7,
+        &quot;missing_fields&quot;: [
+          &quot;Control: number allocated&quot;,
+          &quot;Control: number received allocated intervention&quot;,
+          &quot;Control: number lost to follow-up for the primary outcome (and reasons if any)&quot;,
+          &quot;Control: number analyzed for the primary outcome&quot;,
+          &quot;Control: number excluded from analysis (and reasons if any)&quot;,
+          &quot;Democracy: number allocated&quot;,
+          &quot;Democracy: number received allocated intervention&quot;,
+          &quot;Democracy: number lost to follow-up for the primary outcome (and reasons if any)&quot;,
+          &quot;Democracy: number analyzed for the primary outcome&quot;,
+          &quot;Democracy: number excluded from analysis (and reasons if any)&quot;,
+          &quot;Secularism: number allocated&quot;,
+          &quot;Secularism: number received allocated intervention&quot;,
+          &quot;Secularism: number lost to follow-up for the primary outcome (and reasons if any)&quot;,
+          &quot;Secularism: number analyzed for the primary outcome&quot;,
+          &quot;Secularism: number excluded from analysis (and reasons if any)&quot;,
+          &quot;Foreigners: number allocated&quot;,
+          &quot;Foreigners: number received allocated intervention&quot;,
+          &quot;Foreigners: number lost to follow-up for the primary outcome (and reasons if any)&quot;,
+          &quot;Foreigners: number analyzed for the primary outcome&quot;,
+          &quot;Foreigners: number excluded from analysis (and reasons if any)&quot;,
+          &quot;Sectarianism: number allocated&quot;,
+          &quot;Sectarianism: number received allocated intervention&quot;,
+          &quot;Sectarianism: number lost to follow-up for the primary outcome (and reasons if any)&quot;,
+          &quot;Sectarianism: number analyzed for the primary outcome&quot;,
+          &quot;Sectarianism: number excluded from analysis (and reasons if any)&quot;,
+          &quot;Sectarianism × Democracy: number allocated&quot;,
+          &quot;Sectarianism × Democracy: number received allocated intervention&quot;,
+          &quot;Sectarianism × Democracy: number lost to follow-up for the primary outcome (and reasons if any)&quot;,
+          &quot;Sectarianism × Democracy: number analyzed for the primary outcome&quot;,
+          &quot;Sectarianism × Democracy: number excluded from analysis (and reasons if any)&quot;,
+          &quot;Sectarianism × Secularism: number allocated&quot;,
+          &quot;Sectarianism × Secularism: number received allocated intervention&quot;,
+          &quot;Sectarianism × Secularism: number lost to follow-up for the primary outcome (and reasons if any)&quot;,
+          &quot;Sectarianism × Secularism: number analyzed for the primary outcome&quot;,
+          &quot;Sectarianism × Secularism: number excluded from analysis (and reasons if any)&quot;,
+          &quot;Sectarianism × Foreigners: number allocated&quot;,
+          &quot;Sectarianism × Foreigners: number received allocated intervention&quot;,
+          &quot;Sectarianism × Foreigners: number lost to follow-up for the primary outcome (and reasons if any)&quot;,
+          &quot;Sectarianism × Foreigners: number analyzed for the primary outcome&quot;,
+          &quot;Sectarianism × Foreigners: number excluded from analysis (and reasons if any)&quot;
+        ]
+      }
+    }
+  ]
+}</pre></details></section>
+</section></main>
+<footer>Paper ID AJPS118 · Main-article-only assessment · AI-generated review awaiting human verification.</footer>
+<script id="report-data" type="application/json">{
+  "paper_id": "AJPS118",
+  "paper_title": "Sectarian Framing in the Syrian Civil War",
+  "source_scope": "Published main article only, including its tables, figures, notes, and footnotes. Online supporting information, appendices, replication materials, preregistrations, registries, code, external references, and the article’s pointers to those materials were excluded.",
+  "reviewed_sources": [
+    {
+      "source_id": "article.pdf",
+      "description": "Published main article",
+      "reviewed_page_paragraph_ranges": "PDF pp. 1–15 (printed pp. 441–455), full article. Participant-flow search concentrated on Data and Methods / Refugee Sample / Experimental Design (PDF pp. 4–6; printed pp. 444–446), Outcome Measures and Figures 1–5 (PDF pp. 6–13; printed pp. 446–453), Table 1 and note (PDF pp. 8–9; printed pp. 448–449), footnotes 5–10, conclusion, references, and the Supporting Information pointer (PDF pp. 14–15; printed pp. 454–455)."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "Randomized conflict-framing experiment",
+      "mermaid": "flowchart TD\n  E[\"Eligibility<br/>Displaced Syrians in sampled Lebanon areas; age ≥20<br/>Assessed: Not reported (optional)\"]\n  R[\"Randomized<br/>2,000 participants\"]\n  E --> R\n  click E \"#ev-eligibility\" \"View evidence\"\n  click R \"#ev-randomized\" \"View evidence\"\n  A1[\"Allocation — Control<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F1[\"Follow-up — Control<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  N1[\"Analysis — Control<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\n  R --> A1 --> F1 --> N1\n  click A1 \"#ev-arm1-allocation\" \"View evidence\"\n  click F1 \"#ev-arm1-follow-up\" \"View evidence\"\n  click N1 \"#ev-arm1-analysis\" \"View evidence\"\n  A2[\"Allocation — Democracy<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F2[\"Follow-up — Democracy<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  N2[\"Analysis — Democracy<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\n  R --> A2 --> F2 --> N2\n  click A2 \"#ev-arm2-allocation\" \"View evidence\"\n  click F2 \"#ev-arm2-follow-up\" \"View evidence\"\n  click N2 \"#ev-arm2-analysis\" \"View evidence\"\n  A3[\"Allocation — Secularism<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F3[\"Follow-up — Secularism<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  N3[\"Analysis — Secularism<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\n  R --> A3 --> F3 --> N3\n  click A3 \"#ev-arm3-allocation\" \"View evidence\"\n  click F3 \"#ev-arm3-follow-up\" \"View evidence\"\n  click N3 \"#ev-arm3-analysis\" \"View evidence\"\n  A4[\"Allocation — Foreigners<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F4[\"Follow-up — Foreigners<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  N4[\"Analysis — Foreigners<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\n  R --> A4 --> F4 --> N4\n  click A4 \"#ev-arm4-allocation\" \"View evidence\"\n  click F4 \"#ev-arm4-follow-up\" \"View evidence\"\n  click N4 \"#ev-arm4-analysis\" \"View evidence\"\n  A5[\"Allocation — Sectarianism<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F5[\"Follow-up — Sectarianism<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  N5[\"Analysis — Sectarianism<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\n  R --> A5 --> F5 --> N5\n  click A5 \"#ev-arm5-allocation\" \"View evidence\"\n  click F5 \"#ev-arm5-follow-up\" \"View evidence\"\n  click N5 \"#ev-arm5-analysis\" \"View evidence\"\n  A6[\"Allocation — Sectarianism × Democracy<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F6[\"Follow-up — Sectarianism × Democracy<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  N6[\"Analysis — Sectarianism × Democracy<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\n  R --> A6 --> F6 --> N6\n  click A6 \"#ev-arm6-allocation\" \"View evidence\"\n  click F6 \"#ev-arm6-follow-up\" \"View evidence\"\n  click N6 \"#ev-arm6-analysis\" \"View evidence\"\n  A7[\"Allocation — Sectarianism × Secularism<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F7[\"Follow-up — Sectarianism × Secularism<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  N7[\"Analysis — Sectarianism × Secularism<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\n  R --> A7 --> F7 --> N7\n  click A7 \"#ev-arm7-allocation\" \"View evidence\"\n  click F7 \"#ev-arm7-follow-up\" \"View evidence\"\n  click N7 \"#ev-arm7-analysis\" \"View evidence\"\n  A8[\"Allocation — Sectarianism × Foreigners<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F8[\"Follow-up — Sectarianism × Foreigners<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  N8[\"Analysis — Sectarianism × Foreigners<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\n  R --> A8 --> F8 --> N8\n  click A8 \"#ev-arm8-allocation\" \"View evidence\"\n  click F8 \"#ev-arm8-follow-up\" \"View evidence\"\n  click N8 \"#ev-arm8-analysis\" \"View evidence\"",
+      "arms": [
+        "Control",
+        "Democracy",
+        "Secularism",
+        "Foreigners",
+        "Sectarianism",
+        "Sectarianism × Democracy",
+        "Sectarianism × Secularism",
+        "Sectarianism × Foreigners"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Syrians displaced by the civil war and living in sampled areas of Lebanon, whether or not UNHCR-registered; resident Syrian household members aged 20 years or older. Arsal was outside the sampled geography.",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_assessed_for_eligibility",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Optional field: the number assessed for eligibility is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "We use the term refugee exclusively to refer to Syrians displaced by the civil war, regardless of whether or not they are registered formally with the United Nations (UNHCR).",
+              "locator": "PDF p. 4; printed p. 444; Data and Methods"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Enumerators solicited interviews from randomly drawn household members 20 years old or older, skipped households with no resident Syrians, and included one follow-up visit if the selected member was not home before declaring a unit nonresponse.",
+              "locator": "PDF p. 5; printed p. 445; Refugee Sample, footnote 5"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Lastly, security constraints imposed by the Lebanese army prevented us from sampling in the border town of Arsal.",
+              "locator": "PDF p. 5; printed p. 445; Refugee Sample"
+            }
+          ]
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 2000,
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Ultimately, we drew a sample of 2,000 adult subjects between May 19 and June 12, 2015, with a response rate of 91%.",
+              "locator": "PDF p. 5; printed p. 445; Refugee Sample"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "To do so, we expose subjects to randomized descriptions of the war, mirroring established procedures in the experimental literature on issue framing.",
+              "locator": "PDF p. 5; printed p. 445; Experimental Design"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "In total, we have one control group, four-single frame conditions, and three competing frame groups, for a total of eight experimental conditions.",
+              "locator": "PDF p. 6; printed p. 446; Experimental Design"
+            }
+          ]
+        },
+        {
+          "block_id": "arm1-allocation",
+          "type": "allocation",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number allocated to Control is not reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number who received the Control prompt is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Control group subjects received an innocuous, unframed prompt:",
+              "locator": "PDF p. 5; printed p. 445; Experimental Design"
+            }
+          ]
+        },
+        {
+          "block_id": "arm1-follow-up",
+          "type": "follow_up",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific loss-to-follow-up count for Control is reported; zero cannot be assumed."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether losses occurred is not reported, so the conditional reason requirement cannot be assessed."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "arm1-analysis",
+          "type": "analysis",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Table 1 reports pooled N = 1,781, not the number analyzed in Control."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number excluded from analysis in Control is not reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article gives a pooled reason—models exclude subjects who did not identify with a faction—but not arm-specific exclusion counts or reasons."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "N 1,781",
+              "locator": "PDF p. 9; printed p. 449; Table 1 Continued, row ‘N’ (all outcome columns)"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Models exclude subjects who did not identify with a faction; results are similar when including them.",
+              "locator": "PDF p. 9; printed p. 449; Table 1 note"
+            }
+          ]
+        },
+        {
+          "block_id": "arm2-allocation",
+          "type": "allocation",
+          "arm": "Democracy",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number allocated to Democracy is not reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number who received the Democracy prompt is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "“democracy and dictatorship” (Democracy)",
+              "locator": "PDF p. 6; printed p. 446; Experimental Design, frame list"
+            }
+          ]
+        },
+        {
+          "block_id": "arm2-follow-up",
+          "type": "follow_up",
+          "arm": "Democracy",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific loss-to-follow-up count for Democracy is reported; zero cannot be assumed."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether losses occurred is not reported, so the conditional reason requirement cannot be assessed."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "arm2-analysis",
+          "type": "analysis",
+          "arm": "Democracy",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Table 1 reports pooled N = 1,781, not the number analyzed in Democracy."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number excluded from analysis in Democracy is not reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article gives a pooled reason—models exclude subjects who did not identify with a faction—but not arm-specific exclusion counts or reasons."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "N 1,781",
+              "locator": "PDF p. 9; printed p. 449; Table 1 Continued, row ‘N’ (all outcome columns)"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Models exclude subjects who did not identify with a faction; results are similar when including them.",
+              "locator": "PDF p. 9; printed p. 449; Table 1 note"
+            }
+          ]
+        },
+        {
+          "block_id": "arm3-allocation",
+          "type": "allocation",
+          "arm": "Secularism",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number allocated to Secularism is not reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number who received the Secularism prompt is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "“religion and secularism” (Secularism)",
+              "locator": "PDF p. 6; printed p. 446; Experimental Design, frame list"
+            }
+          ]
+        },
+        {
+          "block_id": "arm3-follow-up",
+          "type": "follow_up",
+          "arm": "Secularism",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific loss-to-follow-up count for Secularism is reported; zero cannot be assumed."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether losses occurred is not reported, so the conditional reason requirement cannot be assessed."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "arm3-analysis",
+          "type": "analysis",
+          "arm": "Secularism",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Table 1 reports pooled N = 1,781, not the number analyzed in Secularism."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number excluded from analysis in Secularism is not reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article gives a pooled reason—models exclude subjects who did not identify with a faction—but not arm-specific exclusion counts or reasons."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "N 1,781",
+              "locator": "PDF p. 9; printed p. 449; Table 1 Continued, row ‘N’ (all outcome columns)"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Models exclude subjects who did not identify with a faction; results are similar when including them.",
+              "locator": "PDF p. 9; printed p. 449; Table 1 note"
+            }
+          ]
+        },
+        {
+          "block_id": "arm4-allocation",
+          "type": "allocation",
+          "arm": "Foreigners",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number allocated to Foreigners is not reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number who received the Foreigners prompt is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "“foreign forces fought on Syrian soil” (Foreigners).",
+              "locator": "PDF p. 6; printed p. 446; Experimental Design, frame list"
+            }
+          ]
+        },
+        {
+          "block_id": "arm4-follow-up",
+          "type": "follow_up",
+          "arm": "Foreigners",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific loss-to-follow-up count for Foreigners is reported; zero cannot be assumed."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether losses occurred is not reported, so the conditional reason requirement cannot be assessed."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "arm4-analysis",
+          "type": "analysis",
+          "arm": "Foreigners",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Table 1 reports pooled N = 1,781, not the number analyzed in Foreigners."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number excluded from analysis in Foreigners is not reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article gives a pooled reason—models exclude subjects who did not identify with a faction—but not arm-specific exclusion counts or reasons."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "N 1,781",
+              "locator": "PDF p. 9; printed p. 449; Table 1 Continued, row ‘N’ (all outcome columns)"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Models exclude subjects who did not identify with a faction; results are similar when including them.",
+              "locator": "PDF p. 9; printed p. 449; Table 1 note"
+            }
+          ]
+        },
+        {
+          "block_id": "arm5-allocation",
+          "type": "allocation",
+          "arm": "Sectarianism",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number allocated to Sectarianism is not reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number who received the Sectarianism prompt is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "“Sunnis and Alawis” (Sectarianism)",
+              "locator": "PDF p. 6; printed p. 446; Experimental Design, frame list"
+            }
+          ]
+        },
+        {
+          "block_id": "arm5-follow-up",
+          "type": "follow_up",
+          "arm": "Sectarianism",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific loss-to-follow-up count for Sectarianism is reported; zero cannot be assumed."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether losses occurred is not reported, so the conditional reason requirement cannot be assessed."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "arm5-analysis",
+          "type": "analysis",
+          "arm": "Sectarianism",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Table 1 reports pooled N = 1,781, not the number analyzed in Sectarianism."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number excluded from analysis in Sectarianism is not reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article gives a pooled reason—models exclude subjects who did not identify with a faction—but not arm-specific exclusion counts or reasons."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "N 1,781",
+              "locator": "PDF p. 9; printed p. 449; Table 1 Continued, row ‘N’ (all outcome columns)"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Models exclude subjects who did not identify with a faction; results are similar when including them.",
+              "locator": "PDF p. 9; printed p. 449; Table 1 note"
+            }
+          ]
+        },
+        {
+          "block_id": "arm6-allocation",
+          "type": "allocation",
+          "arm": "Sectarianism × Democracy",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number allocated to Sectarianism × Democracy is not reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number who received the Sectarianism × Democracy prompt is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Sectarianism × Democracy",
+              "locator": "PDF p. 8; printed p. 448; Table 1, treatment row label"
+            }
+          ]
+        },
+        {
+          "block_id": "arm6-follow-up",
+          "type": "follow_up",
+          "arm": "Sectarianism × Democracy",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific loss-to-follow-up count for Sectarianism × Democracy is reported; zero cannot be assumed."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether losses occurred is not reported, so the conditional reason requirement cannot be assessed."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "arm6-analysis",
+          "type": "analysis",
+          "arm": "Sectarianism × Democracy",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Table 1 reports pooled N = 1,781, not the number analyzed in Sectarianism × Democracy."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number excluded from analysis in Sectarianism × Democracy is not reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article gives a pooled reason—models exclude subjects who did not identify with a faction—but not arm-specific exclusion counts or reasons."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "N 1,781",
+              "locator": "PDF p. 9; printed p. 449; Table 1 Continued, row ‘N’ (all outcome columns)"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Models exclude subjects who did not identify with a faction; results are similar when including them.",
+              "locator": "PDF p. 9; printed p. 449; Table 1 note"
+            }
+          ]
+        },
+        {
+          "block_id": "arm7-allocation",
+          "type": "allocation",
+          "arm": "Sectarianism × Secularism",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number allocated to Sectarianism × Secularism is not reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number who received the Sectarianism × Secularism prompt is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Sectarianism × Secularism",
+              "locator": "PDF p. 8; printed p. 448; Table 1, treatment row label"
+            }
+          ]
+        },
+        {
+          "block_id": "arm7-follow-up",
+          "type": "follow_up",
+          "arm": "Sectarianism × Secularism",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific loss-to-follow-up count for Sectarianism × Secularism is reported; zero cannot be assumed."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether losses occurred is not reported, so the conditional reason requirement cannot be assessed."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "arm7-analysis",
+          "type": "analysis",
+          "arm": "Sectarianism × Secularism",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Table 1 reports pooled N = 1,781, not the number analyzed in Sectarianism × Secularism."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number excluded from analysis in Sectarianism × Secularism is not reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article gives a pooled reason—models exclude subjects who did not identify with a faction—but not arm-specific exclusion counts or reasons."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "N 1,781",
+              "locator": "PDF p. 9; printed p. 449; Table 1 Continued, row ‘N’ (all outcome columns)"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Models exclude subjects who did not identify with a faction; results are similar when including them.",
+              "locator": "PDF p. 9; printed p. 449; Table 1 note"
+            }
+          ]
+        },
+        {
+          "block_id": "arm8-allocation",
+          "type": "allocation",
+          "arm": "Sectarianism × Foreigners",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number allocated to Sectarianism × Foreigners is not reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number who received the Sectarianism × Foreigners prompt is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Sectarianism × Foreigners",
+              "locator": "PDF p. 8; printed p. 448; Table 1, treatment row label"
+            }
+          ]
+        },
+        {
+          "block_id": "arm8-follow-up",
+          "type": "follow_up",
+          "arm": "Sectarianism × Foreigners",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific loss-to-follow-up count for Sectarianism × Foreigners is reported; zero cannot be assumed."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether losses occurred is not reported, so the conditional reason requirement cannot be assessed."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "arm8-analysis",
+          "type": "analysis",
+          "arm": "Sectarianism × Foreigners",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Table 1 reports pooled N = 1,781, not the number analyzed in Sectarianism × Foreigners."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number excluded from analysis in Sectarianism × Foreigners is not reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article gives a pooled reason—models exclude subjects who did not identify with a faction—but not arm-specific exclusion counts or reasons."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "N 1,781",
+              "locator": "PDF p. 9; printed p. 449; Table 1 Continued, row ‘N’ (all outcome columns)"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Models exclude subjects who did not identify with a faction; results are similar when including them.",
+              "locator": "PDF p. 9; printed p. 449; Table 1 note"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 2,
+        "denominator": 26,
+        "percentage": 7.7,
+        "missing_fields": [
+          "Control: number allocated",
+          "Control: number received allocated intervention",
+          "Control: number lost to follow-up for the primary outcome (and reasons if any)",
+          "Control: number analyzed for the primary outcome",
+          "Control: number excluded from analysis (and reasons if any)",
+          "Democracy: number allocated",
+          "Democracy: number received allocated intervention",
+          "Democracy: number lost to follow-up for the primary outcome (and reasons if any)",
+          "Democracy: number analyzed for the primary outcome",
+          "Democracy: number excluded from analysis (and reasons if any)",
+          "Secularism: number allocated",
+          "Secularism: number received allocated intervention",
+          "Secularism: number lost to follow-up for the primary outcome (and reasons if any)",
+          "Secularism: number analyzed for the primary outcome",
+          "Secularism: number excluded from analysis (and reasons if any)",
+          "Foreigners: number allocated",
+          "Foreigners: number received allocated intervention",
+          "Foreigners: number lost to follow-up for the primary outcome (and reasons if any)",
+          "Foreigners: number analyzed for the primary outcome",
+          "Foreigners: number excluded from analysis (and reasons if any)",
+          "Sectarianism: number allocated",
+          "Sectarianism: number received allocated intervention",
+          "Sectarianism: number lost to follow-up for the primary outcome (and reasons if any)",
+          "Sectarianism: number analyzed for the primary outcome",
+          "Sectarianism: number excluded from analysis (and reasons if any)",
+          "Sectarianism × Democracy: number allocated",
+          "Sectarianism × Democracy: number received allocated intervention",
+          "Sectarianism × Democracy: number lost to follow-up for the primary outcome (and reasons if any)",
+          "Sectarianism × Democracy: number analyzed for the primary outcome",
+          "Sectarianism × Democracy: number excluded from analysis (and reasons if any)",
+          "Sectarianism × Secularism: number allocated",
+          "Sectarianism × Secularism: number received allocated intervention",
+          "Sectarianism × Secularism: number lost to follow-up for the primary outcome (and reasons if any)",
+          "Sectarianism × Secularism: number analyzed for the primary outcome",
+          "Sectarianism × Secularism: number excluded from analysis (and reasons if any)",
+          "Sectarianism × Foreigners: number allocated",
+          "Sectarianism × Foreigners: number received allocated intervention",
+          "Sectarianism × Foreigners: number lost to follow-up for the primary outcome (and reasons if any)",
+          "Sectarianism × Foreigners: number analyzed for the primary outcome",
+          "Sectarianism × Foreigners: number excluded from analysis (and reasons if any)"
+        ]
+      }
+    }
+  ]
+}</script>
+<script>(function(){const raw=document.getElementById('report-data').textContent;const blob=new Blob([raw],{type:'application/json'});document.getElementById('download-json').href=URL.createObjectURL(blob);})();</script>
+</div></body></html>

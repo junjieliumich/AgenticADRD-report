@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP076 participant-flow review</title>
+<style>
+:root { --ink:#17202a; --muted:#5c6977; --paper:#fff; --bg:#f3f6f8; --line:#c9d3dc; --accent:#0b6477; --accent-soft:#e2f2f5; --warn:#8a4b08; --warn-soft:#fff1d7; --bad:#9c2f21; --bad-soft:#fde9e5; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; }
+a { color:#075f75; }
+.shell { max-width:1220px; margin:auto; background:var(--paper); min-height:100vh; box-shadow:0 0 24px #17202a18; }
+header { padding:2rem clamp(1rem,4vw,3rem) 1.5rem; border-bottom:1px solid var(--line); }
+.eyebrow { color:var(--accent); text-transform:uppercase; letter-spacing:.08em; font-weight:750; font-size:.8rem; }
+h1 { font-size:clamp(1.7rem,4vw,2.7rem); line-height:1.15; margin:.35rem 0 .6rem; max-width:900px; }
+h2 { font-size:clamp(1.35rem,3vw,2rem); line-height:1.25; margin:0 0 .65rem; }
+h3 { font-size:1.15rem; margin:0 0 .55rem; }
+p { margin:.45rem 0; }
+.notice { margin:1.25rem 0 0; padding:1rem 1.1rem; background:var(--warn-soft); border-left:6px solid var(--warn); font-weight:750; font-size:1.05rem; }
+nav { position:sticky; top:0; z-index:5; padding:.7rem clamp(1rem,4vw,3rem); background:#ffffffee; border-bottom:1px solid var(--line); backdrop-filter:blur(8px); display:flex; flex-wrap:wrap; gap:.65rem 1.2rem; }
+nav a { font-weight:700; text-decoration:none; }
+main { padding:0 clamp(1rem,4vw,3rem) 3rem; }
+section { padding-top:2rem; scroll-margin-top:4rem; }
+.scope,.summary,.method-note { padding:1rem 1.1rem; border:1px solid var(--line); background:#f9fbfc; border-radius:10px; }
+.summary { background:var(--bad-soft); border-color:#e8b5ac; }
+.score { font-size:1.25rem; font-weight:800; color:var(--bad); }
+.meta { color:var(--muted); }
+.diagram-wrap { border:1px solid var(--line); border-radius:12px; padding:.75rem; overflow:hidden; background:#fbfdfe; }
+.flow-svg { display:block; width:100%; height:auto; max-height:900px; }
+.connectors path { fill:none; stroke:#587180; stroke-width:3; marker-end:url(#arrow); }
+.arrowhead { fill:#587180; }
+.node rect { stroke-width:2.5; }
+.node.missing rect { fill:var(--bad-soft); stroke:var(--bad); }
+.node.unclear rect { fill:var(--warn-soft); stroke:var(--warn); }
+.node text { fill:var(--ink); pointer-events:none; }
+.node-title { font-size:20px; font-weight:760; }
+.node-line { font-size:17px; }
+.node:hover rect,.node:focus rect { stroke-width:5; }
+details { margin-top:1rem; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#17202a; color:#f4f7f9; padding:1rem; border-radius:8px; font-size:.82rem; }
+.table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:10px; }
+table { width:100%; border-collapse:collapse; min-width:800px; }
+th,td { text-align:left; vertical-align:top; padding:.9rem; border-bottom:1px solid var(--line); }
+thead th { background:#eaf0f3; }
+tbody th { width:20%; background:#f8fafb; }
+tbody td:nth-child(2) { width:33%; }
+tr:target { outline:4px solid #e6a52f; outline-offset:-4px; }
+.status { display:inline-block; margin-top:.35rem; padding:.08rem .45rem; border-radius:999px; font-size:.78rem; }
+.status.incomplete { color:var(--bad); background:var(--bad-soft); border:1px solid #e3aaa1; }
+.field-list { margin:0; padding-left:1.2rem; }
+.field-list li+li { margin-top:.65rem; }
+code { font-size:.82em; overflow-wrap:anywhere; }
+.missing-info,.evidence-note { color:var(--muted); font-size:.9rem; }
+blockquote { margin:0 0 .8rem; padding:.65rem .8rem; border-left:4px solid var(--accent); background:var(--accent-soft); }
+cite { display:block; margin-top:.45rem; color:#3f5862; font-size:.86rem; font-style:normal; }
+.backlink { text-decoration:none; }
+.actions { display:flex; flex-wrap:wrap; gap:.7rem; margin-top:1rem; }
+.button { display:inline-block; padding:.65rem .9rem; border-radius:7px; background:var(--accent); color:white; text-decoration:none; font-weight:750; }
+.review-list { margin:.5rem 0 0; }
+footer { padding:1.2rem clamp(1rem,4vw,3rem) 2rem; color:var(--muted); border-top:1px solid var(--line); }
+@media (max-width:680px) {
+  body { font-size:15px; }
+  nav { position:static; }
+  .diagram-wrap { padding:.2rem; overflow-x:auto; }
+  .flow-svg { min-width:720px; }
+}
+@media print {
+  :root { --bg:#fff; }
+  body { background:#fff; font-size:10pt; }
+  .shell { max-width:none; box-shadow:none; }
+  nav,.actions { display:none; }
+  header,main,footer { padding-left:0; padding-right:0; }
+  section { break-before:page; padding-top:.5in; }
+  #overview { break-before:auto; }
+  .diagram-wrap { break-inside:avoid; }
+  .table-wrap { overflow:visible; border:0; }
+  table { min-width:0; font-size:8.2pt; }
+  th,td { padding:.35rem; }
+  tr { break-inside:avoid; }
+  details { display:block; }
+  details > summary { display:none; }
+  pre { color:#000; background:#f2f2f2; border:1px solid #bbb; }
+}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="shell">
+<header>
+  <div class="eyebrow">Independent experimental-reporting review · EXP076</div>
+  <h1>In high school math, more instructional time helps, but the tracking dilemma remains</h1>
+  <p class="meta">Published main article reviewed in full: PDF pages 1–3 (printed pages 1 of 3–3 of 3).</p>
+  <div class="notice" role="alert">AI-generated review — awaits human verification before use.</div>
+</header>
+<nav aria-label="Report navigation">
+  <a href="#overview">Scope</a>
+  <a href="#experiment-exp1">Experiment 1</a>
+  <a href="#diagram">Diagram</a>
+  <a href="#evidence">Evidence</a>
+  <a href="#completion">Completion</a>
+</nav>
+<main>
+<section id="overview">
+  <h2>Source scope and interpretation</h2>
+  <div class="scope"><p>Only the published main article in article.pdf was reviewed: all three PDF pages, including body text, author notes, the companion-article footnote, and references. No appendices are bound into this PDF. The cited companion article and every external source were excluded. A citation or pointer to excluded material was not treated as evidence.</p></div>
+  <p class="method-note"><strong>Important classification:</strong> The supplied paper is a commentary. It does not itself report a trial in full. It describes one CPS double-dose algebra regression-discontinuity natural experiment and explicitly says the design can “simulate the random assignment” of students. The two enumerated conditions are therefore shown because the article identifies them, while the randomization block remains incomplete.</p>
+  <h3>Reviewed source</h3>
+  <ul class="review-list"><li><strong>EXP076-main</strong>: article.pdf, PDF pp. 1–3; printed pp. 1 of 3–3 of 3. All body paragraphs, notes/footnote, and references reviewed. The article contains no tables or figures.</li></ul>
+  <div class="actions"><a class="button" id="json-download" download="report.json" href="#">Download report.json</a></div>
+</section>
+
+<section id="experiment-exp1">
+  <div class="eyebrow">Experiment 1</div>
+  <h2>CPS double-dose algebra regression-discontinuity natural experiment described in the commentary</h2>
+  <p>This is the sole empirical experiment described, not an experiment conducted or fully reported by the commentary’s author. The article says cutoff-based assignment can simulate random assignment.</p>
+
+  <section id="diagram">
+    <h3>Participant-flow diagram</h3>
+    <p class="meta">Select any block to jump to its evidence row. Counts refer to students where the article identifies the unit; no stage count is reported.</p>
+    <div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1120 870" role="img" aria-labelledby="flow-title flow-desc">
+  <title id="flow-title">Participant flow for the described CPS double-dose algebra natural experiment</title>
+  <desc id="flow-desc">Eligibility and randomization lead to two arms, each with allocation, follow-up, and analysis blocks. All required counts are not reported, and eligibility is unclear. Every block links to its evidence row.</desc>
+  <defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" class="arrowhead"/></marker></defs>
+  <g class="connectors"><path d="M560 140 L560 190"/><path d="M500 300 L280 365"/><path d="M620 300 L840 365"/><path d="M280 485 L280 550"/><path d="M840 485 L840 550"/><path d="M280 655 L280 720"/><path d="M840 655 L840 720"/></g>
+  <a href="#ev-exp1-eligibility" aria-label="View evidence for Eligibility — Unclear"><g class="node unclear"><rect x="330" y="30" width="460" height="110" rx="12"/><text x="560.0" y="63" text-anchor="middle"><tspan x="560.0" dy="0" class="node-title">Eligibility — Unclear</tspan><tspan x="560.0" dy="26" class="node-line">Policy cutoff described</tspan><tspan x="560.0" dy="26" class="node-line">Complete analytic criteria not reported</tspan></text><title>Open evidence row</title></g></a><a href="#ev-exp1-randomized" aria-label="View evidence for Randomized"><g class="node missing"><rect x="330" y="190" width="460" height="110" rx="12"/><text x="560.0" y="223" text-anchor="middle"><tspan x="560.0" dy="0" class="node-title">Randomized</tspan><tspan x="560.0" dy="26" class="node-line">Total randomized: Not reported</tspan><tspan x="560.0" dy="26" class="node-line">Natural experiment; simulated random assignment</tspan></text><title>Open evidence row</title></g></a><a href="#ev-exp1-allocation-double-dose" aria-label="View evidence for Allocation — treatment (double dose)"><g class="node missing"><rect x="40" y="365" width="480" height="120" rx="12"/><text x="280.0" y="398" text-anchor="middle"><tspan x="280.0" dy="0" class="node-title">Allocation — treatment (double dose)</tspan><tspan x="280.0" dy="26" class="node-line">Allocated: Not reported</tspan><tspan x="280.0" dy="26" class="node-line">Received: Not reported</tspan></text><title>Open evidence row</title></g></a><a href="#ev-exp1-allocation-algebra-alone" aria-label="View evidence for Allocation — algebra class alone"><g class="node missing"><rect x="600" y="365" width="480" height="120" rx="12"/><text x="840.0" y="398" text-anchor="middle"><tspan x="840.0" dy="0" class="node-title">Allocation — algebra class alone</tspan><tspan x="840.0" dy="26" class="node-line">Allocated: Not reported</tspan><tspan x="840.0" dy="26" class="node-line">Received: Not reported</tspan></text><title>Open evidence row</title></g></a><a href="#ev-exp1-followup-double-dose" aria-label="View evidence for Follow-up — treatment (double dose)"><g class="node missing"><rect x="40" y="550" width="480" height="105" rx="12"/><text x="280.0" y="583" text-anchor="middle"><tspan x="280.0" dy="0" class="node-title">Follow-up — treatment (double dose)</tspan><tspan x="280.0" dy="26" class="node-line">Lost for primary outcome: Not reported</tspan></text><title>Open evidence row</title></g></a><a href="#ev-exp1-followup-algebra-alone" aria-label="View evidence for Follow-up — algebra class alone"><g class="node missing"><rect x="600" y="550" width="480" height="105" rx="12"/><text x="840.0" y="583" text-anchor="middle"><tspan x="840.0" dy="0" class="node-title">Follow-up — algebra class alone</tspan><tspan x="840.0" dy="26" class="node-line">Lost for primary outcome: Not reported</tspan></text><title>Open evidence row</title></g></a><a href="#ev-exp1-analysis-double-dose" aria-label="View evidence for Analysis — treatment (double dose)"><g class="node missing"><rect x="40" y="720" width="480" height="120" rx="12"/><text x="280.0" y="753" text-anchor="middle"><tspan x="280.0" dy="0" class="node-title">Analysis — treatment (double dose)</tspan><tspan x="280.0" dy="26" class="node-line">Analyzed: Not reported</tspan><tspan x="280.0" dy="26" class="node-line">Excluded: Not reported</tspan></text><title>Open evidence row</title></g></a><a href="#ev-exp1-analysis-algebra-alone" aria-label="View evidence for Analysis — algebra class alone"><g class="node missing"><rect x="600" y="720" width="480" height="120" rx="12"/><text x="840.0" y="753" text-anchor="middle"><tspan x="840.0" dy="0" class="node-title">Analysis — algebra class alone</tspan><tspan x="840.0" dy="26" class="node-line">Analyzed: Not reported</tspan><tspan x="840.0" dy="26" class="node-line">Excluded: Not reported</tspan></text><title>Open evidence row</title></g></a>
+</svg></div>
+    <details><summary>Mermaid source for reproducibility</summary><pre>flowchart TD
+  E[&quot;Eligibility&lt;br/&gt;Unclear: policy cutoff described;&lt;br/&gt;complete analytic criteria not reported&quot;]
+  R[&quot;Randomized&lt;br/&gt;Total randomized: Not reported&lt;br/&gt;(natural experiment; simulated random assignment)&quot;]
+  AD[&quot;Allocation — treatment (double dose)&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  FD[&quot;Follow-up — treatment (double dose)&lt;br/&gt;Lost for primary outcome: Not reported&quot;]
+  XD[&quot;Analysis — treatment (double dose)&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  AA[&quot;Allocation — algebra class alone&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  FA[&quot;Follow-up — algebra class alone&lt;br/&gt;Lost for primary outcome: Not reported&quot;]
+  XA[&quot;Analysis — algebra class alone&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  E --&gt; R
+  R --&gt; AD --&gt; FD --&gt; XD
+  R --&gt; AA --&gt; FA --&gt; XA
+  click E &quot;#ev-exp1-eligibility&quot; &quot;View evidence&quot;
+  click R &quot;#ev-exp1-randomized&quot; &quot;View evidence&quot;
+  click AD &quot;#ev-exp1-allocation-double-dose&quot; &quot;View evidence&quot;
+  click FD &quot;#ev-exp1-followup-double-dose&quot; &quot;View evidence&quot;
+  click XD &quot;#ev-exp1-analysis-double-dose&quot; &quot;View evidence&quot;
+  click AA &quot;#ev-exp1-allocation-algebra-alone&quot; &quot;View evidence&quot;
+  click FA &quot;#ev-exp1-followup-algebra-alone&quot; &quot;View evidence&quot;
+  click XA &quot;#ev-exp1-analysis-algebra-alone&quot; &quot;View evidence&quot;</pre></details>
+  </section>
+
+  <section id="evidence">
+    <h3>Block-level evidence</h3>
+    <p>Exact quotations are reproduced from the published main article. “Not reported” is not inferred as zero. The article’s lack of tables and figures was verified across all three pages.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Displayed block</th><th scope="col">Fields and status</th><th scope="col">Direct evidence and assessment</th></tr></thead>
+        <tbody><tr id="ev-exp1-eligibility">
+      <th scope="row"><a class="backlink" href="#diagram">Eligibility</a><br><span class="status incomplete">Incomplete</span></th>
+      <td><ul class='field-list'><li><code>eligibility_criteria</code>: <strong>The policy threshold and comparison around the cut score are described, but these are not presented as complete analytic eligibility criteria.</strong><br><span class='missing-info'>Missing: Complete study eligibility/inclusion criteria, the analytic bandwidth around the cut score, and any other inclusion restrictions are not reported.</span></li></ul></td>
+      <td><blockquote>“students who scored below the national median on an eighth-grade math test were assigned to both a ninth-grade algebra class and an extra class to provide the skills they needed to succeed in algebra.”<cite>EXP076-main — PDF p. 1; printed p. 1 of 3; body, right column, paragraph beginning ‘As Nomi et al. (2) report’</cite></blockquote><blockquote>“Because cases on either side of the cut score are nearly identical, on average, other than the small difference in their prior test score, the analysis can simulate the random assignment of students to the treatment (double dose) or algebra class alone.”<cite>EXP076-main — PDF p. 1; printed p. 1 of 3; body, right column, paragraph beginning ‘As Nomi et al. (2) report’</cite></blockquote><p class="evidence-note">The quoted passages define the policy cutoff and comparison, but not the study’s complete eligibility criteria. No tables or figures appear in the article; PDF pp. 1–3 were reviewed.</p></td>
+    </tr><tr id="ev-exp1-randomized">
+      <th scope="row"><a class="backlink" href="#diagram">Randomized</a><br><span class="status incomplete">Incomplete</span></th>
+      <td><ul class='field-list'><li><code>total_randomized</code>: <strong>Not reported</strong><br><span class='missing-info'>Missing: The total number randomized is not reported; moreover, the article describes a natural experiment in which cutoff-based assignment can simulate random assignment, not an actual randomized trial.</span></li></ul></td>
+      <td><blockquote>“the analysis can simulate the random assignment of students to the treatment (double dose) or algebra class alone.”<cite>EXP076-main — PDF p. 1; printed p. 1 of 3; body, right column, paragraph beginning ‘As Nomi et al. (2) report’</cite></blockquote><p class="evidence-note">No total randomized (or total assigned in the regression-discontinuity analysis) is supplied anywhere in PDF pp. 1–3. The article has no tables or figures.</p></td>
+    </tr><tr id="ev-exp1-allocation-double-dose">
+      <th scope="row"><a class="backlink" href="#diagram">Allocation — treatment (double dose)</a><br><span class="status incomplete">Incomplete</span></th>
+      <td><ul class='field-list'><li><code>number_allocated</code>: <strong>Not reported</strong><br><span class='missing-info'>Missing: Number allocated to treatment (double dose) is not reported.</span></li><li><code>number_received_allocated_intervention</code>: <strong>Not reported</strong><br><span class='missing-info'>Missing: Number who received treatment (double dose) is not reported.</span></li></ul></td>
+      <td><blockquote>“the analysis can simulate the random assignment of students to the treatment (double dose) or algebra class alone.”<cite>EXP076-main — PDF p. 1; printed p. 1 of 3; body, right column, paragraph beginning ‘As Nomi et al. (2) report’</cite></blockquote><p class="evidence-note">This passage supports the arm name only. Neither required allocation count appears in PDF pp. 1–3; there are no tables or figures.</p></td>
+    </tr><tr id="ev-exp1-followup-double-dose">
+      <th scope="row"><a class="backlink" href="#diagram">Follow-up — treatment (double dose)</a><br><span class="status incomplete">Incomplete</span></th>
+      <td><ul class='field-list'><li><code>number_lost_to_follow_up_for_primary_outcome</code>: <strong>Not reported</strong><br><span class='missing-info'>Missing: Neither a single primary outcome nor the number lost to follow-up for it is reported for this arm.</span></li><li><code>reasons_for_losses</code>: <strong>Not applicable</strong><br><span class='missing-info'>Missing: Reasons are conditionally required only when a positive loss count is reported; no loss count is reported.</span></li></ul></td>
+      <td><blockquote>“Because few natural experiments follow students for as long as 9 y, such evidence is relatively rare.”<cite>EXP076-main — PDF p. 2; printed p. 2 of 3; body, left column, first paragraph</cite></blockquote><p class="evidence-note">The passage indicates duration, not retention. No arm-specific loss count, zero-loss statement, primary-outcome designation, or reason for loss appears in PDF pp. 1–3; there are no tables or figures.</p></td>
+    </tr><tr id="ev-exp1-analysis-double-dose">
+      <th scope="row"><a class="backlink" href="#diagram">Analysis — treatment (double dose)</a><br><span class="status incomplete">Incomplete</span></th>
+      <td><ul class='field-list'><li><code>number_analyzed_for_primary_outcome</code>: <strong>Not reported</strong><br><span class='missing-info'>Missing: Neither a single primary outcome nor the number analyzed for it is reported for this arm.</span></li><li><code>number_excluded_from_analysis</code>: <strong>Not reported</strong><br><span class='missing-info'>Missing: Number excluded from analysis is not reported for this arm.</span></li><li><code>reasons_for_analysis_exclusions</code>: <strong>Not applicable</strong><br><span class='missing-info'>Missing: Reasons are conditionally required only when a positive exclusion count is reported; no exclusion count is reported.</span></li></ul></td>
+      <td><blockquote>“they were more likely to persist in college, to obtain some sort of degree or certification, and to obtain a 4-y degree”<cite>EXP076-main — PDF p. 1; printed p. 1 of 3; body, right column, paragraph beginning ‘As Nomi et al. (2) report’</cite></blockquote><p class="evidence-note">The passage names several outcomes but does not designate one as primary or give analysis counts. No number analyzed, exclusion count, or exclusion reason appears in PDF pp. 1–3; there are no tables or figures.</p></td>
+    </tr><tr id="ev-exp1-allocation-algebra-alone">
+      <th scope="row"><a class="backlink" href="#diagram">Allocation — algebra class alone</a><br><span class="status incomplete">Incomplete</span></th>
+      <td><ul class='field-list'><li><code>number_allocated</code>: <strong>Not reported</strong><br><span class='missing-info'>Missing: Number allocated to algebra class alone is not reported.</span></li><li><code>number_received_allocated_intervention</code>: <strong>Not reported</strong><br><span class='missing-info'>Missing: Number who received algebra class alone is not reported.</span></li></ul></td>
+      <td><blockquote>“the analysis can simulate the random assignment of students to the treatment (double dose) or algebra class alone.”<cite>EXP076-main — PDF p. 1; printed p. 1 of 3; body, right column, paragraph beginning ‘As Nomi et al. (2) report’</cite></blockquote><p class="evidence-note">This passage supports the arm name only. Neither required allocation count appears in PDF pp. 1–3; there are no tables or figures.</p></td>
+    </tr><tr id="ev-exp1-followup-algebra-alone">
+      <th scope="row"><a class="backlink" href="#diagram">Follow-up — algebra class alone</a><br><span class="status incomplete">Incomplete</span></th>
+      <td><ul class='field-list'><li><code>number_lost_to_follow_up_for_primary_outcome</code>: <strong>Not reported</strong><br><span class='missing-info'>Missing: Neither a single primary outcome nor the number lost to follow-up for it is reported for this arm.</span></li><li><code>reasons_for_losses</code>: <strong>Not applicable</strong><br><span class='missing-info'>Missing: Reasons are conditionally required only when a positive loss count is reported; no loss count is reported.</span></li></ul></td>
+      <td><blockquote>“Because few natural experiments follow students for as long as 9 y, such evidence is relatively rare.”<cite>EXP076-main — PDF p. 2; printed p. 2 of 3; body, left column, first paragraph</cite></blockquote><p class="evidence-note">The passage indicates duration, not retention. No arm-specific loss count, zero-loss statement, primary-outcome designation, or reason for loss appears in PDF pp. 1–3; there are no tables or figures.</p></td>
+    </tr><tr id="ev-exp1-analysis-algebra-alone">
+      <th scope="row"><a class="backlink" href="#diagram">Analysis — algebra class alone</a><br><span class="status incomplete">Incomplete</span></th>
+      <td><ul class='field-list'><li><code>number_analyzed_for_primary_outcome</code>: <strong>Not reported</strong><br><span class='missing-info'>Missing: Neither a single primary outcome nor the number analyzed for it is reported for this arm.</span></li><li><code>number_excluded_from_analysis</code>: <strong>Not reported</strong><br><span class='missing-info'>Missing: Number excluded from analysis is not reported for this arm.</span></li><li><code>reasons_for_analysis_exclusions</code>: <strong>Not applicable</strong><br><span class='missing-info'>Missing: Reasons are conditionally required only when a positive exclusion count is reported; no exclusion count is reported.</span></li></ul></td>
+      <td><blockquote>“compared to similar students who, because they scored just above the cut score, did not have access to the double dose.”<cite>EXP076-main — PDF p. 1; printed p. 1 of 3; body, right column, paragraph beginning ‘As Nomi et al. (2) report’</cite></blockquote><p class="evidence-note">The passage identifies the comparison but supplies no analysis count. No number analyzed, exclusion count, or exclusion reason appears in PDF pp. 1–3; there are no tables or figures.</p></td>
+    </tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="completion">
+    <h3>Completion summary</h3>
+    <div class="summary">
+      <p class="score">0 of 8 required blocks complete (0%)</p>
+      <p>Denominator: eligibility and randomization once, plus allocation, follow-up, and analysis for each of 2 article-identified arms: 2 + 3 × 2 = 8. No optional pre-randomization exclusion block was displayed or scored.</p>
+      <p><strong>Fields preventing completion:</strong></p>
+      <ul><li>Eligibility: complete analytic eligibility/inclusion criteria.</li><li>Randomized: total number randomized (the article instead describes simulated random assignment in a natural experiment).</li><li>treatment (double dose) allocation: number allocated and number receiving the allocated intervention.</li><li>treatment (double dose) follow-up: primary-outcome designation and number lost to follow-up.</li><li>treatment (double dose) analysis: primary-outcome designation, number analyzed, and number excluded.</li><li>algebra class alone allocation: number allocated and number receiving the allocated intervention.</li><li>algebra class alone follow-up: primary-outcome designation and number lost to follow-up.</li><li>algebra class alone analysis: primary-outcome designation, number analyzed, and number excluded.</li></ul>
+      <p>Reasons for follow-up loss or analysis exclusion were not additionally scored as missing because the article reports no positive loss or exclusion counts. It also provides no zero-loss or zero-exclusion statement.</p>
+    </div>
+  </section>
+</section>
+</main>
+<footer>Prepared under a main-article-only evidence rule. Human verification is required.</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP076",
+  "paper_title": "In high school math, more instructional time helps, but the tracking dilemma remains",
+  "source_scope": "Only the published main article in article.pdf was reviewed: all three PDF pages, including body text, author notes, the companion-article footnote, and references. No appendices are bound into this PDF. The cited companion article and every external source were excluded. A citation or pointer to excluded material was not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "EXP076-main",
+      "file": "article.pdf",
+      "pdf_pages": "1–3",
+      "printed_pages": "1 of 3–3 of 3",
+      "reviewed_page_paragraph_ranges": "All main-article body paragraphs on PDF pp. 1–2; author/note/footnote block on PDF p. 1; all references on PDF p. 3. No tables or figures; no bound appendix.",
+      "excluded_material": "The companion article named in the PDF p. 1 footnote and all cited external sources were not consulted."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "CPS double-dose algebra regression-discontinuity natural experiment described in the commentary",
+      "design_note": "This is the sole empirical experiment described, not an experiment conducted or fully reported by the commentary’s author. The article says cutoff-based assignment can simulate random assignment.",
+      "mermaid": "flowchart TD\n  E[\"Eligibility<br/>Unclear: policy cutoff described;<br/>complete analytic criteria not reported\"]\n  R[\"Randomized<br/>Total randomized: Not reported<br/>(natural experiment; simulated random assignment)\"]\n  AD[\"Allocation — treatment (double dose)<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  FD[\"Follow-up — treatment (double dose)<br/>Lost for primary outcome: Not reported\"]\n  XD[\"Analysis — treatment (double dose)<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  AA[\"Allocation — algebra class alone<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  FA[\"Follow-up — algebra class alone<br/>Lost for primary outcome: Not reported\"]\n  XA[\"Analysis — algebra class alone<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  E --> R\n  R --> AD --> FD --> XD\n  R --> AA --> FA --> XA\n  click E \"#ev-exp1-eligibility\" \"View evidence\"\n  click R \"#ev-exp1-randomized\" \"View evidence\"\n  click AD \"#ev-exp1-allocation-double-dose\" \"View evidence\"\n  click FD \"#ev-exp1-followup-double-dose\" \"View evidence\"\n  click XD \"#ev-exp1-analysis-double-dose\" \"View evidence\"\n  click AA \"#ev-exp1-allocation-algebra-alone\" \"View evidence\"\n  click FA \"#ev-exp1-followup-algebra-alone\" \"View evidence\"\n  click XA \"#ev-exp1-analysis-algebra-alone\" \"View evidence\"",
+      "arms": [
+        "treatment (double dose)",
+        "algebra class alone"
+      ],
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "The policy threshold and comparison around the cut score are described, but these are not presented as complete analytic eligibility criteria.",
+              "status": "Unclear",
+              "missing_information": "Complete study eligibility/inclusion criteria, the analytic bandwidth around the cut score, and any other inclusion restrictions are not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP076-main",
+              "quote": "students who scored below the national median on an eighth-grade math test were assigned to both a ninth-grade algebra class and an extra class to provide the skills they needed to succeed in algebra.",
+              "locator": "PDF p. 1; printed p. 1 of 3; body, right column, paragraph beginning ‘As Nomi et al. (2) report’"
+            },
+            {
+              "source_id": "EXP076-main",
+              "quote": "Because cases on either side of the cut score are nearly identical, on average, other than the small difference in their prior test score, the analysis can simulate the random assignment of students to the treatment (double dose) or algebra class alone.",
+              "locator": "PDF p. 1; printed p. 1 of 3; body, right column, paragraph beginning ‘As Nomi et al. (2) report’"
+            }
+          ],
+          "evidence_note": "The quoted passages define the policy cutoff and comparison, but not the study’s complete eligibility criteria. No tables or figures appear in the article; PDF pp. 1–3 were reviewed."
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The total number randomized is not reported; moreover, the article describes a natural experiment in which cutoff-based assignment can simulate random assignment, not an actual randomized trial."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP076-main",
+              "quote": "the analysis can simulate the random assignment of students to the treatment (double dose) or algebra class alone.",
+              "locator": "PDF p. 1; printed p. 1 of 3; body, right column, paragraph beginning ‘As Nomi et al. (2) report’"
+            }
+          ],
+          "evidence_note": "No total randomized (or total assigned in the regression-discontinuity analysis) is supplied anywhere in PDF pp. 1–3. The article has no tables or figures."
+        },
+        {
+          "block_id": "exp1-allocation-double-dose",
+          "type": "allocation",
+          "arm": "treatment (double dose)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number allocated to treatment (double dose) is not reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number who received treatment (double dose) is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP076-main",
+              "quote": "the analysis can simulate the random assignment of students to the treatment (double dose) or algebra class alone.",
+              "locator": "PDF p. 1; printed p. 1 of 3; body, right column, paragraph beginning ‘As Nomi et al. (2) report’"
+            }
+          ],
+          "evidence_note": "This passage supports the arm name only. Neither required allocation count appears in PDF pp. 1–3; there are no tables or figures."
+        },
+        {
+          "block_id": "exp1-followup-double-dose",
+          "type": "follow_up",
+          "arm": "treatment (double dose)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Neither a single primary outcome nor the number lost to follow-up for it is reported for this arm."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not applicable",
+              "missing_information": "Reasons are conditionally required only when a positive loss count is reported; no loss count is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP076-main",
+              "quote": "Because few natural experiments follow students for as long as 9 y, such evidence is relatively rare.",
+              "locator": "PDF p. 2; printed p. 2 of 3; body, left column, first paragraph"
+            }
+          ],
+          "evidence_note": "The passage indicates duration, not retention. No arm-specific loss count, zero-loss statement, primary-outcome designation, or reason for loss appears in PDF pp. 1–3; there are no tables or figures."
+        },
+        {
+          "block_id": "exp1-analysis-double-dose",
+          "type": "analysis",
+          "arm": "treatment (double dose)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Neither a single primary outcome nor the number analyzed for it is reported for this arm."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number excluded from analysis is not reported for this arm."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not applicable",
+              "missing_information": "Reasons are conditionally required only when a positive exclusion count is reported; no exclusion count is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP076-main",
+              "quote": "they were more likely to persist in college, to obtain some sort of degree or certification, and to obtain a 4-y degree",
+              "locator": "PDF p. 1; printed p. 1 of 3; body, right column, paragraph beginning ‘As Nomi et al. (2) report’"
+            }
+          ],
+          "evidence_note": "The passage names several outcomes but does not designate one as primary or give analysis counts. No number analyzed, exclusion count, or exclusion reason appears in PDF pp. 1–3; there are no tables or figures."
+        },
+        {
+          "block_id": "exp1-allocation-algebra-alone",
+          "type": "allocation",
+          "arm": "algebra class alone",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number allocated to algebra class alone is not reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number who received algebra class alone is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP076-main",
+              "quote": "the analysis can simulate the random assignment of students to the treatment (double dose) or algebra class alone.",
+              "locator": "PDF p. 1; printed p. 1 of 3; body, right column, paragraph beginning ‘As Nomi et al. (2) report’"
+            }
+          ],
+          "evidence_note": "This passage supports the arm name only. Neither required allocation count appears in PDF pp. 1–3; there are no tables or figures."
+        },
+        {
+          "block_id": "exp1-followup-algebra-alone",
+          "type": "follow_up",
+          "arm": "algebra class alone",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Neither a single primary outcome nor the number lost to follow-up for it is reported for this arm."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not applicable",
+              "missing_information": "Reasons are conditionally required only when a positive loss count is reported; no loss count is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP076-main",
+              "quote": "Because few natural experiments follow students for as long as 9 y, such evidence is relatively rare.",
+              "locator": "PDF p. 2; printed p. 2 of 3; body, left column, first paragraph"
+            }
+          ],
+          "evidence_note": "The passage indicates duration, not retention. No arm-specific loss count, zero-loss statement, primary-outcome designation, or reason for loss appears in PDF pp. 1–3; there are no tables or figures."
+        },
+        {
+          "block_id": "exp1-analysis-algebra-alone",
+          "type": "analysis",
+          "arm": "algebra class alone",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Neither a single primary outcome nor the number analyzed for it is reported for this arm."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number excluded from analysis is not reported for this arm."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not applicable",
+              "missing_information": "Reasons are conditionally required only when a positive exclusion count is reported; no exclusion count is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP076-main",
+              "quote": "compared to similar students who, because they scored just above the cut score, did not have access to the double dose.",
+              "locator": "PDF p. 1; printed p. 1 of 3; body, right column, paragraph beginning ‘As Nomi et al. (2) report’"
+            }
+          ],
+          "evidence_note": "The passage identifies the comparison but supplies no analysis count. No number analyzed, exclusion count, or exclusion reason appears in PDF pp. 1–3; there are no tables or figures."
+        }
+      ],
+      "completion": {
+        "numerator": 0,
+        "denominator": 8,
+        "percentage": 0.0,
+        "missing_fields": [
+          "Eligibility: complete analytic eligibility/inclusion criteria.",
+          "Randomized: total number randomized (the article instead describes simulated random assignment in a natural experiment).",
+          "treatment (double dose) allocation: number allocated and number receiving the allocated intervention.",
+          "treatment (double dose) follow-up: primary-outcome designation and number lost to follow-up.",
+          "treatment (double dose) analysis: primary-outcome designation, number analyzed, and number excluded.",
+          "algebra class alone allocation: number allocated and number receiving the allocated intervention.",
+          "algebra class alone follow-up: primary-outcome designation and number lost to follow-up.",
+          "algebra class alone analysis: primary-outcome designation, number analyzed, and number excluded."
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function() {
+  const embedded = document.getElementById('report-data').textContent;
+  const blob = new Blob([embedded + '\n'], {type:'application/json'});
+  const link = document.getElementById('json-download');
+  link.href = URL.createObjectURL(blob);
+})();
+</script>
+</body>
+</html>

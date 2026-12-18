@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P049 participant-flow review</title>
+<style>
+:root{--ink:#172033;--muted:#5b6475;--line:#d8deea;--paper:#fff;--wash:#f5f7fb;--navy:#183a66;--blue:#eaf2ff;--blue-line:#7aa2d6;--amber:#fff5dc;--amber-line:#d49621;--red:#a6342d;--green:#17633a}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--wash);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:#174f8a} a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #2f70b7;outline-offset:3px} .wrap{max-width:1280px;margin:auto;padding:28px}
+header{background:linear-gradient(135deg,#102b4c,#244f7e);color:#fff;padding:42px 0} header .wrap{padding-top:0;padding-bottom:0} .kicker,.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-weight:700;font-size:.76rem;margin:0 0 8px}
+h1{font:700 clamp(2rem,5vw,3.55rem)/1.08 Georgia,serif;max-width:1050px;margin:0 0 18px} h2{font:700 2rem/1.15 Georgia,serif;margin:0} h3{font-size:1.2rem;margin:0 0 12px}
+.notice{background:#ffedb8;color:#4b3600;border-left:6px solid #d89b00;padding:16px 18px;margin-top:26px;font-weight:750;font-size:1.05rem} .scope{background:var(--paper);border:1px solid var(--line);padding:22px;margin:24px 0;border-radius:12px}
+.scope p{margin:.45rem 0} nav{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 28px} nav a,.download{display:inline-flex;align-items:center;min-height:42px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;text-decoration:none;font-weight:700}
+.download{border-color:#2c5c91;background:#174f8a;color:#fff} .experiment{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px;margin:0 0 34px;box-shadow:0 8px 28px rgba(24,58,102,.07)}
+.section-heading{display:flex;justify-content:space-between;gap:20px;align-items:start} .summary{background:var(--amber);border-left:5px solid var(--amber-line);padding:15px 17px;margin:20px 0}
+.diagram-card{border:1px solid var(--line);border-radius:12px;padding:18px;margin:20px 0 26px;background:#fbfcff;scroll-margin-top:16px} .diagram-help{color:var(--muted);margin:-6px 0 8px} .flow-svg{display:block;width:100%;height:auto;max-height:760px}
+.connectors path{fill:none;stroke:#738096;stroke-width:3} marker path{fill:#738096} .node rect{stroke-width:2.5} .node.complete rect{fill:var(--blue);stroke:var(--blue-line)} .node.incomplete rect{fill:var(--amber);stroke:var(--amber-line)} .node:hover rect{stroke-width:4}
+.node-title{font-weight:750;font-size:18px;fill:var(--ink)} .node-detail{font-size:15px;fill:#374155} details{border-top:1px solid var(--line);padding-top:12px} summary{font-weight:700;color:#174f8a} pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101827;color:#e8eef8;padding:16px;border-radius:8px;font-size:.82rem}
+.table-wrap{overflow-x:auto;margin-bottom:22px} table{border-collapse:collapse;width:100%;min-width:850px} th,td{border-bottom:1px solid var(--line);padding:15px 14px;vertical-align:top;text-align:left} thead th{background:#edf2f8;color:#26354b;font-size:.85rem} tbody th{width:19%;scroll-margin-top:16px} td:nth-child(2){width:36%} td:nth-child(3){width:45%}
+.row-anchor{font-weight:800} .badge{display:inline-block;padding:3px 8px;border-radius:999px;margin-top:7px;font-size:.75rem} .complete-badge{background:#dff4e7;color:var(--green)} .incomplete-badge{background:#ffe5e1;color:var(--red)}
+.field{margin:0 0 10px} .field-name{font-weight:700;text-transform:capitalize} .status-missing{font-weight:800;color:var(--red)} .missing{color:var(--muted);font-size:.87rem;margin-top:2px} blockquote{margin:0 0 5px;padding-left:13px;border-left:3px solid #7ca2cd;font-family:Georgia,serif} .locator{font-size:.82rem;color:var(--muted);margin:0 0 14px} .source-tag{font-weight:800;color:#174f8a} .no-evidence{font-weight:650;color:#6f2b28}
+.completion{background:#f4f7fb;border:1px solid var(--line);border-radius:10px;padding:18px} .completion p{margin:.5rem 0} .completion ul{margin:.45rem 0 0;padding-left:22px} footer{color:var(--muted);padding-bottom:36px}
+@media(max-width:700px){.wrap{padding:18px} header{padding:30px 0} .experiment{padding:17px;border-radius:0;margin-left:-18px;margin-right:-18px} .section-heading{display:block} .section-heading>a{display:inline-block;margin-top:8px} .node-title{font-size:20px} .node-detail{font-size:17px}}
+@media print{body{background:#fff;font-size:10pt} header{background:#fff;color:#000;padding:0} .notice{border:2px solid #000;background:#fff} nav,.download,.section-heading>a{display:none} .wrap{max-width:none;padding:0} .experiment{box-shadow:none;border:0;padding:0;break-before:page} .diagram-card,.completion{break-inside:avoid} table{min-width:0;font-size:8.5pt} th,td{padding:7px} details{display:none} a{color:inherit;text-decoration:none}}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body id="top"><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<header><div class="wrap"><p class="kicker">Independent experimental-reporting review · P049</p><h1>Do Policy Makers Listen to Experts? Evidence from a National Survey of Local and State Policy Makers</h1><p>Participant-flow completeness from the published main article</p><div class="notice" role="alert">AI-generated review — awaits human verification before use.</div></div></header>
+<main class="wrap">
+<section class="scope" aria-labelledby="scope-title"><h2 id="scope-title">Source scope and review decisions</h2><p>Published main article only: all 12 PDF pages (PDF pp. 1–12; printed pp. 677–688), including article text, Tables 1–2, Figures 1–4 and their notes, and footnotes 1–11. Appendices, supplements, preregistrations, registries, replication files, code, external references, and linked materials were excluded. Pointers to excluded materials were not treated as evidence.</p><p><strong>Reviewed source:</strong> article.pdf, PDF pp. 1–12 (printed pp. 677–688), all paragraphs and displays.</p><p><strong>Experiment enumeration:</strong> Three policy-specific cross-subject experiments are reported. The within-subject pre–post approach reuses each policy's control condition after later exposure and is not treated as a separate randomized experiment.</p><p><strong>Count rule:</strong> The 690 survey completers are not used as a policy-specific randomized count because each respondent was assigned to only two of three modules and no module total is reported.</p></section>
+<div class="actions"><a class="download" id="download-json" download="report.json" href="#">Download report.json</a></div>
+<nav aria-label="Experiments"><a href="#needle-exchange">Needle exchange policy module</a><a href="#gmo-ban">GMO ban policy module</a><a href="#rent-control">Rent-control policy module</a></nav>
+<section class="experiment" id="needle-exchange"><div class="section-heading"><div><p class="eyebrow">Experiment</p><h2>Needle exchange policy module</h2></div><a href="#top">Back to top</a></div><div class="summary"><strong>1 of 8 required blocks complete (12.5%).</strong> Eligibility is complete; all seven remaining required blocks lack at least one directly supported count.</div><div class="diagram-card" id="diagram-needle-exchange"><h3>Participant flow</h3><p class="diagram-help">Select any block to jump to its evidence row. Counts are participants.</p><svg class="flow-svg" viewBox="0 0 1200 720" role="img" aria-labelledby="svg-title-needle-exchange svg-desc-needle-exchange"><title id="svg-title-needle-exchange">Needle exchange policy module participant flow</title><desc id="svg-desc-needle-exchange">Eligibility and randomization lead to control and treatment branches, each with allocation, follow-up, and analysis blocks. Only eligibility is complete.</desc><defs><marker id="arrow-needle-exchange" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z"/></marker></defs><g class="connectors" marker-end="url(#arrow-needle-exchange)"><path d="M600 114 L600 154"/><path d="M600 236 L600 270 L285 270 L285 306"/><path d="M600 270 L915 270 L915 306"/><path d="M285 398 L285 452"/><path d="M285 534 L285 588"/><path d="M915 398 L915 452"/><path d="M915 534 L915 588"/></g><a href="#ev-needle-exchange-eligibility" aria-label="View evidence for Eligibility"><g class="node complete"><rect x="330" y="24" width="540" height="90" rx="12"/><text class="node-title" x="600.0" y="53" text-anchor="middle">Eligibility</text><text class="node-detail" x="600.0" y="77" text-anchor="middle">U.S. subnational policy makers/staffers</text><text class="node-detail" x="600.0" y="101" text-anchor="middle">Jurisdictions with population ≥1,000</text></g></a><a href="#ev-needle-exchange-randomized" aria-label="View evidence for Randomized"><g class="node incomplete"><rect x="330" y="154" width="540" height="82" rx="12"/><text class="node-title" x="600.0" y="183" text-anchor="middle">Randomized</text><text class="node-detail" x="600.0" y="207" text-anchor="middle">Policy-module total: Not reported</text></g></a><a href="#ev-needle-exchange-allocation-control" aria-label="View evidence for Control group — Allocation"><g class="node incomplete"><rect x="50" y="306" width="470" height="92" rx="12"/><text class="node-title" x="285.0" y="335" text-anchor="middle">Control group — Allocation</text><text class="node-detail" x="285.0" y="359" text-anchor="middle">Allocated: Not reported</text><text class="node-detail" x="285.0" y="383" text-anchor="middle">Received: Not reported</text></g></a><a href="#ev-needle-exchange-follow-control" aria-label="View evidence for Control group — Follow-up"><g class="node incomplete"><rect x="50" y="452" width="470" height="82" rx="12"/><text class="node-title" x="285.0" y="481" text-anchor="middle">Control group — Follow-up</text><text class="node-detail" x="285.0" y="505" text-anchor="middle">Lost for reported outcomes: Not reported</text></g></a><a href="#ev-needle-exchange-analysis-control" aria-label="View evidence for Control group — Analysis"><g class="node incomplete"><rect x="50" y="588" width="470" height="94" rx="12"/><text class="node-title" x="285.0" y="617" text-anchor="middle">Control group — Analysis</text><text class="node-detail" x="285.0" y="641" text-anchor="middle">Analyzed: Not reported</text><text class="node-detail" x="285.0" y="665" text-anchor="middle">Excluded: Not reported</text></g></a><a href="#ev-needle-exchange-allocation-treatment" aria-label="View evidence for Treatment group — Allocation"><g class="node incomplete"><rect x="680" y="306" width="470" height="92" rx="12"/><text class="node-title" x="915.0" y="335" text-anchor="middle">Treatment group — Allocation</text><text class="node-detail" x="915.0" y="359" text-anchor="middle">Allocated: Not reported</text><text class="node-detail" x="915.0" y="383" text-anchor="middle">Received: Not reported</text></g></a><a href="#ev-needle-exchange-follow-treatment" aria-label="View evidence for Treatment group — Follow-up"><g class="node incomplete"><rect x="680" y="452" width="470" height="82" rx="12"/><text class="node-title" x="915.0" y="481" text-anchor="middle">Treatment group — Follow-up</text><text class="node-detail" x="915.0" y="505" text-anchor="middle">Lost for reported outcomes: Not reported</text></g></a><a href="#ev-needle-exchange-analysis-treatment" aria-label="View evidence for Treatment group — Analysis"><g class="node incomplete"><rect x="680" y="588" width="470" height="94" rx="12"/><text class="node-title" x="915.0" y="617" text-anchor="middle">Treatment group — Analysis</text><text class="node-detail" x="915.0" y="641" text-anchor="middle">Analyzed: Not reported</text><text class="node-detail" x="915.0" y="665" text-anchor="middle">Excluded: Not reported</text></g></a></svg><details><summary>Mermaid source</summary><pre><code>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;U.S. municipal, county, and state policy makers/staffers&lt;br/&gt;from listed jurisdictions with populations ≥1,000&quot;]
+  R[&quot;Randomized into Needle exchange module&lt;br/&gt;Total randomized: Not reported&quot;]
+  AC[&quot;Control group — Allocation&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  FC[&quot;Control group — Follow-up&lt;br/&gt;Lost for primary outcome: Not reported&quot;]
+  NC[&quot;Control group — Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  AT[&quot;Treatment group — Allocation&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  FT[&quot;Treatment group — Follow-up&lt;br/&gt;Lost for primary outcome: Not reported&quot;]
+  NT[&quot;Treatment group — Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  E --&gt; R
+  R --&gt; AC --&gt; FC --&gt; NC
+  R --&gt; AT --&gt; FT --&gt; NT
+  click E href &quot;#ev-needle-exchange-eligibility&quot; &quot;View evidence&quot;
+  click R href &quot;#ev-needle-exchange-randomized&quot; &quot;View evidence&quot;
+  click AC href &quot;#ev-needle-exchange-allocation-control&quot; &quot;View evidence&quot;
+  click FC href &quot;#ev-needle-exchange-follow-control&quot; &quot;View evidence&quot;
+  click NC href &quot;#ev-needle-exchange-analysis-control&quot; &quot;View evidence&quot;
+  click AT href &quot;#ev-needle-exchange-allocation-treatment&quot; &quot;View evidence&quot;
+  click FT href &quot;#ev-needle-exchange-follow-treatment&quot; &quot;View evidence&quot;
+  click NT href &quot;#ev-needle-exchange-analysis-treatment&quot; &quot;View evidence&quot;</code></pre></details></div><h3>Evidence table</h3><div class="table-wrap"><table><thead><tr><th>Block</th><th>Fields</th><th>Direct evidence from main article</th></tr></thead><tbody><tr id="ev-needle-exchange-eligibility"><th scope="row"><a class="row-anchor" href="#diagram-needle-exchange">Eligibility</a><div><span class="badge complete-badge">Complete</span></div></th><td><div class="field"><span class="field-name">eligibility criteria:</span> <span class="field-value">U.S. municipal, county, and state elected officials and their staffers, sampled from a contact list covering elected and appointed officials in township, municipality, county, and state legislative districts with populations of 1,000 or more.</span></div></td><td><blockquote>“To evaluate expert responsiveness among policy makers, I conducted a national online survey of municipal, county, and state elected officials and their staffers.”</blockquote><div class="locator"><span class="source-tag">P049-main</span> PDF p. 3; printed p. 679; Research Design, opening paragraph</div><blockquote>“CivicPulse combines data from multiple private vendors to construct and maintain a comprehensive contact list of the elected and appointed officials in all township, municipality, county, and state legislative districts in the United States with populations of 1,000 or more (98% coverage).”</blockquote><div class="locator"><span class="source-tag">P049-main</span> PDF p. 3; printed p. 679; Sampling Frame</div><blockquote>“From this contact list, a random sample of policy makers was invited to participate in an online confidential survey in March 2018.”</blockquote><div class="locator"><span class="source-tag">P049-main</span> PDF p. 3; printed p. 679; Sampling Frame</div></td></tr><tr id="ev-needle-exchange-randomized"><th scope="row"><a class="row-anchor" href="#diagram-needle-exchange">Randomized</a><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">total randomized:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Number assigned to the Needle exchange module. The article reports 690 survey completers and says each respondent was randomly assigned to two of three modules, but gives no module-specific randomized total.</div></div></td><td><blockquote>“A total of 690 policy makers from all 50 states completed the survey.”</blockquote><div class="locator"><span class="source-tag">P049-main</span> PDF p. 3; printed p. 679; Sampling Frame</div><blockquote>“Each respondent is randomly assigned to two of the three policy modules. The order of the policies presented is also randomized.”</blockquote><div class="locator"><span class="source-tag">P049-main</span> PDF p. 4; printed p. 680; Survey Design and Outcome Measures</div></td></tr><tr id="ev-needle-exchange-allocation-control"><th scope="row"><a class="row-anchor" href="#diagram-needle-exchange">Allocation — control group</a><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">number allocated:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Number allocated to the control group.</div></div><div class="field"><span class="field-name">number received allocated intervention:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Number in the control group who received its allocated content.</div></div></td><td><blockquote>“The control group receives a “balanced” summary of the controversy.”</blockquote><div class="locator"><span class="source-tag">P049-main</span> PDF p. 4; printed p. 680; Survey Design and Outcome Measures</div></td></tr><tr id="ev-needle-exchange-follow-control"><th scope="row"><a class="row-anchor" href="#diagram-needle-exchange">Follow Up — control group</a><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">number lost to follow up for primary outcome:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Number lost for either reported outcome (belief accuracy or preference congruence); the article does not designate one as the sole primary outcome.</div></div><div class="field"><span class="field-name">reasons for losses:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Reasons cannot be assessed because follow-up losses are not reported.</div></div></td><td><p class="no-evidence">No supporting passage supplies this count. Reviewed PDF pp. 1–12 (printed pp. 677–688), including Tables 1–2, Figures 1–4 and all notes and footnotes.</p></td></tr><tr id="ev-needle-exchange-analysis-control"><th scope="row"><a class="row-anchor" href="#diagram-needle-exchange">Analysis — control group</a><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">number analyzed for primary outcome:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Arm-specific number analyzed for belief accuracy or preference congruence; no sole primary outcome is designated.</div></div><div class="field"><span class="field-name">number excluded from analysis:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Arm-specific exclusion count. The article says independents were excluded from the cross-subject model but gives no count.</div></div><div class="field"><span class="field-name">reasons for analysis exclusions:</span> <span class="field-value">Independent party identification (reported excluded category); no further rationale is stated.</span></div></td><td><blockquote>“In the cross-subject model, the reference category is Democrat (independents are excluded).”</blockquote><div class="locator"><span class="source-tag">P049-main</span> PDF p. 6; printed p. 682; Estimation and Hypothesis-Testing, paragraph following equations 1–4</div></td></tr><tr id="ev-needle-exchange-allocation-treatment"><th scope="row"><a class="row-anchor" href="#diagram-needle-exchange">Allocation — treatment group</a><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">number allocated:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Number allocated to the treatment group.</div></div><div class="field"><span class="field-name">number received allocated intervention:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Number in the treatment group who received its allocated content.</div></div></td><td><blockquote>“The treatment group receives this information, plus an additional paragraph summarizing the findings of a study by a group of experts.”</blockquote><div class="locator"><span class="source-tag">P049-main</span> PDF p. 4; printed p. 680; Survey Design and Outcome Measures</div></td></tr><tr id="ev-needle-exchange-follow-treatment"><th scope="row"><a class="row-anchor" href="#diagram-needle-exchange">Follow Up — treatment group</a><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">number lost to follow up for primary outcome:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Number lost for either reported outcome (belief accuracy or preference congruence); the article does not designate one as the sole primary outcome.</div></div><div class="field"><span class="field-name">reasons for losses:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Reasons cannot be assessed because follow-up losses are not reported.</div></div></td><td><p class="no-evidence">No supporting passage supplies this count. Reviewed PDF pp. 1–12 (printed pp. 677–688), including Tables 1–2, Figures 1–4 and all notes and footnotes.</p></td></tr><tr id="ev-needle-exchange-analysis-treatment"><th scope="row"><a class="row-anchor" href="#diagram-needle-exchange">Analysis — treatment group</a><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">number analyzed for primary outcome:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Arm-specific number analyzed for belief accuracy or preference congruence; no sole primary outcome is designated.</div></div><div class="field"><span class="field-name">number excluded from analysis:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Arm-specific exclusion count. The article says independents were excluded from the cross-subject model but gives no count.</div></div><div class="field"><span class="field-name">reasons for analysis exclusions:</span> <span class="field-value">Independent party identification (reported excluded category); no further rationale is stated.</span></div></td><td><blockquote>“In the cross-subject model, the reference category is Democrat (independents are excluded).”</blockquote><div class="locator"><span class="source-tag">P049-main</span> PDF p. 6; printed p. 682; Estimation and Hypothesis-Testing, paragraph following equations 1–4</div></td></tr></tbody></table></div><div class="completion"><h3>Completion summary</h3><p><strong>Numerator:</strong> 1 complete required block. <strong>Denominator:</strong> 2 shared blocks + 3 × 2 arms = 8. <strong>Percentage:</strong> 12.5%.</p><p>Fields preventing full completion:</p><ul><li>Total randomized to the Needle exchange module</li><li>Control group: number allocated and number receiving allocated content</li><li>Control group: number lost to follow-up for the reported outcomes (and reasons if positive)</li><li>Control group: number analyzed and number excluded; exclusion count is absent despite reported exclusion of independents</li><li>Treatment group: number allocated and number receiving allocated content</li><li>Treatment group: number lost to follow-up for the reported outcomes (and reasons if positive)</li><li>Treatment group: number analyzed and number excluded; exclusion count is absent despite reported exclusion of independents</li></ul></div></section><section class="experiment" id="gmo-ban"><div class="section-heading"><div><p class="eyebrow">Experiment</p><h2>GMO ban policy module</h2></div><a href="#top">Back to top</a></div><div class="summary"><strong>1 of 8 required blocks complete (12.5%).</strong> Eligibility is complete; all seven remaining required blocks lack at least one directly supported count.</div><div class="diagram-card" id="diagram-gmo-ban"><h3>Participant flow</h3><p class="diagram-help">Select any block to jump to its evidence row. Counts are participants.</p><svg class="flow-svg" viewBox="0 0 1200 720" role="img" aria-labelledby="svg-title-gmo-ban svg-desc-gmo-ban"><title id="svg-title-gmo-ban">GMO ban policy module participant flow</title><desc id="svg-desc-gmo-ban">Eligibility and randomization lead to control and treatment branches, each with allocation, follow-up, and analysis blocks. Only eligibility is complete.</desc><defs><marker id="arrow-gmo-ban" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z"/></marker></defs><g class="connectors" marker-end="url(#arrow-gmo-ban)"><path d="M600 114 L600 154"/><path d="M600 236 L600 270 L285 270 L285 306"/><path d="M600 270 L915 270 L915 306"/><path d="M285 398 L285 452"/><path d="M285 534 L285 588"/><path d="M915 398 L915 452"/><path d="M915 534 L915 588"/></g><a href="#ev-gmo-ban-eligibility" aria-label="View evidence for Eligibility"><g class="node complete"><rect x="330" y="24" width="540" height="90" rx="12"/><text class="node-title" x="600.0" y="53" text-anchor="middle">Eligibility</text><text class="node-detail" x="600.0" y="77" text-anchor="middle">U.S. subnational policy makers/staffers</text><text class="node-detail" x="600.0" y="101" text-anchor="middle">Jurisdictions with population ≥1,000</text></g></a><a href="#ev-gmo-ban-randomized" aria-label="View evidence for Randomized"><g class="node incomplete"><rect x="330" y="154" width="540" height="82" rx="12"/><text class="node-title" x="600.0" y="183" text-anchor="middle">Randomized</text><text class="node-detail" x="600.0" y="207" text-anchor="middle">Policy-module total: Not reported</text></g></a><a href="#ev-gmo-ban-allocation-control" aria-label="View evidence for Control group — Allocation"><g class="node incomplete"><rect x="50" y="306" width="470" height="92" rx="12"/><text class="node-title" x="285.0" y="335" text-anchor="middle">Control group — Allocation</text><text class="node-detail" x="285.0" y="359" text-anchor="middle">Allocated: Not reported</text><text class="node-detail" x="285.0" y="383" text-anchor="middle">Received: Not reported</text></g></a><a href="#ev-gmo-ban-follow-control" aria-label="View evidence for Control group — Follow-up"><g class="node incomplete"><rect x="50" y="452" width="470" height="82" rx="12"/><text class="node-title" x="285.0" y="481" text-anchor="middle">Control group — Follow-up</text><text class="node-detail" x="285.0" y="505" text-anchor="middle">Lost for reported outcomes: Not reported</text></g></a><a href="#ev-gmo-ban-analysis-control" aria-label="View evidence for Control group — Analysis"><g class="node incomplete"><rect x="50" y="588" width="470" height="94" rx="12"/><text class="node-title" x="285.0" y="617" text-anchor="middle">Control group — Analysis</text><text class="node-detail" x="285.0" y="641" text-anchor="middle">Analyzed: Not reported</text><text class="node-detail" x="285.0" y="665" text-anchor="middle">Excluded: Not reported</text></g></a><a href="#ev-gmo-ban-allocation-treatment" aria-label="View evidence for Treatment group — Allocation"><g class="node incomplete"><rect x="680" y="306" width="470" height="92" rx="12"/><text class="node-title" x="915.0" y="335" text-anchor="middle">Treatment group — Allocation</text><text class="node-detail" x="915.0" y="359" text-anchor="middle">Allocated: Not reported</text><text class="node-detail" x="915.0" y="383" text-anchor="middle">Received: Not reported</text></g></a><a href="#ev-gmo-ban-follow-treatment" aria-label="View evidence for Treatment group — Follow-up"><g class="node incomplete"><rect x="680" y="452" width="470" height="82" rx="12"/><text class="node-title" x="915.0" y="481" text-anchor="middle">Treatment group — Follow-up</text><text class="node-detail" x="915.0" y="505" text-anchor="middle">Lost for reported outcomes: Not reported</text></g></a><a href="#ev-gmo-ban-analysis-treatment" aria-label="View evidence for Treatment group — Analysis"><g class="node incomplete"><rect x="680" y="588" width="470" height="94" rx="12"/><text class="node-title" x="915.0" y="617" text-anchor="middle">Treatment group — Analysis</text><text class="node-detail" x="915.0" y="641" text-anchor="middle">Analyzed: Not reported</text><text class="node-detail" x="915.0" y="665" text-anchor="middle">Excluded: Not reported</text></g></a></svg><details><summary>Mermaid source</summary><pre><code>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;U.S. municipal, county, and state policy makers/staffers&lt;br/&gt;from listed jurisdictions with populations ≥1,000&quot;]
+  R[&quot;Randomized into GMO ban module&lt;br/&gt;Total randomized: Not reported&quot;]
+  AC[&quot;Control group — Allocation&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  FC[&quot;Control group — Follow-up&lt;br/&gt;Lost for primary outcome: Not reported&quot;]
+  NC[&quot;Control group — Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  AT[&quot;Treatment group — Allocation&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  FT[&quot;Treatment group — Follow-up&lt;br/&gt;Lost for primary outcome: Not reported&quot;]
+  NT[&quot;Treatment group — Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  E --&gt; R
+  R --&gt; AC --&gt; FC --&gt; NC
+  R --&gt; AT --&gt; FT --&gt; NT
+  click E href &quot;#ev-gmo-ban-eligibility&quot; &quot;View evidence&quot;
+  click R href &quot;#ev-gmo-ban-randomized&quot; &quot;View evidence&quot;
+  click AC href &quot;#ev-gmo-ban-allocation-control&quot; &quot;View evidence&quot;
+  click FC href &quot;#ev-gmo-ban-follow-control&quot; &quot;View evidence&quot;
+  click NC href &quot;#ev-gmo-ban-analysis-control&quot; &quot;View evidence&quot;
+  click AT href &quot;#ev-gmo-ban-allocation-treatment&quot; &quot;View evidence&quot;
+  click FT href &quot;#ev-gmo-ban-follow-treatment&quot; &quot;View evidence&quot;
+  click NT href &quot;#ev-gmo-ban-analysis-treatment&quot; &quot;View evidence&quot;</code></pre></details></div><h3>Evidence table</h3><div class="table-wrap"><table><thead><tr><th>Block</th><th>Fields</th><th>Direct evidence from main article</th></tr></thead><tbody><tr id="ev-gmo-ban-eligibility"><th scope="row"><a class="row-anchor" href="#diagram-gmo-ban">Eligibility</a><div><span class="badge complete-badge">Complete</span></div></th><td><div class="field"><span class="field-name">eligibility criteria:</span> <span class="field-value">U.S. municipal, county, and state elected officials and their staffers, sampled from a contact list covering elected and appointed officials in township, municipality, county, and state legislative districts with populations of 1,000 or more.</span></div></td><td><blockquote>“To evaluate expert responsiveness among policy makers, I conducted a national online survey of municipal, county, and state elected officials and their staffers.”</blockquote><div class="locator"><span class="source-tag">P049-main</span> PDF p. 3; printed p. 679; Research Design, opening paragraph</div><blockquote>“CivicPulse combines data from multiple private vendors to construct and maintain a comprehensive contact list of the elected and appointed officials in all township, municipality, county, and state legislative districts in the United States with populations of 1,000 or more (98% coverage).”</blockquote><div class="locator"><span class="source-tag">P049-main</span> PDF p. 3; printed p. 679; Sampling Frame</div><blockquote>“From this contact list, a random sample of policy makers was invited to participate in an online confidential survey in March 2018.”</blockquote><div class="locator"><span class="source-tag">P049-main</span> PDF p. 3; printed p. 679; Sampling Frame</div></td></tr><tr id="ev-gmo-ban-randomized"><th scope="row"><a class="row-anchor" href="#diagram-gmo-ban">Randomized</a><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">total randomized:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Number assigned to the GMO ban module. The article reports 690 survey completers and says each respondent was randomly assigned to two of three modules, but gives no module-specific randomized total.</div></div></td><td><blockquote>“A total of 690 policy makers from all 50 states completed the survey.”</blockquote><div class="locator"><span class="source-tag">P049-main</span> PDF p. 3; printed p. 679; Sampling Frame</div><blockquote>“Each respondent is randomly assigned to two of the three policy modules. The order of the policies presented is also randomized.”</blockquote><div class="locator"><span class="source-tag">P049-main</span> PDF p. 4; printed p. 680; Survey Design and Outcome Measures</div></td></tr><tr id="ev-gmo-ban-allocation-control"><th scope="row"><a class="row-anchor" href="#diagram-gmo-ban">Allocation — control group</a><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">number allocated:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Number allocated to the control group.</div></div><div class="field"><span class="field-name">number received allocated intervention:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Number in the control group who received its allocated content.</div></div></td><td><blockquote>“The control group receives a “balanced” summary of the controversy.”</blockquote><div class="locator"><span class="source-tag">P049-main</span> PDF p. 4; printed p. 680; Survey Design and Outcome Measures</div></td></tr><tr id="ev-gmo-ban-follow-control"><th scope="row"><a class="row-anchor" href="#diagram-gmo-ban">Follow Up — control group</a><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">number lost to follow up for primary outcome:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Number lost for either reported outcome (belief accuracy or preference congruence); the article does not designate one as the sole primary outcome.</div></div><div class="field"><span class="field-name">reasons for losses:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Reasons cannot be assessed because follow-up losses are not reported.</div></div></td><td><p class="no-evidence">No supporting passage supplies this count. Reviewed PDF pp. 1–12 (printed pp. 677–688), including Tables 1–2, Figures 1–4 and all notes and footnotes.</p></td></tr><tr id="ev-gmo-ban-analysis-control"><th scope="row"><a class="row-anchor" href="#diagram-gmo-ban">Analysis — control group</a><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">number analyzed for primary outcome:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Arm-specific number analyzed for belief accuracy or preference congruence; no sole primary outcome is designated.</div></div><div class="field"><span class="field-name">number excluded from analysis:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Arm-specific exclusion count. The article says independents were excluded from the cross-subject model but gives no count.</div></div><div class="field"><span class="field-name">reasons for analysis exclusions:</span> <span class="field-value">Independent party identification (reported excluded category); no further rationale is stated.</span></div></td><td><blockquote>“In the cross-subject model, the reference category is Democrat (independents are excluded).”</blockquote><div class="locator"><span class="source-tag">P049-main</span> PDF p. 6; printed p. 682; Estimation and Hypothesis-Testing, paragraph following equations 1–4</div></td></tr><tr id="ev-gmo-ban-allocation-treatment"><th scope="row"><a class="row-anchor" href="#diagram-gmo-ban">Allocation — treatment group</a><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">number allocated:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Number allocated to the treatment group.</div></div><div class="field"><span class="field-name">number received allocated intervention:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Number in the treatment group who received its allocated content.</div></div></td><td><blockquote>“The treatment group receives this information, plus an additional paragraph summarizing the findings of a study by a group of experts.”</blockquote><div class="locator"><span class="source-tag">P049-main</span> PDF p. 4; printed p. 680; Survey Design and Outcome Measures</div></td></tr><tr id="ev-gmo-ban-follow-treatment"><th scope="row"><a class="row-anchor" href="#diagram-gmo-ban">Follow Up — treatment group</a><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">number lost to follow up for primary outcome:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Number lost for either reported outcome (belief accuracy or preference congruence); the article does not designate one as the sole primary outcome.</div></div><div class="field"><span class="field-name">reasons for losses:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Reasons cannot be assessed because follow-up losses are not reported.</div></div></td><td><p class="no-evidence">No supporting passage supplies this count. Reviewed PDF pp. 1–12 (printed pp. 677–688), including Tables 1–2, Figures 1–4 and all notes and footnotes.</p></td></tr><tr id="ev-gmo-ban-analysis-treatment"><th scope="row"><a class="row-anchor" href="#diagram-gmo-ban">Analysis — treatment group</a><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">number analyzed for primary outcome:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Arm-specific number analyzed for belief accuracy or preference congruence; no sole primary outcome is designated.</div></div><div class="field"><span class="field-name">number excluded from analysis:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Arm-specific exclusion count. The article says independents were excluded from the cross-subject model but gives no count.</div></div><div class="field"><span class="field-name">reasons for analysis exclusions:</span> <span class="field-value">Independent party identification (reported excluded category); no further rationale is stated.</span></div></td><td><blockquote>“In the cross-subject model, the reference category is Democrat (independents are excluded).”</blockquote><div class="locator"><span class="source-tag">P049-main</span> PDF p. 6; printed p. 682; Estimation and Hypothesis-Testing, paragraph following equations 1–4</div></td></tr></tbody></table></div><div class="completion"><h3>Completion summary</h3><p><strong>Numerator:</strong> 1 complete required block. <strong>Denominator:</strong> 2 shared blocks + 3 × 2 arms = 8. <strong>Percentage:</strong> 12.5%.</p><p>Fields preventing full completion:</p><ul><li>Total randomized to the GMO ban module</li><li>Control group: number allocated and number receiving allocated content</li><li>Control group: number lost to follow-up for the reported outcomes (and reasons if positive)</li><li>Control group: number analyzed and number excluded; exclusion count is absent despite reported exclusion of independents</li><li>Treatment group: number allocated and number receiving allocated content</li><li>Treatment group: number lost to follow-up for the reported outcomes (and reasons if positive)</li><li>Treatment group: number analyzed and number excluded; exclusion count is absent despite reported exclusion of independents</li></ul></div></section><section class="experiment" id="rent-control"><div class="section-heading"><div><p class="eyebrow">Experiment</p><h2>Rent-control policy module</h2></div><a href="#top">Back to top</a></div><div class="summary"><strong>1 of 8 required blocks complete (12.5%).</strong> Eligibility is complete; all seven remaining required blocks lack at least one directly supported count.</div><div class="diagram-card" id="diagram-rent-control"><h3>Participant flow</h3><p class="diagram-help">Select any block to jump to its evidence row. Counts are participants.</p><svg class="flow-svg" viewBox="0 0 1200 720" role="img" aria-labelledby="svg-title-rent-control svg-desc-rent-control"><title id="svg-title-rent-control">Rent-control policy module participant flow</title><desc id="svg-desc-rent-control">Eligibility and randomization lead to control and treatment branches, each with allocation, follow-up, and analysis blocks. Only eligibility is complete.</desc><defs><marker id="arrow-rent-control" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z"/></marker></defs><g class="connectors" marker-end="url(#arrow-rent-control)"><path d="M600 114 L600 154"/><path d="M600 236 L600 270 L285 270 L285 306"/><path d="M600 270 L915 270 L915 306"/><path d="M285 398 L285 452"/><path d="M285 534 L285 588"/><path d="M915 398 L915 452"/><path d="M915 534 L915 588"/></g><a href="#ev-rent-control-eligibility" aria-label="View evidence for Eligibility"><g class="node complete"><rect x="330" y="24" width="540" height="90" rx="12"/><text class="node-title" x="600.0" y="53" text-anchor="middle">Eligibility</text><text class="node-detail" x="600.0" y="77" text-anchor="middle">U.S. subnational policy makers/staffers</text><text class="node-detail" x="600.0" y="101" text-anchor="middle">Jurisdictions with population ≥1,000</text></g></a><a href="#ev-rent-control-randomized" aria-label="View evidence for Randomized"><g class="node incomplete"><rect x="330" y="154" width="540" height="82" rx="12"/><text class="node-title" x="600.0" y="183" text-anchor="middle">Randomized</text><text class="node-detail" x="600.0" y="207" text-anchor="middle">Policy-module total: Not reported</text></g></a><a href="#ev-rent-control-allocation-control" aria-label="View evidence for Control group — Allocation"><g class="node incomplete"><rect x="50" y="306" width="470" height="92" rx="12"/><text class="node-title" x="285.0" y="335" text-anchor="middle">Control group — Allocation</text><text class="node-detail" x="285.0" y="359" text-anchor="middle">Allocated: Not reported</text><text class="node-detail" x="285.0" y="383" text-anchor="middle">Received: Not reported</text></g></a><a href="#ev-rent-control-follow-control" aria-label="View evidence for Control group — Follow-up"><g class="node incomplete"><rect x="50" y="452" width="470" height="82" rx="12"/><text class="node-title" x="285.0" y="481" text-anchor="middle">Control group — Follow-up</text><text class="node-detail" x="285.0" y="505" text-anchor="middle">Lost for reported outcomes: Not reported</text></g></a><a href="#ev-rent-control-analysis-control" aria-label="View evidence for Control group — Analysis"><g class="node incomplete"><rect x="50" y="588" width="470" height="94" rx="12"/><text class="node-title" x="285.0" y="617" text-anchor="middle">Control group — Analysis</text><text class="node-detail" x="285.0" y="641" text-anchor="middle">Analyzed: Not reported</text><text class="node-detail" x="285.0" y="665" text-anchor="middle">Excluded: Not reported</text></g></a><a href="#ev-rent-control-allocation-treatment" aria-label="View evidence for Treatment group — Allocation"><g class="node incomplete"><rect x="680" y="306" width="470" height="92" rx="12"/><text class="node-title" x="915.0" y="335" text-anchor="middle">Treatment group — Allocation</text><text class="node-detail" x="915.0" y="359" text-anchor="middle">Allocated: Not reported</text><text class="node-detail" x="915.0" y="383" text-anchor="middle">Received: Not reported</text></g></a><a href="#ev-rent-control-follow-treatment" aria-label="View evidence for Treatment group — Follow-up"><g class="node incomplete"><rect x="680" y="452" width="470" height="82" rx="12"/><text class="node-title" x="915.0" y="481" text-anchor="middle">Treatment group — Follow-up</text><text class="node-detail" x="915.0" y="505" text-anchor="middle">Lost for reported outcomes: Not reported</text></g></a><a href="#ev-rent-control-analysis-treatment" aria-label="View evidence for Treatment group — Analysis"><g class="node incomplete"><rect x="680" y="588" width="470" height="94" rx="12"/><text class="node-title" x="915.0" y="617" text-anchor="middle">Treatment group — Analysis</text><text class="node-detail" x="915.0" y="641" text-anchor="middle">Analyzed: Not reported</text><text class="node-detail" x="915.0" y="665" text-anchor="middle">Excluded: Not reported</text></g></a></svg><details><summary>Mermaid source</summary><pre><code>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;U.S. municipal, county, and state policy makers/staffers&lt;br/&gt;from listed jurisdictions with populations ≥1,000&quot;]
+  R[&quot;Randomized into Rent control module&lt;br/&gt;Total randomized: Not reported&quot;]
+  AC[&quot;Control group — Allocation&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  FC[&quot;Control group — Follow-up&lt;br/&gt;Lost for primary outcome: Not reported&quot;]
+  NC[&quot;Control group — Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  AT[&quot;Treatment group — Allocation&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  FT[&quot;Treatment group — Follow-up&lt;br/&gt;Lost for primary outcome: Not reported&quot;]
+  NT[&quot;Treatment group — Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  E --&gt; R
+  R --&gt; AC --&gt; FC --&gt; NC
+  R --&gt; AT --&gt; FT --&gt; NT
+  click E href &quot;#ev-rent-control-eligibility&quot; &quot;View evidence&quot;
+  click R href &quot;#ev-rent-control-randomized&quot; &quot;View evidence&quot;
+  click AC href &quot;#ev-rent-control-allocation-control&quot; &quot;View evidence&quot;
+  click FC href &quot;#ev-rent-control-follow-control&quot; &quot;View evidence&quot;
+  click NC href &quot;#ev-rent-control-analysis-control&quot; &quot;View evidence&quot;
+  click AT href &quot;#ev-rent-control-allocation-treatment&quot; &quot;View evidence&quot;
+  click FT href &quot;#ev-rent-control-follow-treatment&quot; &quot;View evidence&quot;
+  click NT href &quot;#ev-rent-control-analysis-treatment&quot; &quot;View evidence&quot;</code></pre></details></div><h3>Evidence table</h3><div class="table-wrap"><table><thead><tr><th>Block</th><th>Fields</th><th>Direct evidence from main article</th></tr></thead><tbody><tr id="ev-rent-control-eligibility"><th scope="row"><a class="row-anchor" href="#diagram-rent-control">Eligibility</a><div><span class="badge complete-badge">Complete</span></div></th><td><div class="field"><span class="field-name">eligibility criteria:</span> <span class="field-value">U.S. municipal, county, and state elected officials and their staffers, sampled from a contact list covering elected and appointed officials in township, municipality, county, and state legislative districts with populations of 1,000 or more.</span></div></td><td><blockquote>“To evaluate expert responsiveness among policy makers, I conducted a national online survey of municipal, county, and state elected officials and their staffers.”</blockquote><div class="locator"><span class="source-tag">P049-main</span> PDF p. 3; printed p. 679; Research Design, opening paragraph</div><blockquote>“CivicPulse combines data from multiple private vendors to construct and maintain a comprehensive contact list of the elected and appointed officials in all township, municipality, county, and state legislative districts in the United States with populations of 1,000 or more (98% coverage).”</blockquote><div class="locator"><span class="source-tag">P049-main</span> PDF p. 3; printed p. 679; Sampling Frame</div><blockquote>“From this contact list, a random sample of policy makers was invited to participate in an online confidential survey in March 2018.”</blockquote><div class="locator"><span class="source-tag">P049-main</span> PDF p. 3; printed p. 679; Sampling Frame</div></td></tr><tr id="ev-rent-control-randomized"><th scope="row"><a class="row-anchor" href="#diagram-rent-control">Randomized</a><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">total randomized:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Number assigned to the Rent control module. The article reports 690 survey completers and says each respondent was randomly assigned to two of three modules, but gives no module-specific randomized total.</div></div></td><td><blockquote>“A total of 690 policy makers from all 50 states completed the survey.”</blockquote><div class="locator"><span class="source-tag">P049-main</span> PDF p. 3; printed p. 679; Sampling Frame</div><blockquote>“Each respondent is randomly assigned to two of the three policy modules. The order of the policies presented is also randomized.”</blockquote><div class="locator"><span class="source-tag">P049-main</span> PDF p. 4; printed p. 680; Survey Design and Outcome Measures</div></td></tr><tr id="ev-rent-control-allocation-control"><th scope="row"><a class="row-anchor" href="#diagram-rent-control">Allocation — control group</a><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">number allocated:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Number allocated to the control group.</div></div><div class="field"><span class="field-name">number received allocated intervention:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Number in the control group who received its allocated content.</div></div></td><td><blockquote>“The control group receives a “balanced” summary of the controversy.”</blockquote><div class="locator"><span class="source-tag">P049-main</span> PDF p. 4; printed p. 680; Survey Design and Outcome Measures</div></td></tr><tr id="ev-rent-control-follow-control"><th scope="row"><a class="row-anchor" href="#diagram-rent-control">Follow Up — control group</a><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">number lost to follow up for primary outcome:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Number lost for either reported outcome (belief accuracy or preference congruence); the article does not designate one as the sole primary outcome.</div></div><div class="field"><span class="field-name">reasons for losses:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Reasons cannot be assessed because follow-up losses are not reported.</div></div></td><td><p class="no-evidence">No supporting passage supplies this count. Reviewed PDF pp. 1–12 (printed pp. 677–688), including Tables 1–2, Figures 1–4 and all notes and footnotes.</p></td></tr><tr id="ev-rent-control-analysis-control"><th scope="row"><a class="row-anchor" href="#diagram-rent-control">Analysis — control group</a><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">number analyzed for primary outcome:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Arm-specific number analyzed for belief accuracy or preference congruence; no sole primary outcome is designated.</div></div><div class="field"><span class="field-name">number excluded from analysis:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Arm-specific exclusion count. The article says independents were excluded from the cross-subject model but gives no count.</div></div><div class="field"><span class="field-name">reasons for analysis exclusions:</span> <span class="field-value">Independent party identification (reported excluded category); no further rationale is stated.</span></div></td><td><blockquote>“In the cross-subject model, the reference category is Democrat (independents are excluded).”</blockquote><div class="locator"><span class="source-tag">P049-main</span> PDF p. 6; printed p. 682; Estimation and Hypothesis-Testing, paragraph following equations 1–4</div></td></tr><tr id="ev-rent-control-allocation-treatment"><th scope="row"><a class="row-anchor" href="#diagram-rent-control">Allocation — treatment group</a><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">number allocated:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Number allocated to the treatment group.</div></div><div class="field"><span class="field-name">number received allocated intervention:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Number in the treatment group who received its allocated content.</div></div></td><td><blockquote>“The treatment group receives this information, plus an additional paragraph summarizing the findings of a study by a group of experts.”</blockquote><div class="locator"><span class="source-tag">P049-main</span> PDF p. 4; printed p. 680; Survey Design and Outcome Measures</div></td></tr><tr id="ev-rent-control-follow-treatment"><th scope="row"><a class="row-anchor" href="#diagram-rent-control">Follow Up — treatment group</a><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">number lost to follow up for primary outcome:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Number lost for either reported outcome (belief accuracy or preference congruence); the article does not designate one as the sole primary outcome.</div></div><div class="field"><span class="field-name">reasons for losses:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Reasons cannot be assessed because follow-up losses are not reported.</div></div></td><td><p class="no-evidence">No supporting passage supplies this count. Reviewed PDF pp. 1–12 (printed pp. 677–688), including Tables 1–2, Figures 1–4 and all notes and footnotes.</p></td></tr><tr id="ev-rent-control-analysis-treatment"><th scope="row"><a class="row-anchor" href="#diagram-rent-control">Analysis — treatment group</a><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">number analyzed for primary outcome:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Arm-specific number analyzed for belief accuracy or preference congruence; no sole primary outcome is designated.</div></div><div class="field"><span class="field-name">number excluded from analysis:</span> <span class="field-value status-missing">Not reported</span><div class="missing">Missing: Arm-specific exclusion count. The article says independents were excluded from the cross-subject model but gives no count.</div></div><div class="field"><span class="field-name">reasons for analysis exclusions:</span> <span class="field-value">Independent party identification (reported excluded category); no further rationale is stated.</span></div></td><td><blockquote>“In the cross-subject model, the reference category is Democrat (independents are excluded).”</blockquote><div class="locator"><span class="source-tag">P049-main</span> PDF p. 6; printed p. 682; Estimation and Hypothesis-Testing, paragraph following equations 1–4</div></td></tr></tbody></table></div><div class="completion"><h3>Completion summary</h3><p><strong>Numerator:</strong> 1 complete required block. <strong>Denominator:</strong> 2 shared blocks + 3 × 2 arms = 8. <strong>Percentage:</strong> 12.5%.</p><p>Fields preventing full completion:</p><ul><li>Total randomized to the Rent control module</li><li>Control group: number allocated and number receiving allocated content</li><li>Control group: number lost to follow-up for the reported outcomes (and reasons if positive)</li><li>Control group: number analyzed and number excluded; exclusion count is absent despite reported exclusion of independents</li><li>Treatment group: number allocated and number receiving allocated content</li><li>Treatment group: number lost to follow-up for the reported outcomes (and reasons if positive)</li><li>Treatment group: number analyzed and number excluded; exclusion count is absent despite reported exclusion of independents</li></ul></div></section>
+</main>
+<footer class="wrap"><p>Generated from one structured record shared by the diagrams, evidence tables, completion calculations, and embedded JSON.</p></footer>
+<script id="report-data" type="application/json">{
+  "paper_id": "P049",
+  "paper_title": "Do Policy Makers Listen to Experts? Evidence from a National Survey of Local and State Policy Makers",
+  "source_scope": "Published main article only: all 12 PDF pages (PDF pp. 1–12; printed pp. 677–688), including article text, Tables 1–2, Figures 1–4 and their notes, and footnotes 1–11. Appendices, supplements, preregistrations, registries, replication files, code, external references, and linked materials were excluded. Pointers to excluded materials were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "P049-main",
+      "description": "article.pdf — published main article",
+      "pdf_page_range": "1–12",
+      "printed_page_range": "677–688",
+      "reviewed_content": "All article paragraphs; Tables 1–2; Figures 1–4; all table/figure notes; footnotes 1–11."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "needle-exchange",
+      "name": "Needle exchange policy module",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>U.S. municipal, county, and state policy makers/staffers<br/>from listed jurisdictions with populations ≥1,000\"]\n  R[\"Randomized into Needle exchange module<br/>Total randomized: Not reported\"]\n  AC[\"Control group — Allocation<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  FC[\"Control group — Follow-up<br/>Lost for primary outcome: Not reported\"]\n  NC[\"Control group — Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  AT[\"Treatment group — Allocation<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  FT[\"Treatment group — Follow-up<br/>Lost for primary outcome: Not reported\"]\n  NT[\"Treatment group — Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  E --> R\n  R --> AC --> FC --> NC\n  R --> AT --> FT --> NT\n  click E href \"#ev-needle-exchange-eligibility\" \"View evidence\"\n  click R href \"#ev-needle-exchange-randomized\" \"View evidence\"\n  click AC href \"#ev-needle-exchange-allocation-control\" \"View evidence\"\n  click FC href \"#ev-needle-exchange-follow-control\" \"View evidence\"\n  click NC href \"#ev-needle-exchange-analysis-control\" \"View evidence\"\n  click AT href \"#ev-needle-exchange-allocation-treatment\" \"View evidence\"\n  click FT href \"#ev-needle-exchange-follow-treatment\" \"View evidence\"\n  click NT href \"#ev-needle-exchange-analysis-treatment\" \"View evidence\"",
+      "arms": [
+        "control group",
+        "treatment group"
+      ],
+      "blocks": [
+        {
+          "block_id": "needle-exchange-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "U.S. municipal, county, and state elected officials and their staffers, sampled from a contact list covering elected and appointed officials in township, municipality, county, and state legislative districts with populations of 1,000 or more.",
+              "status": null,
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P049-main",
+              "quote": "To evaluate expert responsiveness among policy makers, I conducted a national online survey of municipal, county, and state elected officials and their staffers.",
+              "locator": "PDF p. 3; printed p. 679; Research Design, opening paragraph"
+            },
+            {
+              "source_id": "P049-main",
+              "quote": "CivicPulse combines data from multiple private vendors to construct and maintain a comprehensive contact list of the elected and appointed officials in all township, municipality, county, and state legislative districts in the United States with populations of 1,000 or more (98% coverage).",
+              "locator": "PDF p. 3; printed p. 679; Sampling Frame"
+            },
+            {
+              "source_id": "P049-main",
+              "quote": "From this contact list, a random sample of policy makers was invited to participate in an online confidential survey in March 2018.",
+              "locator": "PDF p. 3; printed p. 679; Sampling Frame"
+            }
+          ]
+        },
+        {
+          "block_id": "needle-exchange-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number assigned to the Needle exchange module. The article reports 690 survey completers and says each respondent was randomly assigned to two of three modules, but gives no module-specific randomized total."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P049-main",
+              "quote": "A total of 690 policy makers from all 50 states completed the survey.",
+              "locator": "PDF p. 3; printed p. 679; Sampling Frame"
+            },
+            {
+              "source_id": "P049-main",
+              "quote": "Each respondent is randomly assigned to two of the three policy modules. The order of the policies presented is also randomized.",
+              "locator": "PDF p. 4; printed p. 680; Survey Design and Outcome Measures"
+            }
+          ]
+        },
+        {
+          "block_id": "needle-exchange-allocation-control",
+          "type": "allocation",
+          "arm": "control group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number allocated to the control group."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number in the control group who received its allocated content."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P049-main",
+              "quote": "The control group receives a “balanced” summary of the controversy.",
+              "locator": "PDF p. 4; printed p. 680; Survey Design and Outcome Measures"
+            }
+          ]
+        },
+        {
+          "block_id": "needle-exchange-follow-control",
+          "type": "follow_up",
+          "arm": "control group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number lost for either reported outcome (belief accuracy or preference congruence); the article does not designate one as the sole primary outcome."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Reasons cannot be assessed because follow-up losses are not reported."
+            }
+          ],
+          "evidence": [],
+          "no_supporting_passage": "No supporting passage supplies this count. Reviewed PDF pp. 1–12 (printed pp. 677–688), including Tables 1–2, Figures 1–4 and all notes and footnotes."
+        },
+        {
+          "block_id": "needle-exchange-analysis-control",
+          "type": "analysis",
+          "arm": "control group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Arm-specific number analyzed for belief accuracy or preference congruence; no sole primary outcome is designated."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Arm-specific exclusion count. The article says independents were excluded from the cross-subject model but gives no count."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Independent party identification (reported excluded category); no further rationale is stated.",
+              "status": null,
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P049-main",
+              "quote": "In the cross-subject model, the reference category is Democrat (independents are excluded).",
+              "locator": "PDF p. 6; printed p. 682; Estimation and Hypothesis-Testing, paragraph following equations 1–4"
+            }
+          ]
+        },
+        {
+          "block_id": "needle-exchange-allocation-treatment",
+          "type": "allocation",
+          "arm": "treatment group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number allocated to the treatment group."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number in the treatment group who received its allocated content."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P049-main",
+              "quote": "The treatment group receives this information, plus an additional paragraph summarizing the findings of a study by a group of experts.",
+              "locator": "PDF p. 4; printed p. 680; Survey Design and Outcome Measures"
+            }
+          ]
+        },
+        {
+          "block_id": "needle-exchange-follow-treatment",
+          "type": "follow_up",
+          "arm": "treatment group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number lost for either reported outcome (belief accuracy or preference congruence); the article does not designate one as the sole primary outcome."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Reasons cannot be assessed because follow-up losses are not reported."
+            }
+          ],
+          "evidence": [],
+          "no_supporting_passage": "No supporting passage supplies this count. Reviewed PDF pp. 1–12 (printed pp. 677–688), including Tables 1–2, Figures 1–4 and all notes and footnotes."
+        },
+        {
+          "block_id": "needle-exchange-analysis-treatment",
+          "type": "analysis",
+          "arm": "treatment group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Arm-specific number analyzed for belief accuracy or preference congruence; no sole primary outcome is designated."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Arm-specific exclusion count. The article says independents were excluded from the cross-subject model but gives no count."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Independent party identification (reported excluded category); no further rationale is stated.",
+              "status": null,
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P049-main",
+              "quote": "In the cross-subject model, the reference category is Democrat (independents are excluded).",
+              "locator": "PDF p. 6; printed p. 682; Estimation and Hypothesis-Testing, paragraph following equations 1–4"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 1,
+        "denominator": 8,
+        "percentage": 12.5,
+        "missing_fields": [
+          "Total randomized to the Needle exchange module",
+          "Control group: number allocated and number receiving allocated content",
+          "Control group: number lost to follow-up for the reported outcomes (and reasons if positive)",
+          "Control group: number analyzed and number excluded; exclusion count is absent despite reported exclusion of independents",
+          "Treatment group: number allocated and number receiving allocated content",
+          "Treatment group: number lost to follow-up for the reported outcomes (and reasons if positive)",
+          "Treatment group: number analyzed and number excluded; exclusion count is absent despite reported exclusion of independents"
+        ]
+      }
+    },
+    {
+      "experiment_id": "gmo-ban",
+      "name": "GMO ban policy module",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>U.S. municipal, county, and state policy makers/staffers<br/>from listed jurisdictions with populations ≥1,000\"]\n  R[\"Randomized into GMO ban module<br/>Total randomized: Not reported\"]\n  AC[\"Control group — Allocation<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  FC[\"Control group — Follow-up<br/>Lost for primary outcome: Not reported\"]\n  NC[\"Control group — Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  AT[\"Treatment group — Allocation<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  FT[\"Treatment group — Follow-up<br/>Lost for primary outcome: Not reported\"]\n  NT[\"Treatment group — Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  E --> R\n  R --> AC --> FC --> NC\n  R --> AT --> FT --> NT\n  click E href \"#ev-gmo-ban-eligibility\" \"View evidence\"\n  click R href \"#ev-gmo-ban-randomized\" \"View evidence\"\n  click AC href \"#ev-gmo-ban-allocation-control\" \"View evidence\"\n  click FC href \"#ev-gmo-ban-follow-control\" \"View evidence\"\n  click NC href \"#ev-gmo-ban-analysis-control\" \"View evidence\"\n  click AT href \"#ev-gmo-ban-allocation-treatment\" \"View evidence\"\n  click FT href \"#ev-gmo-ban-follow-treatment\" \"View evidence\"\n  click NT href \"#ev-gmo-ban-analysis-treatment\" \"View evidence\"",
+      "arms": [
+        "control group",
+        "treatment group"
+      ],
+      "blocks": [
+        {
+          "block_id": "gmo-ban-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "U.S. municipal, county, and state elected officials and their staffers, sampled from a contact list covering elected and appointed officials in township, municipality, county, and state legislative districts with populations of 1,000 or more.",
+              "status": null,
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P049-main",
+              "quote": "To evaluate expert responsiveness among policy makers, I conducted a national online survey of municipal, county, and state elected officials and their staffers.",
+              "locator": "PDF p. 3; printed p. 679; Research Design, opening paragraph"
+            },
+            {
+              "source_id": "P049-main",
+              "quote": "CivicPulse combines data from multiple private vendors to construct and maintain a comprehensive contact list of the elected and appointed officials in all township, municipality, county, and state legislative districts in the United States with populations of 1,000 or more (98% coverage).",
+              "locator": "PDF p. 3; printed p. 679; Sampling Frame"
+            },
+            {
+              "source_id": "P049-main",
+              "quote": "From this contact list, a random sample of policy makers was invited to participate in an online confidential survey in March 2018.",
+              "locator": "PDF p. 3; printed p. 679; Sampling Frame"
+            }
+          ]
+        },
+        {
+          "block_id": "gmo-ban-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number assigned to the GMO ban module. The article reports 690 survey completers and says each respondent was randomly assigned to two of three modules, but gives no module-specific randomized total."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P049-main",
+              "quote": "A total of 690 policy makers from all 50 states completed the survey.",
+              "locator": "PDF p. 3; printed p. 679; Sampling Frame"
+            },
+            {
+              "source_id": "P049-main",
+              "quote": "Each respondent is randomly assigned to two of the three policy modules. The order of the policies presented is also randomized.",
+              "locator": "PDF p. 4; printed p. 680; Survey Design and Outcome Measures"
+            }
+          ]
+        },
+        {
+          "block_id": "gmo-ban-allocation-control",
+          "type": "allocation",
+          "arm": "control group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number allocated to the control group."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number in the control group who received its allocated content."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P049-main",
+              "quote": "The control group receives a “balanced” summary of the controversy.",
+              "locator": "PDF p. 4; printed p. 680; Survey Design and Outcome Measures"
+            }
+          ]
+        },
+        {
+          "block_id": "gmo-ban-follow-control",
+          "type": "follow_up",
+          "arm": "control group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number lost for either reported outcome (belief accuracy or preference congruence); the article does not designate one as the sole primary outcome."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Reasons cannot be assessed because follow-up losses are not reported."
+            }
+          ],
+          "evidence": [],
+          "no_supporting_passage": "No supporting passage supplies this count. Reviewed PDF pp. 1–12 (printed pp. 677–688), including Tables 1–2, Figures 1–4 and all notes and footnotes."
+        },
+        {
+          "block_id": "gmo-ban-analysis-control",
+          "type": "analysis",
+          "arm": "control group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Arm-specific number analyzed for belief accuracy or preference congruence; no sole primary outcome is designated."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Arm-specific exclusion count. The article says independents were excluded from the cross-subject model but gives no count."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Independent party identification (reported excluded category); no further rationale is stated.",
+              "status": null,
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P049-main",
+              "quote": "In the cross-subject model, the reference category is Democrat (independents are excluded).",
+              "locator": "PDF p. 6; printed p. 682; Estimation and Hypothesis-Testing, paragraph following equations 1–4"
+            }
+          ]
+        },
+        {
+          "block_id": "gmo-ban-allocation-treatment",
+          "type": "allocation",
+          "arm": "treatment group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number allocated to the treatment group."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number in the treatment group who received its allocated content."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P049-main",
+              "quote": "The treatment group receives this information, plus an additional paragraph summarizing the findings of a study by a group of experts.",
+              "locator": "PDF p. 4; printed p. 680; Survey Design and Outcome Measures"
+            }
+          ]
+        },
+        {
+          "block_id": "gmo-ban-follow-treatment",
+          "type": "follow_up",
+          "arm": "treatment group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number lost for either reported outcome (belief accuracy or preference congruence); the article does not designate one as the sole primary outcome."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Reasons cannot be assessed because follow-up losses are not reported."
+            }
+          ],
+          "evidence": [],
+          "no_supporting_passage": "No supporting passage supplies this count. Reviewed PDF pp. 1–12 (printed pp. 677–688), including Tables 1–2, Figures 1–4 and all notes and footnotes."
+        },
+        {
+          "block_id": "gmo-ban-analysis-treatment",
+          "type": "analysis",
+          "arm": "treatment group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Arm-specific number analyzed for belief accuracy or preference congruence; no sole primary outcome is designated."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Arm-specific exclusion count. The article says independents were excluded from the cross-subject model but gives no count."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Independent party identification (reported excluded category); no further rationale is stated.",
+              "status": null,
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P049-main",
+              "quote": "In the cross-subject model, the reference category is Democrat (independents are excluded).",
+              "locator": "PDF p. 6; printed p. 682; Estimation and Hypothesis-Testing, paragraph following equations 1–4"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 1,
+        "denominator": 8,
+        "percentage": 12.5,
+        "missing_fields": [
+          "Total randomized to the GMO ban module",
+          "Control group: number allocated and number receiving allocated content",
+          "Control group: number lost to follow-up for the reported outcomes (and reasons if positive)",
+          "Control group: number analyzed and number excluded; exclusion count is absent despite reported exclusion of independents",
+          "Treatment group: number allocated and number receiving allocated content",
+          "Treatment group: number lost to follow-up for the reported outcomes (and reasons if positive)",
+          "Treatment group: number analyzed and number excluded; exclusion count is absent despite reported exclusion of independents"
+        ]
+      }
+    },
+    {
+      "experiment_id": "rent-control",
+      "name": "Rent-control policy module",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>U.S. municipal, county, and state policy makers/staffers<br/>from listed jurisdictions with populations ≥1,000\"]\n  R[\"Randomized into Rent control module<br/>Total randomized: Not reported\"]\n  AC[\"Control group — Allocation<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  FC[\"Control group — Follow-up<br/>Lost for primary outcome: Not reported\"]\n  NC[\"Control group — Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  AT[\"Treatment group — Allocation<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  FT[\"Treatment group — Follow-up<br/>Lost for primary outcome: Not reported\"]\n  NT[\"Treatment group — Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  E --> R\n  R --> AC --> FC --> NC\n  R --> AT --> FT --> NT\n  click E href \"#ev-rent-control-eligibility\" \"View evidence\"\n  click R href \"#ev-rent-control-randomized\" \"View evidence\"\n  click AC href \"#ev-rent-control-allocation-control\" \"View evidence\"\n  click FC href \"#ev-rent-control-follow-control\" \"View evidence\"\n  click NC href \"#ev-rent-control-analysis-control\" \"View evidence\"\n  click AT href \"#ev-rent-control-allocation-treatment\" \"View evidence\"\n  click FT href \"#ev-rent-control-follow-treatment\" \"View evidence\"\n  click NT href \"#ev-rent-control-analysis-treatment\" \"View evidence\"",
+      "arms": [
+        "control group",
+        "treatment group"
+      ],
+      "blocks": [
+        {
+          "block_id": "rent-control-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "U.S. municipal, county, and state elected officials and their staffers, sampled from a contact list covering elected and appointed officials in township, municipality, county, and state legislative districts with populations of 1,000 or more.",
+              "status": null,
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P049-main",
+              "quote": "To evaluate expert responsiveness among policy makers, I conducted a national online survey of municipal, county, and state elected officials and their staffers.",
+              "locator": "PDF p. 3; printed p. 679; Research Design, opening paragraph"
+            },
+            {
+              "source_id": "P049-main",
+              "quote": "CivicPulse combines data from multiple private vendors to construct and maintain a comprehensive contact list of the elected and appointed officials in all township, municipality, county, and state legislative districts in the United States with populations of 1,000 or more (98% coverage).",
+              "locator": "PDF p. 3; printed p. 679; Sampling Frame"
+            },
+            {
+              "source_id": "P049-main",
+              "quote": "From this contact list, a random sample of policy makers was invited to participate in an online confidential survey in March 2018.",
+              "locator": "PDF p. 3; printed p. 679; Sampling Frame"
+            }
+          ]
+        },
+        {
+          "block_id": "rent-control-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number assigned to the Rent control module. The article reports 690 survey completers and says each respondent was randomly assigned to two of three modules, but gives no module-specific randomized total."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P049-main",
+              "quote": "A total of 690 policy makers from all 50 states completed the survey.",
+              "locator": "PDF p. 3; printed p. 679; Sampling Frame"
+            },
+            {
+              "source_id": "P049-main",
+              "quote": "Each respondent is randomly assigned to two of the three policy modules. The order of the policies presented is also randomized.",
+              "locator": "PDF p. 4; printed p. 680; Survey Design and Outcome Measures"
+            }
+          ]
+        },
+        {
+          "block_id": "rent-control-allocation-control",
+          "type": "allocation",
+          "arm": "control group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number allocated to the control group."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number in the control group who received its allocated content."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P049-main",
+              "quote": "The control group receives a “balanced” summary of the controversy.",
+              "locator": "PDF p. 4; printed p. 680; Survey Design and Outcome Measures"
+            }
+          ]
+        },
+        {
+          "block_id": "rent-control-follow-control",
+          "type": "follow_up",
+          "arm": "control group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number lost for either reported outcome (belief accuracy or preference congruence); the article does not designate one as the sole primary outcome."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Reasons cannot be assessed because follow-up losses are not reported."
+            }
+          ],
+          "evidence": [],
+          "no_supporting_passage": "No supporting passage supplies this count. Reviewed PDF pp. 1–12 (printed pp. 677–688), including Tables 1–2, Figures 1–4 and all notes and footnotes."
+        },
+        {
+          "block_id": "rent-control-analysis-control",
+          "type": "analysis",
+          "arm": "control group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Arm-specific number analyzed for belief accuracy or preference congruence; no sole primary outcome is designated."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Arm-specific exclusion count. The article says independents were excluded from the cross-subject model but gives no count."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Independent party identification (reported excluded category); no further rationale is stated.",
+              "status": null,
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P049-main",
+              "quote": "In the cross-subject model, the reference category is Democrat (independents are excluded).",
+              "locator": "PDF p. 6; printed p. 682; Estimation and Hypothesis-Testing, paragraph following equations 1–4"
+            }
+          ]
+        },
+        {
+          "block_id": "rent-control-allocation-treatment",
+          "type": "allocation",
+          "arm": "treatment group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number allocated to the treatment group."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number in the treatment group who received its allocated content."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P049-main",
+              "quote": "The treatment group receives this information, plus an additional paragraph summarizing the findings of a study by a group of experts.",
+              "locator": "PDF p. 4; printed p. 680; Survey Design and Outcome Measures"
+            }
+          ]
+        },
+        {
+          "block_id": "rent-control-follow-treatment",
+          "type": "follow_up",
+          "arm": "treatment group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number lost for either reported outcome (belief accuracy or preference congruence); the article does not designate one as the sole primary outcome."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Reasons cannot be assessed because follow-up losses are not reported."
+            }
+          ],
+          "evidence": [],
+          "no_supporting_passage": "No supporting passage supplies this count. Reviewed PDF pp. 1–12 (printed pp. 677–688), including Tables 1–2, Figures 1–4 and all notes and footnotes."
+        },
+        {
+          "block_id": "rent-control-analysis-treatment",
+          "type": "analysis",
+          "arm": "treatment group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Arm-specific number analyzed for belief accuracy or preference congruence; no sole primary outcome is designated."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Arm-specific exclusion count. The article says independents were excluded from the cross-subject model but gives no count."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Independent party identification (reported excluded category); no further rationale is stated.",
+              "status": null,
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P049-main",
+              "quote": "In the cross-subject model, the reference category is Democrat (independents are excluded).",
+              "locator": "PDF p. 6; printed p. 682; Estimation and Hypothesis-Testing, paragraph following equations 1–4"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 1,
+        "denominator": 8,
+        "percentage": 12.5,
+        "missing_fields": [
+          "Total randomized to the Rent control module",
+          "Control group: number allocated and number receiving allocated content",
+          "Control group: number lost to follow-up for the reported outcomes (and reasons if positive)",
+          "Control group: number analyzed and number excluded; exclusion count is absent despite reported exclusion of independents",
+          "Treatment group: number allocated and number receiving allocated content",
+          "Treatment group: number lost to follow-up for the reported outcomes (and reasons if positive)",
+          "Treatment group: number analyzed and number excluded; exclusion count is absent despite reported exclusion of independents"
+        ]
+      }
+    }
+  ],
+  "review_notes": [
+    "The article presents three policy-specific cross-subject experiments inside one survey; these are diagrammed separately using the same evidentiary standard.",
+    "The within-subject pre–post design is a secondary repeated-measures approach applied after respondents in each policy's control condition were subsequently shown the expert message; it is not a separate randomized experiment and therefore is not scored as an additional participant-flow experiment.",
+    "The article reports 690 survey completers, but each respondent was assigned to only two of three policy modules. Because module-specific totals are absent, 690 was not reused as any experiment's randomized or analyzed count."
+  ]
+}</script>
+<script>(function(){const a=document.getElementById('download-json');const raw=document.getElementById('report-data').textContent;const blob=new Blob([raw+'
+'],{type:'application/json'});a.href=URL.createObjectURL(blob);})();</script>
+</body></html>

@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP204 participant-flow review</title>
+<style>
+:root { --ink:#172033; --muted:#566176; --paper:#fff; --wash:#f5f7fb; --line:#ccd3df; --nav:#10233f; --green:#166534; --green-bg:#dcfce7; --orange:#9a3412; --orange-bg:#fff7ed; --blue:#1d4ed8; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; color:var(--ink); background:var(--wash); line-height:1.48; }
+a { color:var(--blue); }
+header { background:var(--nav); color:#fff; padding:2.4rem max(1rem,calc((100% - 1180px)/2)); }
+header h1 { max-width:1000px; margin:0 0 .65rem; font-family:Georgia,serif; font-size:clamp(1.75rem,4vw,3rem); line-height:1.12; }
+header p { margin:.3rem 0; max-width:1020px; }
+.notice { margin:1rem 0 0; padding:.9rem 1rem; background:#fef3c7; color:#422006; border-left:6px solid #d97706; font-weight:800; }
+nav { position:sticky; top:0; z-index:2; background:#fff; border-bottom:1px solid var(--line); padding:.75rem max(1rem,calc((100% - 1180px)/2)); display:flex; gap:.7rem; flex-wrap:wrap; }
+nav a,button.download { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:.45rem .8rem; background:#fff; color:var(--ink); text-decoration:none; font:inherit; font-weight:700; cursor:pointer; }
+main { max-width:1180px; margin:0 auto; padding:1.4rem 1rem 4rem; }
+section { scroll-margin-top:5rem; }
+.panel { background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:clamp(1rem,3vw,1.6rem); margin:1rem 0; box-shadow:0 3px 14px rgba(16,35,63,.05); }
+h2 { margin:0 0 .4rem; font-size:clamp(1.35rem,3vw,2rem); }
+h3 { margin:1.6rem 0 .55rem; }
+.eyebrow { color:var(--muted); text-transform:uppercase; letter-spacing:.08em; font-size:.78rem; font-weight:800; }
+.summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; margin:1rem 0; }
+.metric { border-left:5px solid var(--orange); background:var(--orange-bg); padding:.8rem; }
+.metric strong { display:block; font-size:1.4rem; }
+.diagram-wrap { overflow-x:auto; padding:.4rem 0; }
+.flow-svg { display:block; width:100%; min-width:980px; height:auto; }
+.flow-svg .node rect { stroke-width:2; } .flow-svg .complete rect { fill:var(--green-bg); stroke:var(--green); } .flow-svg .incomplete rect { fill:var(--orange-bg); stroke:var(--orange); }
+.flow-svg text { fill:var(--ink); font-size:14px; } .flow-svg .node-title { font-size:16px; font-weight:800; } .flow-svg .edge { fill:none; stroke:#526075; stroke-width:2; marker-end:url(#arrow); }
+.legend { display:flex; gap:1rem; flex-wrap:wrap; font-size:.9rem; color:var(--muted); } .swatch { display:inline-block; width:1rem; height:1rem; vertical-align:-.15rem; margin-right:.25rem; border:2px solid; }
+.swatch.c { background:var(--green-bg); border-color:var(--green); } .swatch.i { background:var(--orange-bg); border-color:var(--orange); }
+details { margin-top:1rem; } pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#f3f4f6; border:1px solid var(--line); padding:1rem; border-radius:8px; font-size:.82rem; }
+.table-wrap { overflow-x:auto; } table { width:100%; border-collapse:collapse; min-width:900px; } th,td { text-align:left; vertical-align:top; border-bottom:1px solid var(--line); padding:.85rem .7rem; } thead th { background:#edf1f7; } tbody th { width:16%; } tbody th span { display:block; color:var(--muted); font-weight:500; }
+.badge { display:inline-block; width:max-content; margin-top:.3rem; border-radius:999px; padding:.15rem .5rem; font-size:.72rem; font-weight:800; } .complete-badge { color:var(--green); background:var(--green-bg); } .incomplete-badge { color:var(--orange); background:var(--orange-bg); }
+.field-name { font-weight:750; } blockquote { margin:.15rem 0 .75rem; padding-left:.8rem; border-left:3px solid var(--line); } cite { display:block; color:var(--muted); font-size:.84rem; margin-top:.25rem; font-style:normal; }
+.missing-list { columns:2; } .scope-list { margin:.5rem 0; } footer { color:var(--muted); font-size:.86rem; margin-top:2rem; }
+@media (max-width:700px) { .summary { grid-template-columns:1fr; } .missing-list { columns:1; } header { padding-top:1.4rem; } nav { position:static; } }
+@media print { body { background:#fff; font-size:10pt; } header { background:#fff; color:#000; padding:0 0 1rem; } nav,button.download { display:none; } main { max-width:none; padding:0; } .panel { border:0; box-shadow:none; padding:0; break-inside:avoid; } .diagram-wrap { overflow:visible; } .flow-svg { min-width:0; } details { display:block; } details > summary { display:none; } table { min-width:0; font-size:8pt; } tr { break-inside:avoid; } a { color:#000; text-decoration:none; } @page { size:landscape; margin:12mm; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<header>
+  <div class="eyebrow" style="color:#cbd5e1">Independent experimental-reporting review · EXP204</div>
+  <h1>Inputs, Incentives, and Complementarities in Education: Experimental Evidence from Tanzania</h1>
+  <p><strong>Source scope:</strong> Published main article only, including its tables, figures, notes, and footnotes. No appendices, supplements, preregistrations, registries, replication files, code, websites, or external references were used. Main-article pointers to excluded sources were not treated as evidence.</p>
+  <div class="notice" role="alert">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION</div>
+</header>
+<nav aria-label="Report navigation"><a href="#overview">Overview</a><a href="#exp204-e1">Experiment 1</a><a href="#evidence">Evidence table</a><button type="button" class="download" id="download-json">Download report.json</button></nav>
+<main>
+<section id="overview" class="panel">
+  <h2>Review overview</h2>
+  <p>One randomized experiment was identified in the main article: a 2013–2014 school-level trial of grants and teacher incentives. The primary-outcome flow assessment uses the article-prioritized low-stakes tests and the two-year follow-up.</p>
+  <p><strong>Reviewed source:</strong> article.pdf, PDF pp. 2–48 (printed pp. 1627–1673), including all main-article prose, figures, tables, notes, and footnotes. Focused flow displays: Figure I, Table I, and Table IV. PDF p. 1 front matter and all externally referenced appendix/registry material were excluded.</p>
+</section>
+<section id="exp204-e1" class="panel">
+  <div class="eyebrow">Experiment EXP204-E1</div>
+  <h2>KiuFunza school-level randomized experiment (2013–2014)</h2>
+  <div class="summary" aria-label="Completion summary">
+    <div class="metric"><span>Required blocks complete</span><strong>6 of 14</strong></div>
+    <div class="metric"><span>Completion percentage</span><strong>42.9%</strong></div>
+    <div class="metric"><span>Randomized arms</span><strong>4</strong><span>Grants, Incentives, Combination, Control</span></div>
+  </div>
+  <p><strong>Scoring:</strong> eligibility and randomization are complete, as are all four allocation blocks. None of the four follow-up blocks is complete because the article gives rounded attrition proportions rather than exact arm-specific numbers lost and gives no reasons. None of the four analysis blocks is complete because Table IV gives only a pooled analysis N and does not give arm-specific analyzed or excluded counts or exclusion reasons.</p>
+  <h3>Participant-flow diagram</h3>
+  <p class="legend"><span><span class="swatch c"></span>Complete required block</span><span><span class="swatch i"></span>Incomplete required block</span><span>Select any block to jump to its evidence row.</span></p>
+  <div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1420 790" role="img" aria-labelledby="flow-title flow-desc"><title id="flow-title">Participant flow for the KiuFunza randomized experiment</title><desc id="flow-desc">Eligibility and randomization lead to four arms. Allocation is complete; arm-specific follow-up loss counts and analysis counts are not reported.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><a href="#evidence-eligibility" aria-label="Eligibility; jump to evidence"><g class="node complete"><rect x="490" y="20" width="440" height="95" rx="12"/><text x="710.0" y="48" text-anchor="middle" class="node-title">Eligibility</text><text x="710.0" y="75" text-anchor="middle">Public schools in mainland Tanzania</text><text x="710.0" y="95" text-anchor="middle">10 districts; 35 schools sampled per district</text></g></a><path class="edge" d="M710 115 L710 150"/><a href="#evidence-randomized" aria-label="Randomized; jump to evidence"><g class="node complete"><rect x="530" y="150" width="360" height="80" rx="12"/><text x="710.0" y="178" text-anchor="middle" class="node-title">Randomized</text><text x="710.0" y="205" text-anchor="middle">350 schools</text></g></a><path class="edge" d="M710 230 L710 265 L180 265 L180 305"/><path class="edge" d="M710 230 L710 265 L530 265 L530 305"/><path class="edge" d="M710 230 L710 265 L880 265 L880 305"/><path class="edge" d="M710 230 L710 265 L1230 265 L1230 305"/><a href="#evidence-allocation-grants" aria-label="Allocation — Grants; jump to evidence"><g class="node complete"><rect x="25" y="305" width="320" height="110" rx="12"/><text x="185.0" y="333" text-anchor="middle" class="node-title">Allocation — Grants</text><text x="185.0" y="360" text-anchor="middle">70 allocated</text><text x="185.0" y="380" text-anchor="middle">70 received grants</text><text x="185.0" y="400" text-anchor="middle">Unit: schools</text></g></a><path class="edge" d="M185 415 L185 455"/><a href="#evidence-follow-grants" aria-label="Follow-up — Grants; jump to evidence"><g class="node incomplete"><rect x="25" y="455" width="320" height="125" rx="12"/><text x="185.0" y="483" text-anchor="middle" class="node-title">Follow-up — Grants</text><text x="185.0" y="510" text-anchor="middle">Students lost: Not reported</text><text x="185.0" y="530" text-anchor="middle">Year-2 attrition: 0.10 (rounded)</text><text x="185.0" y="550" text-anchor="middle">Reasons: Not reported</text></g></a><path class="edge" d="M185 580 L185 620"/><a href="#evidence-analysis-grants" aria-label="Analysis — Grants; jump to evidence"><g class="node incomplete"><rect x="25" y="620" width="320" height="135" rx="12"/><text x="185.0" y="648" text-anchor="middle" class="node-title">Analysis — Grants</text><text x="185.0" y="675" text-anchor="middle">Analyzed: Not reported by arm</text><text x="185.0" y="695" text-anchor="middle">Excluded: Not reported</text><text x="185.0" y="715" text-anchor="middle">Reasons: Not reported</text></g></a><a href="#evidence-allocation-incentives" aria-label="Allocation — Incentives; jump to evidence"><g class="node complete"><rect x="375" y="305" width="320" height="110" rx="12"/><text x="535.0" y="333" text-anchor="middle" class="node-title">Allocation — Incentives</text><text x="535.0" y="360" text-anchor="middle">70 allocated</text><text x="535.0" y="380" text-anchor="middle">70 received incentives</text><text x="535.0" y="400" text-anchor="middle">Unit: schools</text></g></a><path class="edge" d="M535 415 L535 455"/><a href="#evidence-follow-incentives" aria-label="Follow-up — Incentives; jump to evidence"><g class="node incomplete"><rect x="375" y="455" width="320" height="125" rx="12"/><text x="535.0" y="483" text-anchor="middle" class="node-title">Follow-up — Incentives</text><text x="535.0" y="510" text-anchor="middle">Students lost: Not reported</text><text x="535.0" y="530" text-anchor="middle">Year-2 attrition: 0.10 (rounded)</text><text x="535.0" y="550" text-anchor="middle">Reasons: Not reported</text></g></a><path class="edge" d="M535 580 L535 620"/><a href="#evidence-analysis-incentives" aria-label="Analysis — Incentives; jump to evidence"><g class="node incomplete"><rect x="375" y="620" width="320" height="135" rx="12"/><text x="535.0" y="648" text-anchor="middle" class="node-title">Analysis — Incentives</text><text x="535.0" y="675" text-anchor="middle">Analyzed: Not reported by arm</text><text x="535.0" y="695" text-anchor="middle">Excluded: Not reported</text><text x="535.0" y="715" text-anchor="middle">Reasons: Not reported</text></g></a><a href="#evidence-allocation-combination" aria-label="Allocation — Combination; jump to evidence"><g class="node complete"><rect x="725" y="305" width="320" height="110" rx="12"/><text x="885.0" y="333" text-anchor="middle" class="node-title">Allocation — Combination</text><text x="885.0" y="360" text-anchor="middle">70 allocated</text><text x="885.0" y="380" text-anchor="middle">70 received both programs</text><text x="885.0" y="400" text-anchor="middle">Unit: schools</text></g></a><path class="edge" d="M885 415 L885 455"/><a href="#evidence-follow-combination" aria-label="Follow-up — Combination; jump to evidence"><g class="node incomplete"><rect x="725" y="455" width="320" height="125" rx="12"/><text x="885.0" y="483" text-anchor="middle" class="node-title">Follow-up — Combination</text><text x="885.0" y="510" text-anchor="middle">Students lost: Not reported</text><text x="885.0" y="530" text-anchor="middle">Year-2 attrition: 0.10 (rounded)</text><text x="885.0" y="550" text-anchor="middle">Reasons: Not reported</text></g></a><path class="edge" d="M885 580 L885 620"/><a href="#evidence-analysis-combination" aria-label="Analysis — Combination; jump to evidence"><g class="node incomplete"><rect x="725" y="620" width="320" height="135" rx="12"/><text x="885.0" y="648" text-anchor="middle" class="node-title">Analysis — Combination</text><text x="885.0" y="675" text-anchor="middle">Analyzed: Not reported by arm</text><text x="885.0" y="695" text-anchor="middle">Excluded: Not reported</text><text x="885.0" y="715" text-anchor="middle">Reasons: Not reported</text></g></a><a href="#evidence-allocation-control" aria-label="Allocation — Control; jump to evidence"><g class="node complete"><rect x="1075" y="305" width="320" height="110" rx="12"/><text x="1235.0" y="333" text-anchor="middle" class="node-title">Allocation — Control</text><text x="1235.0" y="360" text-anchor="middle">140 allocated</text><text x="1235.0" y="380" text-anchor="middle">140 received neither program</text><text x="1235.0" y="400" text-anchor="middle">Unit: schools</text></g></a><path class="edge" d="M1235 415 L1235 455"/><a href="#evidence-follow-control" aria-label="Follow-up — Control; jump to evidence"><g class="node incomplete"><rect x="1075" y="455" width="320" height="125" rx="12"/><text x="1235.0" y="483" text-anchor="middle" class="node-title">Follow-up — Control</text><text x="1235.0" y="510" text-anchor="middle">Students lost: Not reported</text><text x="1235.0" y="530" text-anchor="middle">Year-2 attrition: 0.10 (rounded)</text><text x="1235.0" y="550" text-anchor="middle">Reasons: Not reported</text></g></a><path class="edge" d="M1235 580 L1235 620"/><a href="#evidence-analysis-control" aria-label="Analysis — Control; jump to evidence"><g class="node incomplete"><rect x="1075" y="620" width="320" height="135" rx="12"/><text x="1235.0" y="648" text-anchor="middle" class="node-title">Analysis — Control</text><text x="1235.0" y="675" text-anchor="middle">Analyzed: Not reported by arm</text><text x="1235.0" y="695" text-anchor="middle">Excluded: Not reported</text><text x="1235.0" y="715" text-anchor="middle">Reasons: Not reported</text></g></a></svg></div>
+  <details><summary>Mermaid source for reproducibility</summary><pre>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;Public schools in mainland Tanzania&quot;] --&gt; R[&quot;Randomized&lt;br/&gt;350 schools&quot;]
+  R --&gt; GA[&quot;Allocation — Grants&lt;br/&gt;70 allocated; 70 received grants&lt;br/&gt;Unit: schools&quot;]
+  GA --&gt; GF[&quot;Follow-up — Grants&lt;br/&gt;Students lost: Not reported&lt;br/&gt;Year-2 attrition reported as 0.10; reasons not reported&quot;]
+  GF --&gt; GN[&quot;Analysis — Grants&lt;br/&gt;Analyzed: Not reported by arm&lt;br/&gt;Excluded/reasons: Not reported&quot;]
+  R --&gt; IA[&quot;Allocation — Incentives&lt;br/&gt;70 allocated; 70 received incentives&lt;br/&gt;Unit: schools&quot;]
+  IA --&gt; IF[&quot;Follow-up — Incentives&lt;br/&gt;Students lost: Not reported&lt;br/&gt;Year-2 attrition reported as 0.10; reasons not reported&quot;]
+  IF --&gt; IN[&quot;Analysis — Incentives&lt;br/&gt;Analyzed: Not reported by arm&lt;br/&gt;Excluded/reasons: Not reported&quot;]
+  R --&gt; CA[&quot;Allocation — Combination&lt;br/&gt;70 allocated; 70 received both programs&lt;br/&gt;Unit: schools&quot;]
+  CA --&gt; CF[&quot;Follow-up — Combination&lt;br/&gt;Students lost: Not reported&lt;br/&gt;Year-2 attrition reported as 0.10; reasons not reported&quot;]
+  CF --&gt; CN[&quot;Analysis — Combination&lt;br/&gt;Analyzed: Not reported by arm&lt;br/&gt;Excluded/reasons: Not reported&quot;]
+  R --&gt; KA[&quot;Allocation — Control&lt;br/&gt;140 allocated; 140 received neither program&lt;br/&gt;Unit: schools&quot;]
+  KA --&gt; KF[&quot;Follow-up — Control&lt;br/&gt;Students lost: Not reported&lt;br/&gt;Year-2 attrition reported as 0.10; reasons not reported&quot;]
+  KF --&gt; KN[&quot;Analysis — Control&lt;br/&gt;Analyzed: Not reported by arm&lt;br/&gt;Excluded/reasons: Not reported&quot;]
+  click E &quot;#evidence-eligibility&quot;
+  click R &quot;#evidence-randomized&quot;
+  click GA &quot;#evidence-allocation-grants&quot;
+  click GF &quot;#evidence-follow-grants&quot;
+  click GN &quot;#evidence-analysis-grants&quot;
+  click IA &quot;#evidence-allocation-incentives&quot;
+  click IF &quot;#evidence-follow-incentives&quot;
+  click IN &quot;#evidence-analysis-incentives&quot;
+  click CA &quot;#evidence-allocation-combination&quot;
+  click CF &quot;#evidence-follow-combination&quot;
+  click CN &quot;#evidence-analysis-combination&quot;
+  click KA &quot;#evidence-allocation-control&quot;
+  click KF &quot;#evidence-follow-control&quot;
+  click KN &quot;#evidence-analysis-control&quot;
+  classDef complete fill:#dcfce7,stroke:#166534,color:#052e16;
+  classDef incomplete fill:#fff7ed,stroke:#9a3412,color:#431407;
+  class E,R,GA,IA,CA,KA complete;
+  class GF,GN,IF,IN,CF,CN,KF,KN incomplete;</pre></details>
+  <h3 id="evidence">Evidence table</h3>
+  <p>Exact quotations and verbatim display entries below come only from the published main article. “Not reported” means the required field lacks direct support; rounded rates and pooled totals were not converted into arm-specific counts.</p>
+  <div class="table-wrap"><table><thead><tr><th>Block / arm</th><th>Fields and status</th><th>Direct evidence</th></tr></thead><tbody><tr id="evidence-eligibility"><th scope="row"><a class="anchor" href="#evidence-eligibility">Eligibility</a><span>Shared</span><span class="badge complete-badge">Complete</span></th><td><div><span class="field-name">Eligibility Criteria:</span> Public schools in mainland Tanzania; sampled by first randomly selecting 10 districts, then 35 schools within each district.</div></td><td><blockquote>“We conducted the experiment in a nationally representative sample of 350 public schools across 10 districts in mainland Tanzania. We first randomly sampled 10 districts from mainland Tanzania, and then randomly sampled 35 schools within each of these districts to get a sample of 350 schools (Figure I).”<cite>PDF p. 13; printed p. 1638; Section III.A, “Sampling and Randomization” · Source: EXP204-main-article</cite></blockquote></td></tr><tr id="evidence-randomized"><th scope="row"><a class="anchor" href="#evidence-randomized">Randomized</a><span>Shared</span><span class="badge complete-badge">Complete</span></th><td><div><span class="field-name">Total Randomized:</span> 350</div><div><span class="field-name">Unit:</span> schools</div></td><td><blockquote>“These schools were randomly assigned to treatment and control groups as shown in the right panel.”<cite>PDF p. 14; printed p. 1639; Figure I note, “Sampling and Experimental Design” · Source: EXP204-main-article</cite></blockquote><blockquote>“Thus, over the 10 sampled districts, the study had a total of 70 schools in each of the three treatment arms (Grants, Incentives, and Combination) and 140 schools in the control group (Figure I).”<cite>PDF p. 13; printed p. 1638; Section III.A, “Sampling and Randomization” · Source: EXP204-main-article</cite></blockquote></td></tr><tr id="evidence-allocation-grants"><th scope="row"><a class="anchor" href="#evidence-allocation-grants">Allocation</a><span>Grants</span><span class="badge complete-badge">Complete</span></th><td><div><span class="field-name">Allocated:</span> 70</div><div><span class="field-name">Received Allocated Intervention:</span> 70</div><div><span class="field-name">Unit:</span> schools</div></td><td><blockquote>“Thus, over the 10 sampled districts, the study had a total of 70 schools in each of the three treatment arms (Grants, Incentives, and Combination) and 140 schools in the control group (Figure I).”<cite>PDF p. 13; printed p. 1638; Section III.A, “Sampling and Randomization” · Source: EXP204-main-article</cite></blockquote><blockquote>“Schools randomly selected for the capitation grants program received TZS 10,000 (∼US$6.25 at the time of the study) per student from Twaweza.”<cite>PDF p. 10; printed p. 1635; Section II.B.1, “Capitation Grant (Grants) Program” · Source: EXP204-main-article</cite></blockquote></td></tr><tr id="evidence-follow-grants"><th scope="row"><a class="anchor" href="#evidence-follow-grants">Follow Up</a><span>Grants</span><span class="badge incomplete-badge">Incomplete</span></th><td><div><span class="field-name">Lost To Follow Up Primary Outcome:</span> <strong>Not reported.</strong> Exact number of students lost by the two-year low-stakes primary-outcome follow-up in the Grants arm; only a rounded proportion (0.10) is reported.</div><div><span class="field-name">Reasons For Losses:</span> <strong>Not reported.</strong> Reasons for the positive attrition reported in the Grants arm.</div></td><td><blockquote>“Attrited in year 2    0.10    0.10    0.10    0.10”<cite>PDF p. 17; printed p. 1642; Table I, Panel A, row “Attrited in year 2”; columns: Combination, Grants, Incentives, Control · Source: EXP204-main-article</cite></blockquote><blockquote>“The attrition in year 2 is measured using the sample of 30 students enrolled in grades 1, 2, and 3 in that year.”<cite>PDF p. 18; printed p. 1643; Table I note · Source: EXP204-main-article</cite></blockquote></td></tr><tr id="evidence-analysis-grants"><th scope="row"><a class="anchor" href="#evidence-analysis-grants">Analysis</a><span>Grants</span><span class="badge incomplete-badge">Incomplete</span></th><td><div><span class="field-name">Analyzed Primary Outcome:</span> <strong>Not reported.</strong> Arm-specific number of students analyzed for the year-2 low-stakes primary outcome in the Grants arm; Table IV reports only pooled N = 9,439.</div><div><span class="field-name">Excluded From Analysis:</span> <strong>Not reported.</strong> Arm-specific number excluded from the primary analysis.</div><div><span class="field-name">Reasons For Exclusions:</span> <strong>Not reported.</strong> Reasons for any analysis exclusions.</div></td><td><blockquote>“N. of obs.    9,439    9,439    9,439    9,439”<cite>PDF p. 25; printed p. 1650; Table IV, Panel A, Year 2, columns Math, Kiswahili, English, Combined (PCA) · Source: EXP204-main-article</cite></blockquote><blockquote>“We jointly estimate the impacts of all interventions in a pooled regression and present estimates for all interventions together in the tables below.”<cite>PDF p. 19; printed p. 1644; Section III.D, “Empirical Strategy” · Source: EXP204-main-article</cite></blockquote></td></tr><tr id="evidence-allocation-incentives"><th scope="row"><a class="anchor" href="#evidence-allocation-incentives">Allocation</a><span>Incentives</span><span class="badge complete-badge">Complete</span></th><td><div><span class="field-name">Allocated:</span> 70</div><div><span class="field-name">Received Allocated Intervention:</span> 70</div><div><span class="field-name">Unit:</span> schools</div></td><td><blockquote>“We randomly allocated schools to four groups (stratified by district): 70 received unconditional school grants, 70 received the teacher performance pay program, 70 received both programs, and 140 were assigned to a control group.”<cite>PDF p. 4; printed p. 1629; Introduction · Source: EXP204-main-article</cite></blockquote><blockquote>“Thus, over the 10 sampled districts, the study had a total of 70 schools in each of the three treatment arms (Grants, Incentives, and Combination) and 140 schools in the control group (Figure I).”<cite>PDF p. 13; printed p. 1638; Section III.A, “Sampling and Randomization” · Source: EXP204-main-article</cite></blockquote></td></tr><tr id="evidence-follow-incentives"><th scope="row"><a class="anchor" href="#evidence-follow-incentives">Follow Up</a><span>Incentives</span><span class="badge incomplete-badge">Incomplete</span></th><td><div><span class="field-name">Lost To Follow Up Primary Outcome:</span> <strong>Not reported.</strong> Exact number of students lost by the two-year low-stakes primary-outcome follow-up in the Incentives arm; only a rounded proportion (0.10) is reported.</div><div><span class="field-name">Reasons For Losses:</span> <strong>Not reported.</strong> Reasons for the positive attrition reported in the Incentives arm.</div></td><td><blockquote>“Attrited in year 2    0.10    0.10    0.10    0.10”<cite>PDF p. 17; printed p. 1642; Table I, Panel A, row “Attrited in year 2”; columns: Combination, Grants, Incentives, Control · Source: EXP204-main-article</cite></blockquote><blockquote>“Attrition on the low-stakes tests conducted by the research team is balanced across treatment arms and is low—we were able to track around 90% of students in both years, with slightly lower attrition in the second year (last two rows of Table I, Panel A).”<cite>PDF p. 16; printed p. 1641; Section III.C, “Summary Statistics and Validity” · Source: EXP204-main-article</cite></blockquote></td></tr><tr id="evidence-analysis-incentives"><th scope="row"><a class="anchor" href="#evidence-analysis-incentives">Analysis</a><span>Incentives</span><span class="badge incomplete-badge">Incomplete</span></th><td><div><span class="field-name">Analyzed Primary Outcome:</span> <strong>Not reported.</strong> Arm-specific number of students analyzed for the year-2 low-stakes primary outcome in the Incentives arm; Table IV reports only pooled N = 9,439.</div><div><span class="field-name">Excluded From Analysis:</span> <strong>Not reported.</strong> Arm-specific number excluded from the primary analysis.</div><div><span class="field-name">Reasons For Exclusions:</span> <strong>Not reported.</strong> Reasons for any analysis exclusions.</div></td><td><blockquote>“N. of obs.    9,439    9,439    9,439    9,439”<cite>PDF p. 25; printed p. 1650; Table IV, Panel A, Year 2, columns Math, Kiswahili, English, Combined (PCA) · Source: EXP204-main-article</cite></blockquote><blockquote>“We jointly estimate the impacts of all interventions in a pooled regression and present estimates for all interventions together in the tables below.”<cite>PDF p. 19; printed p. 1644; Section III.D, “Empirical Strategy” · Source: EXP204-main-article</cite></blockquote></td></tr><tr id="evidence-allocation-combination"><th scope="row"><a class="anchor" href="#evidence-allocation-combination">Allocation</a><span>Combination</span><span class="badge complete-badge">Complete</span></th><td><div><span class="field-name">Allocated:</span> 70</div><div><span class="field-name">Received Allocated Intervention:</span> 70</div><div><span class="field-name">Unit:</span> schools</div></td><td><blockquote>“Thus, over the 10 sampled districts, the study had a total of 70 schools in each of the three treatment arms (Grants, Incentives, and Combination) and 140 schools in the control group (Figure I).”<cite>PDF p. 13; printed p. 1638; Section III.A, “Sampling and Randomization” · Source: EXP204-main-article</cite></blockquote><blockquote>“Schools assigned to the combination arm received both the capitation grant and teacher incentive programs with identical implementation protocols.”<cite>PDF p. 13; printed p. 1638; Section II.B.3, “Combination Arm” · Source: EXP204-main-article</cite></blockquote></td></tr><tr id="evidence-follow-combination"><th scope="row"><a class="anchor" href="#evidence-follow-combination">Follow Up</a><span>Combination</span><span class="badge incomplete-badge">Incomplete</span></th><td><div><span class="field-name">Lost To Follow Up Primary Outcome:</span> <strong>Not reported.</strong> Exact number of students lost by the two-year low-stakes primary-outcome follow-up in the Combination arm; only a rounded proportion (0.10) is reported.</div><div><span class="field-name">Reasons For Losses:</span> <strong>Not reported.</strong> Reasons for the positive attrition reported in the Combination arm.</div></td><td><blockquote>“Attrited in year 2    0.10    0.10    0.10    0.10”<cite>PDF p. 17; printed p. 1642; Table I, Panel A, row “Attrited in year 2”; columns: Combination, Grants, Incentives, Control · Source: EXP204-main-article</cite></blockquote><blockquote>“Attrition on the low-stakes tests conducted by the research team is balanced across treatment arms and is low—we were able to track around 90% of students in both years, with slightly lower attrition in the second year (last two rows of Table I, Panel A).”<cite>PDF p. 16; printed p. 1641; Section III.C, “Summary Statistics and Validity” · Source: EXP204-main-article</cite></blockquote></td></tr><tr id="evidence-analysis-combination"><th scope="row"><a class="anchor" href="#evidence-analysis-combination">Analysis</a><span>Combination</span><span class="badge incomplete-badge">Incomplete</span></th><td><div><span class="field-name">Analyzed Primary Outcome:</span> <strong>Not reported.</strong> Arm-specific number of students analyzed for the year-2 low-stakes primary outcome in the Combination arm; Table IV reports only pooled N = 9,439.</div><div><span class="field-name">Excluded From Analysis:</span> <strong>Not reported.</strong> Arm-specific number excluded from the primary analysis.</div><div><span class="field-name">Reasons For Exclusions:</span> <strong>Not reported.</strong> Reasons for any analysis exclusions.</div></td><td><blockquote>“N. of obs.    9,439    9,439    9,439    9,439”<cite>PDF p. 25; printed p. 1650; Table IV, Panel A, Year 2, columns Math, Kiswahili, English, Combined (PCA) · Source: EXP204-main-article</cite></blockquote><blockquote>“We jointly estimate the impacts of all interventions in a pooled regression and present estimates for all interventions together in the tables below.”<cite>PDF p. 19; printed p. 1644; Section III.D, “Empirical Strategy” · Source: EXP204-main-article</cite></blockquote></td></tr><tr id="evidence-allocation-control"><th scope="row"><a class="anchor" href="#evidence-allocation-control">Allocation</a><span>Control</span><span class="badge complete-badge">Complete</span></th><td><div><span class="field-name">Allocated:</span> 140</div><div><span class="field-name">Received Allocated Intervention:</span> 140 received neither program, as allocated</div><div><span class="field-name">Unit:</span> schools</div></td><td><blockquote>“The remaining 14 schools did not receive either program and served as our control group.”<cite>PDF p. 13; printed p. 1638; Section III.A, “Sampling and Randomization”; statement is per district · Source: EXP204-main-article</cite></blockquote><blockquote>“Thus, over the 10 sampled districts, the study had a total of 70 schools in each of the three treatment arms (Grants, Incentives, and Combination) and 140 schools in the control group (Figure I).”<cite>PDF p. 13; printed p. 1638; Section III.A, “Sampling and Randomization” · Source: EXP204-main-article</cite></blockquote></td></tr><tr id="evidence-follow-control"><th scope="row"><a class="anchor" href="#evidence-follow-control">Follow Up</a><span>Control</span><span class="badge incomplete-badge">Incomplete</span></th><td><div><span class="field-name">Lost To Follow Up Primary Outcome:</span> <strong>Not reported.</strong> Exact number of students lost by the two-year low-stakes primary-outcome follow-up in the Control arm; only a rounded proportion (0.10) is reported.</div><div><span class="field-name">Reasons For Losses:</span> <strong>Not reported.</strong> Reasons for the positive attrition reported in the Control arm.</div></td><td><blockquote>“Attrited in year 2    0.10    0.10    0.10    0.10”<cite>PDF p. 17; printed p. 1642; Table I, Panel A, row “Attrited in year 2”; columns: Combination, Grants, Incentives, Control · Source: EXP204-main-article</cite></blockquote><blockquote>“The attrition in year 2 is measured using the sample of 30 students enrolled in grades 1, 2, and 3 in that year.”<cite>PDF p. 18; printed p. 1643; Table I note · Source: EXP204-main-article</cite></blockquote></td></tr><tr id="evidence-analysis-control"><th scope="row"><a class="anchor" href="#evidence-analysis-control">Analysis</a><span>Control</span><span class="badge incomplete-badge">Incomplete</span></th><td><div><span class="field-name">Analyzed Primary Outcome:</span> <strong>Not reported.</strong> Arm-specific number of students analyzed for the year-2 low-stakes primary outcome in the Control arm; Table IV reports only pooled N = 9,439.</div><div><span class="field-name">Excluded From Analysis:</span> <strong>Not reported.</strong> Arm-specific number excluded from the primary analysis.</div><div><span class="field-name">Reasons For Exclusions:</span> <strong>Not reported.</strong> Reasons for any analysis exclusions.</div></td><td><blockquote>“N. of obs.    9,439    9,439    9,439    9,439”<cite>PDF p. 25; printed p. 1650; Table IV, Panel A, Year 2, columns Math, Kiswahili, English, Combined (PCA) · Source: EXP204-main-article</cite></blockquote><blockquote>“We jointly estimate the impacts of all interventions in a pooled regression and present estimates for all interventions together in the tables below.”<cite>PDF p. 19; printed p. 1644; Section III.D, “Empirical Strategy” · Source: EXP204-main-article</cite></blockquote></td></tr></tbody></table></div>
+  <h3>Fields preventing full completion</h3>
+  <ul class="missing-list"><li>Exact number lost to the year-2 low-stakes primary-outcome follow-up, for each arm</li><li>Reasons for the positive follow-up losses, for each arm</li><li>Number analyzed for the primary outcome, for each arm</li><li>Number excluded from analysis, for each arm</li><li>Reasons for any analysis exclusions, for each arm</li></ul>
+</section>
+<footer>Generated from the same structured records used for the diagram, evidence table, completion calculation, and embedded JSON. Human verification remains required.</footer>
+</main>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP204",
+  "paper_title": "Inputs, Incentives, and Complementarities in Education: Experimental Evidence from Tanzania",
+  "source_scope": "Published main article only, including its tables, figures, notes, and footnotes. No appendices, supplements, preregistrations, registries, replication files, code, websites, or external references were used. Main-article pointers to excluded sources were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "EXP204-main-article",
+      "description": "article.pdf, published main article",
+      "reviewed_ranges": [
+        "PDF pp. 2–48 (printed pp. 1627–1673), full main article",
+        "Focused participant-flow review: PDF pp. 10, 13–19, and 25–26; Sections II.B–III.D; Figures I–II; Tables I and IV, including notes"
+      ],
+      "excluded_ranges": [
+        "PDF p. 1 JSTOR cover/front matter",
+        "Any online appendix or other material referenced by the article but not part of the published main article"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "EXP204-E1",
+      "name": "KiuFunza school-level randomized experiment (2013–2014)",
+      "mermaid": "flowchart TB\n  E[\"Eligibility\u003cbr/>Public schools in mainland Tanzania\"] --> R[\"Randomized\u003cbr/>350 schools\"]\n  R --> GA[\"Allocation — Grants\u003cbr/>70 allocated; 70 received grants\u003cbr/>Unit: schools\"]\n  GA --> GF[\"Follow-up — Grants\u003cbr/>Students lost: Not reported\u003cbr/>Year-2 attrition reported as 0.10; reasons not reported\"]\n  GF --> GN[\"Analysis — Grants\u003cbr/>Analyzed: Not reported by arm\u003cbr/>Excluded/reasons: Not reported\"]\n  R --> IA[\"Allocation — Incentives\u003cbr/>70 allocated; 70 received incentives\u003cbr/>Unit: schools\"]\n  IA --> IF[\"Follow-up — Incentives\u003cbr/>Students lost: Not reported\u003cbr/>Year-2 attrition reported as 0.10; reasons not reported\"]\n  IF --> IN[\"Analysis — Incentives\u003cbr/>Analyzed: Not reported by arm\u003cbr/>Excluded/reasons: Not reported\"]\n  R --> CA[\"Allocation — Combination\u003cbr/>70 allocated; 70 received both programs\u003cbr/>Unit: schools\"]\n  CA --> CF[\"Follow-up — Combination\u003cbr/>Students lost: Not reported\u003cbr/>Year-2 attrition reported as 0.10; reasons not reported\"]\n  CF --> CN[\"Analysis — Combination\u003cbr/>Analyzed: Not reported by arm\u003cbr/>Excluded/reasons: Not reported\"]\n  R --> KA[\"Allocation — Control\u003cbr/>140 allocated; 140 received neither program\u003cbr/>Unit: schools\"]\n  KA --> KF[\"Follow-up — Control\u003cbr/>Students lost: Not reported\u003cbr/>Year-2 attrition reported as 0.10; reasons not reported\"]\n  KF --> KN[\"Analysis — Control\u003cbr/>Analyzed: Not reported by arm\u003cbr/>Excluded/reasons: Not reported\"]\n  click E \"#evidence-eligibility\"\n  click R \"#evidence-randomized\"\n  click GA \"#evidence-allocation-grants\"\n  click GF \"#evidence-follow-grants\"\n  click GN \"#evidence-analysis-grants\"\n  click IA \"#evidence-allocation-incentives\"\n  click IF \"#evidence-follow-incentives\"\n  click IN \"#evidence-analysis-incentives\"\n  click CA \"#evidence-allocation-combination\"\n  click CF \"#evidence-follow-combination\"\n  click CN \"#evidence-analysis-combination\"\n  click KA \"#evidence-allocation-control\"\n  click KF \"#evidence-follow-control\"\n  click KN \"#evidence-analysis-control\"\n  classDef complete fill:#dcfce7,stroke:#166534,color:#052e16;\n  classDef incomplete fill:#fff7ed,stroke:#9a3412,color:#431407;\n  class E,R,GA,IA,CA,KA complete;\n  class GF,GN,IF,IN,CF,CN,KF,KN incomplete;",
+      "arms": [
+        "Grants",
+        "Incentives",
+        "Combination",
+        "Control"
+      ],
+      "primary_outcome_basis": "Low-stakes student test scores in math, English, and Kiswahili, prioritized by the article; the diagram uses the two-year follow-up and Table IV Panel A year-2 analysis display.",
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Public schools in mainland Tanzania; sampled by first randomly selecting 10 districts, then 35 schools within each district.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP204-main-article",
+              "locator": "PDF p. 13; printed p. 1638; Section III.A, “Sampling and Randomization”",
+              "quote": "We conducted the experiment in a nationally representative sample of 350 public schools across 10 districts in mainland Tanzania. We first randomly sampled 10 districts from mainland Tanzania, and then randomly sampled 35 schools within each of these districts to get a sample of 350 schools (Figure I)."
+            }
+          ]
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 350,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "unit",
+              "value": "schools",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP204-main-article",
+              "locator": "PDF p. 14; printed p. 1639; Figure I note, “Sampling and Experimental Design”",
+              "quote": "These schools were randomly assigned to treatment and control groups as shown in the right panel."
+            },
+            {
+              "source_id": "EXP204-main-article",
+              "locator": "PDF p. 13; printed p. 1638; Section III.A, “Sampling and Randomization”",
+              "quote": "Thus, over the 10 sampled districts, the study had a total of 70 schools in each of the three treatment arms (Grants, Incentives, and Combination) and 140 schools in the control group (Figure I)."
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-grants",
+          "type": "allocation",
+          "arm": "Grants",
+          "complete": true,
+          "fields": [
+            {
+              "name": "allocated",
+              "value": 70,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "received_allocated_intervention",
+              "value": 70,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "unit",
+              "value": "schools",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP204-main-article",
+              "locator": "PDF p. 13; printed p. 1638; Section III.A, “Sampling and Randomization”",
+              "quote": "Thus, over the 10 sampled districts, the study had a total of 70 schools in each of the three treatment arms (Grants, Incentives, and Combination) and 140 schools in the control group (Figure I)."
+            },
+            {
+              "source_id": "EXP204-main-article",
+              "locator": "PDF p. 10; printed p. 1635; Section II.B.1, “Capitation Grant (Grants) Program”",
+              "quote": "Schools randomly selected for the capitation grants program received TZS 10,000 (∼US$6.25 at the time of the study) per student from Twaweza."
+            }
+          ]
+        },
+        {
+          "block_id": "follow-grants",
+          "type": "follow_up",
+          "arm": "Grants",
+          "complete": false,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact number of students lost by the two-year low-stakes primary-outcome follow-up in the Grants arm; only a rounded proportion (0.10) is reported."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Reasons for the positive attrition reported in the Grants arm."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP204-main-article",
+              "locator": "PDF p. 17; printed p. 1642; Table I, Panel A, row “Attrited in year 2”; columns: Combination, Grants, Incentives, Control",
+              "quote": "Attrited in year 2    0.10    0.10    0.10    0.10"
+            },
+            {
+              "source_id": "EXP204-main-article",
+              "locator": "PDF p. 18; printed p. 1643; Table I note",
+              "quote": "The attrition in year 2 is measured using the sample of 30 students enrolled in grades 1, 2, and 3 in that year."
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-grants",
+          "type": "analysis",
+          "arm": "Grants",
+          "complete": false,
+          "fields": [
+            {
+              "name": "analyzed_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Arm-specific number of students analyzed for the year-2 low-stakes primary outcome in the Grants arm; Table IV reports only pooled N = 9,439."
+            },
+            {
+              "name": "excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Arm-specific number excluded from the primary analysis."
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Reasons for any analysis exclusions."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP204-main-article",
+              "locator": "PDF p. 25; printed p. 1650; Table IV, Panel A, Year 2, columns Math, Kiswahili, English, Combined (PCA)",
+              "quote": "N. of obs.    9,439    9,439    9,439    9,439"
+            },
+            {
+              "source_id": "EXP204-main-article",
+              "locator": "PDF p. 19; printed p. 1644; Section III.D, “Empirical Strategy”",
+              "quote": "We jointly estimate the impacts of all interventions in a pooled regression and present estimates for all interventions together in the tables below."
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-incentives",
+          "type": "allocation",
+          "arm": "Incentives",
+          "complete": true,
+          "fields": [
+            {
+              "name": "allocated",
+              "value": 70,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "received_allocated_intervention",
+              "value": 70,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "unit",
+              "value": "schools",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP204-main-article",
+              "locator": "PDF p. 4; printed p. 1629; Introduction",
+              "quote": "We randomly allocated schools to four groups (stratified by district): 70 received unconditional school grants, 70 received the teacher performance pay program, 70 received both programs, and 140 were assigned to a control group."
+            },
+            {
+              "source_id": "EXP204-main-article",
+              "locator": "PDF p. 13; printed p. 1638; Section III.A, “Sampling and Randomization”",
+              "quote": "Thus, over the 10 sampled districts, the study had a total of 70 schools in each of the three treatment arms (Grants, Incentives, and Combination) and 140 schools in the control group (Figure I)."
+            }
+          ]
+        },
+        {
+          "block_id": "follow-incentives",
+          "type": "follow_up",
+          "arm": "Incentives",
+          "complete": false,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact number of students lost by the two-year low-stakes primary-outcome follow-up in the Incentives arm; only a rounded proportion (0.10) is reported."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Reasons for the positive attrition reported in the Incentives arm."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP204-main-article",
+              "locator": "PDF p. 17; printed p. 1642; Table I, Panel A, row “Attrited in year 2”; columns: Combination, Grants, Incentives, Control",
+              "quote": "Attrited in year 2    0.10    0.10    0.10    0.10"
+            },
+            {
+              "source_id": "EXP204-main-article",
+              "locator": "PDF p. 16; printed p. 1641; Section III.C, “Summary Statistics and Validity”",
+              "quote": "Attrition on the low-stakes tests conducted by the research team is balanced across treatment arms and is low—we were able to track around 90% of students in both years, with slightly lower attrition in the second year (last two rows of Table I, Panel A)."
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-incentives",
+          "type": "analysis",
+          "arm": "Incentives",
+          "complete": false,
+          "fields": [
+            {
+              "name": "analyzed_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Arm-specific number of students analyzed for the year-2 low-stakes primary outcome in the Incentives arm; Table IV reports only pooled N = 9,439."
+            },
+            {
+              "name": "excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Arm-specific number excluded from the primary analysis."
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Reasons for any analysis exclusions."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP204-main-article",
+              "locator": "PDF p. 25; printed p. 1650; Table IV, Panel A, Year 2, columns Math, Kiswahili, English, Combined (PCA)",
+              "quote": "N. of obs.    9,439    9,439    9,439    9,439"
+            },
+            {
+              "source_id": "EXP204-main-article",
+              "locator": "PDF p. 19; printed p. 1644; Section III.D, “Empirical Strategy”",
+              "quote": "We jointly estimate the impacts of all interventions in a pooled regression and present estimates for all interventions together in the tables below."
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-combination",
+          "type": "allocation",
+          "arm": "Combination",
+          "complete": true,
+          "fields": [
+            {
+              "name": "allocated",
+              "value": 70,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "received_allocated_intervention",
+              "value": 70,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "unit",
+              "value": "schools",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP204-main-article",
+              "locator": "PDF p. 13; printed p. 1638; Section III.A, “Sampling and Randomization”",
+              "quote": "Thus, over the 10 sampled districts, the study had a total of 70 schools in each of the three treatment arms (Grants, Incentives, and Combination) and 140 schools in the control group (Figure I)."
+            },
+            {
+              "source_id": "EXP204-main-article",
+              "locator": "PDF p. 13; printed p. 1638; Section II.B.3, “Combination Arm”",
+              "quote": "Schools assigned to the combination arm received both the capitation grant and teacher incentive programs with identical implementation protocols."
+            }
+          ]
+        },
+        {
+          "block_id": "follow-combination",
+          "type": "follow_up",
+          "arm": "Combination",
+          "complete": false,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact number of students lost by the two-year low-stakes primary-outcome follow-up in the Combination arm; only a rounded proportion (0.10) is reported."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Reasons for the positive attrition reported in the Combination arm."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP204-main-article",
+              "locator": "PDF p. 17; printed p. 1642; Table I, Panel A, row “Attrited in year 2”; columns: Combination, Grants, Incentives, Control",
+              "quote": "Attrited in year 2    0.10    0.10    0.10    0.10"
+            },
+            {
+              "source_id": "EXP204-main-article",
+              "locator": "PDF p. 16; printed p. 1641; Section III.C, “Summary Statistics and Validity”",
+              "quote": "Attrition on the low-stakes tests conducted by the research team is balanced across treatment arms and is low—we were able to track around 90% of students in both years, with slightly lower attrition in the second year (last two rows of Table I, Panel A)."
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-combination",
+          "type": "analysis",
+          "arm": "Combination",
+          "complete": false,
+          "fields": [
+            {
+              "name": "analyzed_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Arm-specific number of students analyzed for the year-2 low-stakes primary outcome in the Combination arm; Table IV reports only pooled N = 9,439."
+            },
+            {
+              "name": "excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Arm-specific number excluded from the primary analysis."
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Reasons for any analysis exclusions."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP204-main-article",
+              "locator": "PDF p. 25; printed p. 1650; Table IV, Panel A, Year 2, columns Math, Kiswahili, English, Combined (PCA)",
+              "quote": "N. of obs.    9,439    9,439    9,439    9,439"
+            },
+            {
+              "source_id": "EXP204-main-article",
+              "locator": "PDF p. 19; printed p. 1644; Section III.D, “Empirical Strategy”",
+              "quote": "We jointly estimate the impacts of all interventions in a pooled regression and present estimates for all interventions together in the tables below."
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-control",
+          "type": "allocation",
+          "arm": "Control",
+          "complete": true,
+          "fields": [
+            {
+              "name": "allocated",
+              "value": 140,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "received_allocated_intervention",
+              "value": "140 received neither program, as allocated",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "unit",
+              "value": "schools",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP204-main-article",
+              "locator": "PDF p. 13; printed p. 1638; Section III.A, “Sampling and Randomization”; statement is per district",
+              "quote": "The remaining 14 schools did not receive either program and served as our control group."
+            },
+            {
+              "source_id": "EXP204-main-article",
+              "locator": "PDF p. 13; printed p. 1638; Section III.A, “Sampling and Randomization”",
+              "quote": "Thus, over the 10 sampled districts, the study had a total of 70 schools in each of the three treatment arms (Grants, Incentives, and Combination) and 140 schools in the control group (Figure I)."
+            }
+          ]
+        },
+        {
+          "block_id": "follow-control",
+          "type": "follow_up",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact number of students lost by the two-year low-stakes primary-outcome follow-up in the Control arm; only a rounded proportion (0.10) is reported."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Reasons for the positive attrition reported in the Control arm."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP204-main-article",
+              "locator": "PDF p. 17; printed p. 1642; Table I, Panel A, row “Attrited in year 2”; columns: Combination, Grants, Incentives, Control",
+              "quote": "Attrited in year 2    0.10    0.10    0.10    0.10"
+            },
+            {
+              "source_id": "EXP204-main-article",
+              "locator": "PDF p. 18; printed p. 1643; Table I note",
+              "quote": "The attrition in year 2 is measured using the sample of 30 students enrolled in grades 1, 2, and 3 in that year."
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-control",
+          "type": "analysis",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "analyzed_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Arm-specific number of students analyzed for the year-2 low-stakes primary outcome in the Control arm; Table IV reports only pooled N = 9,439."
+            },
+            {
+              "name": "excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Arm-specific number excluded from the primary analysis."
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Reasons for any analysis exclusions."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP204-main-article",
+              "locator": "PDF p. 25; printed p. 1650; Table IV, Panel A, Year 2, columns Math, Kiswahili, English, Combined (PCA)",
+              "quote": "N. of obs.    9,439    9,439    9,439    9,439"
+            },
+            {
+              "source_id": "EXP204-main-article",
+              "locator": "PDF p. 19; printed p. 1644; Section III.D, “Empirical Strategy”",
+              "quote": "We jointly estimate the impacts of all interventions in a pooled regression and present estimates for all interventions together in the tables below."
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 6,
+        "denominator": 14,
+        "percentage": 42.9,
+        "missing_fields": [
+          {
+            "block_id": "follow-grants",
+            "arm": "Grants",
+            "field": "lost_to_follow_up_primary_outcome",
+            "missing_information": "Exact number of students lost by the two-year low-stakes primary-outcome follow-up in the Grants arm; only a rounded proportion (0.10) is reported."
+          },
+          {
+            "block_id": "follow-grants",
+            "arm": "Grants",
+            "field": "reasons_for_losses",
+            "missing_information": "Reasons for the positive attrition reported in the Grants arm."
+          },
+          {
+            "block_id": "analysis-grants",
+            "arm": "Grants",
+            "field": "analyzed_primary_outcome",
+            "missing_information": "Arm-specific number of students analyzed for the year-2 low-stakes primary outcome in the Grants arm; Table IV reports only pooled N = 9,439."
+          },
+          {
+            "block_id": "analysis-grants",
+            "arm": "Grants",
+            "field": "excluded_from_analysis",
+            "missing_information": "Arm-specific number excluded from the primary analysis."
+          },
+          {
+            "block_id": "analysis-grants",
+            "arm": "Grants",
+            "field": "reasons_for_exclusions",
+            "missing_information": "Reasons for any analysis exclusions."
+          },
+          {
+            "block_id": "follow-incentives",
+            "arm": "Incentives",
+            "field": "lost_to_follow_up_primary_outcome",
+            "missing_information": "Exact number of students lost by the two-year low-stakes primary-outcome follow-up in the Incentives arm; only a rounded proportion (0.10) is reported."
+          },
+          {
+            "block_id": "follow-incentives",
+            "arm": "Incentives",
+            "field": "reasons_for_losses",
+            "missing_information": "Reasons for the positive attrition reported in the Incentives arm."
+          },
+          {
+            "block_id": "analysis-incentives",
+            "arm": "Incentives",
+            "field": "analyzed_primary_outcome",
+            "missing_information": "Arm-specific number of students analyzed for the year-2 low-stakes primary outcome in the Incentives arm; Table IV reports only pooled N = 9,439."
+          },
+          {
+            "block_id": "analysis-incentives",
+            "arm": "Incentives",
+            "field": "excluded_from_analysis",
+            "missing_information": "Arm-specific number excluded from the primary analysis."
+          },
+          {
+            "block_id": "analysis-incentives",
+            "arm": "Incentives",
+            "field": "reasons_for_exclusions",
+            "missing_information": "Reasons for any analysis exclusions."
+          },
+          {
+            "block_id": "follow-combination",
+            "arm": "Combination",
+            "field": "lost_to_follow_up_primary_outcome",
+            "missing_information": "Exact number of students lost by the two-year low-stakes primary-outcome follow-up in the Combination arm; only a rounded proportion (0.10) is reported."
+          },
+          {
+            "block_id": "follow-combination",
+            "arm": "Combination",
+            "field": "reasons_for_losses",
+            "missing_information": "Reasons for the positive attrition reported in the Combination arm."
+          },
+          {
+            "block_id": "analysis-combination",
+            "arm": "Combination",
+            "field": "analyzed_primary_outcome",
+            "missing_information": "Arm-specific number of students analyzed for the year-2 low-stakes primary outcome in the Combination arm; Table IV reports only pooled N = 9,439."
+          },
+          {
+            "block_id": "analysis-combination",
+            "arm": "Combination",
+            "field": "excluded_from_analysis",
+            "missing_information": "Arm-specific number excluded from the primary analysis."
+          },
+          {
+            "block_id": "analysis-combination",
+            "arm": "Combination",
+            "field": "reasons_for_exclusions",
+            "missing_information": "Reasons for any analysis exclusions."
+          },
+          {
+            "block_id": "follow-control",
+            "arm": "Control",
+            "field": "lost_to_follow_up_primary_outcome",
+            "missing_information": "Exact number of students lost by the two-year low-stakes primary-outcome follow-up in the Control arm; only a rounded proportion (0.10) is reported."
+          },
+          {
+            "block_id": "follow-control",
+            "arm": "Control",
+            "field": "reasons_for_losses",
+            "missing_information": "Reasons for the positive attrition reported in the Control arm."
+          },
+          {
+            "block_id": "analysis-control",
+            "arm": "Control",
+            "field": "analyzed_primary_outcome",
+            "missing_information": "Arm-specific number of students analyzed for the year-2 low-stakes primary outcome in the Control arm; Table IV reports only pooled N = 9,439."
+          },
+          {
+            "block_id": "analysis-control",
+            "arm": "Control",
+            "field": "excluded_from_analysis",
+            "missing_information": "Arm-specific number excluded from the primary analysis."
+          },
+          {
+            "block_id": "analysis-control",
+            "arm": "Control",
+            "field": "reasons_for_exclusions",
+            "missing_information": "Reasons for any analysis exclusions."
+          }
+        ]
+      }
+    }
+  ]
+}
+</script>
+<script>
+(function() {
+  var button = document.getElementById('download-json');
+  button.addEventListener('click', function() {
+    var raw = document.getElementById('report-data').textContent;
+    var blob = new Blob([raw + '\n'], {type:'application/json'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a'); a.href = url; a.download = 'EXP204.json';
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  });
+})();
+</script>
+</body></html>

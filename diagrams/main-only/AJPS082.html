@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AJPS082 participant-flow review</title>
+<style>
+:root { --ink:#172033; --muted:#596579; --paper:#fff; --page:#f3f6fa; --line:#cbd4e1; --blue:#1559a6; --blue-soft:#eaf3ff; --amber:#8a4b00; --amber-soft:#fff4df; --green:#17633a; --green-soft:#e6f5ec; --red:#8b2635; --red-soft:#fff0f2; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:var(--page); font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+header, main, footer { max-width:1280px; margin:auto; }
+header { padding:40px 24px 22px; }
+h1 { margin:0 0 8px; font-size:clamp(1.8rem,4vw,3rem); line-height:1.12; }
+h2 { margin:0 0 20px; font-size:clamp(1.35rem,3vw,2rem); }
+h3 { margin:24px 0 10px; }
+p { margin:8px 0; }
+.eyebrow { color:var(--blue); font-weight:750; letter-spacing:.08em; text-transform:uppercase; }
+.notice { margin:22px 0; padding:16px 18px; border:2px solid var(--amber); background:var(--amber-soft); font-size:1.08rem; font-weight:750; }
+.scope { padding:18px; background:var(--paper); border:1px solid var(--line); border-radius:12px; }
+.actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+button, .button { appearance:none; border:1px solid var(--blue); border-radius:8px; padding:10px 14px; background:var(--blue); color:white; font:inherit; font-weight:700; text-decoration:none; cursor:pointer; }
+nav { position:sticky; top:0; z-index:5; display:flex; gap:8px; overflow:auto; padding:10px max(24px,calc((100vw - 1280px)/2 + 24px)); background:rgba(243,246,250,.96); border-block:1px solid var(--line); }
+nav a { flex:0 0 auto; padding:8px 11px; border-radius:7px; color:var(--blue); background:var(--paper); border:1px solid var(--line); text-decoration:none; font-weight:650; }
+main { padding:26px 24px 60px; }
+.experiment { margin:0 0 46px; padding:28px; background:var(--paper); border:1px solid var(--line); border-radius:14px; box-shadow:0 6px 22px rgba(26,42,70,.07); scroll-margin-top:80px; }
+.diagram-card { padding:12px; overflow:auto; border:1px solid var(--line); border-radius:10px; background:#fbfdff; }
+.flow-svg { display:block; width:100%; min-width:860px; height:auto; }
+.flow-svg.compact { min-width:620px; max-height:440px; }
+.node { stroke-width:2; } .node.complete { fill:var(--green-soft); stroke:var(--green); } .node.missing { fill:var(--amber-soft); stroke:var(--amber); }
+.node-text { fill:var(--ink); font-size:15px; font-weight:600; }
+.edge { fill:none; stroke:#5f6e84; stroke-width:2.2; } marker path { fill:#5f6e84; }
+.unit-note { fill:var(--muted); font-size:14px; }
+.mermaid-source { margin:12px 0 22px; }
+summary { color:var(--blue); font-weight:700; cursor:pointer; }
+pre { overflow:auto; padding:14px; border-radius:8px; background:#101827; color:#eaf0fb; font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.completion { padding:16px 18px; border-left:5px solid var(--blue); background:var(--blue-soft); }
+.completion h3 { margin-top:0; } .completion-result { font-size:1.12rem; font-weight:800; }
+.table-wrap { overflow:auto; }
+table { width:100%; min-width:880px; border-collapse:collapse; border:1px solid var(--line); }
+th, td { padding:13px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+thead th { background:#edf2f8; } tbody th { width:21%; background:#fafcff; } td:nth-child(2) { width:32%; }
+.badge { display:block; width:max-content; margin-top:8px; padding:2px 8px; border-radius:999px; font-size:.78rem; } .badge.ok { color:var(--green); background:var(--green-soft); } .badge.gap { color:var(--red); background:var(--red-soft); }
+.field-name { font-weight:700; text-transform:capitalize; } .missing-detail { margin:1px 0 8px; color:var(--muted); font-size:.9rem; }
+.status-not-reported, .status-unclear { color:var(--red); font-weight:750; } .status-reported { color:var(--green); font-weight:750; }
+blockquote { margin:0 0 4px; padding:8px 10px; border-left:3px solid var(--blue); background:#f5f9ff; } .locator { margin:0 0 12px; color:var(--muted); font-size:.88rem; } .not-reported { color:var(--red); }
+.back-link { color:var(--blue); }
+footer { padding:0 24px 40px; color:var(--muted); }
+@media (max-width:700px) { header { padding-top:24px; } main { padding-inline:12px; } .experiment { padding:17px 12px; } nav { padding-inline:12px; } .flow-svg { min-width:760px; } }
+@media print { body { background:white; font-size:10pt; } nav,.actions { display:none; } header,main,footer { max-width:none; padding-inline:0; } .experiment { break-before:page; box-shadow:none; border:0; padding:0; } .experiment:first-child { break-before:auto; } .diagram-card { overflow:visible; } .flow-svg,.flow-svg.compact { min-width:0; } details:not([open]) > *:not(summary) { display:block; } summary { display:none; } table { min-width:0; font-size:8.5pt; } tr { break-inside:avoid; } a { color:inherit; text-decoration:none; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<header>
+  <div class="eyebrow">Independent experimental-reporting review · Paper AJPS082</div>
+  <h1>Authoritarian cue effect of state repression</h1>
+  <div class="notice" role="alert">AI-generated review — awaits human verification before use or citation.</div>
+  <div class="scope"><strong>Source scope.</strong> Published main article only, including its tables, table notes, figures, figure notes, and footnotes. Appendices, Supporting Information, verification materials, external links, and all other external sources were excluded; pointers to them were not treated as evidence.<p><strong>Reviewed source.</strong> PDF pp. 1–15 (printed pp. 1420–1434), all main-article content. No web or project sources were consulted.</p></div>
+  <div class="actions"><button id="download-json" type="button">Download report.json</button><a class="button" href="#exp1-primary-survey">Start review</a></div>
+</header>
+<nav aria-label="Experiments"><a href="#exp1-primary-survey">1. Primary belief-correction online survey experiment (Case 3 focal outcomes)</a><a href="#exp-case-4">2. Additional experiment set using Case 4: unauthorized-information scenario</a><a href="#exp-case-5">3. Additional experiment set using Case 5: central/local-government criticism scenario</a></nav>
+<main><section class="experiment" id="exp1-primary-survey">
+      <h2>Primary belief-correction online survey experiment (Case 3 focal outcomes)</h2>
+      <div class="diagram-card" id="diagram-exp1-primary-survey"><svg class="flow-svg" viewBox="0 0 1200 780" role="img" aria-labelledby="svg-title-main svg-desc-main"><title id="svg-title-main">Participant flow for the primary survey experiment</title><desc id="svg-desc-main">Eligibility and optional exclusions lead to an unclear randomized total, followed by treatment and control allocation, follow-up, and analysis blocks with unreported counts.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><path class="edge" d="M600,105 L600,150" marker-end="url(#arrow)"/><path class="edge" d="M820,58 L930,58" stroke-dasharray="6 5" marker-end="url(#arrow)"/><path class="edge" d="M600,240 L300,285" marker-end="url(#arrow)"/><path class="edge" d="M600,240 L900,285" marker-end="url(#arrow)"/><path class="edge" d="M300,375 L300,430" marker-end="url(#arrow)"/><path class="edge" d="M300,520 L300,575" marker-end="url(#arrow)"/><path class="edge" d="M900,375 L900,430" marker-end="url(#arrow)"/><path class="edge" d="M900,520 L900,575" marker-end="url(#arrow)"/><a href="#ev-exp1-eligibility" aria-label="View evidence for Eligibility"><rect class="node complete" x="380" y="20" width="440" height="85" rx="10"/><text class="node-text" text-anchor="middle"><tspan x="600.0" y="47">Eligibility</tspan><tspan x="600.0" y="66">Over 18 years old; China</tspan></text></a><a href="#ev-exp1-exclusions" aria-label="View evidence for Exclusions (optional)"><rect class="node missing" x="930" y="15" width="250" height="110" rx="10"/><text class="node-text" text-anchor="middle"><tspan x="1055.0" y="42">Exclusions (optional)</tspan><tspan x="1055.0" y="61">Failed attention check</tspan><tspan x="1055.0" y="80">Number: Not reported</tspan></text></a><a href="#ev-exp1-randomized" aria-label="View evidence for Randomized"><rect class="node missing" x="380" y="150" width="440" height="90" rx="10"/><text class="node-text" text-anchor="middle"><tspan x="600.0" y="177">Randomized</tspan><tspan x="600.0" y="196">Total: Unclear</tspan></text></a><a href="#ev-exp1-allocation-treatment" aria-label="View evidence for Treatment group — Allocation"><rect class="node missing" x="70" y="285" width="460" height="90" rx="10"/><text class="node-text" text-anchor="middle"><tspan x="300.0" y="312">Treatment group — Allocation</tspan><tspan x="300.0" y="331">Allocated: Not reported</tspan><tspan x="300.0" y="350">Received: Not reported</tspan></text></a><a href="#ev-exp1-allocation-control" aria-label="View evidence for Control group — Allocation"><rect class="node missing" x="670" y="285" width="460" height="90" rx="10"/><text class="node-text" text-anchor="middle"><tspan x="900.0" y="312">Control group — Allocation</tspan><tspan x="900.0" y="331">Allocated: Not reported</tspan><tspan x="900.0" y="350">Received: Not reported</tspan></text></a><a href="#ev-exp1-follow-treatment" aria-label="View evidence for Treatment group — Follow-up"><rect class="node missing" x="70" y="430" width="460" height="90" rx="10"/><text class="node-text" text-anchor="middle"><tspan x="300.0" y="457">Treatment group — Follow-up</tspan><tspan x="300.0" y="476">Lost: Not reported</tspan><tspan x="300.0" y="495">Reasons: Not reported</tspan></text></a><a href="#ev-exp1-follow-control" aria-label="View evidence for Control group — Follow-up"><rect class="node missing" x="670" y="430" width="460" height="90" rx="10"/><text class="node-text" text-anchor="middle"><tspan x="900.0" y="457">Control group — Follow-up</tspan><tspan x="900.0" y="476">Lost: Not reported</tspan><tspan x="900.0" y="495">Reasons: Not reported</tspan></text></a><a href="#ev-exp1-analysis-treatment" aria-label="View evidence for Treatment group — Analysis"><rect class="node missing" x="70" y="575" width="460" height="105" rx="10"/><text class="node-text" text-anchor="middle"><tspan x="300.0" y="602">Treatment group — Analysis</tspan><tspan x="300.0" y="621">Analyzed: Unclear</tspan><tspan x="300.0" y="640">Excluded: Not reported</tspan></text></a><a href="#ev-exp1-analysis-control" aria-label="View evidence for Control group — Analysis"><rect class="node missing" x="670" y="575" width="460" height="105" rx="10"/><text class="node-text" text-anchor="middle"><tspan x="900.0" y="602">Control group — Analysis</tspan><tspan x="900.0" y="621">Analyzed: Unclear</tspan><tspan x="900.0" y="640">Excluded: Not reported</tspan></text></a><text class="unit-note" x="600" y="730" text-anchor="middle">Units at all reported stages: respondents. Click any block to jump to its evidence row.</text></svg></div>
+      <details class="mermaid-source"><summary>Mermaid source for reproducibility</summary><pre>flowchart TD
+  E[&quot;Eligibility&lt;br/&gt;Over 18 years old; China&quot;] --&gt; R[&quot;Randomized&lt;br/&gt;Total: Unclear&quot;]
+  E -.-&gt; X[&quot;Exclusions before randomization (optional)&lt;br/&gt;Reason: failed attention check&lt;br/&gt;Number: Not reported&quot;]
+  R --&gt; AT[&quot;Treatment group — Allocation&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  AT --&gt; FT[&quot;Treatment group — Follow-up&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  FT --&gt; NT[&quot;Treatment group — Analysis&lt;br/&gt;Analyzed: Unclear&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; AC[&quot;Control group — Allocation&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  AC --&gt; FC[&quot;Control group — Follow-up&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  FC --&gt; NC[&quot;Control group — Analysis&lt;br/&gt;Analyzed: Unclear&lt;br/&gt;Excluded: Not reported&quot;]
+  click E &quot;#ev-exp1-eligibility&quot; &quot;View evidence&quot;
+  click X &quot;#ev-exp1-exclusions&quot; &quot;View evidence&quot;
+  click R &quot;#ev-exp1-randomized&quot; &quot;View evidence&quot;
+  click AT &quot;#ev-exp1-allocation-treatment&quot; &quot;View evidence&quot;
+  click FT &quot;#ev-exp1-follow-treatment&quot; &quot;View evidence&quot;
+  click NT &quot;#ev-exp1-analysis-treatment&quot; &quot;View evidence&quot;
+  click AC &quot;#ev-exp1-allocation-control&quot; &quot;View evidence&quot;
+  click FC &quot;#ev-exp1-follow-control&quot; &quot;View evidence&quot;
+  click NC &quot;#ev-exp1-analysis-control&quot; &quot;View evidence&quot;</pre></details>
+      <div class="completion"><h3>Completion summary</h3><p class="completion-result">1 of 8 required blocks complete (12.5%).</p><p>Fields preventing full completion:</p><ul><li>Total randomized (unclear; final effective N=1,933 is not explicitly identified as the randomized total)</li><li>Treatment-group allocated and received counts</li><li>Control-group allocated and received counts</li><li>Per-arm losses to follow-up and any reasons</li><li>A designated primary outcome</li><li>Per-arm numbers analyzed, analysis exclusions, and any reasons</li></ul></div>
+      <h3>Evidence table</h3>
+      <div class="table-wrap"><table><thead><tr><th>Displayed block</th><th>Fields and assessment</th><th>Exact evidence and locator</th></tr></thead><tbody><tr id="ev-exp1-eligibility">
+          <th scope="row"><a class="back-link" href="#diagram-exp1-primary-survey">Eligibility</a><span class="badge ok">Complete</span></th>
+          <td><div><span class="field-name">eligibility criteria:</span> <span class="status-reported">Respondents over 18 years old in China</span></div></td>
+          <td><blockquote>“Our primary survey, implemented in July 2021, recruited 1994 respondents over 18 years old in China through a local online survey firm.”</blockquote><div class="locator">PDF p. 5 (printed p. 1424), Empirics · Source: AJPS082-main-article</div></td>
+        </tr><tr id="ev-exp1-exclusions">
+          <th scope="row"><a class="back-link" href="#diagram-exp1-primary-survey">Exclusions Before Randomization</a><span class="badge gap">Incomplete</span></th>
+          <td><div><span class="field-name">number excluded:</span> <span class="status-not-reported">Not reported</span><div class="missing-detail">No direct count of excluded respondents.</div></div><div><span class="field-name">number not meeting inclusion criteria:</span> <span class="status-not-reported">Not reported</span><div class="missing-detail">No count reported.</div></div><div><span class="field-name">number declining to participate:</span> <span class="status-not-reported">Not reported</span><div class="missing-detail">No count reported.</div></div><div><span class="field-name">other exclusion reason:</span> <span class="status-reported">Failure to complete the attention-check question</span></div><div><span class="field-name">number excluded for other reason:</span> <span class="status-not-reported">Not reported</span><div class="missing-detail">No count tied to attention-check failure. The arithmetic difference between 1,994 recruited and 1,933 final is not an explicit exclusion count.</div></div></td>
+          <td><blockquote>“We only retained adult respondents according to ethics regulations and excluded any respondents who failed to complete the attention check question. The final effective sample size was 1933.”</blockquote><div class="locator">PDF p. 5 (printed p. 1424), Empirics · Source: AJPS082-main-article</div></td>
+        </tr><tr id="ev-exp1-randomized">
+          <th scope="row"><a class="back-link" href="#diagram-exp1-primary-survey">Randomized</a><span class="badge gap">Incomplete</span></th>
+          <td><div><span class="field-name">total randomized:</span> <span class="status-unclear">Unclear</span><div class="missing-detail">The article reports a final effective sample of 1,933 and later says respondents were randomized, but it never directly states the total number randomized or explicitly links all 1,933 to randomization.</div></div></td>
+          <td><blockquote>“The final effective sample size was 1933.”</blockquote><div class="locator">PDF p. 5 (printed p. 1424), Empirics · Source: AJPS082-main-article</div><blockquote>“In the experimental section of our survey, respondents were randomly assigned to two groups, one of which received the treatment of being informed of the correct answers.”</blockquote><div class="locator">PDF p. 6 (printed p. 1425), Experimental design · Source: AJPS082-main-article</div></td>
+        </tr><tr id="ev-exp1-allocation-treatment">
+          <th scope="row"><a class="back-link" href="#diagram-exp1-primary-survey">Allocation — Treatment group</a><span class="badge gap">Incomplete</span></th>
+          <td><div><span class="field-name">number allocated:</span> <span class="status-not-reported">Not reported</span><div class="missing-detail">No treatment-group allocation count.</div></div><div><span class="field-name">number received allocated intervention:</span> <span class="status-not-reported">Not reported</span><div class="missing-detail">No count stated to have received the treatment.</div></div></td>
+          <td><blockquote>“However, we only revealed the actual outcomes of these cases to the treatment group, who were informed that individuals in all six cases were detained for at least 5 days by local police authorities.”</blockquote><div class="locator">PDF p. 6 (printed p. 1425), Experimental design · Source: AJPS082-main-article</div></td>
+        </tr><tr id="ev-exp1-follow-treatment">
+          <th scope="row"><a class="back-link" href="#diagram-exp1-primary-survey">Follow Up — Treatment group</a><span class="badge gap">Incomplete</span></th>
+          <td><div><span class="field-name">number lost to follow up for primary outcome:</span> <span class="status-not-reported">Not reported</span><div class="missing-detail">No arm-specific follow-up loss count; zero cannot be assumed.</div></div><div><span class="field-name">reasons for losses:</span> <span class="status-not-reported">Not reported</span><div class="missing-detail">Whether losses occurred is not reported.</div></div></td>
+          <td><p class="not-reported"><strong>No supporting passage.</strong> None was found in PDF pp. 1–15 (printed pp. 1420–1434), including the experimental-design prose and Tables 1–5 and their notes.</p></td>
+        </tr><tr id="ev-exp1-analysis-treatment">
+          <th scope="row"><a class="back-link" href="#diagram-exp1-primary-survey">Analysis — Treatment group</a><span class="badge gap">Incomplete</span></th>
+          <td><div><span class="field-name">number analyzed for primary outcome:</span> <span class="status-unclear">Unclear</span><div class="missing-detail">No primary outcome is designated, and all observation counts are pooled across arms.</div></div><div><span class="field-name">number excluded from analysis:</span> <span class="status-not-reported">Not reported</span><div class="missing-detail">No arm-specific analysis-exclusion count.</div></div><div><span class="field-name">reasons for analysis exclusions:</span> <span class="status-not-reported">Not reported</span><div class="missing-detail">Whether arm-specific analysis exclusions occurred and their reasons are not reported.</div></div></td>
+          <td><blockquote>“Observations 1933 1933 1929 1929 1932 1932”</blockquote><div class="locator">PDF p. 9 (printed p. 1428), Table 2, row ‘Observations,’ columns (1)–(6) for Q1–Q3 · Source: AJPS082-main-article</div><blockquote>“Observations 1926 1926 1893 1893 1870 1870”</blockquote><div class="locator">PDF p. 10 (printed p. 1429), Table 3, row ‘Observations,’ columns (1)–(6) for Q4–Q6 · Source: AJPS082-main-article</div></td>
+        </tr><tr id="ev-exp1-allocation-control">
+          <th scope="row"><a class="back-link" href="#diagram-exp1-primary-survey">Allocation — Control group</a><span class="badge gap">Incomplete</span></th>
+          <td><div><span class="field-name">number allocated:</span> <span class="status-not-reported">Not reported</span><div class="missing-detail">No control-group allocation count.</div></div><div><span class="field-name">number received allocated intervention:</span> <span class="status-not-reported">Not reported</span><div class="missing-detail">No count stated to have received the control procedure.</div></div></td>
+          <td><blockquote>“The control group was not presented with the actual outcomes of these cases; their survey questions directly proceeded to the next section that all the respondents needed to answer.”</blockquote><div class="locator">PDF p. 6 (printed p. 1425), Experimental design · Source: AJPS082-main-article</div></td>
+        </tr><tr id="ev-exp1-follow-control">
+          <th scope="row"><a class="back-link" href="#diagram-exp1-primary-survey">Follow Up — Control group</a><span class="badge gap">Incomplete</span></th>
+          <td><div><span class="field-name">number lost to follow up for primary outcome:</span> <span class="status-not-reported">Not reported</span><div class="missing-detail">No arm-specific follow-up loss count; zero cannot be assumed.</div></div><div><span class="field-name">reasons for losses:</span> <span class="status-not-reported">Not reported</span><div class="missing-detail">Whether losses occurred is not reported.</div></div></td>
+          <td><p class="not-reported"><strong>No supporting passage.</strong> None was found in PDF pp. 1–15 (printed pp. 1420–1434), including the experimental-design prose and Tables 1–5 and their notes.</p></td>
+        </tr><tr id="ev-exp1-analysis-control">
+          <th scope="row"><a class="back-link" href="#diagram-exp1-primary-survey">Analysis — Control group</a><span class="badge gap">Incomplete</span></th>
+          <td><div><span class="field-name">number analyzed for primary outcome:</span> <span class="status-unclear">Unclear</span><div class="missing-detail">No primary outcome is designated, and all observation counts are pooled across arms.</div></div><div><span class="field-name">number excluded from analysis:</span> <span class="status-not-reported">Not reported</span><div class="missing-detail">No arm-specific analysis-exclusion count.</div></div><div><span class="field-name">reasons for analysis exclusions:</span> <span class="status-not-reported">Not reported</span><div class="missing-detail">Whether arm-specific analysis exclusions occurred and their reasons are not reported.</div></div></td>
+          <td><blockquote>“Observations 1933 1933 1929 1929 1932 1932”</blockquote><div class="locator">PDF p. 9 (printed p. 1428), Table 2, row ‘Observations,’ columns (1)–(6) for Q1–Q3 · Source: AJPS082-main-article</div><blockquote>“Observations 1926 1926 1893 1893 1870 1870”</blockquote><div class="locator">PDF p. 10 (printed p. 1429), Table 3, row ‘Observations,’ columns (1)–(6) for Q4–Q6 · Source: AJPS082-main-article</div></td>
+        </tr></tbody></table></div>
+    </section><section class="experiment" id="exp-case-4">
+      <h2>Additional experiment set using Case 4: unauthorized-information scenario</h2>
+      <div class="diagram-card" id="diagram-exp-case-4"><svg class="flow-svg compact" viewBox="0 0 900 400" role="img" aria-label="Supported participant flow for Case 4 additional experiment set"><defs><marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><path class="edge" d="M450,125 L450,185" marker-end="url(#arrow2)"/><a href="#ev-exp-case-4-eligibility" aria-label="View evidence for Eligibility"><rect class="node missing" x="225" y="30" width="450" height="95" rx="10"/><text class="node-text" text-anchor="middle"><tspan x="450.0" y="57">Eligibility</tspan><tspan x="450.0" y="76">Not reported for Case 4 experiment set</tspan></text></a><a href="#ev-exp-case-4-randomized" aria-label="View evidence for Randomized"><rect class="node missing" x="225" y="185" width="450" height="110" rx="10"/><text class="node-text" text-anchor="middle"><tspan x="450.0" y="212">Randomized</tspan><tspan x="450.0" y="231">Total: Not reported</tspan><tspan x="450.0" y="250">Arms: Unclear</tspan></text></a><text class="unit-note" x="450" y="350" text-anchor="middle">Arm-level flow cannot be drawn from the main article. Click a block for evidence.</text></svg></div>
+      <details class="mermaid-source"><summary>Mermaid source for reproducibility</summary><pre>flowchart TD
+  E[&quot;Eligibility&lt;br/&gt;Not reported for Case 4 experiment set&quot;] --&gt; R[&quot;Randomized&lt;br/&gt;Total: Not reported&lt;br/&gt;Arms: Unclear&quot;]
+  click E &quot;#ev-exp-case-4-eligibility&quot; &quot;View evidence&quot;
+  click R &quot;#ev-exp-case-4-randomized&quot; &quot;View evidence&quot;</pre></details>
+      <div class="completion"><h3>Completion summary</h3><p class="completion-result">Completion percentage cannot be calculated because the randomized arms are unclear.</p><p>Fields preventing full completion:</p><ul><li>Eligibility criteria for this experiment set</li><li>Total randomized</li><li>Randomized arm enumeration</li><li>All arm-level allocation, follow-up, and analysis fields</li></ul></div>
+      <h3>Evidence table</h3>
+      <div class="table-wrap"><table><thead><tr><th>Displayed block</th><th>Fields and assessment</th><th>Exact evidence and locator</th></tr></thead><tbody><tr id="ev-exp-case-4-eligibility">
+          <th scope="row"><a class="back-link" href="#diagram-exp-case-4">Eligibility</a><span class="badge gap">Incomplete</span></th>
+          <td><div><span class="field-name">eligibility criteria:</span> <span class="status-not-reported">Not reported</span><div class="missing-detail">The main article does not state participant eligibility criteria for this additional experiment set or directly connect it to the primary survey sample.</div></div></td>
+          <td><p class="not-reported"><strong>No supporting passage.</strong> None was found in PDF pp. 1–15 (printed pp. 1420–1434), including the experimental-design prose and Tables 1–5 and their notes.</p></td>
+        </tr><tr id="ev-exp-case-4-randomized">
+          <th scope="row"><a class="back-link" href="#diagram-exp-case-4">Randomized</a><span class="badge gap">Incomplete</span></th>
+          <td><div><span class="field-name">total randomized:</span> <span class="status-not-reported">Not reported</span><div class="missing-detail">No randomized total is reported for this additional experiment set.</div></div><div><span class="field-name">randomized arms:</span> <span class="status-unclear">Unclear</span><div class="missing-detail">The main article does not enumerate the randomized arms for this additional experiment set.</div></div></td>
+          <td><blockquote>“Finally, we conducted two additional sets of experiments using Cases 4 and 5 to further test the robustness of our findings and the prevalence of authoritarian cue effects across the case scenarios.”</blockquote><div class="locator">PDF p. 11 (printed p. 1430), Alternative explanations and additional evidence · Source: AJPS082-main-article</div></td>
+        </tr></tbody></table></div>
+    </section><section class="experiment" id="exp-case-5">
+      <h2>Additional experiment set using Case 5: central/local-government criticism scenario</h2>
+      <div class="diagram-card" id="diagram-exp-case-5"><svg class="flow-svg compact" viewBox="0 0 900 400" role="img" aria-label="Supported participant flow for Case 5 additional experiment set"><defs><marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><path class="edge" d="M450,125 L450,185" marker-end="url(#arrow2)"/><a href="#ev-exp-case-5-eligibility" aria-label="View evidence for Eligibility"><rect class="node missing" x="225" y="30" width="450" height="95" rx="10"/><text class="node-text" text-anchor="middle"><tspan x="450.0" y="57">Eligibility</tspan><tspan x="450.0" y="76">Not reported for Case 5 experiment set</tspan></text></a><a href="#ev-exp-case-5-randomized" aria-label="View evidence for Randomized"><rect class="node missing" x="225" y="185" width="450" height="110" rx="10"/><text class="node-text" text-anchor="middle"><tspan x="450.0" y="212">Randomized</tspan><tspan x="450.0" y="231">Total: Not reported</tspan><tspan x="450.0" y="250">Arms: Unclear</tspan></text></a><text class="unit-note" x="450" y="350" text-anchor="middle">Arm-level flow cannot be drawn from the main article. Click a block for evidence.</text></svg></div>
+      <details class="mermaid-source"><summary>Mermaid source for reproducibility</summary><pre>flowchart TD
+  E[&quot;Eligibility&lt;br/&gt;Not reported for Case 5 experiment set&quot;] --&gt; R[&quot;Randomized&lt;br/&gt;Total: Not reported&lt;br/&gt;Arms: Unclear&quot;]
+  click E &quot;#ev-exp-case-5-eligibility&quot; &quot;View evidence&quot;
+  click R &quot;#ev-exp-case-5-randomized&quot; &quot;View evidence&quot;</pre></details>
+      <div class="completion"><h3>Completion summary</h3><p class="completion-result">Completion percentage cannot be calculated because the randomized arms are unclear.</p><p>Fields preventing full completion:</p><ul><li>Eligibility criteria for this experiment set</li><li>Total randomized</li><li>Randomized arm enumeration</li><li>All arm-level allocation, follow-up, and analysis fields</li></ul></div>
+      <h3>Evidence table</h3>
+      <div class="table-wrap"><table><thead><tr><th>Displayed block</th><th>Fields and assessment</th><th>Exact evidence and locator</th></tr></thead><tbody><tr id="ev-exp-case-5-eligibility">
+          <th scope="row"><a class="back-link" href="#diagram-exp-case-5">Eligibility</a><span class="badge gap">Incomplete</span></th>
+          <td><div><span class="field-name">eligibility criteria:</span> <span class="status-not-reported">Not reported</span><div class="missing-detail">The main article does not state participant eligibility criteria for this additional experiment set or directly connect it to the primary survey sample.</div></div></td>
+          <td><p class="not-reported"><strong>No supporting passage.</strong> None was found in PDF pp. 1–15 (printed pp. 1420–1434), including the experimental-design prose and Tables 1–5 and their notes.</p></td>
+        </tr><tr id="ev-exp-case-5-randomized">
+          <th scope="row"><a class="back-link" href="#diagram-exp-case-5">Randomized</a><span class="badge gap">Incomplete</span></th>
+          <td><div><span class="field-name">total randomized:</span> <span class="status-not-reported">Not reported</span><div class="missing-detail">No randomized total is reported for this additional experiment set.</div></div><div><span class="field-name">randomized arms:</span> <span class="status-unclear">Unclear</span><div class="missing-detail">The main article does not enumerate the randomized arms for this additional experiment set.</div></div></td>
+          <td><blockquote>“Finally, we conducted two additional sets of experiments using Cases 4 and 5 to further test the robustness of our findings and the prevalence of authoritarian cue effects across the case scenarios.”</blockquote><div class="locator">PDF p. 11 (printed p. 1430), Alternative explanations and additional evidence · Source: AJPS082-main-article</div></td>
+        </tr></tbody></table></div>
+    </section></main>
+<footer>Assessment rule: a required block is complete only when every required field has direct main-article support. Optional eligibility counts and pre-randomization exclusions do not affect the score.</footer>
+<script id="report-data" type="application/json">{
+  "paper_id": "AJPS082",
+  "paper_title": "Authoritarian cue effect of state repression",
+  "source_scope": "Published main article only, including its tables, table notes, figures, figure notes, and footnotes. Appendices, Supporting Information, verification materials, external links, and all other external sources were excluded; pointers to them were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "AJPS082-main-article",
+      "description": "article.pdf, published main article",
+      "reviewed_page_paragraph_ranges": "PDF pp. 1–15 (printed pp. 1420–1434), all main-article prose, tables, notes, and footnotes; experiment-flow evidence appears chiefly on PDF pp. 5–11 (printed pp. 1424–1430)."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1-primary-survey",
+      "name": "Primary belief-correction online survey experiment (Case 3 focal outcomes)",
+      "mermaid": "flowchart TD\n  E[\"Eligibility<br/>Over 18 years old; China\"] --> R[\"Randomized<br/>Total: Unclear\"]\n  E -.-> X[\"Exclusions before randomization (optional)<br/>Reason: failed attention check<br/>Number: Not reported\"]\n  R --> AT[\"Treatment group — Allocation<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  AT --> FT[\"Treatment group — Follow-up<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  FT --> NT[\"Treatment group — Analysis<br/>Analyzed: Unclear<br/>Excluded: Not reported\"]\n  R --> AC[\"Control group — Allocation<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  AC --> FC[\"Control group — Follow-up<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  FC --> NC[\"Control group — Analysis<br/>Analyzed: Unclear<br/>Excluded: Not reported\"]\n  click E \"#ev-exp1-eligibility\" \"View evidence\"\n  click X \"#ev-exp1-exclusions\" \"View evidence\"\n  click R \"#ev-exp1-randomized\" \"View evidence\"\n  click AT \"#ev-exp1-allocation-treatment\" \"View evidence\"\n  click FT \"#ev-exp1-follow-treatment\" \"View evidence\"\n  click NT \"#ev-exp1-analysis-treatment\" \"View evidence\"\n  click AC \"#ev-exp1-allocation-control\" \"View evidence\"\n  click FC \"#ev-exp1-follow-control\" \"View evidence\"\n  click NC \"#ev-exp1-analysis-control\" \"View evidence\"",
+      "arms": [
+        "Treatment group",
+        "Control group"
+      ],
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "status": "Reported",
+              "value": "Respondents over 18 years old in China",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS082-main-article",
+              "quote": "Our primary survey, implemented in July 2021, recruited 1994 respondents over 18 years old in China through a local online survey firm.",
+              "locator": "PDF p. 5 (printed p. 1424), Empirics"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-exclusions",
+          "type": "exclusions_before_randomization",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_excluded",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No direct count of excluded respondents."
+            },
+            {
+              "name": "number_not_meeting_inclusion_criteria",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No count reported."
+            },
+            {
+              "name": "number_declining_to_participate",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No count reported."
+            },
+            {
+              "name": "other_exclusion_reason",
+              "status": "Reported",
+              "value": "Failure to complete the attention-check question",
+              "missing_information": null
+            },
+            {
+              "name": "number_excluded_for_other_reason",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No count tied to attention-check failure. The arithmetic difference between 1,994 recruited and 1,933 final is not an explicit exclusion count."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS082-main-article",
+              "quote": "We only retained adult respondents according to ethics regulations and excluded any respondents who failed to complete the attention check question. The final effective sample size was 1933.",
+              "locator": "PDF p. 5 (printed p. 1424), Empirics"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "status": "Unclear",
+              "value": null,
+              "missing_information": "The article reports a final effective sample of 1,933 and later says respondents were randomized, but it never directly states the total number randomized or explicitly links all 1,933 to randomization."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS082-main-article",
+              "quote": "The final effective sample size was 1933.",
+              "locator": "PDF p. 5 (printed p. 1424), Empirics"
+            },
+            {
+              "source_id": "AJPS082-main-article",
+              "quote": "In the experimental section of our survey, respondents were randomly assigned to two groups, one of which received the treatment of being informed of the correct answers.",
+              "locator": "PDF p. 6 (printed p. 1425), Experimental design"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-treatment",
+          "type": "allocation",
+          "arm": "Treatment group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No treatment-group allocation count."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No count stated to have received the treatment."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS082-main-article",
+              "quote": "However, we only revealed the actual outcomes of these cases to the treatment group, who were informed that individuals in all six cases were detained for at least 5 days by local police authorities.",
+              "locator": "PDF p. 6 (printed p. 1425), Experimental design"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-treatment",
+          "type": "follow_up",
+          "arm": "Treatment group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No arm-specific follow-up loss count; zero cannot be assumed."
+            },
+            {
+              "name": "reasons_for_losses",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "Whether losses occurred is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp1-analysis-treatment",
+          "type": "analysis",
+          "arm": "Treatment group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "status": "Unclear",
+              "value": null,
+              "missing_information": "No primary outcome is designated, and all observation counts are pooled across arms."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No arm-specific analysis-exclusion count."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "Whether arm-specific analysis exclusions occurred and their reasons are not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS082-main-article",
+              "quote": "Observations 1933 1933 1929 1929 1932 1932",
+              "locator": "PDF p. 9 (printed p. 1428), Table 2, row ‘Observations,’ columns (1)–(6) for Q1–Q3"
+            },
+            {
+              "source_id": "AJPS082-main-article",
+              "quote": "Observations 1926 1926 1893 1893 1870 1870",
+              "locator": "PDF p. 10 (printed p. 1429), Table 3, row ‘Observations,’ columns (1)–(6) for Q4–Q6"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-control",
+          "type": "allocation",
+          "arm": "Control group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No control-group allocation count."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No count stated to have received the control procedure."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS082-main-article",
+              "quote": "The control group was not presented with the actual outcomes of these cases; their survey questions directly proceeded to the next section that all the respondents needed to answer.",
+              "locator": "PDF p. 6 (printed p. 1425), Experimental design"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-control",
+          "type": "follow_up",
+          "arm": "Control group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No arm-specific follow-up loss count; zero cannot be assumed."
+            },
+            {
+              "name": "reasons_for_losses",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "Whether losses occurred is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp1-analysis-control",
+          "type": "analysis",
+          "arm": "Control group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "status": "Unclear",
+              "value": null,
+              "missing_information": "No primary outcome is designated, and all observation counts are pooled across arms."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No arm-specific analysis-exclusion count."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "Whether arm-specific analysis exclusions occurred and their reasons are not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS082-main-article",
+              "quote": "Observations 1933 1933 1929 1929 1932 1932",
+              "locator": "PDF p. 9 (printed p. 1428), Table 2, row ‘Observations,’ columns (1)–(6) for Q1–Q3"
+            },
+            {
+              "source_id": "AJPS082-main-article",
+              "quote": "Observations 1926 1926 1893 1893 1870 1870",
+              "locator": "PDF p. 10 (printed p. 1429), Table 3, row ‘Observations,’ columns (1)–(6) for Q4–Q6"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 1,
+        "denominator": 8,
+        "percentage": 12.5,
+        "missing_fields": [
+          "Total randomized (unclear; final effective N=1,933 is not explicitly identified as the randomized total)",
+          "Treatment-group allocated and received counts",
+          "Control-group allocated and received counts",
+          "Per-arm losses to follow-up and any reasons",
+          "A designated primary outcome",
+          "Per-arm numbers analyzed, analysis exclusions, and any reasons"
+        ]
+      }
+    },
+    {
+      "experiment_id": "exp-case-4",
+      "name": "Additional experiment set using Case 4: unauthorized-information scenario",
+      "mermaid": "flowchart TD\n  E[\"Eligibility<br/>Not reported for Case 4 experiment set\"] --> R[\"Randomized<br/>Total: Not reported<br/>Arms: Unclear\"]\n  click E \"#ev-exp-case-4-eligibility\" \"View evidence\"\n  click R \"#ev-exp-case-4-randomized\" \"View evidence\"",
+      "arms": null,
+      "blocks": [
+        {
+          "block_id": "exp-case-4-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "The main article does not state participant eligibility criteria for this additional experiment set or directly connect it to the primary survey sample."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp-case-4-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No randomized total is reported for this additional experiment set."
+            },
+            {
+              "name": "randomized_arms",
+              "status": "Unclear",
+              "value": null,
+              "missing_information": "The main article does not enumerate the randomized arms for this additional experiment set."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS082-main-article",
+              "quote": "Finally, we conducted two additional sets of experiments using Cases 4 and 5 to further test the robustness of our findings and the prevalence of authoritarian cue effects across the case scenarios.",
+              "locator": "PDF p. 11 (printed p. 1430), Alternative explanations and additional evidence"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": null,
+        "denominator": null,
+        "percentage": null,
+        "missing_fields": [
+          "Eligibility criteria for this experiment set",
+          "Total randomized",
+          "Randomized arm enumeration",
+          "All arm-level allocation, follow-up, and analysis fields"
+        ]
+      }
+    },
+    {
+      "experiment_id": "exp-case-5",
+      "name": "Additional experiment set using Case 5: central/local-government criticism scenario",
+      "mermaid": "flowchart TD\n  E[\"Eligibility<br/>Not reported for Case 5 experiment set\"] --> R[\"Randomized<br/>Total: Not reported<br/>Arms: Unclear\"]\n  click E \"#ev-exp-case-5-eligibility\" \"View evidence\"\n  click R \"#ev-exp-case-5-randomized\" \"View evidence\"",
+      "arms": null,
+      "blocks": [
+        {
+          "block_id": "exp-case-5-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "The main article does not state participant eligibility criteria for this additional experiment set or directly connect it to the primary survey sample."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp-case-5-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No randomized total is reported for this additional experiment set."
+            },
+            {
+              "name": "randomized_arms",
+              "status": "Unclear",
+              "value": null,
+              "missing_information": "The main article does not enumerate the randomized arms for this additional experiment set."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS082-main-article",
+              "quote": "Finally, we conducted two additional sets of experiments using Cases 4 and 5 to further test the robustness of our findings and the prevalence of authoritarian cue effects across the case scenarios.",
+              "locator": "PDF p. 11 (printed p. 1430), Alternative explanations and additional evidence"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": null,
+        "denominator": null,
+        "percentage": null,
+        "missing_fields": [
+          "Eligibility criteria for this experiment set",
+          "Total randomized",
+          "Randomized arm enumeration",
+          "All arm-level allocation, follow-up, and analysis fields"
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(() => {
+  const data = document.getElementById('report-data').textContent;
+  const button = document.getElementById('download-json');
+  button.addEventListener('click', () => {
+    const blob = new Blob([data], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'AJPS082.json'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+})();
+</script>
+</body>
+</html>

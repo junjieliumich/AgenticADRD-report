@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P111 participant-flow review</title>
+<style>
+:root { color-scheme: light; --ink:#172033; --muted:#5d6778; --paper:#ffffff; --wash:#f4f7fb; --line:#cbd4e1; --brand:#124f6f; --brand-soft:#e7f3f8; --warn:#8a4b08; --warn-soft:#fff4df; --bad:#8b2432; --bad-soft:#fdecef; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--wash); color:var(--ink); font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+a { color:var(--brand); }
+.shell { max-width:1180px; margin:auto; background:var(--paper); min-height:100vh; box-shadow:0 0 35px rgba(23,32,51,.09); }
+.masthead { padding:3.2rem clamp(1.1rem,4vw,4rem) 2.3rem; background:linear-gradient(135deg,#123f58,#176887); color:#fff; }
+.masthead .kicker { margin:0 0 .55rem; text-transform:uppercase; letter-spacing:.12em; font-weight:700; font-size:.78rem; }
+h1 { font-family:Georgia,serif; font-size:clamp(2rem,5vw,3.35rem); line-height:1.08; margin:.2rem 0 1rem; max-width:1000px; }
+.scope { max-width:950px; margin:0; }
+.notice { margin:1.4rem 0 0; padding:1rem 1.15rem; background:#fff2bf; color:#4b3900; border-left:6px solid #d19b00; font-weight:750; }
+.toolbar { display:flex; flex-wrap:wrap; gap:.65rem; align-items:center; padding:1rem clamp(1.1rem,4vw,4rem); border-bottom:1px solid var(--line); background:#fff; position:sticky; top:0; z-index:5; }
+.toolbar a, .toolbar button { border:1px solid var(--line); background:#fff; color:var(--brand); padding:.55rem .8rem; border-radius:.45rem; font:inherit; font-weight:650; text-decoration:none; cursor:pointer; }
+.toolbar .download { background:var(--brand); color:#fff; border-color:var(--brand); }
+main { padding:0 clamp(1.1rem,4vw,4rem) 4rem; }
+.methods { padding:2.5rem 0 1.4rem; }
+h2 { font-family:Georgia,serif; font-size:clamp(1.65rem,3vw,2.25rem); line-height:1.2; margin:.15rem 0; }
+h3 { font-size:1.2rem; margin:2rem 0 .55rem; }
+p { margin:.45rem 0; }
+.experiment { border-top:4px solid var(--brand); padding:2.5rem 0; }
+.eyebrow { text-transform:uppercase; letter-spacing:.12em; color:var(--brand); font-size:.78rem; font-weight:800; }
+.hint,.locator,.reviewed,.detail { color:var(--muted); font-size:.9rem; }
+.diagram-wrap { background:#f8fbfd; border:1px solid var(--line); border-radius:1rem; padding:.8rem; margin-top:.8rem; }
+.flow-svg { width:100%; height:auto; display:block; max-height:540px; }
+.flow-svg .connector { stroke:#65758a; stroke-width:3; fill:none; }
+.flow-svg marker path { fill:#65758a; }
+.flow-svg .node rect { stroke-width:2.5; transition:filter .15s ease; }
+.flow-svg a:focus .node rect,.flow-svg a:hover .node rect { filter:drop-shadow(0 5px 6px rgba(23,32,51,.22)); }
+.flow-svg .incomplete rect { fill:var(--warn-soft); stroke:#b66a18; }
+.flow-svg .missing rect { fill:var(--bad-soft); stroke:var(--bad); }
+.flow-svg text { fill:var(--ink); font:18px system-ui,sans-serif; }
+.flow-svg .node-title { font-weight:800; font-size:21px; }
+.flow-svg .diagram-note { fill:var(--muted); font-size:16px; font-style:italic; }
+details { margin-top:.8rem; }
+summary { color:var(--brand); font-weight:700; cursor:pointer; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#111827; color:#e5edf7; padding:1rem; border-radius:.6rem; font-size:.82rem; }
+.table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:.65rem; }
+table { width:100%; border-collapse:collapse; min-width:800px; }
+th,td { vertical-align:top; text-align:left; padding:1rem; border-bottom:1px solid var(--line); }
+thead th { background:#edf3f7; }
+tbody th { width:16%; background:#f8fafc; }
+blockquote { margin:.2rem 0 .35rem; padding:.65rem .8rem; border-left:4px solid #93b6c8; background:#f7fafc; }
+.locator { margin:0 0 .8rem; font-weight:650; }
+.reviewed { border-top:1px dashed var(--line); padding-top:.65rem; }
+.status-chip { display:block; width:max-content; margin-top:.45rem; border-radius:999px; padding:.12rem .5rem; font-size:.75rem; }
+.status-chip.bad { color:var(--bad); background:var(--bad-soft); }
+.arm-assessment,.completion { padding:1rem 1.2rem 1.2rem; border-radius:.7rem; margin-top:1.2rem; }
+.arm-assessment { background:var(--brand-soft); }
+.completion { background:var(--warn-soft); border-left:6px solid #b66a18; }
+.score { font-size:1.12rem; font-weight:800; }
+.formula,code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+.back { text-align:right; margin-top:1.2rem; }
+.noscript { color:var(--bad); font-weight:700; }
+@media (max-width:650px) { .masthead { padding-top:2rem; } .toolbar { position:static; } .flow-svg text { font-size:16px; } .flow-svg .node-title { font-size:19px; } }
+@media print { body,.shell { background:#fff; box-shadow:none; } .toolbar,.back,details { display:none; } .masthead { background:#fff; color:#000; padding:0 0 1rem; } .notice { border:2px solid #000; background:#fff; color:#000; } main { padding:0; } .experiment { break-before:page; } .diagram-wrap,.arm-assessment,.completion { break-inside:avoid; } a { color:#000; text-decoration:none; } table { min-width:0; font-size:10pt; } th,td { padding:.45rem; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="shell" id="top">
+  <header class="masthead">
+    <p class="kicker">Independent experimental-reporting review · Paper P111</p>
+    <h1>Digging into the Pocketbook: Evidence on Economic Voting from Income Registry Data Matched to a Voter Survey</h1>
+    <p class="scope"><strong>Source scope:</strong> Published main article only: article.pdf, PDF pages 1–15 (printed pages 771–785), including its tables, figures, notes, and footnotes. No appendix, supplement, preregistration, registry, replication material, code, external reference, or web source was used.</p>
+    <p class="notice" role="alert">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION</p>
+  </header>
+  <nav class="toolbar" aria-label="Report navigation">
+    <a href="#probability_sample">Survey experiment — probability-sampled representative survey</a><a href="#opt_in_sample">Survey experiment — opt-in convenience sample</a>
+    <button class="download" id="download-json" type="button">Download embedded JSON</button>
+    <a href="P111.json" download>Open report.json</a>
+  </nav>
+  <main>
+    <section class="methods" aria-labelledby="method-title">
+      <h2 id="method-title">Review interpretation</h2>
+      <p>The article describes one survey-experiment procedure run in two independent Swedish survey samples. They are reported here as two experiment instances so that each participant pool is assessed separately and by the same evidentiary standard.</p>
+      <p>Only the main article was used. Mentions of Online Appendix D and results “available from the authors” were treated as pointers to excluded material and supplied no evidence.</p>
+      <p>Because the main article does not report participant randomization or mutually exclusive participant-level randomized arms, the contract requires null completion numbers rather than an invented denominator.</p>
+    </section>
+    <article class="experiment" id="probability_sample">
+      <header class="experiment-header"><p class="eyebrow">Experimental sample</p><h2>Survey experiment — probability-sampled representative survey</h2></header>
+      <section aria-labelledby="probability_sample-diagram-title">
+        <h3 id="probability_sample-diagram-title">Participant flow</h3>
+        <p class="hint">Select any diagram block to jump to its evidence row.</p>
+        <div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 820 355" role="img" aria-labelledby="probability_sample-svg-title probability_sample-svg-desc">
+      <title id="probability_sample-svg-title">Participant-flow diagram for Survey experiment — probability-sampled representative survey</title>
+      <desc id="probability_sample-svg-desc">Eligibility information is unclear, total randomized is not reported, and randomized arms cannot be enumerated from the main article.</desc>
+      <defs><marker id="arrow-probability_sample" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs>
+      <path class="connector" marker-end="url(#arrow-probability_sample)" d="M410 145 L410 190"/>
+      <a href="#exp-probability_sample-eligibility" aria-label="Open eligibility evidence">
+        <g class="node incomplete"><rect x="135" y="30" width="550" height="115" rx="14"/><text x="410" y="65" text-anchor="middle"><tspan class="node-title">Eligibility</tspan><tspan x="410" dy="28">Formal eligibility criteria: Unclear</tspan><tspan x="410" dy="24">Reported sample: 584 Swedes (probability sample)</tspan></text></g>
+      </a>
+      <a href="#exp-probability_sample-randomized" aria-label="Open randomization evidence">
+        <g class="node missing"><rect x="135" y="190" width="550" height="110" rx="14"/><text x="410" y="228" text-anchor="middle"><tspan class="node-title">Randomized</tspan><tspan x="410" dy="32">Total randomized: Not reported</tspan></text></g>
+      </a>
+      <text class="diagram-note" x="410" y="335" text-anchor="middle">Arm branches omitted: participant-level randomized arms are unclear in the main article.</text>
+    </svg></div>
+        <details><summary>Mermaid source</summary><pre><code>flowchart TD
+    E[&quot;Eligibility&lt;br/&gt;Formal criteria: Unclear&lt;br/&gt;Reported sample: 584 Swedes (probability-sampled representative survey)&quot;]
+    R[&quot;Randomized&lt;br/&gt;Total randomized: Not reported&quot;]
+    E --&gt; R
+    %% Arm branches omitted: participant-level randomized arms are unclear in the main article.
+    click E href &quot;#exp-probability_sample-eligibility&quot; &quot;Open eligibility evidence&quot;
+    click R href &quot;#exp-probability_sample-randomized&quot; &quot;Open randomization evidence&quot;</code></pre></details>
+      </section>
+      <section aria-labelledby="probability_sample-evidence-title">
+        <h3 id="probability_sample-evidence-title">Evidence by displayed block</h3>
+        <div class="table-wrap"><table><thead><tr><th>Block</th><th>Required field assessment</th><th>Exact main-article evidence and locator</th></tr></thead><tbody><tr id="exp-probability_sample-eligibility">
+              <th scope="row">Eligibility<span class="status-chip bad">Incomplete</span></th>
+              <td><div><code>eligibility_criteria</code>: <strong>Unclear</strong></div><div class="detail">The article characterizes the participants as 584 Swedes in a probability-sampled representative survey, but it does not state formal eligibility or inclusion criteria.</div></td>
+              <td><blockquote>“Our experiment ran on a probability-sampled representative survey of 584 Swedes.”</blockquote><div class="locator">PDF p. 10; printed p. 780; section ‘IS THE ECONOMIC VOTE MYOPIC?’, right column</div><p class="reviewed">Missing-field check: all main-article PDF pp. 1–15 (printed pp. 771–785) were reviewed, with particular attention to the experiment description on PDF p. 10 / printed p. 780 and Table 4 on PDF p. 11 / printed p. 781. No direct statement supplies the missing required field.</p></td>
+            </tr><tr id="exp-probability_sample-randomized">
+              <th scope="row">Randomized<span class="status-chip bad">Incomplete</span></th>
+              <td><div><code>total_randomized</code>: <strong>Not reported</strong></div><div class="detail">The article reports 584 individuals and 4,017 graph assessments, but does not say how many participants were randomized or connect the individual count to randomization.</div></td>
+              <td><blockquote>“Our experiment ran on a probability-sampled representative survey of 584 Swedes.”</blockquote><div class="locator">PDF p. 10; printed p. 780; section ‘IS THE ECONOMIC VOTE MYOPIC?’, right column</div><blockquote>“Observations | Probability sample | 4,017; Economies | Probability sample | 125; Individuals | Probability sample | 584”</blockquote><div class="locator">PDF p. 11; printed p. 781; Table 4, rows ‘Observations’, ‘Economies’, and ‘Individuals’</div><p class="reviewed">Missing-field check: all main-article PDF pp. 1–15 (printed pp. 771–785) were reviewed, with particular attention to the experiment description on PDF p. 10 / printed p. 780 and Table 4 on PDF p. 11 / printed p. 781. No direct statement supplies the missing required field.</p></td>
+            </tr></tbody></table></div>
+      </section>
+      <section class="arm-assessment" id="exp-probability_sample-arm-status" aria-labelledby="probability_sample-arm-title">
+        <h3 id="probability_sample-arm-title">Why arm enumeration is unclear</h3>
+        <p>Participants were shown seven hypothetical economies (three with U.S. growth rates and four with Swedish growth rates) hypothetical records and Table 4 reports 125 economies, but the article does not report how records were assigned to participants or identify mutually exclusive participant-level randomized arms. U.S. and Swedish economies were both shown to each sample, so those labels cannot be treated as mutually exclusive randomized arms.</p>
+        <blockquote>“Those in the opt-in sample were shown five hypothetical economic records—two with U.S. growth rates and three with Swedish growth rates, while those in the probability sample were shown seven hypothetical economies—three with U.S. growth rates, and four with Swedish growth rates.”</blockquote><div class="locator">PDF p. 10; printed p. 780; section ‘IS THE ECONOMIC VOTE MYOPIC?’, right column</div><blockquote>“Moreover, we cluster standard errors by hypothetical economy, as this is the unit of treatment.”</blockquote><div class="locator">PDF p. 10; printed p. 780; section ‘IS THE ECONOMIC VOTE MYOPIC?’, right column</div><blockquote>“Observations | Probability sample | 4,017; Economies | Probability sample | 125; Individuals | Probability sample | 584”</blockquote><div class="locator">PDF p. 11; printed p. 781; Table 4, rows ‘Observations’, ‘Economies’, and ‘Individuals’</div>
+      </section>
+      <section class="completion" aria-labelledby="probability_sample-completion-title">
+        <h3 id="probability_sample-completion-title">Completion summary</h3>
+        <p class="score">Percentage cannot be calculated (numerator, denominator, and percentage: null).</p>
+        <p>The number of randomized arms is unclear. Under the required rule, a denominator of <span class="formula">2 + 3 × number of arms</span> cannot be formed.</p>
+        <p>Fields preventing full completion or calculation:</p><ul><li>Formal eligibility criteria</li><li>Total number randomized</li><li>Participant-level randomized-arm enumeration and assignment counts</li><li>Per-arm numbers allocated and receiving the allocated intervention</li><li>Per-arm primary-outcome follow-up losses and reasons when applicable</li><li>Per-arm primary-outcome analysis counts, exclusions, and reasons when applicable</li></ul>
+      </section>
+      <p class="back"><a href="#top">Back to top</a></p>
+    </article><article class="experiment" id="opt_in_sample">
+      <header class="experiment-header"><p class="eyebrow">Experimental sample</p><h2>Survey experiment — opt-in convenience sample</h2></header>
+      <section aria-labelledby="opt_in_sample-diagram-title">
+        <h3 id="opt_in_sample-diagram-title">Participant flow</h3>
+        <p class="hint">Select any diagram block to jump to its evidence row.</p>
+        <div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 820 355" role="img" aria-labelledby="opt_in_sample-svg-title opt_in_sample-svg-desc">
+      <title id="opt_in_sample-svg-title">Participant-flow diagram for Survey experiment — opt-in convenience sample</title>
+      <desc id="opt_in_sample-svg-desc">Eligibility information is unclear, total randomized is not reported, and randomized arms cannot be enumerated from the main article.</desc>
+      <defs><marker id="arrow-opt_in_sample" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs>
+      <path class="connector" marker-end="url(#arrow-opt_in_sample)" d="M410 145 L410 190"/>
+      <a href="#exp-opt_in_sample-eligibility" aria-label="Open eligibility evidence">
+        <g class="node incomplete"><rect x="135" y="30" width="550" height="115" rx="14"/><text x="410" y="65" text-anchor="middle"><tspan class="node-title">Eligibility</tspan><tspan x="410" dy="28">Formal eligibility criteria: Unclear</tspan><tspan x="410" dy="24">Reported sample: 1,374 Swedes (opt-in sample)</tspan></text></g>
+      </a>
+      <a href="#exp-opt_in_sample-randomized" aria-label="Open randomization evidence">
+        <g class="node missing"><rect x="135" y="190" width="550" height="110" rx="14"/><text x="410" y="228" text-anchor="middle"><tspan class="node-title">Randomized</tspan><tspan x="410" dy="32">Total randomized: Not reported</tspan></text></g>
+      </a>
+      <text class="diagram-note" x="410" y="335" text-anchor="middle">Arm branches omitted: participant-level randomized arms are unclear in the main article.</text>
+    </svg></div>
+        <details><summary>Mermaid source</summary><pre><code>flowchart TD
+    E[&quot;Eligibility&lt;br/&gt;Formal criteria: Unclear&lt;br/&gt;Reported sample: 1,374 Swedes (opt-in (convenience) sample)&quot;]
+    R[&quot;Randomized&lt;br/&gt;Total randomized: Not reported&quot;]
+    E --&gt; R
+    %% Arm branches omitted: participant-level randomized arms are unclear in the main article.
+    click E href &quot;#exp-opt_in_sample-eligibility&quot; &quot;Open eligibility evidence&quot;
+    click R href &quot;#exp-opt_in_sample-randomized&quot; &quot;Open randomization evidence&quot;</code></pre></details>
+      </section>
+      <section aria-labelledby="opt_in_sample-evidence-title">
+        <h3 id="opt_in_sample-evidence-title">Evidence by displayed block</h3>
+        <div class="table-wrap"><table><thead><tr><th>Block</th><th>Required field assessment</th><th>Exact main-article evidence and locator</th></tr></thead><tbody><tr id="exp-opt_in_sample-eligibility">
+              <th scope="row">Eligibility<span class="status-chip bad">Incomplete</span></th>
+              <td><div><code>eligibility_criteria</code>: <strong>Unclear</strong></div><div class="detail">The article characterizes the participants as 1,374 Swedes in a opt-in (convenience) sample, but it does not state formal eligibility or inclusion criteria.</div></td>
+              <td><blockquote>“As HL largely conducted its experiment on a convenience sample—Mechanical Turk—we also ran our experiment on 1,374 Swedes in an opt-in (convenience) sample.”</blockquote><div class="locator">PDF p. 10; printed p. 780; section ‘IS THE ECONOMIC VOTE MYOPIC?’, right column</div><p class="reviewed">Missing-field check: all main-article PDF pp. 1–15 (printed pp. 771–785) were reviewed, with particular attention to the experiment description on PDF p. 10 / printed p. 780 and Table 4 on PDF p. 11 / printed p. 781. No direct statement supplies the missing required field.</p></td>
+            </tr><tr id="exp-opt_in_sample-randomized">
+              <th scope="row">Randomized<span class="status-chip bad">Incomplete</span></th>
+              <td><div><code>total_randomized</code>: <strong>Not reported</strong></div><div class="detail">The article reports 1,374 individuals and 6,794 graph assessments, but does not say how many participants were randomized or connect the individual count to randomization.</div></td>
+              <td><blockquote>“As HL largely conducted its experiment on a convenience sample—Mechanical Turk—we also ran our experiment on 1,374 Swedes in an opt-in (convenience) sample.”</blockquote><div class="locator">PDF p. 10; printed p. 780; section ‘IS THE ECONOMIC VOTE MYOPIC?’, right column</div><blockquote>“Observations | Opt-in sample | 6,794; Economies | Opt-in sample | 125; Individuals | Opt-in sample | 1,374”</blockquote><div class="locator">PDF p. 11; printed p. 781; Table 4, rows ‘Observations’, ‘Economies’, and ‘Individuals’</div><p class="reviewed">Missing-field check: all main-article PDF pp. 1–15 (printed pp. 771–785) were reviewed, with particular attention to the experiment description on PDF p. 10 / printed p. 780 and Table 4 on PDF p. 11 / printed p. 781. No direct statement supplies the missing required field.</p></td>
+            </tr></tbody></table></div>
+      </section>
+      <section class="arm-assessment" id="exp-opt_in_sample-arm-status" aria-labelledby="opt_in_sample-arm-title">
+        <h3 id="opt_in_sample-arm-title">Why arm enumeration is unclear</h3>
+        <p>Participants were shown five hypothetical economic records (two with U.S. growth rates and three with Swedish growth rates) hypothetical records and Table 4 reports 125 economies, but the article does not report how records were assigned to participants or identify mutually exclusive participant-level randomized arms. U.S. and Swedish economies were both shown to each sample, so those labels cannot be treated as mutually exclusive randomized arms.</p>
+        <blockquote>“Those in the opt-in sample were shown five hypothetical economic records—two with U.S. growth rates and three with Swedish growth rates, while those in the probability sample were shown seven hypothetical economies—three with U.S. growth rates, and four with Swedish growth rates.”</blockquote><div class="locator">PDF p. 10; printed p. 780; section ‘IS THE ECONOMIC VOTE MYOPIC?’, right column</div><blockquote>“Moreover, we cluster standard errors by hypothetical economy, as this is the unit of treatment.”</blockquote><div class="locator">PDF p. 10; printed p. 780; section ‘IS THE ECONOMIC VOTE MYOPIC?’, right column</div><blockquote>“Observations | Opt-in sample | 6,794; Economies | Opt-in sample | 125; Individuals | Opt-in sample | 1,374”</blockquote><div class="locator">PDF p. 11; printed p. 781; Table 4, rows ‘Observations’, ‘Economies’, and ‘Individuals’</div>
+      </section>
+      <section class="completion" aria-labelledby="opt_in_sample-completion-title">
+        <h3 id="opt_in_sample-completion-title">Completion summary</h3>
+        <p class="score">Percentage cannot be calculated (numerator, denominator, and percentage: null).</p>
+        <p>The number of randomized arms is unclear. Under the required rule, a denominator of <span class="formula">2 + 3 × number of arms</span> cannot be formed.</p>
+        <p>Fields preventing full completion or calculation:</p><ul><li>Formal eligibility criteria</li><li>Total number randomized</li><li>Participant-level randomized-arm enumeration and assignment counts</li><li>Per-arm numbers allocated and receiving the allocated intervention</li><li>Per-arm primary-outcome follow-up losses and reasons when applicable</li><li>Per-arm primary-outcome analysis counts, exclusions, and reasons when applicable</li></ul>
+      </section>
+      <p class="back"><a href="#top">Back to top</a></p>
+    </article>
+  </main>
+</div>
+<script id="report-data" type="application/json">
+{
+  "paper_id": "P111",
+  "paper_title": "Digging into the Pocketbook: Evidence on Economic Voting from Income Registry Data Matched to a Voter Survey",
+  "source_scope": "Published main article only: article.pdf, PDF pages 1–15 (printed pages 771–785), including its tables, figures, notes, and footnotes. No appendix, supplement, preregistration, registry, replication material, code, external reference, or web source was used.",
+  "reviewed_sources": [
+    {
+      "source_id": "main_article",
+      "file": "article.pdf",
+      "reviewed_page_ranges": [
+        {
+          "pdf_pages": "1–15",
+          "printed_pages": "771–785",
+          "coverage": "Complete published main article, including all prose, Tables 1–5, Figures 1–4, notes, and footnotes."
+        }
+      ],
+      "experiment_reporting_focus": "PDF pp. 10–11; printed pp. 780–781; experiment description, footnotes 22–24, and Table 4."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "probability_sample",
+      "name": "Survey experiment — probability-sampled representative survey",
+      "mermaid": "flowchart TD\n    E[\"Eligibility<br/>Formal criteria: Unclear<br/>Reported sample: 584 Swedes (probability-sampled representative survey)\"]\n    R[\"Randomized<br/>Total randomized: Not reported\"]\n    E --> R\n    %% Arm branches omitted: participant-level randomized arms are unclear in the main article.\n    click E href \"#exp-probability_sample-eligibility\" \"Open eligibility evidence\"\n    click R href \"#exp-probability_sample-randomized\" \"Open randomization evidence\"",
+      "arms": null,
+      "blocks": [
+        {
+          "block_id": "exp-probability_sample-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article characterizes the participants as 584 Swedes in a probability-sampled representative survey, but it does not state formal eligibility or inclusion criteria."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Our experiment ran on a probability-sampled representative survey of 584 Swedes.",
+              "locator": "PDF p. 10; printed p. 780; section ‘IS THE ECONOMIC VOTE MYOPIC?’, right column"
+            }
+          ]
+        },
+        {
+          "block_id": "exp-probability_sample-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article reports 584 individuals and 4,017 graph assessments, but does not say how many participants were randomized or connect the individual count to randomization."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Our experiment ran on a probability-sampled representative survey of 584 Swedes.",
+              "locator": "PDF p. 10; printed p. 780; section ‘IS THE ECONOMIC VOTE MYOPIC?’, right column"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Observations | Probability sample | 4,017; Economies | Probability sample | 125; Individuals | Probability sample | 584",
+              "locator": "PDF p. 11; printed p. 781; Table 4, rows ‘Observations’, ‘Economies’, and ‘Individuals’"
+            }
+          ]
+        }
+      ],
+      "arm_enumeration_assessment": {
+        "status": "Unclear",
+        "reason": "Participants were shown seven hypothetical economies (three with U.S. growth rates and four with Swedish growth rates) hypothetical records and Table 4 reports 125 economies, but the article does not report how records were assigned to participants or identify mutually exclusive participant-level randomized arms. U.S. and Swedish economies were both shown to each sample, so those labels cannot be treated as mutually exclusive randomized arms.",
+        "evidence": [
+          {
+            "source_id": "main_article",
+            "quote": "Those in the opt-in sample were shown five hypothetical economic records—two with U.S. growth rates and three with Swedish growth rates, while those in the probability sample were shown seven hypothetical economies—three with U.S. growth rates, and four with Swedish growth rates.",
+            "locator": "PDF p. 10; printed p. 780; section ‘IS THE ECONOMIC VOTE MYOPIC?’, right column"
+          },
+          {
+            "source_id": "main_article",
+            "quote": "Moreover, we cluster standard errors by hypothetical economy, as this is the unit of treatment.",
+            "locator": "PDF p. 10; printed p. 780; section ‘IS THE ECONOMIC VOTE MYOPIC?’, right column"
+          },
+          {
+            "source_id": "main_article",
+            "quote": "Observations | Probability sample | 4,017; Economies | Probability sample | 125; Individuals | Probability sample | 584",
+            "locator": "PDF p. 11; printed p. 781; Table 4, rows ‘Observations’, ‘Economies’, and ‘Individuals’"
+          }
+        ]
+      },
+      "completion": {
+        "numerator": null,
+        "denominator": null,
+        "percentage": null,
+        "missing_fields": [
+          "Formal eligibility criteria",
+          "Total number randomized",
+          "Participant-level randomized-arm enumeration and assignment counts",
+          "Per-arm numbers allocated and receiving the allocated intervention",
+          "Per-arm primary-outcome follow-up losses and reasons when applicable",
+          "Per-arm primary-outcome analysis counts, exclusions, and reasons when applicable"
+        ]
+      }
+    },
+    {
+      "experiment_id": "opt_in_sample",
+      "name": "Survey experiment — opt-in convenience sample",
+      "mermaid": "flowchart TD\n    E[\"Eligibility<br/>Formal criteria: Unclear<br/>Reported sample: 1,374 Swedes (opt-in (convenience) sample)\"]\n    R[\"Randomized<br/>Total randomized: Not reported\"]\n    E --> R\n    %% Arm branches omitted: participant-level randomized arms are unclear in the main article.\n    click E href \"#exp-opt_in_sample-eligibility\" \"Open eligibility evidence\"\n    click R href \"#exp-opt_in_sample-randomized\" \"Open randomization evidence\"",
+      "arms": null,
+      "blocks": [
+        {
+          "block_id": "exp-opt_in_sample-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article characterizes the participants as 1,374 Swedes in a opt-in (convenience) sample, but it does not state formal eligibility or inclusion criteria."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "As HL largely conducted its experiment on a convenience sample—Mechanical Turk—we also ran our experiment on 1,374 Swedes in an opt-in (convenience) sample.",
+              "locator": "PDF p. 10; printed p. 780; section ‘IS THE ECONOMIC VOTE MYOPIC?’, right column"
+            }
+          ]
+        },
+        {
+          "block_id": "exp-opt_in_sample-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article reports 1,374 individuals and 6,794 graph assessments, but does not say how many participants were randomized or connect the individual count to randomization."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "As HL largely conducted its experiment on a convenience sample—Mechanical Turk—we also ran our experiment on 1,374 Swedes in an opt-in (convenience) sample.",
+              "locator": "PDF p. 10; printed p. 780; section ‘IS THE ECONOMIC VOTE MYOPIC?’, right column"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Observations | Opt-in sample | 6,794; Economies | Opt-in sample | 125; Individuals | Opt-in sample | 1,374",
+              "locator": "PDF p. 11; printed p. 781; Table 4, rows ‘Observations’, ‘Economies’, and ‘Individuals’"
+            }
+          ]
+        }
+      ],
+      "arm_enumeration_assessment": {
+        "status": "Unclear",
+        "reason": "Participants were shown five hypothetical economic records (two with U.S. growth rates and three with Swedish growth rates) hypothetical records and Table 4 reports 125 economies, but the article does not report how records were assigned to participants or identify mutually exclusive participant-level randomized arms. U.S. and Swedish economies were both shown to each sample, so those labels cannot be treated as mutually exclusive randomized arms.",
+        "evidence": [
+          {
+            "source_id": "main_article",
+            "quote": "Those in the opt-in sample were shown five hypothetical economic records—two with U.S. growth rates and three with Swedish growth rates, while those in the probability sample were shown seven hypothetical economies—three with U.S. growth rates, and four with Swedish growth rates.",
+            "locator": "PDF p. 10; printed p. 780; section ‘IS THE ECONOMIC VOTE MYOPIC?’, right column"
+          },
+          {
+            "source_id": "main_article",
+            "quote": "Moreover, we cluster standard errors by hypothetical economy, as this is the unit of treatment.",
+            "locator": "PDF p. 10; printed p. 780; section ‘IS THE ECONOMIC VOTE MYOPIC?’, right column"
+          },
+          {
+            "source_id": "main_article",
+            "quote": "Observations | Opt-in sample | 6,794; Economies | Opt-in sample | 125; Individuals | Opt-in sample | 1,374",
+            "locator": "PDF p. 11; printed p. 781; Table 4, rows ‘Observations’, ‘Economies’, and ‘Individuals’"
+          }
+        ]
+      },
+      "completion": {
+        "numerator": null,
+        "denominator": null,
+        "percentage": null,
+        "missing_fields": [
+          "Formal eligibility criteria",
+          "Total number randomized",
+          "Participant-level randomized-arm enumeration and assignment counts",
+          "Per-arm numbers allocated and receiving the allocated intervention",
+          "Per-arm primary-outcome follow-up losses and reasons when applicable",
+          "Per-arm primary-outcome analysis counts, exclusions, and reasons when applicable"
+        ]
+      }
+    }
+  ]
+}
+</script>
+<script>
+(() => {
+  const button = document.getElementById('download-json');
+  button.addEventListener('click', () => {
+    const payload = document.getElementById('report-data').textContent.trim() + '\n';
+    const url = URL.createObjectURL(new Blob([payload], {type:'application/json'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'P111.json';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+})();
+</script>
+<noscript><p class="noscript">JavaScript is disabled. The report remains readable; use the “Open report.json” link to access the JSON file.</p></noscript>
+</body>
+</html>

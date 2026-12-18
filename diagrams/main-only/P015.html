@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P015 participant-flow review</title>
+<style>
+:root { color-scheme: light; --ink:#172033; --muted:#59657a; --line:#ccd3df; --panel:#f6f8fb; --accent:#2457a6; --accent-soft:#e9f0fb; --warn:#9a3412; --warn-soft:#fff1e8; --ok:#17623a; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:#fff; font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; }
+a { color:var(--accent); }
+.shell { width:min(1180px, calc(100% - 32px)); margin:auto; }
+header { padding:34px 0 26px; border-bottom:1px solid var(--line); }
+.eyebrow { margin:0 0 6px; color:var(--accent); font-weight:700; letter-spacing:.06em; text-transform:uppercase; font-size:.78rem; }
+h1 { margin:0; max-width:920px; font-size:clamp(1.75rem,4vw,2.65rem); line-height:1.14; }
+.meta { color:var(--muted); margin:12px 0 0; }
+.notice { margin-top:22px; padding:16px 18px; border:2px solid var(--warn); background:var(--warn-soft); font-weight:750; font-size:1.04rem; }
+nav { position:sticky; top:0; z-index:5; background:rgba(255,255,255,.97); border-bottom:1px solid var(--line); }
+nav .shell { display:flex; gap:18px; align-items:center; flex-wrap:wrap; padding:10px 0; }
+nav a { font-weight:650; text-decoration:none; }
+.download { margin-left:auto; padding:7px 11px; border:1px solid var(--accent); border-radius:7px; background:var(--accent); color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+main { padding:30px 0 56px; }
+section { scroll-margin-top:72px; }
+h2 { margin:0 0 12px; font-size:1.55rem; }
+h3 { margin:28px 0 10px; font-size:1.15rem; }
+p { margin:8px 0; }
+.scope { padding:16px 18px; background:var(--panel); border-left:4px solid var(--accent); }
+.summary { display:grid; grid-template-columns:minmax(210px, .55fr) 1fr; gap:18px; margin:18px 0 8px; }
+.score, .gaps { padding:18px; border:1px solid var(--line); border-radius:10px; }
+.score strong { display:block; font-size:1.65rem; line-height:1.2; }
+.score span { color:var(--muted); }
+.gaps ul { margin:6px 0 0; padding-left:20px; }
+.diagram-wrap { border:1px solid var(--line); border-radius:12px; padding:12px; overflow:hidden; background:var(--panel); }
+.flow-svg { display:block; width:100%; height:auto; min-width:0; }
+.flow-node rect { fill:#fff; stroke:var(--accent); stroke-width:2; }
+.flow-node:hover rect, .flow-node:focus rect { fill:var(--accent-soft); stroke-width:3; }
+.flow-node text { fill:var(--ink); font-size:15px; }
+.flow-node .missing { fill:var(--warn); font-weight:650; }
+.edges { stroke:#63718a; stroke-width:2; }
+#arrow path { fill:#63718a; }
+.svg-note { fill:var(--muted); font-size:14px; }
+.diagram-note { color:var(--muted); font-size:.92rem; }
+details { margin-top:12px; }
+summary { font-weight:700; cursor:pointer; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:14px; background:#172033; color:#eef3fb; border-radius:8px; font:12.5px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace; }
+.table-scroll { overflow-x:auto; border:1px solid var(--line); border-radius:10px; }
+table { border-collapse:collapse; width:100%; min-width:880px; }
+th, td { padding:14px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+thead th { background:#edf2f8; font-size:.85rem; text-transform:uppercase; letter-spacing:.035em; }
+tbody th { width:20%; }
+tbody td:nth-child(2) { width:35%; }
+tbody tr:target { outline:3px solid #e7a73a; outline-offset:-3px; background:#fffaf0; }
+.incomplete { display:block; width:max-content; margin-top:7px; padding:2px 7px; border-radius:999px; color:var(--warn); background:var(--warn-soft); font-size:.76rem; }
+.field { margin-bottom:9px; }
+.field-name { font-weight:700; }
+.field-note, .locator { color:var(--muted); font-size:.88rem; margin-top:2px; }
+.bad { color:var(--warn); font-weight:750; }
+.good { color:var(--ok); font-weight:650; }
+.evidence-list { margin:0; padding-left:20px; }
+.evidence-list li + li { margin-top:12px; }
+q { font-family:Georgia,serif; }
+.method-note { margin-top:22px; padding:14px 16px; border:1px solid var(--line); border-radius:9px; }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:20px 0 34px; }
+@media (max-width:760px) {
+  .shell { width:min(100% - 20px,1180px); }
+  .summary { grid-template-columns:1fr; }
+  nav { position:static; }
+  nav .shell { align-items:stretch; }
+  .download { margin-left:0; width:100%; }
+  .diagram-wrap { padding:4px; }
+}
+@media print {
+  body { font-size:10.5pt; }
+  nav, .download { display:none !important; }
+  .shell { width:100%; }
+  header { padding-top:0; }
+  main { padding-top:16px; }
+  .notice { break-inside:avoid; }
+  .diagram-wrap { break-inside:avoid; }
+  .flow-svg { max-height:8.8in; }
+  .table-scroll { overflow:visible; border:0; }
+  table { min-width:0; font-size:8.5pt; }
+  th,td { padding:7px; }
+  tr { break-inside:avoid; }
+  details { display:none; }
+  a { color:inherit; text-decoration:none; }
+}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<header>
+  <div class="shell">
+    <p class="eyebrow">Independent experimental-reporting review · P015</p>
+    <h1>Varieties of Values: Moral Values Are Uniquely Divisive</h1>
+    <p class="meta">Participant-flow reporting review of the published main article</p>
+    <div class="notice" role="alert">AI-generated review — awaits human verification before use or citation.</div>
+  </div>
+</header>
+<nav aria-label="Report navigation">
+  <div class="shell">
+    <a href="#scope">Source scope</a>
+    <a href="#exp1">Experiment 1</a>
+    <a href="#evidence-exp1">Evidence</a>
+    <button class="download" id="download-json" type="button">Download report.json</button>
+  </div>
+</nav>
+<main class="shell">
+  <section id="scope">
+    <h2>Source scope</h2>
+    <p class="scope">Published main article only: article.pdf, PDF pages 1–17 (printed pages 462–478), including its tables, figures, notes, and footnotes. Supplementary materials, preregistration, Dataverse materials, pilot-study reports, code, external references, and web sources were excluded; pointers to them were not treated as evidence.</p>
+    <p>The article calls the value-moralization section observational and the embedded conjoint section experimental. Pilot studies are mentioned only through a pointer to supplementary material and were excluded. No appendix pages are present after the main article’s printed page 478 in the supplied 17-page PDF.</p>
+  </section>
+
+  <section id="exp1">
+    <h2>Experiment 1 — Embedded conjoint experiment: value agreement versus disagreement</h2>
+    <p>Random assignment occurred within each vignette. The branches therefore represent randomized respondent–vignette profiles, not stable participant groups. The article’s 863-respondent sample is retained as context but is not substituted for the unreported total number of randomized profiles.</p>
+    <div class="summary" aria-label="Completion summary">
+      <div class="score"><strong>0 of 8 required blocks complete (0%)</strong><span>Denominator: 2 shared blocks + 3 blocks × 2 arms.</span></div>
+      <div class="gaps"><strong>Fields preventing full completion</strong><ul><li>Eligibility: explicit eligibility criteria.</li><li>Randomized: total randomized respondent–vignette profiles.</li><li>Agrees arm allocation: number allocated and number receiving/presented the assigned value position.</li><li>Agrees arm follow-up: number lost or missing for the primary outcome (and thus whether loss reasons were needed).</li><li>Agrees arm analysis: number analyzed and number excluded.</li><li>Disagrees arm allocation: number allocated and number receiving/presented the assigned value position.</li><li>Disagrees arm follow-up: number lost or missing for the primary outcome (and thus whether loss reasons were needed).</li><li>Disagrees arm analysis: number analyzed and number excluded.</li></ul></div>
+    </div>
+
+    <h3 id="diagram-exp1">Participant flow</h3>
+    <div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1000 900" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant flow for the embedded conjoint experiment</title><desc id="flow-desc">Eligibility and randomized total are not reported, followed by agree and disagree arms with unreported allocation, follow-up, and analysis counts. Each box links to its evidence-table row.</desc><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z"/></marker></defs><g class="edges" fill="none" marker-end="url(#arrow)"><path d="M500 112 L500 154"/><path d="M500 254 L500 286 L260 286 L260 324"/><path d="M500 254 L500 286 L740 286 L740 324"/><path d="M260 444 L260 496"/><path d="M260 586 L260 638"/><path d="M740 444 L740 496"/><path d="M740 586 L740 638"/></g><a href="#ev-exp1-eligibility" aria-label="Open evidence for Eligibility">
+      <g class="flow-node">
+        <rect x="295" y="24" width="410" height="88" rx="12"/>
+        <text x="313" y="53"><tspan x="313" y="53" font-weight="600" class="">Eligibility</tspan><tspan x="313" y="74" font-weight="400" class="missing">Criteria: Not reported</tspan></text>
+      </g>
+    </a><a href="#ev-exp1-randomized" aria-label="Open evidence for Randomized">
+      <g class="flow-node">
+        <rect x="295" y="154" width="410" height="100" rx="12"/>
+        <text x="313" y="183"><tspan x="313" y="183" font-weight="600" class="">Randomized</tspan><tspan x="313" y="204" font-weight="400" class="missing">Total profiles: Not reported</tspan><tspan x="313" y="225" font-weight="400" class="">Unit: respondent–vignette profile</tspan></text>
+      </g>
+    </a><a href="#ev-exp1-allocation-agree" aria-label="Open evidence for Allocation — Agrees that ‘Statement’">
+      <g class="flow-node">
+        <rect x="50" y="324" width="420" height="120" rx="12"/>
+        <text x="68" y="353"><tspan x="68" y="353" font-weight="600" class="">Allocation — Agrees that ‘Statement’</tspan><tspan x="68" y="374" font-weight="400" class="missing">Allocated: Not reported</tspan><tspan x="68" y="395" font-weight="400" class="missing">Received: Not reported</tspan><tspan x="68" y="416" font-weight="400" class="">Unit: respondent–vignette profile</tspan></text>
+      </g>
+    </a><a href="#ev-exp1-allocation-disagree" aria-label="Open evidence for Allocation — Disagrees that ‘Statement’">
+      <g class="flow-node">
+        <rect x="530" y="324" width="420" height="120" rx="12"/>
+        <text x="548" y="353"><tspan x="548" y="353" font-weight="600" class="">Allocation — Disagrees that ‘Statement’</tspan><tspan x="548" y="374" font-weight="400" class="missing">Allocated: Not reported</tspan><tspan x="548" y="395" font-weight="400" class="missing">Received: Not reported</tspan><tspan x="548" y="416" font-weight="400" class="">Unit: respondent–vignette profile</tspan></text>
+      </g>
+    </a><a href="#ev-exp1-followup-agree" aria-label="Open evidence for Follow-up — Agrees that ‘Statement’">
+      <g class="flow-node">
+        <rect x="50" y="496" width="420" height="90" rx="12"/>
+        <text x="68" y="525"><tspan x="68" y="525" font-weight="600" class="">Follow-up — Agrees that ‘Statement’</tspan><tspan x="68" y="546" font-weight="400" class="missing">Lost for primary outcome: Not reported</tspan><tspan x="68" y="567" font-weight="400" class="">Unit: respondent–vignette observation</tspan></text>
+      </g>
+    </a><a href="#ev-exp1-followup-disagree" aria-label="Open evidence for Follow-up — Disagrees that ‘Statement’">
+      <g class="flow-node">
+        <rect x="530" y="496" width="420" height="90" rx="12"/>
+        <text x="548" y="525"><tspan x="548" y="525" font-weight="600" class="">Follow-up — Disagrees that ‘Statement’</tspan><tspan x="548" y="546" font-weight="400" class="missing">Lost for primary outcome: Not reported</tspan><tspan x="548" y="567" font-weight="400" class="">Unit: respondent–vignette observation</tspan></text>
+      </g>
+    </a><a href="#ev-exp1-analysis-agree" aria-label="Open evidence for Analysis — Agrees that ‘Statement’">
+      <g class="flow-node">
+        <rect x="50" y="638" width="420" height="164" rx="12"/>
+        <text x="68" y="667"><tspan x="68" y="667" font-weight="600" class="">Analysis — Agrees that ‘Statement’</tspan><tspan x="68" y="688" font-weight="400" class="missing">Analyzed: Not reported</tspan><tspan x="68" y="709" font-weight="400" class="missing">Excluded: Not reported</tspan><tspan x="68" y="730" font-weight="400" class="">Reason reported: neutral value position</tspan><tspan x="68" y="751" font-weight="400" class="">Unit: respondent–vignette observation</tspan></text>
+      </g>
+    </a><a href="#ev-exp1-analysis-disagree" aria-label="Open evidence for Analysis — Disagrees that ‘Statement’">
+      <g class="flow-node">
+        <rect x="530" y="638" width="420" height="164" rx="12"/>
+        <text x="548" y="667"><tspan x="548" y="667" font-weight="600" class="">Analysis — Disagrees that ‘Statement’</tspan><tspan x="548" y="688" font-weight="400" class="missing">Analyzed: Not reported</tspan><tspan x="548" y="709" font-weight="400" class="missing">Excluded: Not reported</tspan><tspan x="548" y="730" font-weight="400" class="">Reason reported: neutral value position</tspan><tspan x="548" y="751" font-weight="400" class="">Unit: respondent–vignette observation</tspan></text>
+      </g>
+    </a><text class="svg-note" x="500" y="855" text-anchor="middle">Study sample: 863 respondents. This is not used as the randomized profile count.</text></svg></div>
+    <p class="diagram-note">Select any diagram block to jump to its evidence row. “Not reported” is not interpreted as zero.</p>
+    <details>
+      <summary>Mermaid source for reproducibility</summary>
+      <pre>flowchart TD
+  E[&quot;Eligibility&lt;br/&gt;Criteria: Not reported&quot;]
+  R[&quot;Randomized&lt;br/&gt;Total respondent–vignette profiles: Not reported&quot;]
+  AA[&quot;Allocation — Agrees that ‘Statement’&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  FA[&quot;Follow-up — Agrees that ‘Statement’&lt;br/&gt;Lost for primary outcome: Not reported&quot;]
+  ANA[&quot;Analysis — Agrees that ‘Statement’&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reason: neutral value position&quot;]
+  AD[&quot;Allocation — Disagrees that ‘Statement’&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  FD[&quot;Follow-up — Disagrees that ‘Statement’&lt;br/&gt;Lost for primary outcome: Not reported&quot;]
+  AND[&quot;Analysis — Disagrees that ‘Statement’&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reason: neutral value position&quot;]
+  E --&gt; R
+  R --&gt; AA --&gt; FA --&gt; ANA
+  R --&gt; AD --&gt; FD --&gt; AND
+  click E href &quot;#ev-exp1-eligibility&quot; &quot;Evidence for eligibility&quot;
+  click R href &quot;#ev-exp1-randomized&quot; &quot;Evidence for randomization&quot;
+  click AA href &quot;#ev-exp1-allocation-agree&quot; &quot;Evidence for agree allocation&quot;
+  click FA href &quot;#ev-exp1-followup-agree&quot; &quot;Evidence for agree follow-up&quot;
+  click ANA href &quot;#ev-exp1-analysis-agree&quot; &quot;Evidence for agree analysis&quot;
+  click AD href &quot;#ev-exp1-allocation-disagree&quot; &quot;Evidence for disagree allocation&quot;
+  click FD href &quot;#ev-exp1-followup-disagree&quot; &quot;Evidence for disagree follow-up&quot;
+  click AND href &quot;#ev-exp1-analysis-disagree&quot; &quot;Evidence for disagree analysis&quot;</pre>
+    </details>
+
+    <h3 id="evidence-exp1">Evidence table</h3>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">Displayed block</th><th scope="col">Fields and status</th><th scope="col">Exact main-article evidence</th></tr></thead>
+        <tbody><tr id="ev-exp1-eligibility">
+          <th scope="row"><a class="back-link" href="#diagram-exp1">Eligibility</a><span class="incomplete">Incomplete</span></th>
+          <td><div class="field"><span class="field-name">eligibility criteria</span>: <span class="bad">Not reported</span><div class="field-note">Explicit inclusion and exclusion eligibility criteria are not reported. The article identifies the sampling panel, but panel provenance is not an eligibility criterion.</div></div></td>
+          <td><ol class="evidence-list"><li><q>The online study was fielded on a sample of 863 respondents from NORC’s probability-based AmeriSpeak Panel.</q><div class="locator">article.pdf — PDF p. 6; printed p. 467; Research Design Overview. Context only: sample source and size, not eligibility criteria.</div></li></ol></td>
+        </tr><tr id="ev-exp1-randomized">
+          <th scope="row"><a class="back-link" href="#diagram-exp1">Randomized</a><span class="incomplete">Incomplete</span></th>
+          <td><div class="field"><span class="field-name">total randomized</span>: <span class="bad">Not reported</span><div class="field-note">Total randomized respondent–vignette profiles is not reported. The sample size of 863 respondents is not treated as the randomized count because random assignment occurred within each vignette and respondents could contribute up to six observations.</div></div><div class="field"><span class="field-name">randomized unit</span>: <span class="good">respondent–vignette profile</span></div></td>
+          <td><ol class="evidence-list"><li><q>Within each vignette, the hypothetical person was randomly assigned to agree or disagree with the value statement.</q><div class="locator">article.pdf — PDF p. 10; printed p. 471; The Effects of Value Conflict on Social Polarization.</div></li><li><q>For the analysis of the conjoint experiment, we first stack the data such that each respondent provides up to six observations.</q><div class="locator">article.pdf — PDF p. 10; printed p. 471; Results.</div></li></ol></td>
+        </tr><tr id="ev-exp1-allocation-agree">
+          <th scope="row"><a class="back-link" href="#diagram-exp1">Allocation — Agrees that “Statement”</a><span class="incomplete">Incomplete</span></th>
+          <td><div class="field"><span class="field-name">allocated</span>: <span class="bad">Not reported</span><div class="field-note">Number of respondent–vignette profiles allocated to this arm is not reported.</div></div><div class="field"><span class="field-name">received allocated intervention</span>: <span class="bad">Not reported</span><div class="field-note">Number that received/presented the allocated profile value position is not reported.</div></div><div class="field"><span class="field-name">unit</span>: <span class="good">respondent–vignette profile</span></div></td>
+          <td><ol class="evidence-list"><li><q>Values | Agrees that “Statement,” Disagrees that “Statement”</q><div class="locator">article.pdf — PDF p. 10; printed p. 471; Table 4, row ‘Values,’ column ‘Values.’ Arm label supported; no allocation or receipt count appears.</div></li><li><q>Within each vignette, the hypothetical person was randomly assigned to agree or disagree with the value statement.</q><div class="locator">article.pdf — PDF p. 10; printed p. 471; The Effects of Value Conflict on Social Polarization.</div></li></ol></td>
+        </tr><tr id="ev-exp1-followup-agree">
+          <th scope="row"><a class="back-link" href="#diagram-exp1">Follow-up — Agrees that “Statement”</a><span class="incomplete">Incomplete</span></th>
+          <td><div class="field"><span class="field-name">lost to follow up primary outcome</span>: <span class="bad">Not reported</span><div class="field-note">Number lost or missing for the primary outcome in this arm is not reported.</div></div><div class="field"><span class="field-name">loss reasons</span>: <span class="bad">Not reported</span><div class="field-note">No arm-specific loss count is reported, so whether reasons were required cannot be determined.</div></div><div class="field"><span class="field-name">unit</span>: <span class="good">respondent–vignette observation</span></div></td>
+          <td><ol class="evidence-list"><li><q>Values | Agrees that “Statement,” Disagrees that “Statement”</q><div class="locator">article.pdf — PDF p. 10; printed p. 471; Table 4, row ‘Values,’ column ‘Values.’ Arm label supported; no follow-up count appears.</div></li><li><q>Following each vignette, respondents answered three questions assessing different, but related aspects of social polarization: favorability, social distance, and trust.</q><div class="locator">article.pdf — PDF p. 10; printed p. 471; The Effects of Value Conflict on Social Polarization. Outcome timing is supported; completeness and losses are not.</div></li></ol></td>
+        </tr><tr id="ev-exp1-analysis-agree">
+          <th scope="row"><a class="back-link" href="#diagram-exp1">Analysis — Agrees that “Statement”</a><span class="incomplete">Incomplete</span></th>
+          <td><div class="field"><span class="field-name">analyzed primary outcome</span>: <span class="bad">Not reported</span><div class="field-note">Number analyzed for the primary outcome in this arm is not reported.</div></div><div class="field"><span class="field-name">excluded from analysis</span>: <span class="bad">Not reported</span><div class="field-note">Number excluded from analysis in this arm is not reported.</div></div><div class="field"><span class="field-name">exclusion reasons</span>: <span class="good">Respondent did not express a position on the value (selected ‘Neither agree nor disagree’).</span></div><div class="field"><span class="field-name">unit</span>: <span class="good">respondent–vignette observation</span></div></td>
+          <td><ol class="evidence-list"><li><q>Values | Agrees that “Statement,” Disagrees that “Statement”</q><div class="locator">article.pdf — PDF p. 10; printed p. 471; Table 4, row ‘Values,’ column ‘Values.’ Arm label supported; no analyzed or excluded count appears.</div></li><li><q>The analysis therefore excludes respondents who did not express an opinion about the value.</q><div class="locator">article.pdf — PDF p. 10; printed p. 471; Results.</div></li><li><q>In other words, the analysis excludes respondents who do not have a position on the value they were asked about, i.e., respondents who chose “Neither agree nor disagree.”</q><div class="locator">article.pdf — PDF p. 11; printed p. 472; footnote 14. Reason supported; arm-specific analyzed and excluded counts are not reported.</div></li></ol></td>
+        </tr><tr id="ev-exp1-allocation-disagree">
+          <th scope="row"><a class="back-link" href="#diagram-exp1">Allocation — Disagrees that “Statement”</a><span class="incomplete">Incomplete</span></th>
+          <td><div class="field"><span class="field-name">allocated</span>: <span class="bad">Not reported</span><div class="field-note">Number of respondent–vignette profiles allocated to this arm is not reported.</div></div><div class="field"><span class="field-name">received allocated intervention</span>: <span class="bad">Not reported</span><div class="field-note">Number that received/presented the allocated profile value position is not reported.</div></div><div class="field"><span class="field-name">unit</span>: <span class="good">respondent–vignette profile</span></div></td>
+          <td><ol class="evidence-list"><li><q>Values | Agrees that “Statement,” Disagrees that “Statement”</q><div class="locator">article.pdf — PDF p. 10; printed p. 471; Table 4, row ‘Values,’ column ‘Values.’ Arm label supported; no allocation or receipt count appears.</div></li><li><q>Within each vignette, the hypothetical person was randomly assigned to agree or disagree with the value statement.</q><div class="locator">article.pdf — PDF p. 10; printed p. 471; The Effects of Value Conflict on Social Polarization.</div></li></ol></td>
+        </tr><tr id="ev-exp1-followup-disagree">
+          <th scope="row"><a class="back-link" href="#diagram-exp1">Follow-up — Disagrees that “Statement”</a><span class="incomplete">Incomplete</span></th>
+          <td><div class="field"><span class="field-name">lost to follow up primary outcome</span>: <span class="bad">Not reported</span><div class="field-note">Number lost or missing for the primary outcome in this arm is not reported.</div></div><div class="field"><span class="field-name">loss reasons</span>: <span class="bad">Not reported</span><div class="field-note">No arm-specific loss count is reported, so whether reasons were required cannot be determined.</div></div><div class="field"><span class="field-name">unit</span>: <span class="good">respondent–vignette observation</span></div></td>
+          <td><ol class="evidence-list"><li><q>Values | Agrees that “Statement,” Disagrees that “Statement”</q><div class="locator">article.pdf — PDF p. 10; printed p. 471; Table 4, row ‘Values,’ column ‘Values.’ Arm label supported; no follow-up count appears.</div></li><li><q>Following each vignette, respondents answered three questions assessing different, but related aspects of social polarization: favorability, social distance, and trust.</q><div class="locator">article.pdf — PDF p. 10; printed p. 471; The Effects of Value Conflict on Social Polarization. Outcome timing is supported; completeness and losses are not.</div></li></ol></td>
+        </tr><tr id="ev-exp1-analysis-disagree">
+          <th scope="row"><a class="back-link" href="#diagram-exp1">Analysis — Disagrees that “Statement”</a><span class="incomplete">Incomplete</span></th>
+          <td><div class="field"><span class="field-name">analyzed primary outcome</span>: <span class="bad">Not reported</span><div class="field-note">Number analyzed for the primary outcome in this arm is not reported.</div></div><div class="field"><span class="field-name">excluded from analysis</span>: <span class="bad">Not reported</span><div class="field-note">Number excluded from analysis in this arm is not reported.</div></div><div class="field"><span class="field-name">exclusion reasons</span>: <span class="good">Respondent did not express a position on the value (selected ‘Neither agree nor disagree’).</span></div><div class="field"><span class="field-name">unit</span>: <span class="good">respondent–vignette observation</span></div></td>
+          <td><ol class="evidence-list"><li><q>Values | Agrees that “Statement,” Disagrees that “Statement”</q><div class="locator">article.pdf — PDF p. 10; printed p. 471; Table 4, row ‘Values,’ column ‘Values.’ Arm label supported; no analyzed or excluded count appears.</div></li><li><q>The analysis therefore excludes respondents who did not express an opinion about the value.</q><div class="locator">article.pdf — PDF p. 10; printed p. 471; Results.</div></li><li><q>In other words, the analysis excludes respondents who do not have a position on the value they were asked about, i.e., respondents who chose “Neither agree nor disagree.”</q><div class="locator">article.pdf — PDF p. 11; printed p. 472; footnote 14. Reason supported; arm-specific analyzed and excluded counts are not reported.</div></li></ol></td>
+        </tr></tbody>
+      </table>
+    </div>
+    <div class="method-note"><strong>Scoring decision.</strong> Every required block is incomplete because at least one required field lacks direct support. Eligibility criteria and the total randomized profile count are absent. Neither arm has allocation, receipt, follow-up-loss, analyzed, or excluded counts. The analysis-exclusion reason is reported, but a reason alone does not complete an analysis block. The main article’s full 17 pages, Tables 1–4, Figures 1–6, notes, and footnotes were reviewed for these fields.</div>
+  </section>
+</main>
+<footer><div class="shell">Prepared from article.pdf only. Generated data are embedded below and are downloadable offline.</div></footer>
+
+<script id="report-data" type="application/json">{
+  "paper_id": "P015",
+  "source_scope": "Published main article only: article.pdf, PDF pages 1–17 (printed pages 462–478), including its tables, figures, notes, and footnotes. Supplementary materials, preregistration, Dataverse materials, pilot-study reports, code, external references, and web sources were excluded; pointers to them were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "article.pdf",
+      "reviewed_ranges": "PDF pp. 1–17; printed pp. 462–478; all main-article prose, Tables 1–4, Figures 1–6, notes, and footnotes reviewed."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "Embedded conjoint experiment: value agreement versus disagreement",
+      "mermaid": "flowchart TD\n  E[\"Eligibility<br/>Criteria: Not reported\"]\n  R[\"Randomized<br/>Total respondent–vignette profiles: Not reported\"]\n  AA[\"Allocation — Agrees that ‘Statement’<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  FA[\"Follow-up — Agrees that ‘Statement’<br/>Lost for primary outcome: Not reported\"]\n  ANA[\"Analysis — Agrees that ‘Statement’<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reason: neutral value position\"]\n  AD[\"Allocation — Disagrees that ‘Statement’<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  FD[\"Follow-up — Disagrees that ‘Statement’<br/>Lost for primary outcome: Not reported\"]\n  AND[\"Analysis — Disagrees that ‘Statement’<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reason: neutral value position\"]\n  E --> R\n  R --> AA --> FA --> ANA\n  R --> AD --> FD --> AND\n  click E href \"#ev-exp1-eligibility\" \"Evidence for eligibility\"\n  click R href \"#ev-exp1-randomized\" \"Evidence for randomization\"\n  click AA href \"#ev-exp1-allocation-agree\" \"Evidence for agree allocation\"\n  click FA href \"#ev-exp1-followup-agree\" \"Evidence for agree follow-up\"\n  click ANA href \"#ev-exp1-analysis-agree\" \"Evidence for agree analysis\"\n  click AD href \"#ev-exp1-allocation-disagree\" \"Evidence for disagree allocation\"\n  click FD href \"#ev-exp1-followup-disagree\" \"Evidence for disagree follow-up\"\n  click AND href \"#ev-exp1-analysis-disagree\" \"Evidence for disagree analysis\"",
+      "arms": [
+        "Agrees that “Statement”",
+        "Disagrees that “Statement”"
+      ],
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Explicit inclusion and exclusion eligibility criteria are not reported. The article identifies the sampling panel, but panel provenance is not an eligibility criterion."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "The online study was fielded on a sample of 863 respondents from NORC’s probability-based AmeriSpeak Panel.",
+              "locator": "PDF p. 6; printed p. 467; Research Design Overview. Context only: sample source and size, not eligibility criteria."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Total randomized respondent–vignette profiles is not reported. The sample size of 863 respondents is not treated as the randomized count because random assignment occurred within each vignette and respondents could contribute up to six observations."
+            },
+            {
+              "name": "randomized_unit",
+              "value": "respondent–vignette profile",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Within each vignette, the hypothetical person was randomly assigned to agree or disagree with the value statement.",
+              "locator": "PDF p. 10; printed p. 471; The Effects of Value Conflict on Social Polarization."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "For the analysis of the conjoint experiment, we first stack the data such that each respondent provides up to six observations.",
+              "locator": "PDF p. 10; printed p. 471; Results."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-agree",
+          "type": "allocation",
+          "arm": "Agrees that “Statement”",
+          "complete": false,
+          "fields": [
+            {
+              "name": "allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number of respondent–vignette profiles allocated to this arm is not reported."
+            },
+            {
+              "name": "received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number that received/presented the allocated profile value position is not reported."
+            },
+            {
+              "name": "unit",
+              "value": "respondent–vignette profile",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Values | Agrees that “Statement,” Disagrees that “Statement”",
+              "locator": "PDF p. 10; printed p. 471; Table 4, row ‘Values,’ column ‘Values.’ Arm label supported; no allocation or receipt count appears."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Within each vignette, the hypothetical person was randomly assigned to agree or disagree with the value statement.",
+              "locator": "PDF p. 10; printed p. 471; The Effects of Value Conflict on Social Polarization."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-followup-agree",
+          "type": "follow_up",
+          "arm": "Agrees that “Statement”",
+          "complete": false,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number lost or missing for the primary outcome in this arm is not reported."
+            },
+            {
+              "name": "loss_reasons",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific loss count is reported, so whether reasons were required cannot be determined."
+            },
+            {
+              "name": "unit",
+              "value": "respondent–vignette observation",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Values | Agrees that “Statement,” Disagrees that “Statement”",
+              "locator": "PDF p. 10; printed p. 471; Table 4, row ‘Values,’ column ‘Values.’ Arm label supported; no follow-up count appears."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Following each vignette, respondents answered three questions assessing different, but related aspects of social polarization: favorability, social distance, and trust.",
+              "locator": "PDF p. 10; printed p. 471; The Effects of Value Conflict on Social Polarization. Outcome timing is supported; completeness and losses are not."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-agree",
+          "type": "analysis",
+          "arm": "Agrees that “Statement”",
+          "complete": false,
+          "fields": [
+            {
+              "name": "analyzed_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number analyzed for the primary outcome in this arm is not reported."
+            },
+            {
+              "name": "excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number excluded from analysis in this arm is not reported."
+            },
+            {
+              "name": "exclusion_reasons",
+              "value": "Respondent did not express a position on the value (selected ‘Neither agree nor disagree’).",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "unit",
+              "value": "respondent–vignette observation",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Values | Agrees that “Statement,” Disagrees that “Statement”",
+              "locator": "PDF p. 10; printed p. 471; Table 4, row ‘Values,’ column ‘Values.’ Arm label supported; no analyzed or excluded count appears."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "The analysis therefore excludes respondents who did not express an opinion about the value.",
+              "locator": "PDF p. 10; printed p. 471; Results."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "In other words, the analysis excludes respondents who do not have a position on the value they were asked about, i.e., respondents who chose “Neither agree nor disagree.”",
+              "locator": "PDF p. 11; printed p. 472; footnote 14. Reason supported; arm-specific analyzed and excluded counts are not reported."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-disagree",
+          "type": "allocation",
+          "arm": "Disagrees that “Statement”",
+          "complete": false,
+          "fields": [
+            {
+              "name": "allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number of respondent–vignette profiles allocated to this arm is not reported."
+            },
+            {
+              "name": "received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number that received/presented the allocated profile value position is not reported."
+            },
+            {
+              "name": "unit",
+              "value": "respondent–vignette profile",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Values | Agrees that “Statement,” Disagrees that “Statement”",
+              "locator": "PDF p. 10; printed p. 471; Table 4, row ‘Values,’ column ‘Values.’ Arm label supported; no allocation or receipt count appears."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Within each vignette, the hypothetical person was randomly assigned to agree or disagree with the value statement.",
+              "locator": "PDF p. 10; printed p. 471; The Effects of Value Conflict on Social Polarization."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-followup-disagree",
+          "type": "follow_up",
+          "arm": "Disagrees that “Statement”",
+          "complete": false,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number lost or missing for the primary outcome in this arm is not reported."
+            },
+            {
+              "name": "loss_reasons",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific loss count is reported, so whether reasons were required cannot be determined."
+            },
+            {
+              "name": "unit",
+              "value": "respondent–vignette observation",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Values | Agrees that “Statement,” Disagrees that “Statement”",
+              "locator": "PDF p. 10; printed p. 471; Table 4, row ‘Values,’ column ‘Values.’ Arm label supported; no follow-up count appears."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Following each vignette, respondents answered three questions assessing different, but related aspects of social polarization: favorability, social distance, and trust.",
+              "locator": "PDF p. 10; printed p. 471; The Effects of Value Conflict on Social Polarization. Outcome timing is supported; completeness and losses are not."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-disagree",
+          "type": "analysis",
+          "arm": "Disagrees that “Statement”",
+          "complete": false,
+          "fields": [
+            {
+              "name": "analyzed_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number analyzed for the primary outcome in this arm is not reported."
+            },
+            {
+              "name": "excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number excluded from analysis in this arm is not reported."
+            },
+            {
+              "name": "exclusion_reasons",
+              "value": "Respondent did not express a position on the value (selected ‘Neither agree nor disagree’).",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "unit",
+              "value": "respondent–vignette observation",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Values | Agrees that “Statement,” Disagrees that “Statement”",
+              "locator": "PDF p. 10; printed p. 471; Table 4, row ‘Values,’ column ‘Values.’ Arm label supported; no analyzed or excluded count appears."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "The analysis therefore excludes respondents who did not express an opinion about the value.",
+              "locator": "PDF p. 10; printed p. 471; Results."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "In other words, the analysis excludes respondents who do not have a position on the value they were asked about, i.e., respondents who chose “Neither agree nor disagree.”",
+              "locator": "PDF p. 11; printed p. 472; footnote 14. Reason supported; arm-specific analyzed and excluded counts are not reported."
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 0,
+        "denominator": 8,
+        "percentage": 0.0,
+        "missing_fields": [
+          "Eligibility: explicit eligibility criteria.",
+          "Randomized: total randomized respondent–vignette profiles.",
+          "Agrees arm allocation: number allocated and number receiving/presented the assigned value position.",
+          "Agrees arm follow-up: number lost or missing for the primary outcome (and thus whether loss reasons were needed).",
+          "Agrees arm analysis: number analyzed and number excluded.",
+          "Disagrees arm allocation: number allocated and number receiving/presented the assigned value position.",
+          "Disagrees arm follow-up: number lost or missing for the primary outcome (and thus whether loss reasons were needed).",
+          "Disagrees arm analysis: number analyzed and number excluded."
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function () {
+  const button = document.getElementById('download-json');
+  const data = document.getElementById('report-data').textContent;
+  button.addEventListener('click', function () {
+    const blob = new Blob([data + '\n'], {type:'application/json;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'P015.json';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  });
+}());
+</script>
+</body>
+</html>

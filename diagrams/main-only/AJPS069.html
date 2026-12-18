@@ -1,0 +1,1992 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AJPS069 participant-flow review</title>
+<style>
+:root{--ink:#172033;--muted:#5b6578;--paper:#fff;--wash:#f4f6fa;--line:#d7dce6;--navy:#243b64;--blue:#315f9b;--amber:#9a5b09;--amber-wash:#fff6df;--green:#176341;--green-wash:#eaf7f0;--shadow:0 12px 32px rgba(28,39,61,.08)}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--wash);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif} a{color:var(--blue)}
+.shell{max-width:1500px;margin:auto;background:var(--paper);min-height:100vh} header{padding:44px clamp(20px,5vw,72px) 34px;background:linear-gradient(135deg,#192c4a,#315f9b);color:#fff} .kicker,.eyebrow{margin:0 0 8px;text-transform:uppercase;letter-spacing:.12em;font-size:.75rem;font-weight:750} h1{font:700 clamp(1.8rem,4vw,3.3rem)/1.12 Georgia,serif;max-width:1050px;margin:0 0 18px} header p{max-width:970px;margin:8px 0;color:#edf3ff} .notice{margin-top:22px;padding:13px 16px;border:2px solid #ffd486;background:#4a3713;color:#fff9eb;font-weight:700;border-radius:8px;max-width:940px}
+nav{position:sticky;top:0;z-index:10;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:11px clamp(20px,5vw,72px);background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)} nav a{text-decoration:none;font-weight:700;padding:7px 10px;border-radius:6px} nav a:hover{background:var(--wash)} button{font:inherit;border:0;background:var(--navy);color:white;padding:8px 12px;border-radius:6px;font-weight:700;cursor:pointer;margin-left:auto}
+main{padding:12px clamp(20px,5vw,72px) 70px} .scope{padding:24px 0 4px;max-width:1080px} .scope h2,.experiment h2{font:700 2rem/1.2 Georgia,serif;margin:0} .scope p{margin:8px 0} .experiment{padding:52px 0 20px;border-top:3px solid var(--navy);margin-top:34px} .section-heading{display:flex;justify-content:space-between;align-items:end;gap:24px} .eyebrow{color:var(--blue)} .score{display:flex;flex-direction:column;align-items:flex-end;background:var(--amber-wash);border-left:5px solid var(--amber);padding:10px 14px;border-radius:6px} .score strong{font-size:1.35rem} .score span{color:#613d0e} .method-note,.review-note{max-width:1100px;color:var(--muted)}
+.diagram-card{margin:24px 0 28px;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden} .diagram-head{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:14px 18px;background:#eef3fa} h3{margin:22px 0 10px;font-size:1.15rem} .diagram-head h3{margin:0} .diagram-head span{color:var(--muted);font-size:.9rem} .diagram-scroll{overflow-x:auto;padding:14px;background:#fbfcfe} .flow-svg{display:block;width:100%;min-width:1180px;height:auto} .node{stroke-width:2} .node.missing{fill:#fff8e8;stroke:#b67721} .node.complete{fill:#eaf7f0;stroke:#27805a} .edge{fill:none;stroke:#64748b;stroke-width:2} .arrowhead{fill:#64748b} .node-title,.node-detail{text-anchor:middle;dominant-baseline:middle;fill:#172033} .node-title{font-weight:750;font-size:14px} .node-detail{font-size:12px} svg a:focus rect,svg a:hover rect{stroke:#1f4f91;stroke-width:4} details{border-top:1px solid var(--line);padding:10px 16px} summary{font-weight:700;cursor:pointer} pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#111827;color:#f3f4f6;padding:14px;border-radius:6px;font-size:.78rem}
+.completion{background:var(--amber-wash);border-left:5px solid var(--amber);padding:2px 18px 8px;margin:24px 0} .completion h3{margin-bottom:4px} .completion p{margin:4px 0 10px} .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px} table{width:100%;border-collapse:collapse;min-width:900px} th,td{text-align:left;vertical-align:top;padding:13px;border-bottom:1px solid var(--line)} thead th{background:#eef3fa;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em} tbody th{width:22%;background:#fafbfc} td:nth-child(2){width:31%} blockquote{margin:0 0 10px;padding-left:12px;border-left:3px solid #9eb3ce} cite{display:block;margin-top:5px;color:var(--muted);font-style:normal;font-size:.84rem} .arm-label{display:block;color:var(--muted);font-weight:500;margin:3px 0 7px} .badge{display:inline-block;font-size:.72rem;padding:2px 7px;border-radius:999px} .badge.ok{color:var(--green);background:var(--green-wash)} .badge.no{color:#714509;background:var(--amber-wash)} .field-name{font-weight:700} .missing-info{color:var(--muted);font-size:.88rem;margin:3px 0 9px} .row-anchor{color:var(--ink);text-decoration:none} .back{display:inline-block;margin-top:12px;font-weight:700} footer{padding:25px clamp(20px,5vw,72px);background:#172033;color:#e7edf8}
+@media(max-width:700px){header{padding-top:28px} .section-heading{align-items:stretch;flex-direction:column} .score{align-items:flex-start} .diagram-head{align-items:flex-start;flex-direction:column;gap:2px} button{width:100%;margin-left:0} nav{position:static}}
+@media print{body{background:#fff;font-size:10pt} .shell{max-width:none} header{background:#fff;color:#000;padding:20px 0;border-bottom:2px solid #000} header p{color:#000} .notice{color:#000;background:#fff;border-color:#000} nav,button,.back{display:none} main{padding:0} .experiment{break-before:page;margin-top:12px;padding-top:12px} .diagram-card{box-shadow:none} .diagram-scroll{overflow:visible;padding:0} .flow-svg{min-width:0;width:100%} .table-wrap{overflow:visible} table{min-width:0;font-size:8pt} th,td{padding:6px} tr{break-inside:avoid} details{display:none}}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div><div class="shell" id="top">
+<header><p class="kicker">Independent experimental-reporting review · AJPS069</p><h1>Is authority fungible? Legitimacy, domain congruence, and the limits of power in Africa</h1><p>Participant-flow reconstruction from the published main article.</p><div class="notice">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION. Counts, interpretations, quotations, and completeness judgments should be checked against the paper.</div></header>
+<nav aria-label="Experiment navigation"><a href="#kenya">Kenya experiment</a><a href="#malawi">Malawi experiment</a><a href="#zambia">Zambia experiment</a><button id="download-json" type="button">Download report.json</button></nav>
+<main>
+<section class="scope"><h2>Source scope and assessment rule</h2><p>Published main article only (article.pdf, PDF pages 1–16; printed pages 314–329), including main-text tables, figures, notes, and footnotes. Online supporting information, the preanalysis plan, verification materials, and external references were excluded.</p><p>The paper frames the country implementations as experiments and reports country-specific sample sizes. Each is scored separately. A block is complete only when every required field has direct main-article support; no per-arm counts were inferred from randomization probabilities or pooled totals.</p></section>
+
+    <section class="experiment" id="kenya">
+      <div class="section-heading">
+        <div><p class="eyebrow">Country implementation</p><h2>Kenya experiment</h2></div>
+        <div class="score"><strong>1 of 17</strong><span>required blocks complete (5.9%)</span></div>
+      </div>
+      <p class="method-note">The paper calls these “experiments” across the three countries and reports five authority arms. Slash-separated labels in Table 3 are country-tailored; the diagram preserves the published arm wording. Units are respondents.</p>
+      <div class="diagram-card" id="diagram-kenya">
+        <div class="diagram-head"><h3>Participant flow</h3><span>Click a block to jump to its evidence row</span></div>
+        <div class="diagram-scroll"><svg class="flow-svg" viewBox="0 0 1460 690" role="img" aria-labelledby="svgtitle-kenya svgdesc-kenya"><title id="svgtitle-kenya">Kenya experiment participant flow</title><desc id="svgdesc-kenya">Eligibility and randomization followed by five authority-arm branches through allocation, follow-up, and analysis. Click any block for its evidence row.</desc><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" class="arrowhead"/></marker></defs><path d="M730 80 L730 116" class="edge" marker-end="url(#arrow)"/><a href="#ev-kenya-eligibility" aria-label="Open evidence for kenya-eligibility"><rect x="470.0" y="14" width="520" height="66" rx="10" class="node missing"/><text x="730.0" y="37" class="node-title">Eligibility</text><text x="730.0" y="55" class="node-detail">Criteria: Not reported</text></a><a href="#ev-kenya-randomized" aria-label="Open evidence for kenya-randomized"><rect x="470.0" y="120" width="520" height="66" rx="10" class="node complete"/><text x="730.0" y="143" class="node-title">Randomized</text><text x="730.0" y="161" class="node-detail">3,788 respondents</text></a><path d="M730 186 L730 220 L147 220 M730 220 L1313 220" class="edge"/><path d="M147.0 220 L147.0 246" class="edge" marker-end="url(#arrow)"/><a href="#ev-kenya-a1" aria-label="Open evidence for kenya-a1"><rect x="20" y="250" width="254" height="116" rx="10" class="node missing"/><text x="147.0" y="273" class="node-title">Allocation · Arm 1</text><text x="147.0" y="291" class="node-detail">Local Elder/Village Head/Neighborhood Leader</text><text x="147.0" y="309" class="node-detail">Allocated: Not reported</text><text x="147.0" y="327" class="node-detail">Received: Not reported</text></a><path d="M147.0 366 L147.0 402" class="edge" marker-end="url(#arrow)"/><a href="#ev-kenya-f1" aria-label="Open evidence for kenya-f1"><rect x="20" y="406" width="254" height="88" rx="10" class="node missing"/><text x="147.0" y="429" class="node-title">Follow-up</text><text x="147.0" y="447" class="node-detail">Lost: Not reported</text><text x="147.0" y="465" class="node-detail">Reasons: Not reported</text></a><path d="M147.0 494 L147.0 530" class="edge" marker-end="url(#arrow)"/><a href="#ev-kenya-x1" aria-label="Open evidence for kenya-x1"><rect x="20" y="534" width="254" height="112" rx="10" class="node missing"/><text x="147.0" y="557" class="node-title">Analysis</text><text x="147.0" y="575" class="node-detail">Analyzed: Not reported</text><text x="147.0" y="593" class="node-detail">Excluded: Not reported</text><text x="147.0" y="611" class="node-detail">Reasons: Unclear</text></a><path d="M431.0 220 L431.0 246" class="edge" marker-end="url(#arrow)"/><a href="#ev-kenya-a2" aria-label="Open evidence for kenya-a2"><rect x="304" y="250" width="254" height="116" rx="10" class="node missing"/><text x="431.0" y="273" class="node-title">Allocation · Arm 2</text><text x="431.0" y="291" class="node-detail">Tribal Chief/Traditional Authority (TA)/Chief</text><text x="431.0" y="309" class="node-detail">Allocated: Not reported</text><text x="431.0" y="327" class="node-detail">Received: Not reported</text></a><path d="M431.0 366 L431.0 402" class="edge" marker-end="url(#arrow)"/><a href="#ev-kenya-f2" aria-label="Open evidence for kenya-f2"><rect x="304" y="406" width="254" height="88" rx="10" class="node missing"/><text x="431.0" y="429" class="node-title">Follow-up</text><text x="431.0" y="447" class="node-detail">Lost: Not reported</text><text x="431.0" y="465" class="node-detail">Reasons: Not reported</text></a><path d="M431.0 494 L431.0 530" class="edge" marker-end="url(#arrow)"/><a href="#ev-kenya-x2" aria-label="Open evidence for kenya-x2"><rect x="304" y="534" width="254" height="112" rx="10" class="node missing"/><text x="431.0" y="557" class="node-title">Analysis</text><text x="431.0" y="575" class="node-detail">Analyzed: Not reported</text><text x="431.0" y="593" class="node-detail">Excluded: Not reported</text><text x="431.0" y="611" class="node-detail">Reasons: Unclear</text></a><path d="M715.0 220 L715.0 246" class="edge" marker-end="url(#arrow)"/><a href="#ev-kenya-a3" aria-label="Open evidence for kenya-a3"><rect x="588" y="250" width="254" height="116" rx="10" class="node missing"/><text x="715.0" y="273" class="node-title">Allocation · Arm 3</text><text x="715.0" y="291" class="node-detail">Member of County Assembly (MCA)/Local Councilor (LC)</text><text x="715.0" y="309" class="node-detail">Allocated: Not reported</text><text x="715.0" y="327" class="node-detail">Received: Not reported</text></a><path d="M715.0 366 L715.0 402" class="edge" marker-end="url(#arrow)"/><a href="#ev-kenya-f3" aria-label="Open evidence for kenya-f3"><rect x="588" y="406" width="254" height="88" rx="10" class="node missing"/><text x="715.0" y="429" class="node-title">Follow-up</text><text x="715.0" y="447" class="node-detail">Lost: Not reported</text><text x="715.0" y="465" class="node-detail">Reasons: Not reported</text></a><path d="M715.0 494 L715.0 530" class="edge" marker-end="url(#arrow)"/><a href="#ev-kenya-x3" aria-label="Open evidence for kenya-x3"><rect x="588" y="534" width="254" height="112" rx="10" class="node missing"/><text x="715.0" y="557" class="node-title">Analysis</text><text x="715.0" y="575" class="node-detail">Analyzed: Not reported</text><text x="715.0" y="593" class="node-detail">Excluded: Not reported</text><text x="715.0" y="611" class="node-detail">Reasons: Unclear</text></a><path d="M999.0 220 L999.0 246" class="edge" marker-end="url(#arrow)"/><a href="#ev-kenya-a4" aria-label="Open evidence for kenya-a4"><rect x="872" y="250" width="254" height="116" rx="10" class="node missing"/><text x="999.0" y="273" class="node-title">Allocation · Arm 4</text><text x="999.0" y="291" class="node-detail">Member of Parliament (MP)</text><text x="999.0" y="309" class="node-detail">Allocated: Not reported</text><text x="999.0" y="327" class="node-detail">Received: Not reported</text></a><path d="M999.0 366 L999.0 402" class="edge" marker-end="url(#arrow)"/><a href="#ev-kenya-f4" aria-label="Open evidence for kenya-f4"><rect x="872" y="406" width="254" height="88" rx="10" class="node missing"/><text x="999.0" y="429" class="node-title">Follow-up</text><text x="999.0" y="447" class="node-detail">Lost: Not reported</text><text x="999.0" y="465" class="node-detail">Reasons: Not reported</text></a><path d="M999.0 494 L999.0 530" class="edge" marker-end="url(#arrow)"/><a href="#ev-kenya-x4" aria-label="Open evidence for kenya-x4"><rect x="872" y="534" width="254" height="112" rx="10" class="node missing"/><text x="999.0" y="557" class="node-title">Analysis</text><text x="999.0" y="575" class="node-detail">Analyzed: Not reported</text><text x="999.0" y="593" class="node-detail">Excluded: Not reported</text><text x="999.0" y="611" class="node-detail">Reasons: Unclear</text></a><path d="M1283.0 220 L1283.0 246" class="edge" marker-end="url(#arrow)"/><a href="#ev-kenya-a5" aria-label="Open evidence for kenya-a5"><rect x="1156" y="250" width="254" height="116" rx="10" class="node missing"/><text x="1283.0" y="273" class="node-title">Allocation · Arm 5</text><text x="1283.0" y="291" class="node-detail">Next-door Neighbor</text><text x="1283.0" y="309" class="node-detail">Allocated: Not reported</text><text x="1283.0" y="327" class="node-detail">Received: Not reported</text></a><path d="M1283.0 366 L1283.0 402" class="edge" marker-end="url(#arrow)"/><a href="#ev-kenya-f5" aria-label="Open evidence for kenya-f5"><rect x="1156" y="406" width="254" height="88" rx="10" class="node missing"/><text x="1283.0" y="429" class="node-title">Follow-up</text><text x="1283.0" y="447" class="node-detail">Lost: Not reported</text><text x="1283.0" y="465" class="node-detail">Reasons: Not reported</text></a><path d="M1283.0 494 L1283.0 530" class="edge" marker-end="url(#arrow)"/><a href="#ev-kenya-x5" aria-label="Open evidence for kenya-x5"><rect x="1156" y="534" width="254" height="112" rx="10" class="node missing"/><text x="1283.0" y="557" class="node-title">Analysis</text><text x="1283.0" y="575" class="node-detail">Analyzed: Not reported</text><text x="1283.0" y="593" class="node-detail">Excluded: Not reported</text><text x="1283.0" y="611" class="node-detail">Reasons: Unclear</text></a></svg></div>
+        <details><summary>Mermaid source</summary><pre>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;Criteria: Not reported&quot;] --&gt; R[&quot;Randomized&lt;br/&gt;3,788 respondents&quot;]
+  R --&gt; A1[&quot;Allocation — Local Elder/Village Head/Neighborhood Leader&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A1 --&gt; F1[&quot;Follow-up&lt;br/&gt;Lost: Not reported&quot;]
+  F1 --&gt; X1[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  click A1 &quot;#ev-kenya-a1&quot;
+  click F1 &quot;#ev-kenya-f1&quot;
+  click X1 &quot;#ev-kenya-x1&quot;
+  R --&gt; A2[&quot;Allocation — Tribal Chief/Traditional Authority (TA)/Chief&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A2 --&gt; F2[&quot;Follow-up&lt;br/&gt;Lost: Not reported&quot;]
+  F2 --&gt; X2[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  click A2 &quot;#ev-kenya-a2&quot;
+  click F2 &quot;#ev-kenya-f2&quot;
+  click X2 &quot;#ev-kenya-x2&quot;
+  R --&gt; A3[&quot;Allocation — Member of County Assembly (MCA)/Local Councilor (LC)&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A3 --&gt; F3[&quot;Follow-up&lt;br/&gt;Lost: Not reported&quot;]
+  F3 --&gt; X3[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  click A3 &quot;#ev-kenya-a3&quot;
+  click F3 &quot;#ev-kenya-f3&quot;
+  click X3 &quot;#ev-kenya-x3&quot;
+  R --&gt; A4[&quot;Allocation — Member of Parliament (MP)&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A4 --&gt; F4[&quot;Follow-up&lt;br/&gt;Lost: Not reported&quot;]
+  F4 --&gt; X4[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  click A4 &quot;#ev-kenya-a4&quot;
+  click F4 &quot;#ev-kenya-f4&quot;
+  click X4 &quot;#ev-kenya-x4&quot;
+  R --&gt; A5[&quot;Allocation — Next-door Neighbor&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A5 --&gt; F5[&quot;Follow-up&lt;br/&gt;Lost: Not reported&quot;]
+  F5 --&gt; X5[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  click A5 &quot;#ev-kenya-a5&quot;
+  click F5 &quot;#ev-kenya-f5&quot;
+  click X5 &quot;#ev-kenya-x5&quot;
+  click E &quot;#ev-kenya-eligibility&quot;
+  click R &quot;#ev-kenya-randomized&quot;</pre></details>
+      </div>
+      <div class="completion">
+        <h3>Completion summary</h3>
+        <p><strong>1 of 17 required blocks complete (5.9%).</strong> Only the shared randomization block is complete. Eligibility criteria are not reported. Every arm lacks supported allocation and receipt counts, follow-up-loss counts (and any reasons), and analysis/exclusion counts (and any applicable reasons).</p>
+      </div>
+      <h3>Evidence table</h3>
+      <div class="table-wrap"><table><thead><tr><th>Displayed block</th><th>Fields and assessment</th><th>Direct main-article evidence</th></tr></thead><tbody><tr id="ev-kenya-eligibility"><th scope="row"><a class="row-anchor" href="#diagram-kenya">Eligibility</a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">eligibility criteria:</span> Not reported</div><div class="missing-info">Missing: The main article identifies sampled regions but gives no participant inclusion/exclusion criteria; it points to excluded online supporting information for sampling details. Main-article PDF pp. 1–16 were reviewed, especially ‘Sampling method’ on PDF p. 7 (printed p. 320).</div></td><td><blockquote>“The sampling strategy was intended to create representative samples within these regions, rather than at the country level (see Section D of the online supporting information for details on sampling).”<cite>AJPS069-main — PDF p. 7; printed p. 320; ‘Sampling method’</cite></blockquote></td></tr><tr id="ev-kenya-randomized"><th scope="row"><a class="row-anchor" href="#diagram-kenya">Randomized</a><span class="badge ok">Complete</span></th><td><div><span class="field-name">total randomized:</span> 3788</div></td><td><blockquote>“The experiment presented each citizen with a single hypothetical scenario comprised of four randomly assigned components, read from a tablet computer by a local enumerator.”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote><blockquote>“The experiments were embedded within a larger face-to-face household survey with over 23,000 respondents across Kenya (n = 3,788), Malawi (n = 10,302), and Zambia (n = 9,864) between May and October 2019.”<cite>AJPS069-main — PDF p. 7; printed p. 320; ‘Sampling method’ (country entry: Kenya (n = 3,788))</cite></blockquote></td></tr><tr id="ev-kenya-a1"><th scope="row"><a class="row-anchor" href="#diagram-kenya">Allocation<span class="arm-label">Local Elder/Village Head/Neighborhood Leader</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number allocated:</span> Not reported</div><div class="missing-info">Missing: No country- and arm-specific allocation count appears in the main article.</div><div><span class="field-name">number received allocated intervention:</span> Not reported</div><div class="missing-info">Missing: Receipt is described, but no country- and arm-specific count is reported.</div></td><td><blockquote>“Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor”<cite>AJPS069-main — PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’</cite></blockquote><blockquote>“For the leader’s arm, respondents could only receive a request from a leader who they actually reported having”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote></td></tr><tr id="ev-kenya-f1"><th scope="row"><a class="row-anchor" href="#diagram-kenya">Follow Up<span class="arm-label">Local Elder/Village Head/Neighborhood Leader</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number lost to follow up for primary outcome:</span> Not reported</div><div class="missing-info">Missing: The outcome was measured immediately, but losses are not enumerated by country and authority arm.</div><div><span class="field-name">reasons for losses if any:</span> Not reported</div><div class="missing-info">Missing: Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established.</div></td><td><blockquote>“We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr><tr id="ev-kenya-x1"><th scope="row"><a class="row-anchor" href="#diagram-kenya">Analysis<span class="arm-label">Local Elder/Village Head/Neighborhood Leader</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number analyzed for primary outcome:</span> Not reported</div><div class="missing-info">Missing: Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count.</div><div><span class="field-name">number excluded from analysis:</span> Not reported</div><div class="missing-info">Missing: No country- and authority-arm-specific exclusion count is reported.</div><div><span class="field-name">reasons for analysis exclusions if any:</span> Unclear</div><div class="missing-info">Missing: Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals.</div></td><td><blockquote>“Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).”<cite>AJPS069-main — PDF p. 8; printed p. 321; Figure 1 note</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr><tr id="ev-kenya-a2"><th scope="row"><a class="row-anchor" href="#diagram-kenya">Allocation<span class="arm-label">Tribal Chief/Traditional Authority (TA)/Chief</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number allocated:</span> Not reported</div><div class="missing-info">Missing: No country- and arm-specific allocation count appears in the main article.</div><div><span class="field-name">number received allocated intervention:</span> Not reported</div><div class="missing-info">Missing: Receipt is described, but no country- and arm-specific count is reported.</div></td><td><blockquote>“Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor”<cite>AJPS069-main — PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’</cite></blockquote><blockquote>“For the leader’s arm, respondents could only receive a request from a leader who they actually reported having”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote></td></tr><tr id="ev-kenya-f2"><th scope="row"><a class="row-anchor" href="#diagram-kenya">Follow Up<span class="arm-label">Tribal Chief/Traditional Authority (TA)/Chief</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number lost to follow up for primary outcome:</span> Not reported</div><div class="missing-info">Missing: The outcome was measured immediately, but losses are not enumerated by country and authority arm.</div><div><span class="field-name">reasons for losses if any:</span> Not reported</div><div class="missing-info">Missing: Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established.</div></td><td><blockquote>“We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr><tr id="ev-kenya-x2"><th scope="row"><a class="row-anchor" href="#diagram-kenya">Analysis<span class="arm-label">Tribal Chief/Traditional Authority (TA)/Chief</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number analyzed for primary outcome:</span> Not reported</div><div class="missing-info">Missing: Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count.</div><div><span class="field-name">number excluded from analysis:</span> Not reported</div><div class="missing-info">Missing: No country- and authority-arm-specific exclusion count is reported.</div><div><span class="field-name">reasons for analysis exclusions if any:</span> Unclear</div><div class="missing-info">Missing: Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals.</div></td><td><blockquote>“Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).”<cite>AJPS069-main — PDF p. 8; printed p. 321; Figure 1 note</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr><tr id="ev-kenya-a3"><th scope="row"><a class="row-anchor" href="#diagram-kenya">Allocation<span class="arm-label">Member of County Assembly (MCA)/Local Councilor (LC)</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number allocated:</span> Not reported</div><div class="missing-info">Missing: No country- and arm-specific allocation count appears in the main article.</div><div><span class="field-name">number received allocated intervention:</span> Not reported</div><div class="missing-info">Missing: Receipt is described, but no country- and arm-specific count is reported.</div></td><td><blockquote>“Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor”<cite>AJPS069-main — PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’</cite></blockquote><blockquote>“For the leader’s arm, respondents could only receive a request from a leader who they actually reported having”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote></td></tr><tr id="ev-kenya-f3"><th scope="row"><a class="row-anchor" href="#diagram-kenya">Follow Up<span class="arm-label">Member of County Assembly (MCA)/Local Councilor (LC)</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number lost to follow up for primary outcome:</span> Not reported</div><div class="missing-info">Missing: The outcome was measured immediately, but losses are not enumerated by country and authority arm.</div><div><span class="field-name">reasons for losses if any:</span> Not reported</div><div class="missing-info">Missing: Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established.</div></td><td><blockquote>“We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr><tr id="ev-kenya-x3"><th scope="row"><a class="row-anchor" href="#diagram-kenya">Analysis<span class="arm-label">Member of County Assembly (MCA)/Local Councilor (LC)</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number analyzed for primary outcome:</span> Not reported</div><div class="missing-info">Missing: Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count.</div><div><span class="field-name">number excluded from analysis:</span> Not reported</div><div class="missing-info">Missing: No country- and authority-arm-specific exclusion count is reported.</div><div><span class="field-name">reasons for analysis exclusions if any:</span> Unclear</div><div class="missing-info">Missing: Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals.</div></td><td><blockquote>“Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).”<cite>AJPS069-main — PDF p. 8; printed p. 321; Figure 1 note</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr><tr id="ev-kenya-a4"><th scope="row"><a class="row-anchor" href="#diagram-kenya">Allocation<span class="arm-label">Member of Parliament (MP)</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number allocated:</span> Not reported</div><div class="missing-info">Missing: No country- and arm-specific allocation count appears in the main article.</div><div><span class="field-name">number received allocated intervention:</span> Not reported</div><div class="missing-info">Missing: Receipt is described, but no country- and arm-specific count is reported.</div></td><td><blockquote>“Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor”<cite>AJPS069-main — PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’</cite></blockquote><blockquote>“For the leader’s arm, respondents could only receive a request from a leader who they actually reported having”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote></td></tr><tr id="ev-kenya-f4"><th scope="row"><a class="row-anchor" href="#diagram-kenya">Follow Up<span class="arm-label">Member of Parliament (MP)</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number lost to follow up for primary outcome:</span> Not reported</div><div class="missing-info">Missing: The outcome was measured immediately, but losses are not enumerated by country and authority arm.</div><div><span class="field-name">reasons for losses if any:</span> Not reported</div><div class="missing-info">Missing: Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established.</div></td><td><blockquote>“We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr><tr id="ev-kenya-x4"><th scope="row"><a class="row-anchor" href="#diagram-kenya">Analysis<span class="arm-label">Member of Parliament (MP)</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number analyzed for primary outcome:</span> Not reported</div><div class="missing-info">Missing: Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count.</div><div><span class="field-name">number excluded from analysis:</span> Not reported</div><div class="missing-info">Missing: No country- and authority-arm-specific exclusion count is reported.</div><div><span class="field-name">reasons for analysis exclusions if any:</span> Unclear</div><div class="missing-info">Missing: Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals.</div></td><td><blockquote>“Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).”<cite>AJPS069-main — PDF p. 8; printed p. 321; Figure 1 note</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr><tr id="ev-kenya-a5"><th scope="row"><a class="row-anchor" href="#diagram-kenya">Allocation<span class="arm-label">Next-door Neighbor</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number allocated:</span> Not reported</div><div class="missing-info">Missing: No country- and arm-specific allocation count appears in the main article.</div><div><span class="field-name">number received allocated intervention:</span> Not reported</div><div class="missing-info">Missing: Receipt is described, but no country- and arm-specific count is reported.</div></td><td><blockquote>“Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor”<cite>AJPS069-main — PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’</cite></blockquote><blockquote>“For the leader’s arm, respondents could only receive a request from a leader who they actually reported having”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote></td></tr><tr id="ev-kenya-f5"><th scope="row"><a class="row-anchor" href="#diagram-kenya">Follow Up<span class="arm-label">Next-door Neighbor</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number lost to follow up for primary outcome:</span> Not reported</div><div class="missing-info">Missing: The outcome was measured immediately, but losses are not enumerated by country and authority arm.</div><div><span class="field-name">reasons for losses if any:</span> Not reported</div><div class="missing-info">Missing: Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established.</div></td><td><blockquote>“We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr><tr id="ev-kenya-x5"><th scope="row"><a class="row-anchor" href="#diagram-kenya">Analysis<span class="arm-label">Next-door Neighbor</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number analyzed for primary outcome:</span> Not reported</div><div class="missing-info">Missing: Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count.</div><div><span class="field-name">number excluded from analysis:</span> Not reported</div><div class="missing-info">Missing: No country- and authority-arm-specific exclusion count is reported.</div><div><span class="field-name">reasons for analysis exclusions if any:</span> Unclear</div><div class="missing-info">Missing: Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals.</div></td><td><blockquote>“Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).”<cite>AJPS069-main — PDF p. 8; printed p. 321; Figure 1 note</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr></tbody></table></div>
+      <p class="review-note"><strong>Missing-information review:</strong> the full main article (PDF pp. 1–16; printed pp. 314–329), including Tables 1–4, Figures 1–7, their notes, and footnotes, was reviewed. Pointers to excluded supporting information do not fill a field.</p>
+      <a class="back" href="#top">Back to top</a>
+    </section>
+    <section class="experiment" id="malawi">
+      <div class="section-heading">
+        <div><p class="eyebrow">Country implementation</p><h2>Malawi experiment</h2></div>
+        <div class="score"><strong>1 of 17</strong><span>required blocks complete (5.9%)</span></div>
+      </div>
+      <p class="method-note">The paper calls these “experiments” across the three countries and reports five authority arms. Slash-separated labels in Table 3 are country-tailored; the diagram preserves the published arm wording. Units are respondents.</p>
+      <div class="diagram-card" id="diagram-malawi">
+        <div class="diagram-head"><h3>Participant flow</h3><span>Click a block to jump to its evidence row</span></div>
+        <div class="diagram-scroll"><svg class="flow-svg" viewBox="0 0 1460 690" role="img" aria-labelledby="svgtitle-malawi svgdesc-malawi"><title id="svgtitle-malawi">Malawi experiment participant flow</title><desc id="svgdesc-malawi">Eligibility and randomization followed by five authority-arm branches through allocation, follow-up, and analysis. Click any block for its evidence row.</desc><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" class="arrowhead"/></marker></defs><path d="M730 80 L730 116" class="edge" marker-end="url(#arrow)"/><a href="#ev-malawi-eligibility" aria-label="Open evidence for malawi-eligibility"><rect x="470.0" y="14" width="520" height="66" rx="10" class="node missing"/><text x="730.0" y="37" class="node-title">Eligibility</text><text x="730.0" y="55" class="node-detail">Criteria: Not reported</text></a><a href="#ev-malawi-randomized" aria-label="Open evidence for malawi-randomized"><rect x="470.0" y="120" width="520" height="66" rx="10" class="node complete"/><text x="730.0" y="143" class="node-title">Randomized</text><text x="730.0" y="161" class="node-detail">10,302 respondents</text></a><path d="M730 186 L730 220 L147 220 M730 220 L1313 220" class="edge"/><path d="M147.0 220 L147.0 246" class="edge" marker-end="url(#arrow)"/><a href="#ev-malawi-a1" aria-label="Open evidence for malawi-a1"><rect x="20" y="250" width="254" height="116" rx="10" class="node missing"/><text x="147.0" y="273" class="node-title">Allocation · Arm 1</text><text x="147.0" y="291" class="node-detail">Local Elder/Village Head/Neighborhood Leader</text><text x="147.0" y="309" class="node-detail">Allocated: Not reported</text><text x="147.0" y="327" class="node-detail">Received: Not reported</text></a><path d="M147.0 366 L147.0 402" class="edge" marker-end="url(#arrow)"/><a href="#ev-malawi-f1" aria-label="Open evidence for malawi-f1"><rect x="20" y="406" width="254" height="88" rx="10" class="node missing"/><text x="147.0" y="429" class="node-title">Follow-up</text><text x="147.0" y="447" class="node-detail">Lost: Not reported</text><text x="147.0" y="465" class="node-detail">Reasons: Not reported</text></a><path d="M147.0 494 L147.0 530" class="edge" marker-end="url(#arrow)"/><a href="#ev-malawi-x1" aria-label="Open evidence for malawi-x1"><rect x="20" y="534" width="254" height="112" rx="10" class="node missing"/><text x="147.0" y="557" class="node-title">Analysis</text><text x="147.0" y="575" class="node-detail">Analyzed: Not reported</text><text x="147.0" y="593" class="node-detail">Excluded: Not reported</text><text x="147.0" y="611" class="node-detail">Reasons: Unclear</text></a><path d="M431.0 220 L431.0 246" class="edge" marker-end="url(#arrow)"/><a href="#ev-malawi-a2" aria-label="Open evidence for malawi-a2"><rect x="304" y="250" width="254" height="116" rx="10" class="node missing"/><text x="431.0" y="273" class="node-title">Allocation · Arm 2</text><text x="431.0" y="291" class="node-detail">Tribal Chief/Traditional Authority (TA)/Chief</text><text x="431.0" y="309" class="node-detail">Allocated: Not reported</text><text x="431.0" y="327" class="node-detail">Received: Not reported</text></a><path d="M431.0 366 L431.0 402" class="edge" marker-end="url(#arrow)"/><a href="#ev-malawi-f2" aria-label="Open evidence for malawi-f2"><rect x="304" y="406" width="254" height="88" rx="10" class="node missing"/><text x="431.0" y="429" class="node-title">Follow-up</text><text x="431.0" y="447" class="node-detail">Lost: Not reported</text><text x="431.0" y="465" class="node-detail">Reasons: Not reported</text></a><path d="M431.0 494 L431.0 530" class="edge" marker-end="url(#arrow)"/><a href="#ev-malawi-x2" aria-label="Open evidence for malawi-x2"><rect x="304" y="534" width="254" height="112" rx="10" class="node missing"/><text x="431.0" y="557" class="node-title">Analysis</text><text x="431.0" y="575" class="node-detail">Analyzed: Not reported</text><text x="431.0" y="593" class="node-detail">Excluded: Not reported</text><text x="431.0" y="611" class="node-detail">Reasons: Unclear</text></a><path d="M715.0 220 L715.0 246" class="edge" marker-end="url(#arrow)"/><a href="#ev-malawi-a3" aria-label="Open evidence for malawi-a3"><rect x="588" y="250" width="254" height="116" rx="10" class="node missing"/><text x="715.0" y="273" class="node-title">Allocation · Arm 3</text><text x="715.0" y="291" class="node-detail">Member of County Assembly (MCA)/Local Councilor (LC)</text><text x="715.0" y="309" class="node-detail">Allocated: Not reported</text><text x="715.0" y="327" class="node-detail">Received: Not reported</text></a><path d="M715.0 366 L715.0 402" class="edge" marker-end="url(#arrow)"/><a href="#ev-malawi-f3" aria-label="Open evidence for malawi-f3"><rect x="588" y="406" width="254" height="88" rx="10" class="node missing"/><text x="715.0" y="429" class="node-title">Follow-up</text><text x="715.0" y="447" class="node-detail">Lost: Not reported</text><text x="715.0" y="465" class="node-detail">Reasons: Not reported</text></a><path d="M715.0 494 L715.0 530" class="edge" marker-end="url(#arrow)"/><a href="#ev-malawi-x3" aria-label="Open evidence for malawi-x3"><rect x="588" y="534" width="254" height="112" rx="10" class="node missing"/><text x="715.0" y="557" class="node-title">Analysis</text><text x="715.0" y="575" class="node-detail">Analyzed: Not reported</text><text x="715.0" y="593" class="node-detail">Excluded: Not reported</text><text x="715.0" y="611" class="node-detail">Reasons: Unclear</text></a><path d="M999.0 220 L999.0 246" class="edge" marker-end="url(#arrow)"/><a href="#ev-malawi-a4" aria-label="Open evidence for malawi-a4"><rect x="872" y="250" width="254" height="116" rx="10" class="node missing"/><text x="999.0" y="273" class="node-title">Allocation · Arm 4</text><text x="999.0" y="291" class="node-detail">Member of Parliament (MP)</text><text x="999.0" y="309" class="node-detail">Allocated: Not reported</text><text x="999.0" y="327" class="node-detail">Received: Not reported</text></a><path d="M999.0 366 L999.0 402" class="edge" marker-end="url(#arrow)"/><a href="#ev-malawi-f4" aria-label="Open evidence for malawi-f4"><rect x="872" y="406" width="254" height="88" rx="10" class="node missing"/><text x="999.0" y="429" class="node-title">Follow-up</text><text x="999.0" y="447" class="node-detail">Lost: Not reported</text><text x="999.0" y="465" class="node-detail">Reasons: Not reported</text></a><path d="M999.0 494 L999.0 530" class="edge" marker-end="url(#arrow)"/><a href="#ev-malawi-x4" aria-label="Open evidence for malawi-x4"><rect x="872" y="534" width="254" height="112" rx="10" class="node missing"/><text x="999.0" y="557" class="node-title">Analysis</text><text x="999.0" y="575" class="node-detail">Analyzed: Not reported</text><text x="999.0" y="593" class="node-detail">Excluded: Not reported</text><text x="999.0" y="611" class="node-detail">Reasons: Unclear</text></a><path d="M1283.0 220 L1283.0 246" class="edge" marker-end="url(#arrow)"/><a href="#ev-malawi-a5" aria-label="Open evidence for malawi-a5"><rect x="1156" y="250" width="254" height="116" rx="10" class="node missing"/><text x="1283.0" y="273" class="node-title">Allocation · Arm 5</text><text x="1283.0" y="291" class="node-detail">Next-door Neighbor</text><text x="1283.0" y="309" class="node-detail">Allocated: Not reported</text><text x="1283.0" y="327" class="node-detail">Received: Not reported</text></a><path d="M1283.0 366 L1283.0 402" class="edge" marker-end="url(#arrow)"/><a href="#ev-malawi-f5" aria-label="Open evidence for malawi-f5"><rect x="1156" y="406" width="254" height="88" rx="10" class="node missing"/><text x="1283.0" y="429" class="node-title">Follow-up</text><text x="1283.0" y="447" class="node-detail">Lost: Not reported</text><text x="1283.0" y="465" class="node-detail">Reasons: Not reported</text></a><path d="M1283.0 494 L1283.0 530" class="edge" marker-end="url(#arrow)"/><a href="#ev-malawi-x5" aria-label="Open evidence for malawi-x5"><rect x="1156" y="534" width="254" height="112" rx="10" class="node missing"/><text x="1283.0" y="557" class="node-title">Analysis</text><text x="1283.0" y="575" class="node-detail">Analyzed: Not reported</text><text x="1283.0" y="593" class="node-detail">Excluded: Not reported</text><text x="1283.0" y="611" class="node-detail">Reasons: Unclear</text></a></svg></div>
+        <details><summary>Mermaid source</summary><pre>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;Criteria: Not reported&quot;] --&gt; R[&quot;Randomized&lt;br/&gt;10,302 respondents&quot;]
+  R --&gt; A1[&quot;Allocation — Local Elder/Village Head/Neighborhood Leader&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A1 --&gt; F1[&quot;Follow-up&lt;br/&gt;Lost: Not reported&quot;]
+  F1 --&gt; X1[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  click A1 &quot;#ev-malawi-a1&quot;
+  click F1 &quot;#ev-malawi-f1&quot;
+  click X1 &quot;#ev-malawi-x1&quot;
+  R --&gt; A2[&quot;Allocation — Tribal Chief/Traditional Authority (TA)/Chief&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A2 --&gt; F2[&quot;Follow-up&lt;br/&gt;Lost: Not reported&quot;]
+  F2 --&gt; X2[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  click A2 &quot;#ev-malawi-a2&quot;
+  click F2 &quot;#ev-malawi-f2&quot;
+  click X2 &quot;#ev-malawi-x2&quot;
+  R --&gt; A3[&quot;Allocation — Member of County Assembly (MCA)/Local Councilor (LC)&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A3 --&gt; F3[&quot;Follow-up&lt;br/&gt;Lost: Not reported&quot;]
+  F3 --&gt; X3[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  click A3 &quot;#ev-malawi-a3&quot;
+  click F3 &quot;#ev-malawi-f3&quot;
+  click X3 &quot;#ev-malawi-x3&quot;
+  R --&gt; A4[&quot;Allocation — Member of Parliament (MP)&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A4 --&gt; F4[&quot;Follow-up&lt;br/&gt;Lost: Not reported&quot;]
+  F4 --&gt; X4[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  click A4 &quot;#ev-malawi-a4&quot;
+  click F4 &quot;#ev-malawi-f4&quot;
+  click X4 &quot;#ev-malawi-x4&quot;
+  R --&gt; A5[&quot;Allocation — Next-door Neighbor&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A5 --&gt; F5[&quot;Follow-up&lt;br/&gt;Lost: Not reported&quot;]
+  F5 --&gt; X5[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  click A5 &quot;#ev-malawi-a5&quot;
+  click F5 &quot;#ev-malawi-f5&quot;
+  click X5 &quot;#ev-malawi-x5&quot;
+  click E &quot;#ev-malawi-eligibility&quot;
+  click R &quot;#ev-malawi-randomized&quot;</pre></details>
+      </div>
+      <div class="completion">
+        <h3>Completion summary</h3>
+        <p><strong>1 of 17 required blocks complete (5.9%).</strong> Only the shared randomization block is complete. Eligibility criteria are not reported. Every arm lacks supported allocation and receipt counts, follow-up-loss counts (and any reasons), and analysis/exclusion counts (and any applicable reasons).</p>
+      </div>
+      <h3>Evidence table</h3>
+      <div class="table-wrap"><table><thead><tr><th>Displayed block</th><th>Fields and assessment</th><th>Direct main-article evidence</th></tr></thead><tbody><tr id="ev-malawi-eligibility"><th scope="row"><a class="row-anchor" href="#diagram-malawi">Eligibility</a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">eligibility criteria:</span> Not reported</div><div class="missing-info">Missing: The main article identifies sampled regions but gives no participant inclusion/exclusion criteria; it points to excluded online supporting information for sampling details. Main-article PDF pp. 1–16 were reviewed, especially ‘Sampling method’ on PDF p. 7 (printed p. 320).</div></td><td><blockquote>“The sampling strategy was intended to create representative samples within these regions, rather than at the country level (see Section D of the online supporting information for details on sampling).”<cite>AJPS069-main — PDF p. 7; printed p. 320; ‘Sampling method’</cite></blockquote></td></tr><tr id="ev-malawi-randomized"><th scope="row"><a class="row-anchor" href="#diagram-malawi">Randomized</a><span class="badge ok">Complete</span></th><td><div><span class="field-name">total randomized:</span> 10302</div></td><td><blockquote>“The experiment presented each citizen with a single hypothetical scenario comprised of four randomly assigned components, read from a tablet computer by a local enumerator.”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote><blockquote>“The experiments were embedded within a larger face-to-face household survey with over 23,000 respondents across Kenya (n = 3,788), Malawi (n = 10,302), and Zambia (n = 9,864) between May and October 2019.”<cite>AJPS069-main — PDF p. 7; printed p. 320; ‘Sampling method’ (country entry: Malawi (n = 10,302))</cite></blockquote></td></tr><tr id="ev-malawi-a1"><th scope="row"><a class="row-anchor" href="#diagram-malawi">Allocation<span class="arm-label">Local Elder/Village Head/Neighborhood Leader</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number allocated:</span> Not reported</div><div class="missing-info">Missing: No country- and arm-specific allocation count appears in the main article.</div><div><span class="field-name">number received allocated intervention:</span> Not reported</div><div class="missing-info">Missing: Receipt is described, but no country- and arm-specific count is reported.</div></td><td><blockquote>“Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor”<cite>AJPS069-main — PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’</cite></blockquote><blockquote>“For the leader’s arm, respondents could only receive a request from a leader who they actually reported having”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote></td></tr><tr id="ev-malawi-f1"><th scope="row"><a class="row-anchor" href="#diagram-malawi">Follow Up<span class="arm-label">Local Elder/Village Head/Neighborhood Leader</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number lost to follow up for primary outcome:</span> Not reported</div><div class="missing-info">Missing: The outcome was measured immediately, but losses are not enumerated by country and authority arm.</div><div><span class="field-name">reasons for losses if any:</span> Not reported</div><div class="missing-info">Missing: Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established.</div></td><td><blockquote>“We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr><tr id="ev-malawi-x1"><th scope="row"><a class="row-anchor" href="#diagram-malawi">Analysis<span class="arm-label">Local Elder/Village Head/Neighborhood Leader</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number analyzed for primary outcome:</span> Not reported</div><div class="missing-info">Missing: Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count.</div><div><span class="field-name">number excluded from analysis:</span> Not reported</div><div class="missing-info">Missing: No country- and authority-arm-specific exclusion count is reported.</div><div><span class="field-name">reasons for analysis exclusions if any:</span> Unclear</div><div class="missing-info">Missing: Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals.</div></td><td><blockquote>“Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).”<cite>AJPS069-main — PDF p. 8; printed p. 321; Figure 1 note</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr><tr id="ev-malawi-a2"><th scope="row"><a class="row-anchor" href="#diagram-malawi">Allocation<span class="arm-label">Tribal Chief/Traditional Authority (TA)/Chief</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number allocated:</span> Not reported</div><div class="missing-info">Missing: No country- and arm-specific allocation count appears in the main article.</div><div><span class="field-name">number received allocated intervention:</span> Not reported</div><div class="missing-info">Missing: Receipt is described, but no country- and arm-specific count is reported.</div></td><td><blockquote>“Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor”<cite>AJPS069-main — PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’</cite></blockquote><blockquote>“For the leader’s arm, respondents could only receive a request from a leader who they actually reported having”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote></td></tr><tr id="ev-malawi-f2"><th scope="row"><a class="row-anchor" href="#diagram-malawi">Follow Up<span class="arm-label">Tribal Chief/Traditional Authority (TA)/Chief</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number lost to follow up for primary outcome:</span> Not reported</div><div class="missing-info">Missing: The outcome was measured immediately, but losses are not enumerated by country and authority arm.</div><div><span class="field-name">reasons for losses if any:</span> Not reported</div><div class="missing-info">Missing: Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established.</div></td><td><blockquote>“We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr><tr id="ev-malawi-x2"><th scope="row"><a class="row-anchor" href="#diagram-malawi">Analysis<span class="arm-label">Tribal Chief/Traditional Authority (TA)/Chief</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number analyzed for primary outcome:</span> Not reported</div><div class="missing-info">Missing: Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count.</div><div><span class="field-name">number excluded from analysis:</span> Not reported</div><div class="missing-info">Missing: No country- and authority-arm-specific exclusion count is reported.</div><div><span class="field-name">reasons for analysis exclusions if any:</span> Unclear</div><div class="missing-info">Missing: Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals.</div></td><td><blockquote>“Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).”<cite>AJPS069-main — PDF p. 8; printed p. 321; Figure 1 note</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr><tr id="ev-malawi-a3"><th scope="row"><a class="row-anchor" href="#diagram-malawi">Allocation<span class="arm-label">Member of County Assembly (MCA)/Local Councilor (LC)</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number allocated:</span> Not reported</div><div class="missing-info">Missing: No country- and arm-specific allocation count appears in the main article.</div><div><span class="field-name">number received allocated intervention:</span> Not reported</div><div class="missing-info">Missing: Receipt is described, but no country- and arm-specific count is reported.</div></td><td><blockquote>“Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor”<cite>AJPS069-main — PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’</cite></blockquote><blockquote>“For the leader’s arm, respondents could only receive a request from a leader who they actually reported having”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote></td></tr><tr id="ev-malawi-f3"><th scope="row"><a class="row-anchor" href="#diagram-malawi">Follow Up<span class="arm-label">Member of County Assembly (MCA)/Local Councilor (LC)</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number lost to follow up for primary outcome:</span> Not reported</div><div class="missing-info">Missing: The outcome was measured immediately, but losses are not enumerated by country and authority arm.</div><div><span class="field-name">reasons for losses if any:</span> Not reported</div><div class="missing-info">Missing: Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established.</div></td><td><blockquote>“We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr><tr id="ev-malawi-x3"><th scope="row"><a class="row-anchor" href="#diagram-malawi">Analysis<span class="arm-label">Member of County Assembly (MCA)/Local Councilor (LC)</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number analyzed for primary outcome:</span> Not reported</div><div class="missing-info">Missing: Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count.</div><div><span class="field-name">number excluded from analysis:</span> Not reported</div><div class="missing-info">Missing: No country- and authority-arm-specific exclusion count is reported.</div><div><span class="field-name">reasons for analysis exclusions if any:</span> Unclear</div><div class="missing-info">Missing: Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals.</div></td><td><blockquote>“Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).”<cite>AJPS069-main — PDF p. 8; printed p. 321; Figure 1 note</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr><tr id="ev-malawi-a4"><th scope="row"><a class="row-anchor" href="#diagram-malawi">Allocation<span class="arm-label">Member of Parliament (MP)</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number allocated:</span> Not reported</div><div class="missing-info">Missing: No country- and arm-specific allocation count appears in the main article.</div><div><span class="field-name">number received allocated intervention:</span> Not reported</div><div class="missing-info">Missing: Receipt is described, but no country- and arm-specific count is reported.</div></td><td><blockquote>“Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor”<cite>AJPS069-main — PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’</cite></blockquote><blockquote>“For the leader’s arm, respondents could only receive a request from a leader who they actually reported having”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote></td></tr><tr id="ev-malawi-f4"><th scope="row"><a class="row-anchor" href="#diagram-malawi">Follow Up<span class="arm-label">Member of Parliament (MP)</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number lost to follow up for primary outcome:</span> Not reported</div><div class="missing-info">Missing: The outcome was measured immediately, but losses are not enumerated by country and authority arm.</div><div><span class="field-name">reasons for losses if any:</span> Not reported</div><div class="missing-info">Missing: Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established.</div></td><td><blockquote>“We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr><tr id="ev-malawi-x4"><th scope="row"><a class="row-anchor" href="#diagram-malawi">Analysis<span class="arm-label">Member of Parliament (MP)</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number analyzed for primary outcome:</span> Not reported</div><div class="missing-info">Missing: Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count.</div><div><span class="field-name">number excluded from analysis:</span> Not reported</div><div class="missing-info">Missing: No country- and authority-arm-specific exclusion count is reported.</div><div><span class="field-name">reasons for analysis exclusions if any:</span> Unclear</div><div class="missing-info">Missing: Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals.</div></td><td><blockquote>“Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).”<cite>AJPS069-main — PDF p. 8; printed p. 321; Figure 1 note</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr><tr id="ev-malawi-a5"><th scope="row"><a class="row-anchor" href="#diagram-malawi">Allocation<span class="arm-label">Next-door Neighbor</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number allocated:</span> Not reported</div><div class="missing-info">Missing: No country- and arm-specific allocation count appears in the main article.</div><div><span class="field-name">number received allocated intervention:</span> Not reported</div><div class="missing-info">Missing: Receipt is described, but no country- and arm-specific count is reported.</div></td><td><blockquote>“Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor”<cite>AJPS069-main — PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’</cite></blockquote><blockquote>“For the leader’s arm, respondents could only receive a request from a leader who they actually reported having”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote></td></tr><tr id="ev-malawi-f5"><th scope="row"><a class="row-anchor" href="#diagram-malawi">Follow Up<span class="arm-label">Next-door Neighbor</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number lost to follow up for primary outcome:</span> Not reported</div><div class="missing-info">Missing: The outcome was measured immediately, but losses are not enumerated by country and authority arm.</div><div><span class="field-name">reasons for losses if any:</span> Not reported</div><div class="missing-info">Missing: Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established.</div></td><td><blockquote>“We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr><tr id="ev-malawi-x5"><th scope="row"><a class="row-anchor" href="#diagram-malawi">Analysis<span class="arm-label">Next-door Neighbor</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number analyzed for primary outcome:</span> Not reported</div><div class="missing-info">Missing: Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count.</div><div><span class="field-name">number excluded from analysis:</span> Not reported</div><div class="missing-info">Missing: No country- and authority-arm-specific exclusion count is reported.</div><div><span class="field-name">reasons for analysis exclusions if any:</span> Unclear</div><div class="missing-info">Missing: Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals.</div></td><td><blockquote>“Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).”<cite>AJPS069-main — PDF p. 8; printed p. 321; Figure 1 note</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr></tbody></table></div>
+      <p class="review-note"><strong>Missing-information review:</strong> the full main article (PDF pp. 1–16; printed pp. 314–329), including Tables 1–4, Figures 1–7, their notes, and footnotes, was reviewed. Pointers to excluded supporting information do not fill a field.</p>
+      <a class="back" href="#top">Back to top</a>
+    </section>
+    <section class="experiment" id="zambia">
+      <div class="section-heading">
+        <div><p class="eyebrow">Country implementation</p><h2>Zambia experiment</h2></div>
+        <div class="score"><strong>1 of 17</strong><span>required blocks complete (5.9%)</span></div>
+      </div>
+      <p class="method-note">The paper calls these “experiments” across the three countries and reports five authority arms. Slash-separated labels in Table 3 are country-tailored; the diagram preserves the published arm wording. Units are respondents.</p>
+      <div class="diagram-card" id="diagram-zambia">
+        <div class="diagram-head"><h3>Participant flow</h3><span>Click a block to jump to its evidence row</span></div>
+        <div class="diagram-scroll"><svg class="flow-svg" viewBox="0 0 1460 690" role="img" aria-labelledby="svgtitle-zambia svgdesc-zambia"><title id="svgtitle-zambia">Zambia experiment participant flow</title><desc id="svgdesc-zambia">Eligibility and randomization followed by five authority-arm branches through allocation, follow-up, and analysis. Click any block for its evidence row.</desc><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" class="arrowhead"/></marker></defs><path d="M730 80 L730 116" class="edge" marker-end="url(#arrow)"/><a href="#ev-zambia-eligibility" aria-label="Open evidence for zambia-eligibility"><rect x="470.0" y="14" width="520" height="66" rx="10" class="node missing"/><text x="730.0" y="37" class="node-title">Eligibility</text><text x="730.0" y="55" class="node-detail">Criteria: Not reported</text></a><a href="#ev-zambia-randomized" aria-label="Open evidence for zambia-randomized"><rect x="470.0" y="120" width="520" height="66" rx="10" class="node complete"/><text x="730.0" y="143" class="node-title">Randomized</text><text x="730.0" y="161" class="node-detail">9,864 respondents</text></a><path d="M730 186 L730 220 L147 220 M730 220 L1313 220" class="edge"/><path d="M147.0 220 L147.0 246" class="edge" marker-end="url(#arrow)"/><a href="#ev-zambia-a1" aria-label="Open evidence for zambia-a1"><rect x="20" y="250" width="254" height="116" rx="10" class="node missing"/><text x="147.0" y="273" class="node-title">Allocation · Arm 1</text><text x="147.0" y="291" class="node-detail">Local Elder/Village Head/Neighborhood Leader</text><text x="147.0" y="309" class="node-detail">Allocated: Not reported</text><text x="147.0" y="327" class="node-detail">Received: Not reported</text></a><path d="M147.0 366 L147.0 402" class="edge" marker-end="url(#arrow)"/><a href="#ev-zambia-f1" aria-label="Open evidence for zambia-f1"><rect x="20" y="406" width="254" height="88" rx="10" class="node missing"/><text x="147.0" y="429" class="node-title">Follow-up</text><text x="147.0" y="447" class="node-detail">Lost: Not reported</text><text x="147.0" y="465" class="node-detail">Reasons: Not reported</text></a><path d="M147.0 494 L147.0 530" class="edge" marker-end="url(#arrow)"/><a href="#ev-zambia-x1" aria-label="Open evidence for zambia-x1"><rect x="20" y="534" width="254" height="112" rx="10" class="node missing"/><text x="147.0" y="557" class="node-title">Analysis</text><text x="147.0" y="575" class="node-detail">Analyzed: Not reported</text><text x="147.0" y="593" class="node-detail">Excluded: Not reported</text><text x="147.0" y="611" class="node-detail">Reasons: Unclear</text></a><path d="M431.0 220 L431.0 246" class="edge" marker-end="url(#arrow)"/><a href="#ev-zambia-a2" aria-label="Open evidence for zambia-a2"><rect x="304" y="250" width="254" height="116" rx="10" class="node missing"/><text x="431.0" y="273" class="node-title">Allocation · Arm 2</text><text x="431.0" y="291" class="node-detail">Tribal Chief/Traditional Authority (TA)/Chief</text><text x="431.0" y="309" class="node-detail">Allocated: Not reported</text><text x="431.0" y="327" class="node-detail">Received: Not reported</text></a><path d="M431.0 366 L431.0 402" class="edge" marker-end="url(#arrow)"/><a href="#ev-zambia-f2" aria-label="Open evidence for zambia-f2"><rect x="304" y="406" width="254" height="88" rx="10" class="node missing"/><text x="431.0" y="429" class="node-title">Follow-up</text><text x="431.0" y="447" class="node-detail">Lost: Not reported</text><text x="431.0" y="465" class="node-detail">Reasons: Not reported</text></a><path d="M431.0 494 L431.0 530" class="edge" marker-end="url(#arrow)"/><a href="#ev-zambia-x2" aria-label="Open evidence for zambia-x2"><rect x="304" y="534" width="254" height="112" rx="10" class="node missing"/><text x="431.0" y="557" class="node-title">Analysis</text><text x="431.0" y="575" class="node-detail">Analyzed: Not reported</text><text x="431.0" y="593" class="node-detail">Excluded: Not reported</text><text x="431.0" y="611" class="node-detail">Reasons: Unclear</text></a><path d="M715.0 220 L715.0 246" class="edge" marker-end="url(#arrow)"/><a href="#ev-zambia-a3" aria-label="Open evidence for zambia-a3"><rect x="588" y="250" width="254" height="116" rx="10" class="node missing"/><text x="715.0" y="273" class="node-title">Allocation · Arm 3</text><text x="715.0" y="291" class="node-detail">Member of County Assembly (MCA)/Local Councilor (LC)</text><text x="715.0" y="309" class="node-detail">Allocated: Not reported</text><text x="715.0" y="327" class="node-detail">Received: Not reported</text></a><path d="M715.0 366 L715.0 402" class="edge" marker-end="url(#arrow)"/><a href="#ev-zambia-f3" aria-label="Open evidence for zambia-f3"><rect x="588" y="406" width="254" height="88" rx="10" class="node missing"/><text x="715.0" y="429" class="node-title">Follow-up</text><text x="715.0" y="447" class="node-detail">Lost: Not reported</text><text x="715.0" y="465" class="node-detail">Reasons: Not reported</text></a><path d="M715.0 494 L715.0 530" class="edge" marker-end="url(#arrow)"/><a href="#ev-zambia-x3" aria-label="Open evidence for zambia-x3"><rect x="588" y="534" width="254" height="112" rx="10" class="node missing"/><text x="715.0" y="557" class="node-title">Analysis</text><text x="715.0" y="575" class="node-detail">Analyzed: Not reported</text><text x="715.0" y="593" class="node-detail">Excluded: Not reported</text><text x="715.0" y="611" class="node-detail">Reasons: Unclear</text></a><path d="M999.0 220 L999.0 246" class="edge" marker-end="url(#arrow)"/><a href="#ev-zambia-a4" aria-label="Open evidence for zambia-a4"><rect x="872" y="250" width="254" height="116" rx="10" class="node missing"/><text x="999.0" y="273" class="node-title">Allocation · Arm 4</text><text x="999.0" y="291" class="node-detail">Member of Parliament (MP)</text><text x="999.0" y="309" class="node-detail">Allocated: Not reported</text><text x="999.0" y="327" class="node-detail">Received: Not reported</text></a><path d="M999.0 366 L999.0 402" class="edge" marker-end="url(#arrow)"/><a href="#ev-zambia-f4" aria-label="Open evidence for zambia-f4"><rect x="872" y="406" width="254" height="88" rx="10" class="node missing"/><text x="999.0" y="429" class="node-title">Follow-up</text><text x="999.0" y="447" class="node-detail">Lost: Not reported</text><text x="999.0" y="465" class="node-detail">Reasons: Not reported</text></a><path d="M999.0 494 L999.0 530" class="edge" marker-end="url(#arrow)"/><a href="#ev-zambia-x4" aria-label="Open evidence for zambia-x4"><rect x="872" y="534" width="254" height="112" rx="10" class="node missing"/><text x="999.0" y="557" class="node-title">Analysis</text><text x="999.0" y="575" class="node-detail">Analyzed: Not reported</text><text x="999.0" y="593" class="node-detail">Excluded: Not reported</text><text x="999.0" y="611" class="node-detail">Reasons: Unclear</text></a><path d="M1283.0 220 L1283.0 246" class="edge" marker-end="url(#arrow)"/><a href="#ev-zambia-a5" aria-label="Open evidence for zambia-a5"><rect x="1156" y="250" width="254" height="116" rx="10" class="node missing"/><text x="1283.0" y="273" class="node-title">Allocation · Arm 5</text><text x="1283.0" y="291" class="node-detail">Next-door Neighbor</text><text x="1283.0" y="309" class="node-detail">Allocated: Not reported</text><text x="1283.0" y="327" class="node-detail">Received: Not reported</text></a><path d="M1283.0 366 L1283.0 402" class="edge" marker-end="url(#arrow)"/><a href="#ev-zambia-f5" aria-label="Open evidence for zambia-f5"><rect x="1156" y="406" width="254" height="88" rx="10" class="node missing"/><text x="1283.0" y="429" class="node-title">Follow-up</text><text x="1283.0" y="447" class="node-detail">Lost: Not reported</text><text x="1283.0" y="465" class="node-detail">Reasons: Not reported</text></a><path d="M1283.0 494 L1283.0 530" class="edge" marker-end="url(#arrow)"/><a href="#ev-zambia-x5" aria-label="Open evidence for zambia-x5"><rect x="1156" y="534" width="254" height="112" rx="10" class="node missing"/><text x="1283.0" y="557" class="node-title">Analysis</text><text x="1283.0" y="575" class="node-detail">Analyzed: Not reported</text><text x="1283.0" y="593" class="node-detail">Excluded: Not reported</text><text x="1283.0" y="611" class="node-detail">Reasons: Unclear</text></a></svg></div>
+        <details><summary>Mermaid source</summary><pre>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;Criteria: Not reported&quot;] --&gt; R[&quot;Randomized&lt;br/&gt;9,864 respondents&quot;]
+  R --&gt; A1[&quot;Allocation — Local Elder/Village Head/Neighborhood Leader&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A1 --&gt; F1[&quot;Follow-up&lt;br/&gt;Lost: Not reported&quot;]
+  F1 --&gt; X1[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  click A1 &quot;#ev-zambia-a1&quot;
+  click F1 &quot;#ev-zambia-f1&quot;
+  click X1 &quot;#ev-zambia-x1&quot;
+  R --&gt; A2[&quot;Allocation — Tribal Chief/Traditional Authority (TA)/Chief&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A2 --&gt; F2[&quot;Follow-up&lt;br/&gt;Lost: Not reported&quot;]
+  F2 --&gt; X2[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  click A2 &quot;#ev-zambia-a2&quot;
+  click F2 &quot;#ev-zambia-f2&quot;
+  click X2 &quot;#ev-zambia-x2&quot;
+  R --&gt; A3[&quot;Allocation — Member of County Assembly (MCA)/Local Councilor (LC)&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A3 --&gt; F3[&quot;Follow-up&lt;br/&gt;Lost: Not reported&quot;]
+  F3 --&gt; X3[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  click A3 &quot;#ev-zambia-a3&quot;
+  click F3 &quot;#ev-zambia-f3&quot;
+  click X3 &quot;#ev-zambia-x3&quot;
+  R --&gt; A4[&quot;Allocation — Member of Parliament (MP)&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A4 --&gt; F4[&quot;Follow-up&lt;br/&gt;Lost: Not reported&quot;]
+  F4 --&gt; X4[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  click A4 &quot;#ev-zambia-a4&quot;
+  click F4 &quot;#ev-zambia-f4&quot;
+  click X4 &quot;#ev-zambia-x4&quot;
+  R --&gt; A5[&quot;Allocation — Next-door Neighbor&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A5 --&gt; F5[&quot;Follow-up&lt;br/&gt;Lost: Not reported&quot;]
+  F5 --&gt; X5[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  click A5 &quot;#ev-zambia-a5&quot;
+  click F5 &quot;#ev-zambia-f5&quot;
+  click X5 &quot;#ev-zambia-x5&quot;
+  click E &quot;#ev-zambia-eligibility&quot;
+  click R &quot;#ev-zambia-randomized&quot;</pre></details>
+      </div>
+      <div class="completion">
+        <h3>Completion summary</h3>
+        <p><strong>1 of 17 required blocks complete (5.9%).</strong> Only the shared randomization block is complete. Eligibility criteria are not reported. Every arm lacks supported allocation and receipt counts, follow-up-loss counts (and any reasons), and analysis/exclusion counts (and any applicable reasons).</p>
+      </div>
+      <h3>Evidence table</h3>
+      <div class="table-wrap"><table><thead><tr><th>Displayed block</th><th>Fields and assessment</th><th>Direct main-article evidence</th></tr></thead><tbody><tr id="ev-zambia-eligibility"><th scope="row"><a class="row-anchor" href="#diagram-zambia">Eligibility</a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">eligibility criteria:</span> Not reported</div><div class="missing-info">Missing: The main article identifies sampled regions but gives no participant inclusion/exclusion criteria; it points to excluded online supporting information for sampling details. Main-article PDF pp. 1–16 were reviewed, especially ‘Sampling method’ on PDF p. 7 (printed p. 320).</div></td><td><blockquote>“The sampling strategy was intended to create representative samples within these regions, rather than at the country level (see Section D of the online supporting information for details on sampling).”<cite>AJPS069-main — PDF p. 7; printed p. 320; ‘Sampling method’</cite></blockquote></td></tr><tr id="ev-zambia-randomized"><th scope="row"><a class="row-anchor" href="#diagram-zambia">Randomized</a><span class="badge ok">Complete</span></th><td><div><span class="field-name">total randomized:</span> 9864</div></td><td><blockquote>“The experiment presented each citizen with a single hypothetical scenario comprised of four randomly assigned components, read from a tablet computer by a local enumerator.”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote><blockquote>“The experiments were embedded within a larger face-to-face household survey with over 23,000 respondents across Kenya (n = 3,788), Malawi (n = 10,302), and Zambia (n = 9,864) between May and October 2019.”<cite>AJPS069-main — PDF p. 7; printed p. 320; ‘Sampling method’ (country entry: Zambia (n = 9,864))</cite></blockquote></td></tr><tr id="ev-zambia-a1"><th scope="row"><a class="row-anchor" href="#diagram-zambia">Allocation<span class="arm-label">Local Elder/Village Head/Neighborhood Leader</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number allocated:</span> Not reported</div><div class="missing-info">Missing: No country- and arm-specific allocation count appears in the main article.</div><div><span class="field-name">number received allocated intervention:</span> Not reported</div><div class="missing-info">Missing: Receipt is described, but no country- and arm-specific count is reported.</div></td><td><blockquote>“Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor”<cite>AJPS069-main — PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’</cite></blockquote><blockquote>“For the leader’s arm, respondents could only receive a request from a leader who they actually reported having”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote></td></tr><tr id="ev-zambia-f1"><th scope="row"><a class="row-anchor" href="#diagram-zambia">Follow Up<span class="arm-label">Local Elder/Village Head/Neighborhood Leader</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number lost to follow up for primary outcome:</span> Not reported</div><div class="missing-info">Missing: The outcome was measured immediately, but losses are not enumerated by country and authority arm.</div><div><span class="field-name">reasons for losses if any:</span> Not reported</div><div class="missing-info">Missing: Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established.</div></td><td><blockquote>“We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr><tr id="ev-zambia-x1"><th scope="row"><a class="row-anchor" href="#diagram-zambia">Analysis<span class="arm-label">Local Elder/Village Head/Neighborhood Leader</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number analyzed for primary outcome:</span> Not reported</div><div class="missing-info">Missing: Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count.</div><div><span class="field-name">number excluded from analysis:</span> Not reported</div><div class="missing-info">Missing: No country- and authority-arm-specific exclusion count is reported.</div><div><span class="field-name">reasons for analysis exclusions if any:</span> Unclear</div><div class="missing-info">Missing: Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals.</div></td><td><blockquote>“Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).”<cite>AJPS069-main — PDF p. 8; printed p. 321; Figure 1 note</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr><tr id="ev-zambia-a2"><th scope="row"><a class="row-anchor" href="#diagram-zambia">Allocation<span class="arm-label">Tribal Chief/Traditional Authority (TA)/Chief</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number allocated:</span> Not reported</div><div class="missing-info">Missing: No country- and arm-specific allocation count appears in the main article.</div><div><span class="field-name">number received allocated intervention:</span> Not reported</div><div class="missing-info">Missing: Receipt is described, but no country- and arm-specific count is reported.</div></td><td><blockquote>“Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor”<cite>AJPS069-main — PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’</cite></blockquote><blockquote>“For the leader’s arm, respondents could only receive a request from a leader who they actually reported having”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote></td></tr><tr id="ev-zambia-f2"><th scope="row"><a class="row-anchor" href="#diagram-zambia">Follow Up<span class="arm-label">Tribal Chief/Traditional Authority (TA)/Chief</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number lost to follow up for primary outcome:</span> Not reported</div><div class="missing-info">Missing: The outcome was measured immediately, but losses are not enumerated by country and authority arm.</div><div><span class="field-name">reasons for losses if any:</span> Not reported</div><div class="missing-info">Missing: Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established.</div></td><td><blockquote>“We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr><tr id="ev-zambia-x2"><th scope="row"><a class="row-anchor" href="#diagram-zambia">Analysis<span class="arm-label">Tribal Chief/Traditional Authority (TA)/Chief</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number analyzed for primary outcome:</span> Not reported</div><div class="missing-info">Missing: Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count.</div><div><span class="field-name">number excluded from analysis:</span> Not reported</div><div class="missing-info">Missing: No country- and authority-arm-specific exclusion count is reported.</div><div><span class="field-name">reasons for analysis exclusions if any:</span> Unclear</div><div class="missing-info">Missing: Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals.</div></td><td><blockquote>“Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).”<cite>AJPS069-main — PDF p. 8; printed p. 321; Figure 1 note</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr><tr id="ev-zambia-a3"><th scope="row"><a class="row-anchor" href="#diagram-zambia">Allocation<span class="arm-label">Member of County Assembly (MCA)/Local Councilor (LC)</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number allocated:</span> Not reported</div><div class="missing-info">Missing: No country- and arm-specific allocation count appears in the main article.</div><div><span class="field-name">number received allocated intervention:</span> Not reported</div><div class="missing-info">Missing: Receipt is described, but no country- and arm-specific count is reported.</div></td><td><blockquote>“Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor”<cite>AJPS069-main — PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’</cite></blockquote><blockquote>“For the leader’s arm, respondents could only receive a request from a leader who they actually reported having”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote></td></tr><tr id="ev-zambia-f3"><th scope="row"><a class="row-anchor" href="#diagram-zambia">Follow Up<span class="arm-label">Member of County Assembly (MCA)/Local Councilor (LC)</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number lost to follow up for primary outcome:</span> Not reported</div><div class="missing-info">Missing: The outcome was measured immediately, but losses are not enumerated by country and authority arm.</div><div><span class="field-name">reasons for losses if any:</span> Not reported</div><div class="missing-info">Missing: Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established.</div></td><td><blockquote>“We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr><tr id="ev-zambia-x3"><th scope="row"><a class="row-anchor" href="#diagram-zambia">Analysis<span class="arm-label">Member of County Assembly (MCA)/Local Councilor (LC)</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number analyzed for primary outcome:</span> Not reported</div><div class="missing-info">Missing: Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count.</div><div><span class="field-name">number excluded from analysis:</span> Not reported</div><div class="missing-info">Missing: No country- and authority-arm-specific exclusion count is reported.</div><div><span class="field-name">reasons for analysis exclusions if any:</span> Unclear</div><div class="missing-info">Missing: Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals.</div></td><td><blockquote>“Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).”<cite>AJPS069-main — PDF p. 8; printed p. 321; Figure 1 note</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr><tr id="ev-zambia-a4"><th scope="row"><a class="row-anchor" href="#diagram-zambia">Allocation<span class="arm-label">Member of Parliament (MP)</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number allocated:</span> Not reported</div><div class="missing-info">Missing: No country- and arm-specific allocation count appears in the main article.</div><div><span class="field-name">number received allocated intervention:</span> Not reported</div><div class="missing-info">Missing: Receipt is described, but no country- and arm-specific count is reported.</div></td><td><blockquote>“Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor”<cite>AJPS069-main — PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’</cite></blockquote><blockquote>“For the leader’s arm, respondents could only receive a request from a leader who they actually reported having”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote></td></tr><tr id="ev-zambia-f4"><th scope="row"><a class="row-anchor" href="#diagram-zambia">Follow Up<span class="arm-label">Member of Parliament (MP)</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number lost to follow up for primary outcome:</span> Not reported</div><div class="missing-info">Missing: The outcome was measured immediately, but losses are not enumerated by country and authority arm.</div><div><span class="field-name">reasons for losses if any:</span> Not reported</div><div class="missing-info">Missing: Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established.</div></td><td><blockquote>“We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr><tr id="ev-zambia-x4"><th scope="row"><a class="row-anchor" href="#diagram-zambia">Analysis<span class="arm-label">Member of Parliament (MP)</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number analyzed for primary outcome:</span> Not reported</div><div class="missing-info">Missing: Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count.</div><div><span class="field-name">number excluded from analysis:</span> Not reported</div><div class="missing-info">Missing: No country- and authority-arm-specific exclusion count is reported.</div><div><span class="field-name">reasons for analysis exclusions if any:</span> Unclear</div><div class="missing-info">Missing: Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals.</div></td><td><blockquote>“Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).”<cite>AJPS069-main — PDF p. 8; printed p. 321; Figure 1 note</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr><tr id="ev-zambia-a5"><th scope="row"><a class="row-anchor" href="#diagram-zambia">Allocation<span class="arm-label">Next-door Neighbor</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number allocated:</span> Not reported</div><div class="missing-info">Missing: No country- and arm-specific allocation count appears in the main article.</div><div><span class="field-name">number received allocated intervention:</span> Not reported</div><div class="missing-info">Missing: Receipt is described, but no country- and arm-specific count is reported.</div></td><td><blockquote>“Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor”<cite>AJPS069-main — PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’</cite></blockquote><blockquote>“For the leader’s arm, respondents could only receive a request from a leader who they actually reported having”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote></td></tr><tr id="ev-zambia-f5"><th scope="row"><a class="row-anchor" href="#diagram-zambia">Follow Up<span class="arm-label">Next-door Neighbor</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number lost to follow up for primary outcome:</span> Not reported</div><div class="missing-info">Missing: The outcome was measured immediately, but losses are not enumerated by country and authority arm.</div><div><span class="field-name">reasons for losses if any:</span> Not reported</div><div class="missing-info">Missing: Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established.</div></td><td><blockquote>“We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?”<cite>AJPS069-main — PDF p. 6; printed p. 319; ‘Experimental design’</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr><tr id="ev-zambia-x5"><th scope="row"><a class="row-anchor" href="#diagram-zambia">Analysis<span class="arm-label">Next-door Neighbor</span></a><span class="badge no">Incomplete</span></th><td><div><span class="field-name">number analyzed for primary outcome:</span> Not reported</div><div class="missing-info">Missing: Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count.</div><div><span class="field-name">number excluded from analysis:</span> Not reported</div><div class="missing-info">Missing: No country- and authority-arm-specific exclusion count is reported.</div><div><span class="field-name">reasons for analysis exclusions if any:</span> Unclear</div><div class="missing-info">Missing: Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals.</div></td><td><blockquote>“Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).”<cite>AJPS069-main — PDF p. 8; printed p. 321; Figure 1 note</cite></blockquote><blockquote>“One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’”<cite>AJPS069-main — PDF p. 6; printed p. 319; footnote 15</cite></blockquote></td></tr></tbody></table></div>
+      <p class="review-note"><strong>Missing-information review:</strong> the full main article (PDF pp. 1–16; printed pp. 314–329), including Tables 1–4, Figures 1–7, their notes, and footnotes, was reviewed. Pointers to excluded supporting information do not fill a field.</p>
+      <a class="back" href="#top">Back to top</a>
+    </section>
+</main>
+<footer>Prepared as an AI-assisted review from the published main article only. Human verification remains required.</footer>
+<script id="report-data" type="application/json">{
+  "paper_id": "AJPS069",
+  "source_scope": "Published main article only (article.pdf, PDF pages 1–16; printed pages 314–329), including main-text tables, figures, notes, and footnotes. Online supporting information, the preanalysis plan, verification materials, and external references were excluded.",
+  "reviewed_sources": [
+    {
+      "source_id": "AJPS069-main",
+      "description": "article.pdf — published main article",
+      "reviewed_page_ranges": "PDF pp. 1–16 (printed pp. 314–329); all main-text paragraphs, Tables 1–4, Figures 1–7, notes, and footnotes. Flow-specific evidence is concentrated on PDF pp. 6–8 (printed pp. 319–321)."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "kenya",
+      "name": "Kenya experiment",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>Criteria: Not reported\"] --> R[\"Randomized<br/>3,788 respondents\"]\n  R --> A1[\"Allocation — Local Elder/Village Head/Neighborhood Leader<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A1 --> F1[\"Follow-up<br/>Lost: Not reported\"]\n  F1 --> X1[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  click A1 \"#ev-kenya-a1\"\n  click F1 \"#ev-kenya-f1\"\n  click X1 \"#ev-kenya-x1\"\n  R --> A2[\"Allocation — Tribal Chief/Traditional Authority (TA)/Chief<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A2 --> F2[\"Follow-up<br/>Lost: Not reported\"]\n  F2 --> X2[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  click A2 \"#ev-kenya-a2\"\n  click F2 \"#ev-kenya-f2\"\n  click X2 \"#ev-kenya-x2\"\n  R --> A3[\"Allocation — Member of County Assembly (MCA)/Local Councilor (LC)<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A3 --> F3[\"Follow-up<br/>Lost: Not reported\"]\n  F3 --> X3[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  click A3 \"#ev-kenya-a3\"\n  click F3 \"#ev-kenya-f3\"\n  click X3 \"#ev-kenya-x3\"\n  R --> A4[\"Allocation — Member of Parliament (MP)<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A4 --> F4[\"Follow-up<br/>Lost: Not reported\"]\n  F4 --> X4[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  click A4 \"#ev-kenya-a4\"\n  click F4 \"#ev-kenya-f4\"\n  click X4 \"#ev-kenya-x4\"\n  R --> A5[\"Allocation — Next-door Neighbor<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A5 --> F5[\"Follow-up<br/>Lost: Not reported\"]\n  F5 --> X5[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  click A5 \"#ev-kenya-a5\"\n  click F5 \"#ev-kenya-f5\"\n  click X5 \"#ev-kenya-x5\"\n  click E \"#ev-kenya-eligibility\"\n  click R \"#ev-kenya-randomized\"",
+      "arms": [
+        "Local Elder/Village Head/Neighborhood Leader",
+        "Tribal Chief/Traditional Authority (TA)/Chief",
+        "Member of County Assembly (MCA)/Local Councilor (LC)",
+        "Member of Parliament (MP)",
+        "Next-door Neighbor"
+      ],
+      "blocks": [
+        {
+          "block_id": "kenya-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The main article identifies sampled regions but gives no participant inclusion/exclusion criteria; it points to excluded online supporting information for sampling details. Main-article PDF pp. 1–16 were reviewed, especially ‘Sampling method’ on PDF p. 7 (printed p. 320)."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "The sampling strategy was intended to create representative samples within these regions, rather than at the country level (see Section D of the online supporting information for details on sampling).",
+              "locator": "PDF p. 7; printed p. 320; ‘Sampling method’"
+            }
+          ]
+        },
+        {
+          "block_id": "kenya-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 3788,
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "The experiment presented each citizen with a single hypothetical scenario comprised of four randomly assigned components, read from a tablet computer by a local enumerator.",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "The experiments were embedded within a larger face-to-face household survey with over 23,000 respondents across Kenya (n = 3,788), Malawi (n = 10,302), and Zambia (n = 9,864) between May and October 2019.",
+              "locator": "PDF p. 7; printed p. 320; ‘Sampling method’ (country entry: Kenya (n = 3,788))"
+            }
+          ]
+        },
+        {
+          "block_id": "kenya-a1",
+          "type": "allocation",
+          "arm": "Local Elder/Village Head/Neighborhood Leader",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and arm-specific allocation count appears in the main article."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Receipt is described, but no country- and arm-specific count is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor",
+              "locator": "PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "For the leader’s arm, respondents could only receive a request from a leader who they actually reported having",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            }
+          ]
+        },
+        {
+          "block_id": "kenya-f1",
+          "type": "follow_up",
+          "arm": "Local Elder/Village Head/Neighborhood Leader",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The outcome was measured immediately, but losses are not enumerated by country and authority arm."
+            },
+            {
+              "name": "reasons_for_losses_if_any",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        },
+        {
+          "block_id": "kenya-x1",
+          "type": "analysis",
+          "arm": "Local Elder/Village Head/Neighborhood Leader",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and authority-arm-specific exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions_if_any",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).",
+              "locator": "PDF p. 8; printed p. 321; Figure 1 note"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        },
+        {
+          "block_id": "kenya-a2",
+          "type": "allocation",
+          "arm": "Tribal Chief/Traditional Authority (TA)/Chief",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and arm-specific allocation count appears in the main article."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Receipt is described, but no country- and arm-specific count is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor",
+              "locator": "PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "For the leader’s arm, respondents could only receive a request from a leader who they actually reported having",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            }
+          ]
+        },
+        {
+          "block_id": "kenya-f2",
+          "type": "follow_up",
+          "arm": "Tribal Chief/Traditional Authority (TA)/Chief",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The outcome was measured immediately, but losses are not enumerated by country and authority arm."
+            },
+            {
+              "name": "reasons_for_losses_if_any",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        },
+        {
+          "block_id": "kenya-x2",
+          "type": "analysis",
+          "arm": "Tribal Chief/Traditional Authority (TA)/Chief",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and authority-arm-specific exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions_if_any",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).",
+              "locator": "PDF p. 8; printed p. 321; Figure 1 note"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        },
+        {
+          "block_id": "kenya-a3",
+          "type": "allocation",
+          "arm": "Member of County Assembly (MCA)/Local Councilor (LC)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and arm-specific allocation count appears in the main article."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Receipt is described, but no country- and arm-specific count is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor",
+              "locator": "PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "For the leader’s arm, respondents could only receive a request from a leader who they actually reported having",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            }
+          ]
+        },
+        {
+          "block_id": "kenya-f3",
+          "type": "follow_up",
+          "arm": "Member of County Assembly (MCA)/Local Councilor (LC)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The outcome was measured immediately, but losses are not enumerated by country and authority arm."
+            },
+            {
+              "name": "reasons_for_losses_if_any",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        },
+        {
+          "block_id": "kenya-x3",
+          "type": "analysis",
+          "arm": "Member of County Assembly (MCA)/Local Councilor (LC)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and authority-arm-specific exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions_if_any",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).",
+              "locator": "PDF p. 8; printed p. 321; Figure 1 note"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        },
+        {
+          "block_id": "kenya-a4",
+          "type": "allocation",
+          "arm": "Member of Parliament (MP)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and arm-specific allocation count appears in the main article."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Receipt is described, but no country- and arm-specific count is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor",
+              "locator": "PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "For the leader’s arm, respondents could only receive a request from a leader who they actually reported having",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            }
+          ]
+        },
+        {
+          "block_id": "kenya-f4",
+          "type": "follow_up",
+          "arm": "Member of Parliament (MP)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The outcome was measured immediately, but losses are not enumerated by country and authority arm."
+            },
+            {
+              "name": "reasons_for_losses_if_any",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        },
+        {
+          "block_id": "kenya-x4",
+          "type": "analysis",
+          "arm": "Member of Parliament (MP)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and authority-arm-specific exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions_if_any",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).",
+              "locator": "PDF p. 8; printed p. 321; Figure 1 note"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        },
+        {
+          "block_id": "kenya-a5",
+          "type": "allocation",
+          "arm": "Next-door Neighbor",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and arm-specific allocation count appears in the main article."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Receipt is described, but no country- and arm-specific count is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor",
+              "locator": "PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "For the leader’s arm, respondents could only receive a request from a leader who they actually reported having",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            }
+          ]
+        },
+        {
+          "block_id": "kenya-f5",
+          "type": "follow_up",
+          "arm": "Next-door Neighbor",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The outcome was measured immediately, but losses are not enumerated by country and authority arm."
+            },
+            {
+              "name": "reasons_for_losses_if_any",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        },
+        {
+          "block_id": "kenya-x5",
+          "type": "analysis",
+          "arm": "Next-door Neighbor",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and authority-arm-specific exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions_if_any",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).",
+              "locator": "PDF p. 8; printed p. 321; Figure 1 note"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 1,
+        "denominator": 17,
+        "percentage": 5.9,
+        "missing_fields": [
+          "eligibility criteria",
+          "Local Elder/Village Head/Neighborhood Leader: number allocated and number receiving allocation",
+          "Local Elder/Village Head/Neighborhood Leader: follow-up losses and any reasons",
+          "Local Elder/Village Head/Neighborhood Leader: number analyzed, number excluded, and any exclusion reasons",
+          "Tribal Chief/Traditional Authority (TA)/Chief: number allocated and number receiving allocation",
+          "Tribal Chief/Traditional Authority (TA)/Chief: follow-up losses and any reasons",
+          "Tribal Chief/Traditional Authority (TA)/Chief: number analyzed, number excluded, and any exclusion reasons",
+          "Member of County Assembly (MCA)/Local Councilor (LC): number allocated and number receiving allocation",
+          "Member of County Assembly (MCA)/Local Councilor (LC): follow-up losses and any reasons",
+          "Member of County Assembly (MCA)/Local Councilor (LC): number analyzed, number excluded, and any exclusion reasons",
+          "Member of Parliament (MP): number allocated and number receiving allocation",
+          "Member of Parliament (MP): follow-up losses and any reasons",
+          "Member of Parliament (MP): number analyzed, number excluded, and any exclusion reasons",
+          "Next-door Neighbor: number allocated and number receiving allocation",
+          "Next-door Neighbor: follow-up losses and any reasons",
+          "Next-door Neighbor: number analyzed, number excluded, and any exclusion reasons"
+        ]
+      }
+    },
+    {
+      "experiment_id": "malawi",
+      "name": "Malawi experiment",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>Criteria: Not reported\"] --> R[\"Randomized<br/>10,302 respondents\"]\n  R --> A1[\"Allocation — Local Elder/Village Head/Neighborhood Leader<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A1 --> F1[\"Follow-up<br/>Lost: Not reported\"]\n  F1 --> X1[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  click A1 \"#ev-malawi-a1\"\n  click F1 \"#ev-malawi-f1\"\n  click X1 \"#ev-malawi-x1\"\n  R --> A2[\"Allocation — Tribal Chief/Traditional Authority (TA)/Chief<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A2 --> F2[\"Follow-up<br/>Lost: Not reported\"]\n  F2 --> X2[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  click A2 \"#ev-malawi-a2\"\n  click F2 \"#ev-malawi-f2\"\n  click X2 \"#ev-malawi-x2\"\n  R --> A3[\"Allocation — Member of County Assembly (MCA)/Local Councilor (LC)<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A3 --> F3[\"Follow-up<br/>Lost: Not reported\"]\n  F3 --> X3[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  click A3 \"#ev-malawi-a3\"\n  click F3 \"#ev-malawi-f3\"\n  click X3 \"#ev-malawi-x3\"\n  R --> A4[\"Allocation — Member of Parliament (MP)<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A4 --> F4[\"Follow-up<br/>Lost: Not reported\"]\n  F4 --> X4[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  click A4 \"#ev-malawi-a4\"\n  click F4 \"#ev-malawi-f4\"\n  click X4 \"#ev-malawi-x4\"\n  R --> A5[\"Allocation — Next-door Neighbor<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A5 --> F5[\"Follow-up<br/>Lost: Not reported\"]\n  F5 --> X5[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  click A5 \"#ev-malawi-a5\"\n  click F5 \"#ev-malawi-f5\"\n  click X5 \"#ev-malawi-x5\"\n  click E \"#ev-malawi-eligibility\"\n  click R \"#ev-malawi-randomized\"",
+      "arms": [
+        "Local Elder/Village Head/Neighborhood Leader",
+        "Tribal Chief/Traditional Authority (TA)/Chief",
+        "Member of County Assembly (MCA)/Local Councilor (LC)",
+        "Member of Parliament (MP)",
+        "Next-door Neighbor"
+      ],
+      "blocks": [
+        {
+          "block_id": "malawi-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The main article identifies sampled regions but gives no participant inclusion/exclusion criteria; it points to excluded online supporting information for sampling details. Main-article PDF pp. 1–16 were reviewed, especially ‘Sampling method’ on PDF p. 7 (printed p. 320)."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "The sampling strategy was intended to create representative samples within these regions, rather than at the country level (see Section D of the online supporting information for details on sampling).",
+              "locator": "PDF p. 7; printed p. 320; ‘Sampling method’"
+            }
+          ]
+        },
+        {
+          "block_id": "malawi-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 10302,
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "The experiment presented each citizen with a single hypothetical scenario comprised of four randomly assigned components, read from a tablet computer by a local enumerator.",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "The experiments were embedded within a larger face-to-face household survey with over 23,000 respondents across Kenya (n = 3,788), Malawi (n = 10,302), and Zambia (n = 9,864) between May and October 2019.",
+              "locator": "PDF p. 7; printed p. 320; ‘Sampling method’ (country entry: Malawi (n = 10,302))"
+            }
+          ]
+        },
+        {
+          "block_id": "malawi-a1",
+          "type": "allocation",
+          "arm": "Local Elder/Village Head/Neighborhood Leader",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and arm-specific allocation count appears in the main article."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Receipt is described, but no country- and arm-specific count is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor",
+              "locator": "PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "For the leader’s arm, respondents could only receive a request from a leader who they actually reported having",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            }
+          ]
+        },
+        {
+          "block_id": "malawi-f1",
+          "type": "follow_up",
+          "arm": "Local Elder/Village Head/Neighborhood Leader",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The outcome was measured immediately, but losses are not enumerated by country and authority arm."
+            },
+            {
+              "name": "reasons_for_losses_if_any",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        },
+        {
+          "block_id": "malawi-x1",
+          "type": "analysis",
+          "arm": "Local Elder/Village Head/Neighborhood Leader",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and authority-arm-specific exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions_if_any",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).",
+              "locator": "PDF p. 8; printed p. 321; Figure 1 note"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        },
+        {
+          "block_id": "malawi-a2",
+          "type": "allocation",
+          "arm": "Tribal Chief/Traditional Authority (TA)/Chief",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and arm-specific allocation count appears in the main article."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Receipt is described, but no country- and arm-specific count is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor",
+              "locator": "PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "For the leader’s arm, respondents could only receive a request from a leader who they actually reported having",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            }
+          ]
+        },
+        {
+          "block_id": "malawi-f2",
+          "type": "follow_up",
+          "arm": "Tribal Chief/Traditional Authority (TA)/Chief",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The outcome was measured immediately, but losses are not enumerated by country and authority arm."
+            },
+            {
+              "name": "reasons_for_losses_if_any",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        },
+        {
+          "block_id": "malawi-x2",
+          "type": "analysis",
+          "arm": "Tribal Chief/Traditional Authority (TA)/Chief",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and authority-arm-specific exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions_if_any",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).",
+              "locator": "PDF p. 8; printed p. 321; Figure 1 note"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        },
+        {
+          "block_id": "malawi-a3",
+          "type": "allocation",
+          "arm": "Member of County Assembly (MCA)/Local Councilor (LC)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and arm-specific allocation count appears in the main article."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Receipt is described, but no country- and arm-specific count is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor",
+              "locator": "PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "For the leader’s arm, respondents could only receive a request from a leader who they actually reported having",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            }
+          ]
+        },
+        {
+          "block_id": "malawi-f3",
+          "type": "follow_up",
+          "arm": "Member of County Assembly (MCA)/Local Councilor (LC)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The outcome was measured immediately, but losses are not enumerated by country and authority arm."
+            },
+            {
+              "name": "reasons_for_losses_if_any",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        },
+        {
+          "block_id": "malawi-x3",
+          "type": "analysis",
+          "arm": "Member of County Assembly (MCA)/Local Councilor (LC)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and authority-arm-specific exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions_if_any",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).",
+              "locator": "PDF p. 8; printed p. 321; Figure 1 note"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        },
+        {
+          "block_id": "malawi-a4",
+          "type": "allocation",
+          "arm": "Member of Parliament (MP)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and arm-specific allocation count appears in the main article."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Receipt is described, but no country- and arm-specific count is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor",
+              "locator": "PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "For the leader’s arm, respondents could only receive a request from a leader who they actually reported having",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            }
+          ]
+        },
+        {
+          "block_id": "malawi-f4",
+          "type": "follow_up",
+          "arm": "Member of Parliament (MP)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The outcome was measured immediately, but losses are not enumerated by country and authority arm."
+            },
+            {
+              "name": "reasons_for_losses_if_any",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        },
+        {
+          "block_id": "malawi-x4",
+          "type": "analysis",
+          "arm": "Member of Parliament (MP)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and authority-arm-specific exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions_if_any",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).",
+              "locator": "PDF p. 8; printed p. 321; Figure 1 note"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        },
+        {
+          "block_id": "malawi-a5",
+          "type": "allocation",
+          "arm": "Next-door Neighbor",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and arm-specific allocation count appears in the main article."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Receipt is described, but no country- and arm-specific count is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor",
+              "locator": "PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "For the leader’s arm, respondents could only receive a request from a leader who they actually reported having",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            }
+          ]
+        },
+        {
+          "block_id": "malawi-f5",
+          "type": "follow_up",
+          "arm": "Next-door Neighbor",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The outcome was measured immediately, but losses are not enumerated by country and authority arm."
+            },
+            {
+              "name": "reasons_for_losses_if_any",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        },
+        {
+          "block_id": "malawi-x5",
+          "type": "analysis",
+          "arm": "Next-door Neighbor",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and authority-arm-specific exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions_if_any",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).",
+              "locator": "PDF p. 8; printed p. 321; Figure 1 note"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 1,
+        "denominator": 17,
+        "percentage": 5.9,
+        "missing_fields": [
+          "eligibility criteria",
+          "Local Elder/Village Head/Neighborhood Leader: number allocated and number receiving allocation",
+          "Local Elder/Village Head/Neighborhood Leader: follow-up losses and any reasons",
+          "Local Elder/Village Head/Neighborhood Leader: number analyzed, number excluded, and any exclusion reasons",
+          "Tribal Chief/Traditional Authority (TA)/Chief: number allocated and number receiving allocation",
+          "Tribal Chief/Traditional Authority (TA)/Chief: follow-up losses and any reasons",
+          "Tribal Chief/Traditional Authority (TA)/Chief: number analyzed, number excluded, and any exclusion reasons",
+          "Member of County Assembly (MCA)/Local Councilor (LC): number allocated and number receiving allocation",
+          "Member of County Assembly (MCA)/Local Councilor (LC): follow-up losses and any reasons",
+          "Member of County Assembly (MCA)/Local Councilor (LC): number analyzed, number excluded, and any exclusion reasons",
+          "Member of Parliament (MP): number allocated and number receiving allocation",
+          "Member of Parliament (MP): follow-up losses and any reasons",
+          "Member of Parliament (MP): number analyzed, number excluded, and any exclusion reasons",
+          "Next-door Neighbor: number allocated and number receiving allocation",
+          "Next-door Neighbor: follow-up losses and any reasons",
+          "Next-door Neighbor: number analyzed, number excluded, and any exclusion reasons"
+        ]
+      }
+    },
+    {
+      "experiment_id": "zambia",
+      "name": "Zambia experiment",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>Criteria: Not reported\"] --> R[\"Randomized<br/>9,864 respondents\"]\n  R --> A1[\"Allocation — Local Elder/Village Head/Neighborhood Leader<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A1 --> F1[\"Follow-up<br/>Lost: Not reported\"]\n  F1 --> X1[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  click A1 \"#ev-zambia-a1\"\n  click F1 \"#ev-zambia-f1\"\n  click X1 \"#ev-zambia-x1\"\n  R --> A2[\"Allocation — Tribal Chief/Traditional Authority (TA)/Chief<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A2 --> F2[\"Follow-up<br/>Lost: Not reported\"]\n  F2 --> X2[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  click A2 \"#ev-zambia-a2\"\n  click F2 \"#ev-zambia-f2\"\n  click X2 \"#ev-zambia-x2\"\n  R --> A3[\"Allocation — Member of County Assembly (MCA)/Local Councilor (LC)<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A3 --> F3[\"Follow-up<br/>Lost: Not reported\"]\n  F3 --> X3[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  click A3 \"#ev-zambia-a3\"\n  click F3 \"#ev-zambia-f3\"\n  click X3 \"#ev-zambia-x3\"\n  R --> A4[\"Allocation — Member of Parliament (MP)<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A4 --> F4[\"Follow-up<br/>Lost: Not reported\"]\n  F4 --> X4[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  click A4 \"#ev-zambia-a4\"\n  click F4 \"#ev-zambia-f4\"\n  click X4 \"#ev-zambia-x4\"\n  R --> A5[\"Allocation — Next-door Neighbor<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A5 --> F5[\"Follow-up<br/>Lost: Not reported\"]\n  F5 --> X5[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  click A5 \"#ev-zambia-a5\"\n  click F5 \"#ev-zambia-f5\"\n  click X5 \"#ev-zambia-x5\"\n  click E \"#ev-zambia-eligibility\"\n  click R \"#ev-zambia-randomized\"",
+      "arms": [
+        "Local Elder/Village Head/Neighborhood Leader",
+        "Tribal Chief/Traditional Authority (TA)/Chief",
+        "Member of County Assembly (MCA)/Local Councilor (LC)",
+        "Member of Parliament (MP)",
+        "Next-door Neighbor"
+      ],
+      "blocks": [
+        {
+          "block_id": "zambia-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The main article identifies sampled regions but gives no participant inclusion/exclusion criteria; it points to excluded online supporting information for sampling details. Main-article PDF pp. 1–16 were reviewed, especially ‘Sampling method’ on PDF p. 7 (printed p. 320)."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "The sampling strategy was intended to create representative samples within these regions, rather than at the country level (see Section D of the online supporting information for details on sampling).",
+              "locator": "PDF p. 7; printed p. 320; ‘Sampling method’"
+            }
+          ]
+        },
+        {
+          "block_id": "zambia-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 9864,
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "The experiment presented each citizen with a single hypothetical scenario comprised of four randomly assigned components, read from a tablet computer by a local enumerator.",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "The experiments were embedded within a larger face-to-face household survey with over 23,000 respondents across Kenya (n = 3,788), Malawi (n = 10,302), and Zambia (n = 9,864) between May and October 2019.",
+              "locator": "PDF p. 7; printed p. 320; ‘Sampling method’ (country entry: Zambia (n = 9,864))"
+            }
+          ]
+        },
+        {
+          "block_id": "zambia-a1",
+          "type": "allocation",
+          "arm": "Local Elder/Village Head/Neighborhood Leader",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and arm-specific allocation count appears in the main article."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Receipt is described, but no country- and arm-specific count is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor",
+              "locator": "PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "For the leader’s arm, respondents could only receive a request from a leader who they actually reported having",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            }
+          ]
+        },
+        {
+          "block_id": "zambia-f1",
+          "type": "follow_up",
+          "arm": "Local Elder/Village Head/Neighborhood Leader",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The outcome was measured immediately, but losses are not enumerated by country and authority arm."
+            },
+            {
+              "name": "reasons_for_losses_if_any",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        },
+        {
+          "block_id": "zambia-x1",
+          "type": "analysis",
+          "arm": "Local Elder/Village Head/Neighborhood Leader",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and authority-arm-specific exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions_if_any",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).",
+              "locator": "PDF p. 8; printed p. 321; Figure 1 note"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        },
+        {
+          "block_id": "zambia-a2",
+          "type": "allocation",
+          "arm": "Tribal Chief/Traditional Authority (TA)/Chief",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and arm-specific allocation count appears in the main article."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Receipt is described, but no country- and arm-specific count is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor",
+              "locator": "PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "For the leader’s arm, respondents could only receive a request from a leader who they actually reported having",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            }
+          ]
+        },
+        {
+          "block_id": "zambia-f2",
+          "type": "follow_up",
+          "arm": "Tribal Chief/Traditional Authority (TA)/Chief",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The outcome was measured immediately, but losses are not enumerated by country and authority arm."
+            },
+            {
+              "name": "reasons_for_losses_if_any",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        },
+        {
+          "block_id": "zambia-x2",
+          "type": "analysis",
+          "arm": "Tribal Chief/Traditional Authority (TA)/Chief",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and authority-arm-specific exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions_if_any",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).",
+              "locator": "PDF p. 8; printed p. 321; Figure 1 note"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        },
+        {
+          "block_id": "zambia-a3",
+          "type": "allocation",
+          "arm": "Member of County Assembly (MCA)/Local Councilor (LC)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and arm-specific allocation count appears in the main article."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Receipt is described, but no country- and arm-specific count is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor",
+              "locator": "PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "For the leader’s arm, respondents could only receive a request from a leader who they actually reported having",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            }
+          ]
+        },
+        {
+          "block_id": "zambia-f3",
+          "type": "follow_up",
+          "arm": "Member of County Assembly (MCA)/Local Councilor (LC)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The outcome was measured immediately, but losses are not enumerated by country and authority arm."
+            },
+            {
+              "name": "reasons_for_losses_if_any",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        },
+        {
+          "block_id": "zambia-x3",
+          "type": "analysis",
+          "arm": "Member of County Assembly (MCA)/Local Councilor (LC)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and authority-arm-specific exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions_if_any",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).",
+              "locator": "PDF p. 8; printed p. 321; Figure 1 note"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        },
+        {
+          "block_id": "zambia-a4",
+          "type": "allocation",
+          "arm": "Member of Parliament (MP)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and arm-specific allocation count appears in the main article."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Receipt is described, but no country- and arm-specific count is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor",
+              "locator": "PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "For the leader’s arm, respondents could only receive a request from a leader who they actually reported having",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            }
+          ]
+        },
+        {
+          "block_id": "zambia-f4",
+          "type": "follow_up",
+          "arm": "Member of Parliament (MP)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The outcome was measured immediately, but losses are not enumerated by country and authority arm."
+            },
+            {
+              "name": "reasons_for_losses_if_any",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        },
+        {
+          "block_id": "zambia-x4",
+          "type": "analysis",
+          "arm": "Member of Parliament (MP)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and authority-arm-specific exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions_if_any",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).",
+              "locator": "PDF p. 8; printed p. 321; Figure 1 note"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        },
+        {
+          "block_id": "zambia-a5",
+          "type": "allocation",
+          "arm": "Next-door Neighbor",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and arm-specific allocation count appears in the main article."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Receipt is described, but no country- and arm-specific count is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Authority — A1. Local Elder/Village Head/Neighborhood Leader; A2. Tribal Chief/Traditional Authority (TA)/Chief; A3. Member of County Assembly (MCA)/Local Councilor (LC); A4. Member of Parliament (MP); A5. Next-door Neighbor",
+              "locator": "PDF p. 7; printed p. 320; Table 3, row ‘Authority,’ column ‘Arms’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "For the leader’s arm, respondents could only receive a request from a leader who they actually reported having",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            }
+          ]
+        },
+        {
+          "block_id": "zambia-f5",
+          "type": "follow_up",
+          "arm": "Next-door Neighbor",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The outcome was measured immediately, but losses are not enumerated by country and authority arm."
+            },
+            {
+              "name": "reasons_for_losses_if_any",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether any losses occurred in this country/arm is not reported, so arm-specific reasons cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "We measured reported compliance immediately after the script, asking the respondent: How likely are you to [SELECTED ACTIVITY]?",
+              "locator": "PDF p. 6; printed p. 319; ‘Experimental design’"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        },
+        {
+          "block_id": "zambia-x5",
+          "type": "analysis",
+          "arm": "Next-door Neighbor",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Only pooled and activity-specific analysis totals are reported, not a country-by-authority-arm count."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No country- and authority-arm-specific exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions_if_any",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Pooled ‘don’t know’ and refusal percentages are reported, but the article does not connect them to arm-specific analysis exclusions or fully explain the gap between survey and pooled analysis totals."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS069-main",
+              "quote": "Sample size is 20,212 (6,739 for voting, 6,753 for burial fund, and 6,720 for education fund).",
+              "locator": "PDF p. 8; printed p. 321; Figure 1 note"
+            },
+            {
+              "source_id": "AJPS069-main",
+              "quote": "One percent of respondents indicated ‘don’t know,’ and 0.4% ‘refused to answer.’",
+              "locator": "PDF p. 6; printed p. 319; footnote 15"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 1,
+        "denominator": 17,
+        "percentage": 5.9,
+        "missing_fields": [
+          "eligibility criteria",
+          "Local Elder/Village Head/Neighborhood Leader: number allocated and number receiving allocation",
+          "Local Elder/Village Head/Neighborhood Leader: follow-up losses and any reasons",
+          "Local Elder/Village Head/Neighborhood Leader: number analyzed, number excluded, and any exclusion reasons",
+          "Tribal Chief/Traditional Authority (TA)/Chief: number allocated and number receiving allocation",
+          "Tribal Chief/Traditional Authority (TA)/Chief: follow-up losses and any reasons",
+          "Tribal Chief/Traditional Authority (TA)/Chief: number analyzed, number excluded, and any exclusion reasons",
+          "Member of County Assembly (MCA)/Local Councilor (LC): number allocated and number receiving allocation",
+          "Member of County Assembly (MCA)/Local Councilor (LC): follow-up losses and any reasons",
+          "Member of County Assembly (MCA)/Local Councilor (LC): number analyzed, number excluded, and any exclusion reasons",
+          "Member of Parliament (MP): number allocated and number receiving allocation",
+          "Member of Parliament (MP): follow-up losses and any reasons",
+          "Member of Parliament (MP): number analyzed, number excluded, and any exclusion reasons",
+          "Next-door Neighbor: number allocated and number receiving allocation",
+          "Next-door Neighbor: follow-up losses and any reasons",
+          "Next-door Neighbor: number analyzed, number excluded, and any exclusion reasons"
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function(){
+  const button=document.getElementById('download-json');
+  button.addEventListener('click',function(){
+    const raw=document.getElementById('report-data').textContent;
+    const blob=new Blob([raw+'\n'],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url; a.download='AJPS069.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  });
+})();
+</script>
+</div></body></html>

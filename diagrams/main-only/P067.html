@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P067 participant-flow review</title>
+<style>
+:root{--ink:#18202a;--muted:#5b6673;--paper:#f7f5f0;--panel:#fff;--line:#cad1d8;--accent:#135d66;--ok:#246b45;--okbg:#eaf6ee;--warn:#8a5715;--warnbg:#fff5df;--bad:#8b3434;--badbg:#fff0f0}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif} a{color:var(--accent)}
+.shell{max-width:1500px;margin:auto;padding:24px} header{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px} h1{font:700 clamp(1.7rem,4vw,2.7rem)/1.15 Georgia,serif;margin:.2rem 0 1rem} h2{font:700 1.55rem/1.2 Georgia,serif;margin:0} h3{margin:0 0 .6rem} .kicker{font-weight:700;color:var(--accent);letter-spacing:.08em;text-transform:uppercase} .notice{margin:18px 0 0;padding:14px 16px;background:var(--warnbg);border-left:5px solid var(--warn);font-weight:700} .scope{max-width:1000px;color:var(--muted)}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0} nav a,.download{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:9px 13px;border-radius:8px;font-weight:700} main section{scroll-margin-top:12px} .experiment,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;margin:18px 0} .summary{display:grid;grid-template-columns:minmax(220px,320px) 1fr;gap:20px;align-items:start} .score{font-size:1.45rem;font-weight:800;color:var(--bad)} .score small{display:block;font-size:.82rem;font-weight:500;color:var(--muted)} .legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.9rem} .dot{width:.8rem;height:.8rem;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-1px} .dot.ok{background:var(--okbg);border:2px solid var(--ok)} .dot.missing{background:var(--badbg);border:2px solid var(--bad)} .dot.unclear{background:var(--warnbg);border:2px solid var(--warn)}
+.diagram-wrap{overflow-x:auto;margin-top:18px} .flow-svg{display:block;width:100%;min-width:900px;height:auto} .flow-svg .edges path{fill:none;stroke:#76828e;stroke-width:2.2} .flow-svg .edges .optional{stroke-dasharray:7 6} .flow-svg marker path{fill:#76828e} .flow-svg .node rect{stroke-width:2} .flow-svg .node.complete rect{fill:var(--okbg);stroke:var(--ok)} .flow-svg .node.missing rect{fill:var(--badbg);stroke:var(--bad)} .flow-svg .node.unclear rect{fill:var(--warnbg);stroke:var(--warn)} .svg-text{font:15px/1.3 system-ui,sans-serif;color:var(--ink);text-align:center;height:100%;display:flex;flex-direction:column;justify-content:center} .svg-text strong{font-size:17px} .svg-line{margin-top:4px} .flow-svg a:hover rect,.flow-svg a:focus rect{stroke-width:5}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:12px} pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f4f5;padding:14px;border-radius:8px;font-size:.82rem} .table-scroll{overflow-x:auto} table{width:100%;border-collapse:collapse;min-width:980px} caption{text-align:left;font-weight:700;padding:0 0 12px} th,td{text-align:left;vertical-align:top;padding:14px;border-bottom:1px solid var(--line)} thead th{background:#eef1f3} tbody th{width:20%} tbody td:nth-child(2){width:36%} .arm{display:block;font-weight:500;color:var(--muted);margin-top:4px} .field{margin:0 0 10px} .detail{color:var(--muted)} .tag,.complete-label,.incomplete-label,.optional-label{display:inline-block;font-size:.75rem;line-height:1.3;border-radius:999px;padding:3px 7px;margin:0 6px 3px 0;font-weight:800} .tag.reported,.complete-label{color:var(--ok);background:var(--okbg)} .tag.not_reported,.incomplete-label{color:var(--bad);background:var(--badbg)} .tag.unclear,.optional-label{color:var(--warn);background:var(--warnbg)} blockquote{margin:0 0 12px;padding-left:12px;border-left:3px solid var(--accent)} cite{display:block;color:var(--muted);font-style:normal;font-size:.86rem;margin-top:4px} .back{display:block;font-size:.78rem;font-weight:500} .reviewed li{margin:.4rem 0} footer{color:var(--muted);padding:6px 6px 30px}
+@media(max-width:700px){.shell{padding:12px} header,.experiment,.panel{padding:16px;border-radius:10px} .summary{grid-template-columns:1fr}}
+@media print{body{background:#fff;font-size:10pt} .shell{max-width:none;padding:0} header,.experiment,.panel{border:0;padding:8px 0;margin:8px 0} nav,.download,.back{display:none} .diagram-wrap{overflow:visible} .flow-svg{min-width:0} details{display:block} details>summary{display:none} details>pre{display:block;font-size:7pt} table{min-width:0;font-size:8pt} th,td{padding:7px} tr{break-inside:avoid} a{color:inherit;text-decoration:none}}
+</style><meta name="robots" content="noindex,nofollow,nosnippet"></head><body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div><div class="shell">
+<header><div class="kicker">Independent experimental-reporting review · Paper P067</div><h1>“Outside Lobbying” over the Airwaves: A Randomized Field Experiment on Televised Issue Ads</h1>
+<p class="scope"><strong>Source scope:</strong> Published main article only. Appendices, online supplements, preregistration/preanalysis plan, registries, replication data, code, external references, and linked materials were excluded; pointers to them were not treated as evidence.</p>
+<div class="notice" role="alert">AI-generated review — awaits human verification. Counts, interpretations, quotations, and source locators should be checked against the published article before use.</div></header>
+<nav aria-label="Report navigation"><a href="#experiment-1">Experiment 1</a><a href="#evidence">Evidence table</a><a href="#sources">Reviewed source</a><a href="P067.json" download>Download JSON</a><a class="download" id="embedded-download" href="#">Download embedded JSON</a></nav>
+<main><section class="experiment" id="experiment-1"><div class="summary"><div><div class="kicker">Experiment 1</div><h2>Randomized field experiment on televised immigration and LGBTQ-rights issue ads</h2></div><div><div class="score">2 of 11 required blocks complete (18.2%)<small>Denominator: eligibility + randomization + allocation, follow-up, and analysis for each of 3 arms.</small></div><p>Completion was prevented by the absence of exact intervention-receipt counts in every arm, explicit primary-outcome loss counts and reasons, and arm-specific primary-outcome analysis counts, exclusions, and reasons. The optional pre-randomization exclusion branch is not scored.</p></div></div>
+<div class="legend" aria-label="Diagram legend"><span><i class="dot ok"></i>Complete required block</span><span><i class="dot missing"></i>Incomplete required block</span><span><i class="dot unclear"></i>Unclear optional information</span></div>
+<div class="diagram-wrap" id="diagram-exp1"><svg class="flow-svg" viewBox="0 0 1460 1190" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg">
+      <title id="flow-title">Participant flow for Experiment 1</title>
+      <desc id="flow-desc">Eligibility and randomization lead to three advertising arms, each followed by follow-up and analysis blocks. Links open supporting evidence.</desc>
+      <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z"/></marker></defs>
+      <g class="edges" marker-end="url(#arrow)">
+        <path d="M730 130 V225"/><path class="optional" d="M1030 75 H1090"/>
+        <path d="M730 325 V375 H235 V420"/><path d="M730 325 V420"/><path d="M730 325 V375 H1225 V420"/>
+        <path d="M235 600 V725"/><path d="M730 600 V725"/><path d="M1225 600 V725"/>
+        <path d="M235 865 V990"/><path d="M730 865 V990"/><path d="M1225 865 V990"/>
+      </g><a href="#evidence-exp1-eligibility" aria-label="Open evidence for Eligibility">
+      <g class="node complete"><rect x="430" y="20" width="600" height="110" rx="12"/>
+      <foreignObject x="442" y="30" width="576" height="90"><div xmlns="http://www.w3.org/1999/xhtml" class="svg-text"><strong>Eligibility</strong><div class="svg-line">Registered voters; eligible TV providers; six states</div><div class="svg-line">Completed baseline; highest-support deciles removed</div><div class="svg-line">Assessed (optional): 1,082,605 recruited; 32,923 responded</div></div></foreignObject></g></a><a href="#evidence-exp1-exclusions" aria-label="Open evidence for Exclusions before randomization (optional)">
+      <g class="node unclear"><rect x="1090" y="20" width="340" height="125" rx="12"/>
+      <foreignObject x="1102" y="30" width="316" height="105"><div xmlns="http://www.w3.org/1999/xhtml" class="svg-text"><strong>Exclusions before randomization (optional)</strong><div class="svg-line">Unclear: 1,501 explicitly reported</div><div class="svg-line">1,519 implied; 18 not reconciled</div></div></foreignObject></g></a><a href="#evidence-exp1-randomized" aria-label="Open evidence for Randomized">
+      <g class="node complete"><rect x="430" y="225" width="600" height="100" rx="12"/>
+      <foreignObject x="442" y="235" width="576" height="80"><div xmlns="http://www.w3.org/1999/xhtml" class="svg-text"><strong>Randomized</strong><div class="svg-line">31,404 voters/respondents</div><div class="svg-line">Assignment at household level</div></div></foreignObject></g></a><a href="#evidence-exp1-allocation-1" aria-label="Open evidence for Allocation — Immigration">
+      <g class="node missing"><rect x="25" y="420" width="420" height="180" rx="12"/>
+      <foreignObject x="37" y="430" width="396" height="160"><div xmlns="http://www.w3.org/1999/xhtml" class="svg-text"><strong>Allocation — Immigration</strong><div class="svg-line">“Eddie” + “Prosperous Future”</div><div class="svg-line">Allocated: 10,467 respondents</div><div class="svg-line">Received: Not reported (61% exposed)</div></div></foreignObject></g></a><a href="#evidence-exp1-followup-1" aria-label="Open evidence for Follow-up">
+      <g class="node missing"><rect x="25" y="725" width="420" height="140" rx="12"/>
+      <foreignObject x="37" y="735" width="396" height="120"><div xmlns="http://www.w3.org/1999/xhtml" class="svg-text"><strong>Follow-up</strong><div class="svg-line">Lost for primary outcome: Not reported</div><div class="svg-line">Reasons: Not reported</div></div></foreignObject></g></a><a href="#evidence-exp1-analysis-1" aria-label="Open evidence for Analysis">
+      <g class="node missing"><rect x="25" y="990" width="420" height="150" rx="12"/>
+      <foreignObject x="37" y="1000" width="396" height="130"><div xmlns="http://www.w3.org/1999/xhtml" class="svg-text"><strong>Analysis</strong><div class="svg-line">Analyzed for primary outcome: Not reported</div><div class="svg-line">Excluded: Not reported</div><div class="svg-line">Reasons: Not reported</div></div></foreignObject></g></a><a href="#evidence-exp1-allocation-2" aria-label="Open evidence for Allocation — Immigration">
+      <g class="node missing"><rect x="520" y="420" width="420" height="180" rx="12"/>
+      <foreignObject x="532" y="430" width="396" height="160"><div xmlns="http://www.w3.org/1999/xhtml" class="svg-text"><strong>Allocation — Immigration</strong><div class="svg-line">“MariCruz/Kandy” + “Prosperous Future”</div><div class="svg-line">Allocated: 10,468 respondents</div><div class="svg-line">Received: Not reported (61% exposed)</div></div></foreignObject></g></a><a href="#evidence-exp1-followup-2" aria-label="Open evidence for Follow-up">
+      <g class="node missing"><rect x="520" y="725" width="420" height="140" rx="12"/>
+      <foreignObject x="532" y="735" width="396" height="120"><div xmlns="http://www.w3.org/1999/xhtml" class="svg-text"><strong>Follow-up</strong><div class="svg-line">Lost for primary outcome: Not reported</div><div class="svg-line">Reasons: Not reported</div></div></foreignObject></g></a><a href="#evidence-exp1-analysis-2" aria-label="Open evidence for Analysis">
+      <g class="node missing"><rect x="520" y="990" width="420" height="150" rx="12"/>
+      <foreignObject x="532" y="1000" width="396" height="130"><div xmlns="http://www.w3.org/1999/xhtml" class="svg-text"><strong>Analysis</strong><div class="svg-line">Analyzed for primary outcome: Not reported</div><div class="svg-line">Excluded: Not reported</div><div class="svg-line">Reasons: Not reported</div></div></foreignObject></g></a><a href="#evidence-exp1-allocation-3" aria-label="Open evidence for Allocation — LGBTQ rights">
+      <g class="node missing"><rect x="1015" y="420" width="420" height="180" rx="12"/>
+      <foreignObject x="1027" y="430" width="396" height="160"><div xmlns="http://www.w3.org/1999/xhtml" class="svg-text"><strong>Allocation — LGBTQ rights</strong><div class="svg-line">“Open to All”</div><div class="svg-line">Allocated: 10,469 respondents</div><div class="svg-line">Received: Not reported (62% exposed)</div></div></foreignObject></g></a><a href="#evidence-exp1-followup-3" aria-label="Open evidence for Follow-up">
+      <g class="node missing"><rect x="1015" y="725" width="420" height="140" rx="12"/>
+      <foreignObject x="1027" y="735" width="396" height="120"><div xmlns="http://www.w3.org/1999/xhtml" class="svg-text"><strong>Follow-up</strong><div class="svg-line">Lost for primary outcome: Not reported</div><div class="svg-line">Reasons: Not reported</div></div></foreignObject></g></a><a href="#evidence-exp1-analysis-3" aria-label="Open evidence for Analysis">
+      <g class="node missing"><rect x="1015" y="990" width="420" height="150" rx="12"/>
+      <foreignObject x="1027" y="1000" width="396" height="130"><div xmlns="http://www.w3.org/1999/xhtml" class="svg-text"><strong>Analysis</strong><div class="svg-line">Analyzed for primary outcome: Not reported</div><div class="svg-line">Excluded: Not reported</div><div class="svg-line">Reasons: Not reported</div></div></foreignObject></g></a></svg></div>
+<details><summary>Mermaid source (reproducibility)</summary><pre>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;Registered voters; eligible TV providers; six states;&lt;br/&gt;baseline response; highest-support deciles removed&quot;]
+  X[&quot;Exclusions before randomization (optional)&lt;br/&gt;Unclear: 1,501 reported; 1,519 implied&quot;]
+  R[&quot;Randomized&lt;br/&gt;31,404 voters/respondents&lt;br/&gt;(assignment at household level)&quot;]
+  E --&gt; R
+  E -.-&gt; X
+  R --&gt; A1[&quot;Allocation — Immigration: ‘Eddie’ + ‘Prosperous Future’&lt;br/&gt;Allocated: 10,467 respondents&lt;br/&gt;Received: Not reported (61% exposed)&quot;]
+  R --&gt; A2[&quot;Allocation — Immigration: ‘MariCruz/Kandy’ + ‘Prosperous Future’&lt;br/&gt;Allocated: 10,468 respondents&lt;br/&gt;Received: Not reported (61% exposed)&quot;]
+  R --&gt; A3[&quot;Allocation — LGBTQ rights: ‘Open to All’&lt;br/&gt;Allocated: 10,469 respondents&lt;br/&gt;Received: Not reported (62% exposed)&quot;]
+  A1 --&gt; F1[&quot;Follow-up&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  A2 --&gt; F2[&quot;Follow-up&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  A3 --&gt; F3[&quot;Follow-up&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  F1 --&gt; N1[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded/reasons: Not reported&quot;]
+  F2 --&gt; N2[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded/reasons: Not reported&quot;]
+  F3 --&gt; N3[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded/reasons: Not reported&quot;]
+  click E &quot;#evidence-exp1-eligibility&quot;
+  click X &quot;#evidence-exp1-exclusions&quot;
+  click R &quot;#evidence-exp1-randomized&quot;
+  click A1 &quot;#evidence-exp1-allocation-1&quot;
+  click A2 &quot;#evidence-exp1-allocation-2&quot;
+  click A3 &quot;#evidence-exp1-allocation-3&quot;
+  click F1 &quot;#evidence-exp1-followup-1&quot;
+  click F2 &quot;#evidence-exp1-followup-2&quot;
+  click F3 &quot;#evidence-exp1-followup-3&quot;
+  click N1 &quot;#evidence-exp1-analysis-1&quot;
+  click N2 &quot;#evidence-exp1-analysis-2&quot;
+  click N3 &quot;#evidence-exp1-analysis-3&quot;</pre></details></section>
+<section class="panel" id="evidence"><h2>Evidence by displayed block</h2><p>Exact quotations and verbatim figure entries are from the main article only. “Not reported” means no direct supporting passage was found in the reviewed source scope. Figure 1 date-cell values are retained as context but are not reclassified as losses or analyzed samples without an explicit statement.</p><div class="table-scroll"><table><caption>Experiment 1 evidence and completeness</caption><thead><tr><th>Block</th><th>Fields</th><th>Direct evidence</th></tr></thead><tbody><tr id="evidence-exp1-eligibility"><th scope="row"><a class="back" href="#diagram-exp1">↑ Diagram</a>Eligibility<div><span class="complete-label">Complete</span></div></th><td><div class="field"><span class="tag reported">Reported</span><b>eligibility criteria:</b> Registered voters in California, Colorado, Michigan, North Carolina, Tennessee, and Wisconsin who subscribed to TV providers capable of household-level targeting; completed the baseline survey; individuals in the most supportive deciles of both issue indices were removed before randomization.</div><div class="field"><span class="tag reported">Reported</span><b>number assessed for eligibility optional:</b> 1,082,605 registered voters recruited; 32,923 baseline respondents</div></td><td><blockquote>“The experiment began by recruiting registered voters (n=1,082,605) via mail for an ostensibly unrelated online baseline survey”<cite>PDF p. 2; printed p. 1127; Baseline Survey · article.pdf</cite></blockquote><blockquote>“These registered voters all subscribed to particular TV providers with the technological ability to target television advertising at the household level. The experiment occurred in California, Colorado, Michigan, North Carolina, Tennessee, and Wisconsin.”<cite>PDF p. 2; printed p. 1127; Baseline Survey · article.pdf</cite></blockquote><blockquote>“A total of 32,923 voters responded to this baseline survey”<cite>PDF p. 2; printed p. 1127; Baseline Survey · article.pdf</cite></blockquote><blockquote>“Due to budget constraints, at this stage, we removed the 1,501 individuals who were already in the most supportive deciles of both the immigration and LGBTQ indices.”<cite>PDF p. 2; printed p. 1127; Baseline Survey · article.pdf</cite></blockquote><blockquote>“We next block-randomly assigned baseline survey respondents at the household level”<cite>PDF p. 3; printed p. 1128; Experimental Conditions and Stimuli · article.pdf</cite></blockquote></td></tr><tr id="evidence-exp1-exclusions"><th scope="row"><a class="back" href="#diagram-exp1">↑ Diagram</a>Exclusions Before Randomization <span class="optional-label">Optional; not scored</span><div><span class="incomplete-label">Incomplete</span></div></th><td><div class="field"><span class="tag unclear">Unclear</span><b>number excluded:</b> Unclear: 1,501 explicitly reported; 1,519 implied by 32,923 − 31,404<br><span class="detail">The article does not reconcile the additional 18 people between baseline response and randomization.</span></div><div class="field"><span class="tag not_reported">Not reported</span><b>number not meeting inclusion criteria:</b> <br><span class="detail">Not separately reported.</span></div><div class="field"><span class="tag not_reported">Not reported</span><b>number declining to participate:</b> <br><span class="detail">Not reported.</span></div><div class="field"><span class="tag reported">Reported</span><b>number excluded for other reasons:</b> 1,501 removed because they were in the most supportive deciles of both issue indices, due to budget constraints</div></td><td><blockquote>“A total of 32,923 voters responded to this baseline survey”<cite>PDF p. 2; printed p. 1127; Baseline Survey · article.pdf</cite></blockquote><blockquote>“Due to budget constraints, at this stage, we removed the 1,501 individuals who were already in the most supportive deciles of both the immigration and LGBTQ indices.”<cite>PDF p. 2; printed p. 1127; Baseline Survey · article.pdf</cite></blockquote><blockquote>“n = 31,404 respondents”<cite>PDF p. 2; printed p. 1127; Figure 1, Baseline Survey box · article.pdf</cite></blockquote></td></tr><tr id="evidence-exp1-randomized"><th scope="row"><a class="back" href="#diagram-exp1">↑ Diagram</a>Randomized<div><span class="complete-label">Complete</span></div></th><td><div class="field"><span class="tag reported">Reported</span><b>total randomized:</b> 31,404 voters/respondents</div></td><td><blockquote>“We randomized 31,404 voters to three weeks of interest group ads”<cite>PDF p. 1; printed p. 1126; abstract · article.pdf</cite></blockquote><blockquote>“n = 31,404 respondents”<cite>PDF p. 2; printed p. 1127; Figure 1, Baseline Survey box · article.pdf</cite></blockquote></td></tr><tr id="evidence-exp1-allocation-1"><th scope="row"><a class="back" href="#diagram-exp1">↑ Diagram</a>Allocation<span class="arm">Immigration: “Eddie” and “Prosperous Future”</span><div><span class="incomplete-label">Incomplete</span></div></th><td><div class="field"><span class="tag reported">Reported</span><b>number allocated:</b> 10,467 baseline survey respondents (assignment at household level)</div><div class="field"><span class="tag not_reported">Not reported</span><b>number received allocated intervention:</b> <br><span class="detail">No exact number is reported. Figure 1 reports only: 61% saw ad at least once; median 13 views; rounded percentages cannot establish a participant count.</span></div></td><td><blockquote>“We next block-randomly assigned baseline survey respondents at the household level to one of three conditions”<cite>PDF p. 3; printed p. 1128; Experimental Conditions and Stimuli · article.pdf</cite></blockquote><blockquote>“a group that received two immigration ads (“Eddie” and “Prosperous Future”; n=10,467)”<cite>PDF p. 3; printed p. 1128; Experimental Conditions and Stimuli · article.pdf</cite></blockquote><blockquote>“Immigration: “Eddie” &amp; “Prosperous Future” — 61% saw ad at least once; median 13 views”<cite>PDF p. 2; printed p. 1127; Figure 1, arm box · article.pdf</cite></blockquote><blockquote>“We do not know who in a household may have seen the advertisement.”<cite>PDF p. 3; printed p. 1128; Treatment Implementation and Outcome Measurement · article.pdf</cite></blockquote></td></tr><tr id="evidence-exp1-allocation-2"><th scope="row"><a class="back" href="#diagram-exp1">↑ Diagram</a>Allocation<span class="arm">Immigration: “MariCruz/Kandy” and “Prosperous Future”</span><div><span class="incomplete-label">Incomplete</span></div></th><td><div class="field"><span class="tag reported">Reported</span><b>number allocated:</b> 10,468 baseline survey respondents (assignment at household level)</div><div class="field"><span class="tag not_reported">Not reported</span><b>number received allocated intervention:</b> <br><span class="detail">No exact number is reported. Figure 1 reports only: 61% saw ad at least once; median 13 views; rounded percentages cannot establish a participant count.</span></div></td><td><blockquote>“We next block-randomly assigned baseline survey respondents at the household level to one of three conditions”<cite>PDF p. 3; printed p. 1128; Experimental Conditions and Stimuli · article.pdf</cite></blockquote><blockquote>“a group that received two immigration ads (“MariCruz/Kandy” and the same “Prosperous Future” ad; n=10,468)”<cite>PDF p. 3; printed p. 1128; Experimental Conditions and Stimuli · article.pdf</cite></blockquote><blockquote>“Immigration: “MariCruz/Kandy” &amp; “Prosperous Future” — 61% saw ad at least once; median 13 views”<cite>PDF p. 2; printed p. 1127; Figure 1, arm box · article.pdf</cite></blockquote><blockquote>“We do not know who in a household may have seen the advertisement.”<cite>PDF p. 3; printed p. 1128; Treatment Implementation and Outcome Measurement · article.pdf</cite></blockquote></td></tr><tr id="evidence-exp1-allocation-3"><th scope="row"><a class="back" href="#diagram-exp1">↑ Diagram</a>Allocation<span class="arm">LGBTQ rights: “Open to All”</span><div><span class="incomplete-label">Incomplete</span></div></th><td><div class="field"><span class="tag reported">Reported</span><b>number allocated:</b> 10,469 baseline survey respondents (assignment at household level)</div><div class="field"><span class="tag not_reported">Not reported</span><b>number received allocated intervention:</b> <br><span class="detail">No exact number is reported. Figure 1 reports only: 62% saw ad at least once; median 11 views; rounded percentages cannot establish a participant count.</span></div></td><td><blockquote>“We next block-randomly assigned baseline survey respondents at the household level to one of three conditions”<cite>PDF p. 3; printed p. 1128; Experimental Conditions and Stimuli · article.pdf</cite></blockquote><blockquote>“a group that received an ad about LGBTQ rights (“Open to All”; n=10,469)”<cite>PDF p. 3; printed p. 1128; Experimental Conditions and Stimuli · article.pdf</cite></blockquote><blockquote>“LGBT: “Open to All” — 62% saw ad at least once; median 11 views”<cite>PDF p. 2; printed p. 1127; Figure 1, arm box · article.pdf</cite></blockquote><blockquote>“We do not know who in a household may have seen the advertisement.”<cite>PDF p. 3; printed p. 1128; Treatment Implementation and Outcome Measurement · article.pdf</cite></blockquote></td></tr><tr id="evidence-exp1-followup-1"><th scope="row"><a class="back" href="#diagram-exp1">↑ Diagram</a>Follow Up<span class="arm">Immigration: “Eddie” and “Prosperous Future”</span><div><span class="incomplete-label">Incomplete</span></div></th><td><div class="field"><span class="tag not_reported">Not reported</span><b>number lost to follow up for primary outcome:</b> <br><span class="detail">The article does not explicitly report losses for the primary outcome. Figure 1 displays endline date-cell entries totaling 5,393 for this arm, but does not label these as the analyzed primary-outcome sample or state a lost-to-follow-up count.</span></div><div class="field"><span class="tag not_reported">Not reported</span><b>reasons for losses:</b> <br><span class="detail">No reasons for losses are reported.</span></div></td><td><blockquote>“Endline Survey Randomly Assigned to Launch…”<cite>PDF p. 2; printed p. 1127; Figure 1, endline label · article.pdf</cite></blockquote><blockquote>“3/21: n = 1,906”<cite>PDF p. 2; printed p. 1127; Figure 1, endline row and corresponding arm column · article.pdf</cite></blockquote><blockquote>“3/24: n = 1,799”<cite>PDF p. 2; printed p. 1127; Figure 1, endline row and corresponding arm column · article.pdf</cite></blockquote><blockquote>“3/26: n = 1,688”<cite>PDF p. 2; printed p. 1127; Figure 1, endline row and corresponding arm column · article.pdf</cite></blockquote><blockquote>“Respondents generally complied with their assignment to the survey timing: 57% completed the survey on the day they were invited and 92% within two days.”<cite>PDF p. 3; printed p. 1128; Treatment Implementation and Outcome Measurement · article.pdf</cite></blockquote></td></tr><tr id="evidence-exp1-followup-2"><th scope="row"><a class="back" href="#diagram-exp1">↑ Diagram</a>Follow Up<span class="arm">Immigration: “MariCruz/Kandy” and “Prosperous Future”</span><div><span class="incomplete-label">Incomplete</span></div></th><td><div class="field"><span class="tag not_reported">Not reported</span><b>number lost to follow up for primary outcome:</b> <br><span class="detail">The article does not explicitly report losses for the primary outcome. Figure 1 displays endline date-cell entries totaling 5,252 for this arm, but does not label these as the analyzed primary-outcome sample or state a lost-to-follow-up count.</span></div><div class="field"><span class="tag not_reported">Not reported</span><b>reasons for losses:</b> <br><span class="detail">No reasons for losses are reported.</span></div></td><td><blockquote>“Endline Survey Randomly Assigned to Launch…”<cite>PDF p. 2; printed p. 1127; Figure 1, endline label · article.pdf</cite></blockquote><blockquote>“3/21: n = 1,876”<cite>PDF p. 2; printed p. 1127; Figure 1, endline row and corresponding arm column · article.pdf</cite></blockquote><blockquote>“3/24: n = 1,748”<cite>PDF p. 2; printed p. 1127; Figure 1, endline row and corresponding arm column · article.pdf</cite></blockquote><blockquote>“3/26: n = 1,628”<cite>PDF p. 2; printed p. 1127; Figure 1, endline row and corresponding arm column · article.pdf</cite></blockquote><blockquote>“Respondents generally complied with their assignment to the survey timing: 57% completed the survey on the day they were invited and 92% within two days.”<cite>PDF p. 3; printed p. 1128; Treatment Implementation and Outcome Measurement · article.pdf</cite></blockquote></td></tr><tr id="evidence-exp1-followup-3"><th scope="row"><a class="back" href="#diagram-exp1">↑ Diagram</a>Follow Up<span class="arm">LGBTQ rights: “Open to All”</span><div><span class="incomplete-label">Incomplete</span></div></th><td><div class="field"><span class="tag not_reported">Not reported</span><b>number lost to follow up for primary outcome:</b> <br><span class="detail">The article does not explicitly report losses for the primary outcome. Figure 1 displays endline date-cell entries totaling 5,398 for this arm, but does not label these as the analyzed primary-outcome sample or state a lost-to-follow-up count.</span></div><div class="field"><span class="tag not_reported">Not reported</span><b>reasons for losses:</b> <br><span class="detail">No reasons for losses are reported.</span></div></td><td><blockquote>“Endline Survey Randomly Assigned to Launch…”<cite>PDF p. 2; printed p. 1127; Figure 1, endline label · article.pdf</cite></blockquote><blockquote>“3/21: n = 1,907”<cite>PDF p. 2; printed p. 1127; Figure 1, endline row and corresponding arm column · article.pdf</cite></blockquote><blockquote>“3/24: n = 1,791”<cite>PDF p. 2; printed p. 1127; Figure 1, endline row and corresponding arm column · article.pdf</cite></blockquote><blockquote>“3/26: n = 1,700”<cite>PDF p. 2; printed p. 1127; Figure 1, endline row and corresponding arm column · article.pdf</cite></blockquote><blockquote>“Respondents generally complied with their assignment to the survey timing: 57% completed the survey on the day they were invited and 92% within two days.”<cite>PDF p. 3; printed p. 1128; Treatment Implementation and Outcome Measurement · article.pdf</cite></blockquote></td></tr><tr id="evidence-exp1-analysis-1"><th scope="row"><a class="back" href="#diagram-exp1">↑ Diagram</a>Analysis<span class="arm">Immigration: “Eddie” and “Prosperous Future”</span><div><span class="incomplete-label">Incomplete</span></div></th><td><div class="field"><span class="tag not_reported">Not reported</span><b>number analyzed for primary outcome:</b> <br><span class="detail">No arm-specific number analyzed for the primary opinion outcome is reported in the main article.</span></div><div class="field"><span class="tag not_reported">Not reported</span><b>number excluded from analysis:</b> <br><span class="detail">Not reported.</span></div><div class="field"><span class="tag not_reported">Not reported</span><b>reasons for analysis exclusions:</b> <br><span class="detail">Not reported.</span></div></td><td><blockquote>“The treatment effects we estimate are intent-to-treat (ITT) effects among all individuals randomly assigned to receive the advertisements.”<cite>PDF p. 4; printed p. 1129; Treatment Implementation and Outcome Measurement · article.pdf</cite></blockquote><blockquote>“among all posttreatment survey respondents (regardless of when they were surveyed)”<cite>PDF p. 4; printed p. 1129; Results—Effects of LGBTQ Ad · article.pdf</cite></blockquote></td></tr><tr id="evidence-exp1-analysis-2"><th scope="row"><a class="back" href="#diagram-exp1">↑ Diagram</a>Analysis<span class="arm">Immigration: “MariCruz/Kandy” and “Prosperous Future”</span><div><span class="incomplete-label">Incomplete</span></div></th><td><div class="field"><span class="tag not_reported">Not reported</span><b>number analyzed for primary outcome:</b> <br><span class="detail">No arm-specific number analyzed for the primary opinion outcome is reported in the main article.</span></div><div class="field"><span class="tag not_reported">Not reported</span><b>number excluded from analysis:</b> <br><span class="detail">Not reported.</span></div><div class="field"><span class="tag not_reported">Not reported</span><b>reasons for analysis exclusions:</b> <br><span class="detail">Not reported.</span></div></td><td><blockquote>“The treatment effects we estimate are intent-to-treat (ITT) effects among all individuals randomly assigned to receive the advertisements.”<cite>PDF p. 4; printed p. 1129; Treatment Implementation and Outcome Measurement · article.pdf</cite></blockquote><blockquote>“among all posttreatment survey respondents (regardless of when they were surveyed)”<cite>PDF p. 4; printed p. 1129; Results—Effects of LGBTQ Ad · article.pdf</cite></blockquote></td></tr><tr id="evidence-exp1-analysis-3"><th scope="row"><a class="back" href="#diagram-exp1">↑ Diagram</a>Analysis<span class="arm">LGBTQ rights: “Open to All”</span><div><span class="incomplete-label">Incomplete</span></div></th><td><div class="field"><span class="tag not_reported">Not reported</span><b>number analyzed for primary outcome:</b> <br><span class="detail">No arm-specific number analyzed for the primary opinion outcome is reported in the main article.</span></div><div class="field"><span class="tag not_reported">Not reported</span><b>number excluded from analysis:</b> <br><span class="detail">Not reported.</span></div><div class="field"><span class="tag not_reported">Not reported</span><b>reasons for analysis exclusions:</b> <br><span class="detail">Not reported.</span></div></td><td><blockquote>“The treatment effects we estimate are intent-to-treat (ITT) effects among all individuals randomly assigned to receive the advertisements.”<cite>PDF p. 4; printed p. 1129; Treatment Implementation and Outcome Measurement · article.pdf</cite></blockquote><blockquote>“among all posttreatment survey respondents (regardless of when they were surveyed)”<cite>PDF p. 4; printed p. 1129; Results—Effects of LGBTQ Ad · article.pdf</cite></blockquote></td></tr></tbody></table></div></section>
+<section class="panel reviewed" id="sources"><h2>Reviewed source and adjudication notes</h2><ul><li><strong>article.pdf, PDF pages 1–7; printed pages 1126–1132:</strong> entire published main article, including abstract, body text, Figures 1–3 and figure notes, and footnotes 1–5.</li><li><strong>Excluded:</strong> every OA table/figure or online appendix item, the linked preanalysis plan, supplementary materials, replication data, and external references.</li><li><strong>Stage-count caution:</strong> 32,923 baseline respondents minus 1,501 reported removals equals 31,422, whereas Figure 1 and the abstract report 31,404 randomized. The unexplained difference is 18; it is not imputed to any exclusion category.</li><li><strong>Arm enumeration:</strong> the main article clearly identifies three advertising conditions. Randomized survey-launch timing is treated as a follow-up measurement schedule within each advertising arm, consistent with Figure 1, not as nine distinct intervention arms.</li></ul></section></main>
+<footer>Generated from the same structured record used for <code>report.json</code>. No external scripts, fonts, styles, or network resources are required.</footer>
+<script id="report-data" type="application/json">{
+  "paper_id": "P067",
+  "source_scope": "Published main article only. Appendices, online supplements, preregistration/preanalysis plan, registries, replication data, code, external references, and linked materials were excluded; pointers to them were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "article.pdf",
+      "description": "Published main article: “Outside Lobbying” over the Airwaves: A Randomized Field Experiment on Televised Issue Ads",
+      "reviewed_page_ranges": [
+        {
+          "pdf_pages": "1–7",
+          "printed_pages": "1126–1132",
+          "coverage": "Full main article, including abstract, body text, Figures 1–3 and their notes, and footnotes 1–5. Bound or linked appendices/supplements were excluded."
+        }
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "experiment-1",
+      "name": "Randomized field experiment on televised immigration and LGBTQ-rights issue ads",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>Registered voters; eligible TV providers; six states;<br/>baseline response; highest-support deciles removed\"]\n  X[\"Exclusions before randomization (optional)<br/>Unclear: 1,501 reported; 1,519 implied\"]\n  R[\"Randomized<br/>31,404 voters/respondents<br/>(assignment at household level)\"]\n  E --> R\n  E -.-> X\n  R --> A1[\"Allocation — Immigration: ‘Eddie’ + ‘Prosperous Future’<br/>Allocated: 10,467 respondents<br/>Received: Not reported (61% exposed)\"]\n  R --> A2[\"Allocation — Immigration: ‘MariCruz/Kandy’ + ‘Prosperous Future’<br/>Allocated: 10,468 respondents<br/>Received: Not reported (61% exposed)\"]\n  R --> A3[\"Allocation — LGBTQ rights: ‘Open to All’<br/>Allocated: 10,469 respondents<br/>Received: Not reported (62% exposed)\"]\n  A1 --> F1[\"Follow-up<br/>Lost for primary outcome: Not reported<br/>Reasons: Not reported\"]\n  A2 --> F2[\"Follow-up<br/>Lost for primary outcome: Not reported<br/>Reasons: Not reported\"]\n  A3 --> F3[\"Follow-up<br/>Lost for primary outcome: Not reported<br/>Reasons: Not reported\"]\n  F1 --> N1[\"Analysis<br/>Analyzed: Not reported<br/>Excluded/reasons: Not reported\"]\n  F2 --> N2[\"Analysis<br/>Analyzed: Not reported<br/>Excluded/reasons: Not reported\"]\n  F3 --> N3[\"Analysis<br/>Analyzed: Not reported<br/>Excluded/reasons: Not reported\"]\n  click E \"#evidence-exp1-eligibility\"\n  click X \"#evidence-exp1-exclusions\"\n  click R \"#evidence-exp1-randomized\"\n  click A1 \"#evidence-exp1-allocation-1\"\n  click A2 \"#evidence-exp1-allocation-2\"\n  click A3 \"#evidence-exp1-allocation-3\"\n  click F1 \"#evidence-exp1-followup-1\"\n  click F2 \"#evidence-exp1-followup-2\"\n  click F3 \"#evidence-exp1-followup-3\"\n  click N1 \"#evidence-exp1-analysis-1\"\n  click N2 \"#evidence-exp1-analysis-2\"\n  click N3 \"#evidence-exp1-analysis-3\"",
+      "arms": [
+        "Immigration: “Eddie” and “Prosperous Future”",
+        "Immigration: “MariCruz/Kandy” and “Prosperous Future”",
+        "LGBTQ rights: “Open to All”"
+      ],
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Registered voters in California, Colorado, Michigan, North Carolina, Tennessee, and Wisconsin who subscribed to TV providers capable of household-level targeting; completed the baseline survey; individuals in the most supportive deciles of both issue indices were removed before randomization.",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_assessed_for_eligibility_optional",
+              "value": "1,082,605 registered voters recruited; 32,923 baseline respondents",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "The experiment began by recruiting registered voters (n=1,082,605) via mail for an ostensibly unrelated online baseline survey",
+              "locator": "PDF p. 2; printed p. 1127; Baseline Survey"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "These registered voters all subscribed to particular TV providers with the technological ability to target television advertising at the household level. The experiment occurred in California, Colorado, Michigan, North Carolina, Tennessee, and Wisconsin.",
+              "locator": "PDF p. 2; printed p. 1127; Baseline Survey"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "A total of 32,923 voters responded to this baseline survey",
+              "locator": "PDF p. 2; printed p. 1127; Baseline Survey"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Due to budget constraints, at this stage, we removed the 1,501 individuals who were already in the most supportive deciles of both the immigration and LGBTQ indices.",
+              "locator": "PDF p. 2; printed p. 1127; Baseline Survey"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "We next block-randomly assigned baseline survey respondents at the household level",
+              "locator": "PDF p. 3; printed p. 1128; Experimental Conditions and Stimuli"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-exclusions",
+          "type": "exclusions_before_randomization",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_excluded",
+              "value": "Unclear: 1,501 explicitly reported; 1,519 implied by 32,923 − 31,404",
+              "status": "unclear",
+              "missing_information": "The article does not reconcile the additional 18 people between baseline response and randomization."
+            },
+            {
+              "name": "number_not_meeting_inclusion_criteria",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Not separately reported."
+            },
+            {
+              "name": "number_declining_to_participate",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Not reported."
+            },
+            {
+              "name": "number_excluded_for_other_reasons",
+              "value": "1,501 removed because they were in the most supportive deciles of both issue indices, due to budget constraints",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "A total of 32,923 voters responded to this baseline survey",
+              "locator": "PDF p. 2; printed p. 1127; Baseline Survey"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Due to budget constraints, at this stage, we removed the 1,501 individuals who were already in the most supportive deciles of both the immigration and LGBTQ indices.",
+              "locator": "PDF p. 2; printed p. 1127; Baseline Survey"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "n = 31,404 respondents",
+              "locator": "PDF p. 2; printed p. 1127; Figure 1, Baseline Survey box"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": "31,404 voters/respondents",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "We randomized 31,404 voters to three weeks of interest group ads",
+              "locator": "PDF p. 1; printed p. 1126; abstract"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "n = 31,404 respondents",
+              "locator": "PDF p. 2; printed p. 1127; Figure 1, Baseline Survey box"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-1",
+          "type": "allocation",
+          "arm": "Immigration: “Eddie” and “Prosperous Future”",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": "10,467 baseline survey respondents (assignment at household level)",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No exact number is reported. Figure 1 reports only: 61% saw ad at least once; median 13 views; rounded percentages cannot establish a participant count."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "We next block-randomly assigned baseline survey respondents at the household level to one of three conditions",
+              "locator": "PDF p. 3; printed p. 1128; Experimental Conditions and Stimuli"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "a group that received two immigration ads (“Eddie” and “Prosperous Future”; n=10,467)",
+              "locator": "PDF p. 3; printed p. 1128; Experimental Conditions and Stimuli"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Immigration: “Eddie” & “Prosperous Future” — 61% saw ad at least once; median 13 views",
+              "locator": "PDF p. 2; printed p. 1127; Figure 1, arm box"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "We do not know who in a household may have seen the advertisement.",
+              "locator": "PDF p. 3; printed p. 1128; Treatment Implementation and Outcome Measurement"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-2",
+          "type": "allocation",
+          "arm": "Immigration: “MariCruz/Kandy” and “Prosperous Future”",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": "10,468 baseline survey respondents (assignment at household level)",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No exact number is reported. Figure 1 reports only: 61% saw ad at least once; median 13 views; rounded percentages cannot establish a participant count."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "We next block-randomly assigned baseline survey respondents at the household level to one of three conditions",
+              "locator": "PDF p. 3; printed p. 1128; Experimental Conditions and Stimuli"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "a group that received two immigration ads (“MariCruz/Kandy” and the same “Prosperous Future” ad; n=10,468)",
+              "locator": "PDF p. 3; printed p. 1128; Experimental Conditions and Stimuli"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Immigration: “MariCruz/Kandy” & “Prosperous Future” — 61% saw ad at least once; median 13 views",
+              "locator": "PDF p. 2; printed p. 1127; Figure 1, arm box"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "We do not know who in a household may have seen the advertisement.",
+              "locator": "PDF p. 3; printed p. 1128; Treatment Implementation and Outcome Measurement"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-3",
+          "type": "allocation",
+          "arm": "LGBTQ rights: “Open to All”",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": "10,469 baseline survey respondents (assignment at household level)",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No exact number is reported. Figure 1 reports only: 62% saw ad at least once; median 11 views; rounded percentages cannot establish a participant count."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "We next block-randomly assigned baseline survey respondents at the household level to one of three conditions",
+              "locator": "PDF p. 3; printed p. 1128; Experimental Conditions and Stimuli"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "a group that received an ad about LGBTQ rights (“Open to All”; n=10,469)",
+              "locator": "PDF p. 3; printed p. 1128; Experimental Conditions and Stimuli"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "LGBT: “Open to All” — 62% saw ad at least once; median 11 views",
+              "locator": "PDF p. 2; printed p. 1127; Figure 1, arm box"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "We do not know who in a household may have seen the advertisement.",
+              "locator": "PDF p. 3; printed p. 1128; Treatment Implementation and Outcome Measurement"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-followup-1",
+          "type": "follow_up",
+          "arm": "Immigration: “Eddie” and “Prosperous Future”",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The article does not explicitly report losses for the primary outcome. Figure 1 displays endline date-cell entries totaling 5,393 for this arm, but does not label these as the analyzed primary-outcome sample or state a lost-to-follow-up count."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No reasons for losses are reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Endline Survey Randomly Assigned to Launch…",
+              "locator": "PDF p. 2; printed p. 1127; Figure 1, endline label"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "3/21: n = 1,906",
+              "locator": "PDF p. 2; printed p. 1127; Figure 1, endline row and corresponding arm column"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "3/24: n = 1,799",
+              "locator": "PDF p. 2; printed p. 1127; Figure 1, endline row and corresponding arm column"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "3/26: n = 1,688",
+              "locator": "PDF p. 2; printed p. 1127; Figure 1, endline row and corresponding arm column"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Respondents generally complied with their assignment to the survey timing: 57% completed the survey on the day they were invited and 92% within two days.",
+              "locator": "PDF p. 3; printed p. 1128; Treatment Implementation and Outcome Measurement"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-followup-2",
+          "type": "follow_up",
+          "arm": "Immigration: “MariCruz/Kandy” and “Prosperous Future”",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The article does not explicitly report losses for the primary outcome. Figure 1 displays endline date-cell entries totaling 5,252 for this arm, but does not label these as the analyzed primary-outcome sample or state a lost-to-follow-up count."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No reasons for losses are reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Endline Survey Randomly Assigned to Launch…",
+              "locator": "PDF p. 2; printed p. 1127; Figure 1, endline label"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "3/21: n = 1,876",
+              "locator": "PDF p. 2; printed p. 1127; Figure 1, endline row and corresponding arm column"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "3/24: n = 1,748",
+              "locator": "PDF p. 2; printed p. 1127; Figure 1, endline row and corresponding arm column"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "3/26: n = 1,628",
+              "locator": "PDF p. 2; printed p. 1127; Figure 1, endline row and corresponding arm column"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Respondents generally complied with their assignment to the survey timing: 57% completed the survey on the day they were invited and 92% within two days.",
+              "locator": "PDF p. 3; printed p. 1128; Treatment Implementation and Outcome Measurement"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-followup-3",
+          "type": "follow_up",
+          "arm": "LGBTQ rights: “Open to All”",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The article does not explicitly report losses for the primary outcome. Figure 1 displays endline date-cell entries totaling 5,398 for this arm, but does not label these as the analyzed primary-outcome sample or state a lost-to-follow-up count."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No reasons for losses are reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Endline Survey Randomly Assigned to Launch…",
+              "locator": "PDF p. 2; printed p. 1127; Figure 1, endline label"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "3/21: n = 1,907",
+              "locator": "PDF p. 2; printed p. 1127; Figure 1, endline row and corresponding arm column"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "3/24: n = 1,791",
+              "locator": "PDF p. 2; printed p. 1127; Figure 1, endline row and corresponding arm column"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "3/26: n = 1,700",
+              "locator": "PDF p. 2; printed p. 1127; Figure 1, endline row and corresponding arm column"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Respondents generally complied with their assignment to the survey timing: 57% completed the survey on the day they were invited and 92% within two days.",
+              "locator": "PDF p. 3; printed p. 1128; Treatment Implementation and Outcome Measurement"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-1",
+          "type": "analysis",
+          "arm": "Immigration: “Eddie” and “Prosperous Future”",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific number analyzed for the primary opinion outcome is reported in the main article."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Not reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "The treatment effects we estimate are intent-to-treat (ITT) effects among all individuals randomly assigned to receive the advertisements.",
+              "locator": "PDF p. 4; printed p. 1129; Treatment Implementation and Outcome Measurement"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "among all posttreatment survey respondents (regardless of when they were surveyed)",
+              "locator": "PDF p. 4; printed p. 1129; Results—Effects of LGBTQ Ad"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-2",
+          "type": "analysis",
+          "arm": "Immigration: “MariCruz/Kandy” and “Prosperous Future”",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific number analyzed for the primary opinion outcome is reported in the main article."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Not reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "The treatment effects we estimate are intent-to-treat (ITT) effects among all individuals randomly assigned to receive the advertisements.",
+              "locator": "PDF p. 4; printed p. 1129; Treatment Implementation and Outcome Measurement"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "among all posttreatment survey respondents (regardless of when they were surveyed)",
+              "locator": "PDF p. 4; printed p. 1129; Results—Effects of LGBTQ Ad"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-3",
+          "type": "analysis",
+          "arm": "LGBTQ rights: “Open to All”",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific number analyzed for the primary opinion outcome is reported in the main article."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Not reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "The treatment effects we estimate are intent-to-treat (ITT) effects among all individuals randomly assigned to receive the advertisements.",
+              "locator": "PDF p. 4; printed p. 1129; Treatment Implementation and Outcome Measurement"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "among all posttreatment survey respondents (regardless of when they were surveyed)",
+              "locator": "PDF p. 4; printed p. 1129; Results—Effects of LGBTQ Ad"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 2,
+        "denominator": 11,
+        "percentage": 18.2,
+        "missing_fields": [
+          {
+            "block_id": "exp1-allocation-1",
+            "arm": "Immigration: “Eddie” and “Prosperous Future”",
+            "field": "number_received_allocated_intervention",
+            "status": "not_reported",
+            "detail": "No exact number is reported. Figure 1 reports only: 61% saw ad at least once; median 13 views; rounded percentages cannot establish a participant count."
+          },
+          {
+            "block_id": "exp1-allocation-2",
+            "arm": "Immigration: “MariCruz/Kandy” and “Prosperous Future”",
+            "field": "number_received_allocated_intervention",
+            "status": "not_reported",
+            "detail": "No exact number is reported. Figure 1 reports only: 61% saw ad at least once; median 13 views; rounded percentages cannot establish a participant count."
+          },
+          {
+            "block_id": "exp1-allocation-3",
+            "arm": "LGBTQ rights: “Open to All”",
+            "field": "number_received_allocated_intervention",
+            "status": "not_reported",
+            "detail": "No exact number is reported. Figure 1 reports only: 62% saw ad at least once; median 11 views; rounded percentages cannot establish a participant count."
+          },
+          {
+            "block_id": "exp1-followup-1",
+            "arm": "Immigration: “Eddie” and “Prosperous Future”",
+            "field": "number_lost_to_follow_up_for_primary_outcome",
+            "status": "not_reported",
+            "detail": "The article does not explicitly report losses for the primary outcome. Figure 1 displays endline date-cell entries totaling 5,393 for this arm, but does not label these as the analyzed primary-outcome sample or state a lost-to-follow-up count."
+          },
+          {
+            "block_id": "exp1-followup-1",
+            "arm": "Immigration: “Eddie” and “Prosperous Future”",
+            "field": "reasons_for_losses",
+            "status": "not_reported",
+            "detail": "No reasons for losses are reported."
+          },
+          {
+            "block_id": "exp1-followup-2",
+            "arm": "Immigration: “MariCruz/Kandy” and “Prosperous Future”",
+            "field": "number_lost_to_follow_up_for_primary_outcome",
+            "status": "not_reported",
+            "detail": "The article does not explicitly report losses for the primary outcome. Figure 1 displays endline date-cell entries totaling 5,252 for this arm, but does not label these as the analyzed primary-outcome sample or state a lost-to-follow-up count."
+          },
+          {
+            "block_id": "exp1-followup-2",
+            "arm": "Immigration: “MariCruz/Kandy” and “Prosperous Future”",
+            "field": "reasons_for_losses",
+            "status": "not_reported",
+            "detail": "No reasons for losses are reported."
+          },
+          {
+            "block_id": "exp1-followup-3",
+            "arm": "LGBTQ rights: “Open to All”",
+            "field": "number_lost_to_follow_up_for_primary_outcome",
+            "status": "not_reported",
+            "detail": "The article does not explicitly report losses for the primary outcome. Figure 1 displays endline date-cell entries totaling 5,398 for this arm, but does not label these as the analyzed primary-outcome sample or state a lost-to-follow-up count."
+          },
+          {
+            "block_id": "exp1-followup-3",
+            "arm": "LGBTQ rights: “Open to All”",
+            "field": "reasons_for_losses",
+            "status": "not_reported",
+            "detail": "No reasons for losses are reported."
+          },
+          {
+            "block_id": "exp1-analysis-1",
+            "arm": "Immigration: “Eddie” and “Prosperous Future”",
+            "field": "number_analyzed_for_primary_outcome",
+            "status": "not_reported",
+            "detail": "No arm-specific number analyzed for the primary opinion outcome is reported in the main article."
+          },
+          {
+            "block_id": "exp1-analysis-1",
+            "arm": "Immigration: “Eddie” and “Prosperous Future”",
+            "field": "number_excluded_from_analysis",
+            "status": "not_reported",
+            "detail": "Not reported."
+          },
+          {
+            "block_id": "exp1-analysis-1",
+            "arm": "Immigration: “Eddie” and “Prosperous Future”",
+            "field": "reasons_for_analysis_exclusions",
+            "status": "not_reported",
+            "detail": "Not reported."
+          },
+          {
+            "block_id": "exp1-analysis-2",
+            "arm": "Immigration: “MariCruz/Kandy” and “Prosperous Future”",
+            "field": "number_analyzed_for_primary_outcome",
+            "status": "not_reported",
+            "detail": "No arm-specific number analyzed for the primary opinion outcome is reported in the main article."
+          },
+          {
+            "block_id": "exp1-analysis-2",
+            "arm": "Immigration: “MariCruz/Kandy” and “Prosperous Future”",
+            "field": "number_excluded_from_analysis",
+            "status": "not_reported",
+            "detail": "Not reported."
+          },
+          {
+            "block_id": "exp1-analysis-2",
+            "arm": "Immigration: “MariCruz/Kandy” and “Prosperous Future”",
+            "field": "reasons_for_analysis_exclusions",
+            "status": "not_reported",
+            "detail": "Not reported."
+          },
+          {
+            "block_id": "exp1-analysis-3",
+            "arm": "LGBTQ rights: “Open to All”",
+            "field": "number_analyzed_for_primary_outcome",
+            "status": "not_reported",
+            "detail": "No arm-specific number analyzed for the primary opinion outcome is reported in the main article."
+          },
+          {
+            "block_id": "exp1-analysis-3",
+            "arm": "LGBTQ rights: “Open to All”",
+            "field": "number_excluded_from_analysis",
+            "status": "not_reported",
+            "detail": "Not reported."
+          },
+          {
+            "block_id": "exp1-analysis-3",
+            "arm": "LGBTQ rights: “Open to All”",
+            "field": "reasons_for_analysis_exclusions",
+            "status": "not_reported",
+            "detail": "Not reported."
+          }
+        ]
+      }
+    }
+  ]
+}</script>
+<script>(function(){const a=document.getElementById('embedded-download');const s=document.getElementById('report-data').textContent;a.href=URL.createObjectURL(new Blob([s+'\n'],{type:'application/json'}));a.download='P067.json';})();</script>
+</div></body></html>

@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP235 participant-flow review</title>
+<style>
+:root { --ink:#17212b; --muted:#52606d; --line:#cbd5df; --paper:#ffffff; --soft:#f4f7fa; --blue:#145da0; --blue-soft:#e8f2fb; --amber:#8a4b08; --amber-soft:#fff3df; --green:#17623b; --green-soft:#e9f6ef; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:#edf2f6; font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+a { color:var(--blue); }
+.shell { max-width:1280px; margin:0 auto; background:var(--paper); min-height:100vh; box-shadow:0 0 28px rgba(23,33,43,.08); }
+header { padding:34px clamp(18px,4vw,54px) 26px; border-bottom:1px solid var(--line); }
+.eyebrow { margin:0 0 6px; color:var(--blue); font-weight:700; letter-spacing:.06em; text-transform:uppercase; font-size:.78rem; }
+h1 { margin:0; max-width:980px; font-size:clamp(1.65rem,3vw,2.55rem); line-height:1.15; }
+.subtitle { margin:10px 0 0; color:var(--muted); }
+.notice { margin:22px 0 0; padding:14px 16px; border:2px solid var(--amber); background:var(--amber-soft); color:#512c05; font-weight:750; border-radius:10px; }
+nav { display:flex; gap:10px; flex-wrap:wrap; padding:13px clamp(18px,4vw,54px); border-bottom:1px solid var(--line); background:var(--soft); }
+nav a, .download { display:inline-flex; align-items:center; min-height:38px; padding:8px 12px; border:1px solid var(--line); border-radius:8px; background:var(--paper); text-decoration:none; font-weight:650; }
+.download { color:var(--paper); background:var(--blue); border-color:var(--blue); cursor:pointer; font:inherit; font-weight:700; }
+main { padding:8px clamp(18px,4vw,54px) 54px; }
+section { scroll-margin-top:14px; margin-top:34px; }
+h2 { font-size:1.55rem; margin:0 0 12px; }
+h3 { margin:22px 0 8px; font-size:1.12rem; }
+p { margin:8px 0; }
+.scope { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+.panel { padding:18px; border:1px solid var(--line); border-radius:12px; background:var(--paper); }
+.panel h2, .panel h3 { margin-top:0; }
+.completion { display:flex; align-items:center; gap:18px; flex-wrap:wrap; padding:18px; border-radius:12px; background:var(--blue-soft); border:1px solid #a9c9e6; }
+.score { font-size:1.42rem; line-height:1.15; font-weight:800; }
+.score-detail { color:#24445e; }
+.diagram-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:var(--soft); padding:10px; }
+.flow { display:block; width:100%; min-width:820px; height:auto; }
+.node rect { stroke-width:2; }
+.node.complete rect { fill:var(--green-soft); stroke:var(--green); }
+.node.missing rect { fill:var(--amber-soft); stroke:var(--amber); }
+.node-title { font-weight:750; font-size:15px; fill:var(--ink); }
+.node-body { font-size:13px; fill:var(--ink); }
+.arrow { fill:none; stroke:#6a7885; stroke-width:2; }
+marker polygon { fill:#6a7885; }
+.diagram-note { fill:var(--muted); font-size:14px; }
+details { margin-top:12px; }
+summary { font-weight:700; cursor:pointer; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:14px; border-radius:8px; background:#17212b; color:#f5f7fa; font-size:.82rem; }
+.table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:12px; }
+table { width:100%; border-collapse:collapse; min-width:980px; }
+th, td { text-align:left; vertical-align:top; padding:13px; border-bottom:1px solid var(--line); }
+thead th { background:#263746; color:#fff; }
+tbody th { width:15%; background:var(--soft); }
+tbody td:nth-child(2) { width:28%; }
+tbody td:nth-child(3) { width:47%; }
+tbody tr:target { outline:3px solid #e8a33a; outline-offset:-3px; }
+.arm-label { margin-top:4px; font-size:.86rem; font-weight:500; color:var(--muted); }
+.field-name { font-weight:700; }
+.detail, .locator, .reviewed-note { color:var(--muted); font-size:.88rem; }
+.status { font-weight:800; }
+.missing-text { color:#8a3c09; }
+.complete-text { color:var(--green); }
+.evidence-list { margin:0; padding-left:20px; }
+.evidence-list li + li { margin-top:10px; }
+q { font-family:Georgia,serif; }
+.locator { margin-top:3px; }
+.reviewed-note { margin-top:10px; padding-top:8px; border-top:1px dashed var(--line); }
+.missing-list { columns:2; padding-left:20px; }
+footer { padding:20px clamp(18px,4vw,54px); border-top:1px solid var(--line); color:var(--muted); background:var(--soft); }
+@media (max-width:760px) {
+  .scope { grid-template-columns:1fr; }
+  .missing-list { columns:1; }
+  header { padding-top:24px; }
+  main { padding-bottom:34px; }
+}
+@media print {
+  body { background:#fff; font-size:10pt; } .shell { box-shadow:none; max-width:none; } nav { display:none; }
+  header, main, footer { padding-left:0; padding-right:0; } .notice { break-inside:avoid; }
+  .diagram-wrap, .table-wrap { overflow:visible; border-color:#777; } .flow { min-width:0; }
+  table { min-width:0; font-size:8pt; } th,td { padding:6px; } section { break-before:auto; }
+  a { color:inherit; text-decoration:none; } details { display:block; } details pre { display:none; }
+}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="shell">
+<header>
+  <p class="eyebrow">Independent experimental-reporting review · EXP235</p>
+  <h1>Home Price Expectations and Behaviour: Evidence from a Randomized Information Experiment</h1>
+  <p class="subtitle">Participant-flow reporting assessment of the published main article</p>
+  <div class="notice" role="alert">AI-generated review — awaits human verification.</div>
+</header>
+<nav aria-label="Report navigation">
+  <a href="#scope">Scope</a>
+  <a href="#experiment-information_experiment">Experiment</a>
+  <a href="#diagram">Diagram</a>
+  <a href="#evidence">Evidence table</a>
+  <a href="#completion">Completion</a>
+  <button class="download" type="button" id="download-json">Download report.json</button>
+</nav>
+<main>
+<section id="scope">
+  <div class="scope">
+    <div class="panel">
+      <h2>Source scope</h2>
+      <p>Published main article only, including its tables, figures, notes, and footnotes. Supplementary appendices and all external materials were excluded; pointers to them were not treated as evidence.</p>
+      <p><strong>Reviewed:</strong> one-based PDF pp. 2–41, printed pp. 1371–1410. PDF p. 1 is a JSTOR cover page.</p>
+    </div>
+    <div class="panel">
+      <h2>Experiment scope decision</h2>
+      <p>One participant-flow experiment is diagrammed: the randomized information intervention with Control, T1, and T5 arms. The orthogonal L-frame/C-frame assignment is treated as a measurement factor within that experiment, not a separate participant-flow experiment. The portfolio-choice task was administered before and after the intervention and was not a separate arm allocation. The later random selection of two respondents for payment occurred after responses and is not treated as an intervention arm.</p>
+    </div>
+  </div>
+</section>
+<section id="experiment-information_experiment">
+  <h2>Randomized information experiment</h2>
+  <p>The article does not explicitly designate a primary outcome. For flow assessment, the reviewer uses the within-survey year-ahead home-price-expectation revision analyzed in Table 6, column (1), because it is the leading experimental outcome in the abstract and main analysis. This convention does not change the missing arm-specific flow information.</p>
+  <div class="completion" aria-label="Completion summary">
+    <div class="score">2 of 11 required blocks complete (18.2%)</div>
+    <div class="score-detail">Eligibility and randomization are complete. All arm-specific allocation, follow-up, and analysis blocks are incomplete.</div>
+  </div>
+  <section id="diagram">
+    <h3>Participant-flow diagram</h3>
+    <div class="diagram-wrap"><svg class="flow" viewBox="0 0 1160 930" role="img" aria-labelledby="flow-title flow-desc"><title id="flow-title">Participant flow for the randomized information experiment</title><desc id="flow-desc">Eligibility and randomization are reported. Allocation, follow-up, and primary-analysis fields are incomplete for Control, T1, and T5. Every block links to its evidence table row.</desc><defs><marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" /></marker></defs><path class="arrow" d="M 580 112 C 580 131.0, 580 131.0, 580 150" marker-end="url(#arrowhead)" /><path class="arrow" d="M 580 242 C 580 273.5, 185 273.5, 185 305" marker-end="url(#arrowhead)" /><path class="arrow" d="M 580 242 C 580 273.5, 580 273.5, 580 305" marker-end="url(#arrowhead)" /><path class="arrow" d="M 580 242 C 580 273.5, 975 273.5, 975 305" marker-end="url(#arrowhead)" /><path class="arrow" d="M 185 425 C 185 455.0, 185 455.0, 185 485" marker-end="url(#arrowhead)" /><path class="arrow" d="M 580 425 C 580 455.0, 580 455.0, 580 485" marker-end="url(#arrowhead)" /><path class="arrow" d="M 975 425 C 975 455.0, 975 455.0, 975 485" marker-end="url(#arrowhead)" /><path class="arrow" d="M 185 605 C 185 635.0, 185 635.0, 185 665" marker-end="url(#arrowhead)" /><path class="arrow" d="M 580 605 C 580 635.0, 580 635.0, 580 665" marker-end="url(#arrowhead)" /><path class="arrow" d="M 975 605 C 975 635.0, 975 635.0, 975 665" marker-end="url(#arrowhead)" /><a href="#evidence-info_eligibility" aria-label="View evidence for Eligibility">
+      <g class="node complete">
+        <rect x="310" y="20" width="540" height="92" rx="12" />
+        <text x="326" y="48" class="node-title">Eligibility</text>
+        <text x="326" y="74" class="node-body">Active SCE panel household heads with</text><text x="326" y="92" class="node-body">participation during the prior 11 months</text><text x="326" y="110" class="node-body">Invited: 1,383 (optional)</text>
+      </g>
+    </a><a href="#evidence-info_randomized" aria-label="View evidence for Randomized">
+      <g class="node complete">
+        <rect x="390" y="150" width="380" height="92" rx="12" />
+        <text x="406" y="178" class="node-title">Randomized</text>
+        <text x="406" y="204" class="node-body">1,205 respondents</text><text x="406" y="222" class="node-body">Three information groups</text>
+      </g>
+    </a><a href="#evidence-info_allocation_control" aria-label="View evidence for Control group — Allocation">
+      <g class="node missing">
+        <rect x="25" y="305" width="320" height="120" rx="12" />
+        <text x="41" y="333" class="node-title">Control group — Allocation</text>
+        <text x="41" y="359" class="node-body">Allocated: Not reported</text><text x="41" y="377" class="node-body">Received condition: Not reported</text>
+      </g>
+    </a><a href="#evidence-info_allocation_t1" aria-label="View evidence for 1-year Treatment (“T1”) — Allocation">
+      <g class="node missing">
+        <rect x="420" y="305" width="320" height="120" rx="12" />
+        <text x="436" y="333" class="node-title">1-year Treatment (“T1”) — Allocation</text>
+        <text x="436" y="359" class="node-body">Allocated: Not reported</text><text x="436" y="377" class="node-body">Received condition: Not reported</text>
+      </g>
+    </a><a href="#evidence-info_allocation_t5" aria-label="View evidence for 5-year Treatment (“T5”) — Allocation">
+      <g class="node missing">
+        <rect x="815" y="305" width="320" height="120" rx="12" />
+        <text x="831" y="333" class="node-title">5-year Treatment (“T5”) — Allocation</text>
+        <text x="831" y="359" class="node-body">Allocated: Not reported</text><text x="831" y="377" class="node-body">Received condition: Not reported</text>
+      </g>
+    </a><a href="#evidence-info_follow_up_control" aria-label="View evidence for Control group — Follow-up">
+      <g class="node missing">
+        <rect x="25" y="485" width="320" height="120" rx="12" />
+        <text x="41" y="513" class="node-title">Control group — Follow-up</text>
+        <text x="41" y="539" class="node-body">Lost for primary outcome:</text><text x="41" y="557" class="node-body">Not reported</text><text x="41" y="575" class="node-body">Reasons: Not reported</text>
+      </g>
+    </a><a href="#evidence-info_follow_up_t1" aria-label="View evidence for T1 — Follow-up">
+      <g class="node missing">
+        <rect x="420" y="485" width="320" height="120" rx="12" />
+        <text x="436" y="513" class="node-title">T1 — Follow-up</text>
+        <text x="436" y="539" class="node-body">Lost for primary outcome:</text><text x="436" y="557" class="node-body">Not reported</text><text x="436" y="575" class="node-body">Reasons: Not reported</text>
+      </g>
+    </a><a href="#evidence-info_follow_up_t5" aria-label="View evidence for T5 — Follow-up">
+      <g class="node missing">
+        <rect x="815" y="485" width="320" height="120" rx="12" />
+        <text x="831" y="513" class="node-title">T5 — Follow-up</text>
+        <text x="831" y="539" class="node-body">Lost for primary outcome:</text><text x="831" y="557" class="node-body">Not reported</text><text x="831" y="575" class="node-body">Reasons: Not reported</text>
+      </g>
+    </a><a href="#evidence-info_analysis_control" aria-label="View evidence for Control group — Analysis">
+      <g class="node missing">
+        <rect x="25" y="665" width="320" height="150" rx="12" />
+        <text x="41" y="693" class="node-title">Control group — Analysis</text>
+        <text x="41" y="719" class="node-body">Analyzed for primary outcome:</text><text x="41" y="737" class="node-body">Not reported</text><text x="41" y="755" class="node-body">Excluded: Not reported</text><text x="41" y="773" class="node-body">Shared screening criteria reported</text>
+      </g>
+    </a><a href="#evidence-info_analysis_t1" aria-label="View evidence for T1 — Analysis">
+      <g class="node missing">
+        <rect x="420" y="665" width="320" height="150" rx="12" />
+        <text x="436" y="693" class="node-title">T1 — Analysis</text>
+        <text x="436" y="719" class="node-body">Analyzed for primary outcome:</text><text x="436" y="737" class="node-body">Not reported</text><text x="436" y="755" class="node-body">Excluded: Not reported</text><text x="436" y="773" class="node-body">Shared screening criteria reported</text>
+      </g>
+    </a><a href="#evidence-info_analysis_t5" aria-label="View evidence for T5 — Analysis">
+      <g class="node missing">
+        <rect x="815" y="665" width="320" height="150" rx="12" />
+        <text x="831" y="693" class="node-title">T5 — Analysis</text>
+        <text x="831" y="719" class="node-body">Analyzed for primary outcome:</text><text x="831" y="737" class="node-body">Not reported</text><text x="831" y="755" class="node-body">Excluded: Not reported</text><text x="831" y="773" class="node-body">Shared screening criteria reported</text>
+      </g>
+    </a><text x="580" y="875" text-anchor="middle" class="diagram-note">Select any block to jump to its evidence row.</text></svg></div>
+    <details>
+      <summary>Mermaid source for reproducibility</summary>
+      <pre><code>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;Active SCE panel household heads with prior-11-month participation&lt;br/&gt;Invited: 1,383 (optional)&quot;] --&gt; R[&quot;Randomized&lt;br/&gt;1,205 respondents&quot;]
+  R --&gt; AC[&quot;Control group — Allocation&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  R --&gt; AT1[&quot;1-year Treatment (“T1”) — Allocation&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  R --&gt; AT5[&quot;5-year Treatment (“T5”) — Allocation&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  AC --&gt; FC[&quot;Control group — Follow-up&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  AT1 --&gt; FT1[&quot;T1 — Follow-up&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  AT5 --&gt; FT5[&quot;T5 — Follow-up&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  FC --&gt; NC[&quot;Control group — Analysis&lt;br/&gt;Analyzed for primary outcome: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Shared screening criteria reported&quot;]
+  FT1 --&gt; NT1[&quot;T1 — Analysis&lt;br/&gt;Analyzed for primary outcome: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Shared screening criteria reported&quot;]
+  FT5 --&gt; NT5[&quot;T5 — Analysis&lt;br/&gt;Analyzed for primary outcome: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Shared screening criteria reported&quot;]
+  click E &quot;#evidence-info_eligibility&quot; &quot;View evidence&quot;
+  click R &quot;#evidence-info_randomized&quot; &quot;View evidence&quot;
+  click AC &quot;#evidence-info_allocation_control&quot; &quot;View evidence&quot;
+  click AT1 &quot;#evidence-info_allocation_t1&quot; &quot;View evidence&quot;
+  click AT5 &quot;#evidence-info_allocation_t5&quot; &quot;View evidence&quot;
+  click FC &quot;#evidence-info_follow_up_control&quot; &quot;View evidence&quot;
+  click FT1 &quot;#evidence-info_follow_up_t1&quot; &quot;View evidence&quot;
+  click FT5 &quot;#evidence-info_follow_up_t5&quot; &quot;View evidence&quot;
+  click NC &quot;#evidence-info_analysis_control&quot; &quot;View evidence&quot;
+  click NT1 &quot;#evidence-info_analysis_t1&quot; &quot;View evidence&quot;
+  click NT5 &quot;#evidence-info_analysis_t5&quot; &quot;View evidence&quot;</code></pre>
+    </details>
+  </section>
+  <section id="evidence">
+    <h3>Block-level evidence</h3>
+    <p>Quotations and table entries are verbatim. “Not reported” means the required field lacked direct main-article support; contextual entries are retained where they explain why a nearby count was not used.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Block</th><th>Required fields</th><th>Main-article evidence and locator</th><th>Assessment</th></tr></thead>
+        <tbody><tr id="evidence-info_eligibility">
+          <th scope="row"><a href="#diagram">Eligibility</a></th>
+          <td><div><span class="field-name">Eligibility criteria:</span> Active SCE panel household heads who had participated in an SCE monthly survey during the prior eleven months.</div><div><span class="field-name">Number assessed or invited optional:</span> 1383</div></td>
+          <td><ol class="evidence-list"><li><q>Active panel members who had participated in a SCE monthly survey in the prior eleven months were invited to participate in the housing module. Out of a total sample of 1,383 household heads on the panel that were invited, 1,205 participated, implying a response rate of 87%.</q><div class="locator">PDF p. 6; printed p. 1375; §2, paragraph beginning ‘The first and main survey’. The assessed/invited count is optional for scoring.</div></li></ol></td>
+          <td><span class="status complete-text">Complete</span></td>
+        </tr><tr id="evidence-info_randomized">
+          <th scope="row"><a href="#diagram">Randomized</a></th>
+          <td><div><span class="field-name">Total randomized:</span> 1205</div></td>
+          <td><ol class="evidence-list"><li><q>Out of a total sample of 1,383 household heads on the panel that were invited, 1,205 participated, implying a response rate of 87%.</q><div class="locator">PDF p. 6; printed p. 1375; §2, paragraph beginning ‘The first and main survey’.</div></li><li><q>In the treatment stage, respondents were randomly assigned to one of three groups:</q><div class="locator">PDF p. 7; printed p. 1376; §2.1, stage 2 (‘Treatment stage’). Read with the article’s statement that the experimental setup was in the first survey and had 1,205 respondents.</div></li></ol></td>
+          <td><span class="status complete-text">Complete</span></td>
+        </tr><tr id="evidence-info_allocation_control">
+          <th scope="row"><a href="#diagram">Allocation</a><div class="arm-label">Control group</div></th>
+          <td><div><span class="field-name">Number allocated:</span> <span class="status missing-text">Not reported</span><br><span class="detail">The number originally allocated to Control group is not reported.</span></div><div><span class="field-name">Number received allocated intervention:</span> <span class="status missing-text">Not reported</span><br><span class="detail">The number who received the allocated Control group condition is not reported.</span></div></td>
+          <td><ol class="evidence-list"><li><q>Control group: Respondents in this group got no information on past home price changes.</q><div class="locator">PDF p. 7; printed p. 1376; §2.1, stage 2 (‘Treatment stage’). The passage identifies the arm but gives no arm count.</div></li></ol><div class="reviewed-note">Missing-field search covered main-article PDF pp. 2–41 (printed 1371–1410), with §§2–2.2, Table 1, §5, and Table 6 specifically reviewed for flow counts.</div></td>
+          <td><span class="status missing-text">Incomplete</span></td>
+        </tr><tr id="evidence-info_follow_up_control">
+          <th scope="row"><a href="#diagram">Follow Up</a><div class="arm-label">Control group</div></th>
+          <td><div><span class="field-name">Number lost to follow up for primary outcome:</span> <span class="status missing-text">Not reported</span><br><span class="detail">No Control group-specific count of losses before measurement of the primary within-survey outcome is reported.</span></div><div><span class="field-name">Reasons for losses:</span> <span class="status missing-text">Not reported</span><br><span class="detail">Whether any primary-outcome losses occurred by arm is not reported, so reasons cannot be determined.</span></div></td>
+          <td><ol class="evidence-list"><li><q>All survey respondents were re-asked their expectations of zip code level home price changes at the one- and five-year horizons</q><div class="locator">PDF p. 7; printed p. 1376; §2.1, stage 3 (‘Final stage’). This says respondents were re-asked, but it does not report completed primary-outcome follow-up or losses by arm.</div></li></ol><div class="reviewed-note">Missing-field search covered main-article PDF pp. 2–41 (printed 1371–1410), with §§2–2.2, Table 1, §5, and Table 6 specifically reviewed for flow counts.</div></td>
+          <td><span class="status missing-text">Incomplete</span></td>
+        </tr><tr id="evidence-info_analysis_control">
+          <th scope="row"><a href="#diagram">Analysis</a><div class="arm-label">Control group</div></th>
+          <td><div><span class="field-name">Number analyzed for primary outcome:</span> <span class="status missing-text">Not reported</span><br><span class="detail">Table 6 reports pooled primary-model totals, not the Control group-specific number analyzed. Table 1&#x27;s arm count is a screened sample-characteristics count and is not directly identified as the primary-outcome analysis count.</span></div><div><span class="field-name">Number excluded from primary analysis:</span> <span class="status missing-text">Not reported</span><br><span class="detail">The number excluded from the primary analysis in Control group is not reported.</span></div><div><span class="field-name">Reasons for analysis exclusion:</span> Shared article-wide screening rules: top and bottom 2% of distributions for specified key variables, plus twelve respondents reporting a typical-home value below $10,000. Arm-specific reason counts are not reported.</div></td>
+          <td><ol class="evidence-list"><li><q>Observations 1020 336 345 339 729</q><div class="locator">PDF p. 10; printed p. 1379; Table 1, row ‘Observations’; columns ‘Full sample’, ‘Control’, ‘T1’, ‘T5’, and ‘Follow-up’, respectively.</div></li><li><q>Observations 1015 1013 1015 1013 1010 1007</q><div class="locator">PDF p. 21; printed p. 1390; Table 6, row ‘Observations’; columns (1)–(6). Column (1), the 1-year home-price-expectation revision model, reports 1,015 pooled observations.</div></li><li><q>Specifically, respondents who report answers in the top and bottom 2% of the response distribution for those variables are dropped. In addition, we drop twelve respondents who provide a response of less than $10,000 for the value (today; in the past, or; in the future) of a typical home in their zip code. This leaves us with 1,020 individuals (from a total of 1,205 respondents who took the survey).</q><div class="locator">PDF p. 9; printed p. 1378; §2.1, final paragraph.</div></li></ol><div class="reviewed-note">Missing-field search covered main-article PDF pp. 2–41 (printed 1371–1410), with §§2–2.2, Table 1, §5, and Table 6 specifically reviewed for flow counts.</div></td>
+          <td><span class="status missing-text">Incomplete</span></td>
+        </tr><tr id="evidence-info_allocation_t1">
+          <th scope="row"><a href="#diagram">Allocation</a><div class="arm-label">1-year Treatment (“T1”)</div></th>
+          <td><div><span class="field-name">Number allocated:</span> <span class="status missing-text">Not reported</span><br><span class="detail">The number originally allocated to 1-year Treatment (“T1”) is not reported.</span></div><div><span class="field-name">Number received allocated intervention:</span> <span class="status missing-text">Not reported</span><br><span class="detail">The number who received the allocated 1-year Treatment (“T1”) condition is not reported.</span></div></td>
+          <td><ol class="evidence-list"><li><q>1-year Treatment (“T1”): Respondents were informed about the percentage change in home prices in their zip code over the 2014 calendar year.</q><div class="locator">PDF p. 7; printed p. 1376; §2.1, stage 2 (‘Treatment stage’). The passage identifies the arm but gives no arm count.</div></li></ol><div class="reviewed-note">Missing-field search covered main-article PDF pp. 2–41 (printed 1371–1410), with §§2–2.2, Table 1, §5, and Table 6 specifically reviewed for flow counts.</div></td>
+          <td><span class="status missing-text">Incomplete</span></td>
+        </tr><tr id="evidence-info_follow_up_t1">
+          <th scope="row"><a href="#diagram">Follow Up</a><div class="arm-label">1-year Treatment (“T1”)</div></th>
+          <td><div><span class="field-name">Number lost to follow up for primary outcome:</span> <span class="status missing-text">Not reported</span><br><span class="detail">No 1-year Treatment (“T1”)-specific count of losses before measurement of the primary within-survey outcome is reported.</span></div><div><span class="field-name">Reasons for losses:</span> <span class="status missing-text">Not reported</span><br><span class="detail">Whether any primary-outcome losses occurred by arm is not reported, so reasons cannot be determined.</span></div></td>
+          <td><ol class="evidence-list"><li><q>All survey respondents were re-asked their expectations of zip code level home price changes at the one- and five-year horizons</q><div class="locator">PDF p. 7; printed p. 1376; §2.1, stage 3 (‘Final stage’). This says respondents were re-asked, but it does not report completed primary-outcome follow-up or losses by arm.</div></li></ol><div class="reviewed-note">Missing-field search covered main-article PDF pp. 2–41 (printed 1371–1410), with §§2–2.2, Table 1, §5, and Table 6 specifically reviewed for flow counts.</div></td>
+          <td><span class="status missing-text">Incomplete</span></td>
+        </tr><tr id="evidence-info_analysis_t1">
+          <th scope="row"><a href="#diagram">Analysis</a><div class="arm-label">1-year Treatment (“T1”)</div></th>
+          <td><div><span class="field-name">Number analyzed for primary outcome:</span> <span class="status missing-text">Not reported</span><br><span class="detail">Table 6 reports pooled primary-model totals, not the 1-year Treatment (“T1”)-specific number analyzed. Table 1&#x27;s arm count is a screened sample-characteristics count and is not directly identified as the primary-outcome analysis count.</span></div><div><span class="field-name">Number excluded from primary analysis:</span> <span class="status missing-text">Not reported</span><br><span class="detail">The number excluded from the primary analysis in 1-year Treatment (“T1”) is not reported.</span></div><div><span class="field-name">Reasons for analysis exclusion:</span> Shared article-wide screening rules: top and bottom 2% of distributions for specified key variables, plus twelve respondents reporting a typical-home value below $10,000. Arm-specific reason counts are not reported.</div></td>
+          <td><ol class="evidence-list"><li><q>Observations 1020 336 345 339 729</q><div class="locator">PDF p. 10; printed p. 1379; Table 1, row ‘Observations’; columns ‘Full sample’, ‘Control’, ‘T1’, ‘T5’, and ‘Follow-up’, respectively.</div></li><li><q>Observations 1015 1013 1015 1013 1010 1007</q><div class="locator">PDF p. 21; printed p. 1390; Table 6, row ‘Observations’; columns (1)–(6). Column (1), the 1-year home-price-expectation revision model, reports 1,015 pooled observations.</div></li><li><q>Specifically, respondents who report answers in the top and bottom 2% of the response distribution for those variables are dropped. In addition, we drop twelve respondents who provide a response of less than $10,000 for the value (today; in the past, or; in the future) of a typical home in their zip code. This leaves us with 1,020 individuals (from a total of 1,205 respondents who took the survey).</q><div class="locator">PDF p. 9; printed p. 1378; §2.1, final paragraph.</div></li></ol><div class="reviewed-note">Missing-field search covered main-article PDF pp. 2–41 (printed 1371–1410), with §§2–2.2, Table 1, §5, and Table 6 specifically reviewed for flow counts.</div></td>
+          <td><span class="status missing-text">Incomplete</span></td>
+        </tr><tr id="evidence-info_allocation_t5">
+          <th scope="row"><a href="#diagram">Allocation</a><div class="arm-label">5-year Treatment (“T5”)</div></th>
+          <td><div><span class="field-name">Number allocated:</span> <span class="status missing-text">Not reported</span><br><span class="detail">The number originally allocated to 5-year Treatment (“T5”) is not reported.</span></div><div><span class="field-name">Number received allocated intervention:</span> <span class="status missing-text">Not reported</span><br><span class="detail">The number who received the allocated 5-year Treatment (“T5”) condition is not reported.</span></div></td>
+          <td><ol class="evidence-list"><li><q>5-year Treatment (“T5”): Respondents were informed about the total percentage change in home prices in their zip code over the past five years, from the beginning of 2010 to the end of 2014.</q><div class="locator">PDF p. 7; printed p. 1376; §2.1, stage 2 (‘Treatment stage’). The passage identifies the arm but gives no arm count.</div></li></ol><div class="reviewed-note">Missing-field search covered main-article PDF pp. 2–41 (printed 1371–1410), with §§2–2.2, Table 1, §5, and Table 6 specifically reviewed for flow counts.</div></td>
+          <td><span class="status missing-text">Incomplete</span></td>
+        </tr><tr id="evidence-info_follow_up_t5">
+          <th scope="row"><a href="#diagram">Follow Up</a><div class="arm-label">5-year Treatment (“T5”)</div></th>
+          <td><div><span class="field-name">Number lost to follow up for primary outcome:</span> <span class="status missing-text">Not reported</span><br><span class="detail">No 5-year Treatment (“T5”)-specific count of losses before measurement of the primary within-survey outcome is reported.</span></div><div><span class="field-name">Reasons for losses:</span> <span class="status missing-text">Not reported</span><br><span class="detail">Whether any primary-outcome losses occurred by arm is not reported, so reasons cannot be determined.</span></div></td>
+          <td><ol class="evidence-list"><li><q>All survey respondents were re-asked their expectations of zip code level home price changes at the one- and five-year horizons</q><div class="locator">PDF p. 7; printed p. 1376; §2.1, stage 3 (‘Final stage’). This says respondents were re-asked, but it does not report completed primary-outcome follow-up or losses by arm.</div></li></ol><div class="reviewed-note">Missing-field search covered main-article PDF pp. 2–41 (printed 1371–1410), with §§2–2.2, Table 1, §5, and Table 6 specifically reviewed for flow counts.</div></td>
+          <td><span class="status missing-text">Incomplete</span></td>
+        </tr><tr id="evidence-info_analysis_t5">
+          <th scope="row"><a href="#diagram">Analysis</a><div class="arm-label">5-year Treatment (“T5”)</div></th>
+          <td><div><span class="field-name">Number analyzed for primary outcome:</span> <span class="status missing-text">Not reported</span><br><span class="detail">Table 6 reports pooled primary-model totals, not the 5-year Treatment (“T5”)-specific number analyzed. Table 1&#x27;s arm count is a screened sample-characteristics count and is not directly identified as the primary-outcome analysis count.</span></div><div><span class="field-name">Number excluded from primary analysis:</span> <span class="status missing-text">Not reported</span><br><span class="detail">The number excluded from the primary analysis in 5-year Treatment (“T5”) is not reported.</span></div><div><span class="field-name">Reasons for analysis exclusion:</span> Shared article-wide screening rules: top and bottom 2% of distributions for specified key variables, plus twelve respondents reporting a typical-home value below $10,000. Arm-specific reason counts are not reported.</div></td>
+          <td><ol class="evidence-list"><li><q>Observations 1020 336 345 339 729</q><div class="locator">PDF p. 10; printed p. 1379; Table 1, row ‘Observations’; columns ‘Full sample’, ‘Control’, ‘T1’, ‘T5’, and ‘Follow-up’, respectively.</div></li><li><q>Observations 1015 1013 1015 1013 1010 1007</q><div class="locator">PDF p. 21; printed p. 1390; Table 6, row ‘Observations’; columns (1)–(6). Column (1), the 1-year home-price-expectation revision model, reports 1,015 pooled observations.</div></li><li><q>Specifically, respondents who report answers in the top and bottom 2% of the response distribution for those variables are dropped. In addition, we drop twelve respondents who provide a response of less than $10,000 for the value (today; in the past, or; in the future) of a typical home in their zip code. This leaves us with 1,020 individuals (from a total of 1,205 respondents who took the survey).</q><div class="locator">PDF p. 9; printed p. 1378; §2.1, final paragraph.</div></li></ol><div class="reviewed-note">Missing-field search covered main-article PDF pp. 2–41 (printed 1371–1410), with §§2–2.2, Table 1, §5, and Table 6 specifically reviewed for flow counts.</div></td>
+          <td><span class="status missing-text">Incomplete</span></td>
+        </tr></tbody>
+      </table>
+    </div>
+  </section>
+  <section id="completion">
+    <h3>Completion calculation</h3>
+    <p><strong>Numerator:</strong> 2 complete blocks (eligibility and randomized). <strong>Denominator:</strong> 2 shared blocks + 3 × 3 arms = 11. <strong>Percentage:</strong> 2 ÷ 11 × 100 = 18.2%.</p>
+    <p>The following required fields prevented full completion:</p>
+    <ul class="missing-list"><li>Control group: number allocated</li><li>Control group: number receiving allocated condition</li><li>Control group: number lost to follow-up for the primary outcome and reasons if any</li><li>Control group: number analyzed for the primary outcome</li><li>Control group: number excluded from primary analysis (arm-specific)</li><li>1-year Treatment (“T1”): number allocated</li><li>1-year Treatment (“T1”): number receiving allocated condition</li><li>1-year Treatment (“T1”): number lost to follow-up for the primary outcome and reasons if any</li><li>1-year Treatment (“T1”): number analyzed for the primary outcome</li><li>1-year Treatment (“T1”): number excluded from primary analysis (arm-specific)</li><li>5-year Treatment (“T5”): number allocated</li><li>5-year Treatment (“T5”): number receiving allocated condition</li><li>5-year Treatment (“T5”): number lost to follow-up for the primary outcome and reasons if any</li><li>5-year Treatment (“T5”): number analyzed for the primary outcome</li><li>5-year Treatment (“T5”): number excluded from primary analysis (arm-specific)</li></ul>
+    <p>The optional eligibility count and optional pre-randomization-exclusions branch do not affect the score and were not counted as required blocks.</p>
+  </section>
+</section>
+</main>
+<footer>Prepared from the published main article only. Human verification is required before use.</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP235",
+  "paper_title": "Home Price Expectations and Behaviour: Evidence from a Randomized Information Experiment",
+  "source_scope": "Published main article only, including its tables, figures, notes, and footnotes. Supplementary appendices and all external materials were excluded; pointers to them were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "article_main",
+      "description": "article.pdf — published main article",
+      "reviewed_page_ranges": [
+        {
+          "pdf_pages": "2–41",
+          "printed_pages": "1371–1410",
+          "coverage": "Full main article text, tables, figures, notes, and footnotes; PDF p. 1 is the JSTOR cover and not article content."
+        }
+      ],
+      "original_displays_inspected": [
+        "PDF pp. 6–10 (printed 1375–1379): §§2–2.2 and Table 1",
+        "PDF p. 21 (printed 1390): Table 6"
+      ]
+    }
+  ],
+  "review_notice": "AI-generated review — awaits human verification.",
+  "scope_determination": "One participant-flow experiment is diagrammed: the randomized information intervention with Control, T1, and T5 arms. The orthogonal L-frame/C-frame assignment is treated as a measurement factor within that experiment, not a separate participant-flow experiment. The portfolio-choice task was administered before and after the intervention and was not a separate arm allocation. The later random selection of two respondents for payment occurred after responses and is not treated as an intervention arm.",
+  "experiments": [
+    {
+      "experiment_id": "information_experiment",
+      "name": "Randomized information experiment",
+      "primary_outcome_interpretation": "The article does not explicitly designate a primary outcome. For flow assessment, the reviewer uses the within-survey year-ahead home-price-expectation revision analyzed in Table 6, column (1), because it is the leading experimental outcome in the abstract and main analysis. This convention does not change the missing arm-specific flow information.",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>Active SCE panel household heads with prior-11-month participation<br/>Invited: 1,383 (optional)\"] --> R[\"Randomized<br/>1,205 respondents\"]\n  R --> AC[\"Control group — Allocation<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  R --> AT1[\"1-year Treatment (“T1”) — Allocation<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  R --> AT5[\"5-year Treatment (“T5”) — Allocation<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  AC --> FC[\"Control group — Follow-up<br/>Lost for primary outcome: Not reported<br/>Reasons: Not reported\"]\n  AT1 --> FT1[\"T1 — Follow-up<br/>Lost for primary outcome: Not reported<br/>Reasons: Not reported\"]\n  AT5 --> FT5[\"T5 — Follow-up<br/>Lost for primary outcome: Not reported<br/>Reasons: Not reported\"]\n  FC --> NC[\"Control group — Analysis<br/>Analyzed for primary outcome: Not reported<br/>Excluded: Not reported<br/>Shared screening criteria reported\"]\n  FT1 --> NT1[\"T1 — Analysis<br/>Analyzed for primary outcome: Not reported<br/>Excluded: Not reported<br/>Shared screening criteria reported\"]\n  FT5 --> NT5[\"T5 — Analysis<br/>Analyzed for primary outcome: Not reported<br/>Excluded: Not reported<br/>Shared screening criteria reported\"]\n  click E \"#evidence-info_eligibility\" \"View evidence\"\n  click R \"#evidence-info_randomized\" \"View evidence\"\n  click AC \"#evidence-info_allocation_control\" \"View evidence\"\n  click AT1 \"#evidence-info_allocation_t1\" \"View evidence\"\n  click AT5 \"#evidence-info_allocation_t5\" \"View evidence\"\n  click FC \"#evidence-info_follow_up_control\" \"View evidence\"\n  click FT1 \"#evidence-info_follow_up_t1\" \"View evidence\"\n  click FT5 \"#evidence-info_follow_up_t5\" \"View evidence\"\n  click NC \"#evidence-info_analysis_control\" \"View evidence\"\n  click NT1 \"#evidence-info_analysis_t1\" \"View evidence\"\n  click NT5 \"#evidence-info_analysis_t5\" \"View evidence\"",
+      "arms": [
+        "Control group",
+        "1-year Treatment (“T1”)",
+        "5-year Treatment (“T5”)"
+      ],
+      "blocks": [
+        {
+          "block_id": "info_eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Active SCE panel household heads who had participated in an SCE monthly survey during the prior eleven months.",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_assessed_or_invited_optional",
+              "value": 1383,
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "quote": "Active panel members who had participated in a SCE monthly survey in the prior eleven months were invited to participate in the housing module. Out of a total sample of 1,383 household heads on the panel that were invited, 1,205 participated, implying a response rate of 87%.",
+              "locator": "PDF p. 6; printed p. 1375; §2, paragraph beginning ‘The first and main survey’. The assessed/invited count is optional for scoring."
+            }
+          ]
+        },
+        {
+          "block_id": "info_randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 1205,
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "quote": "Out of a total sample of 1,383 household heads on the panel that were invited, 1,205 participated, implying a response rate of 87%.",
+              "locator": "PDF p. 6; printed p. 1375; §2, paragraph beginning ‘The first and main survey’."
+            },
+            {
+              "source_id": "article_main",
+              "quote": "In the treatment stage, respondents were randomly assigned to one of three groups:",
+              "locator": "PDF p. 7; printed p. 1376; §2.1, stage 2 (‘Treatment stage’). Read with the article’s statement that the experimental setup was in the first survey and had 1,205 respondents."
+            }
+          ]
+        },
+        {
+          "block_id": "info_allocation_control",
+          "type": "allocation",
+          "arm": "Control group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The number originally allocated to Control group is not reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The number who received the allocated Control group condition is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "quote": "Control group: Respondents in this group got no information on past home price changes.",
+              "locator": "PDF p. 7; printed p. 1376; §2.1, stage 2 (‘Treatment stage’). The passage identifies the arm but gives no arm count."
+            }
+          ]
+        },
+        {
+          "block_id": "info_follow_up_control",
+          "type": "follow_up",
+          "arm": "Control group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No Control group-specific count of losses before measurement of the primary within-survey outcome is reported."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether any primary-outcome losses occurred by arm is not reported, so reasons cannot be determined."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "quote": "All survey respondents were re-asked their expectations of zip code level home price changes at the one- and five-year horizons",
+              "locator": "PDF p. 7; printed p. 1376; §2.1, stage 3 (‘Final stage’). This says respondents were re-asked, but it does not report completed primary-outcome follow-up or losses by arm."
+            }
+          ]
+        },
+        {
+          "block_id": "info_analysis_control",
+          "type": "analysis",
+          "arm": "Control group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Table 6 reports pooled primary-model totals, not the Control group-specific number analyzed. Table 1's arm count is a screened sample-characteristics count and is not directly identified as the primary-outcome analysis count."
+            },
+            {
+              "name": "number_excluded_from_primary_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The number excluded from the primary analysis in Control group is not reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusion",
+              "value": "Shared article-wide screening rules: top and bottom 2% of distributions for specified key variables, plus twelve respondents reporting a typical-home value below $10,000. Arm-specific reason counts are not reported.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "quote": "Observations 1020 336 345 339 729",
+              "locator": "PDF p. 10; printed p. 1379; Table 1, row ‘Observations’; columns ‘Full sample’, ‘Control’, ‘T1’, ‘T5’, and ‘Follow-up’, respectively."
+            },
+            {
+              "source_id": "article_main",
+              "quote": "Observations 1015 1013 1015 1013 1010 1007",
+              "locator": "PDF p. 21; printed p. 1390; Table 6, row ‘Observations’; columns (1)–(6). Column (1), the 1-year home-price-expectation revision model, reports 1,015 pooled observations."
+            },
+            {
+              "source_id": "article_main",
+              "quote": "Specifically, respondents who report answers in the top and bottom 2% of the response distribution for those variables are dropped. In addition, we drop twelve respondents who provide a response of less than $10,000 for the value (today; in the past, or; in the future) of a typical home in their zip code. This leaves us with 1,020 individuals (from a total of 1,205 respondents who took the survey).",
+              "locator": "PDF p. 9; printed p. 1378; §2.1, final paragraph."
+            }
+          ]
+        },
+        {
+          "block_id": "info_allocation_t1",
+          "type": "allocation",
+          "arm": "1-year Treatment (“T1”)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The number originally allocated to 1-year Treatment (“T1”) is not reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The number who received the allocated 1-year Treatment (“T1”) condition is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "quote": "1-year Treatment (“T1”): Respondents were informed about the percentage change in home prices in their zip code over the 2014 calendar year.",
+              "locator": "PDF p. 7; printed p. 1376; §2.1, stage 2 (‘Treatment stage’). The passage identifies the arm but gives no arm count."
+            }
+          ]
+        },
+        {
+          "block_id": "info_follow_up_t1",
+          "type": "follow_up",
+          "arm": "1-year Treatment (“T1”)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No 1-year Treatment (“T1”)-specific count of losses before measurement of the primary within-survey outcome is reported."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether any primary-outcome losses occurred by arm is not reported, so reasons cannot be determined."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "quote": "All survey respondents were re-asked their expectations of zip code level home price changes at the one- and five-year horizons",
+              "locator": "PDF p. 7; printed p. 1376; §2.1, stage 3 (‘Final stage’). This says respondents were re-asked, but it does not report completed primary-outcome follow-up or losses by arm."
+            }
+          ]
+        },
+        {
+          "block_id": "info_analysis_t1",
+          "type": "analysis",
+          "arm": "1-year Treatment (“T1”)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Table 6 reports pooled primary-model totals, not the 1-year Treatment (“T1”)-specific number analyzed. Table 1's arm count is a screened sample-characteristics count and is not directly identified as the primary-outcome analysis count."
+            },
+            {
+              "name": "number_excluded_from_primary_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The number excluded from the primary analysis in 1-year Treatment (“T1”) is not reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusion",
+              "value": "Shared article-wide screening rules: top and bottom 2% of distributions for specified key variables, plus twelve respondents reporting a typical-home value below $10,000. Arm-specific reason counts are not reported.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "quote": "Observations 1020 336 345 339 729",
+              "locator": "PDF p. 10; printed p. 1379; Table 1, row ‘Observations’; columns ‘Full sample’, ‘Control’, ‘T1’, ‘T5’, and ‘Follow-up’, respectively."
+            },
+            {
+              "source_id": "article_main",
+              "quote": "Observations 1015 1013 1015 1013 1010 1007",
+              "locator": "PDF p. 21; printed p. 1390; Table 6, row ‘Observations’; columns (1)–(6). Column (1), the 1-year home-price-expectation revision model, reports 1,015 pooled observations."
+            },
+            {
+              "source_id": "article_main",
+              "quote": "Specifically, respondents who report answers in the top and bottom 2% of the response distribution for those variables are dropped. In addition, we drop twelve respondents who provide a response of less than $10,000 for the value (today; in the past, or; in the future) of a typical home in their zip code. This leaves us with 1,020 individuals (from a total of 1,205 respondents who took the survey).",
+              "locator": "PDF p. 9; printed p. 1378; §2.1, final paragraph."
+            }
+          ]
+        },
+        {
+          "block_id": "info_allocation_t5",
+          "type": "allocation",
+          "arm": "5-year Treatment (“T5”)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The number originally allocated to 5-year Treatment (“T5”) is not reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The number who received the allocated 5-year Treatment (“T5”) condition is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "quote": "5-year Treatment (“T5”): Respondents were informed about the total percentage change in home prices in their zip code over the past five years, from the beginning of 2010 to the end of 2014.",
+              "locator": "PDF p. 7; printed p. 1376; §2.1, stage 2 (‘Treatment stage’). The passage identifies the arm but gives no arm count."
+            }
+          ]
+        },
+        {
+          "block_id": "info_follow_up_t5",
+          "type": "follow_up",
+          "arm": "5-year Treatment (“T5”)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No 5-year Treatment (“T5”)-specific count of losses before measurement of the primary within-survey outcome is reported."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether any primary-outcome losses occurred by arm is not reported, so reasons cannot be determined."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "quote": "All survey respondents were re-asked their expectations of zip code level home price changes at the one- and five-year horizons",
+              "locator": "PDF p. 7; printed p. 1376; §2.1, stage 3 (‘Final stage’). This says respondents were re-asked, but it does not report completed primary-outcome follow-up or losses by arm."
+            }
+          ]
+        },
+        {
+          "block_id": "info_analysis_t5",
+          "type": "analysis",
+          "arm": "5-year Treatment (“T5”)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Table 6 reports pooled primary-model totals, not the 5-year Treatment (“T5”)-specific number analyzed. Table 1's arm count is a screened sample-characteristics count and is not directly identified as the primary-outcome analysis count."
+            },
+            {
+              "name": "number_excluded_from_primary_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The number excluded from the primary analysis in 5-year Treatment (“T5”) is not reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusion",
+              "value": "Shared article-wide screening rules: top and bottom 2% of distributions for specified key variables, plus twelve respondents reporting a typical-home value below $10,000. Arm-specific reason counts are not reported.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article_main",
+              "quote": "Observations 1020 336 345 339 729",
+              "locator": "PDF p. 10; printed p. 1379; Table 1, row ‘Observations’; columns ‘Full sample’, ‘Control’, ‘T1’, ‘T5’, and ‘Follow-up’, respectively."
+            },
+            {
+              "source_id": "article_main",
+              "quote": "Observations 1015 1013 1015 1013 1010 1007",
+              "locator": "PDF p. 21; printed p. 1390; Table 6, row ‘Observations’; columns (1)–(6). Column (1), the 1-year home-price-expectation revision model, reports 1,015 pooled observations."
+            },
+            {
+              "source_id": "article_main",
+              "quote": "Specifically, respondents who report answers in the top and bottom 2% of the response distribution for those variables are dropped. In addition, we drop twelve respondents who provide a response of less than $10,000 for the value (today; in the past, or; in the future) of a typical home in their zip code. This leaves us with 1,020 individuals (from a total of 1,205 respondents who took the survey).",
+              "locator": "PDF p. 9; printed p. 1378; §2.1, final paragraph."
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 2,
+        "denominator": 11,
+        "percentage": 18.2,
+        "missing_fields": [
+          "Control group: number allocated",
+          "Control group: number receiving allocated condition",
+          "Control group: number lost to follow-up for the primary outcome and reasons if any",
+          "Control group: number analyzed for the primary outcome",
+          "Control group: number excluded from primary analysis (arm-specific)",
+          "1-year Treatment (“T1”): number allocated",
+          "1-year Treatment (“T1”): number receiving allocated condition",
+          "1-year Treatment (“T1”): number lost to follow-up for the primary outcome and reasons if any",
+          "1-year Treatment (“T1”): number analyzed for the primary outcome",
+          "1-year Treatment (“T1”): number excluded from primary analysis (arm-specific)",
+          "5-year Treatment (“T5”): number allocated",
+          "5-year Treatment (“T5”): number receiving allocated condition",
+          "5-year Treatment (“T5”): number lost to follow-up for the primary outcome and reasons if any",
+          "5-year Treatment (“T5”): number analyzed for the primary outcome",
+          "5-year Treatment (“T5”): number excluded from primary analysis (arm-specific)"
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function () {
+  const button = document.getElementById('download-json');
+  button.addEventListener('click', function () {
+    const text = document.getElementById('report-data').textContent;
+    const blob = new Blob([text], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url; link.download = 'EXP235.json'; document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  });
+})();
+</script>
+</body>
+</html>

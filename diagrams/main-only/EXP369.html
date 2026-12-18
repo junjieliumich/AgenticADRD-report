@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP369 participant-flow review</title>
+<style>
+:root { color-scheme: light; --ink:#172033; --muted:#596579; --line:#cbd5e1; --paper:#fff; --bg:#f4f7fb; --blue:#1d4ed8; --blue-soft:#dbeafe; --green:#166534; --green-soft:#dcfce7; --orange:#9a3412; --orange-soft:#fff7ed; --notice:#fef3c7; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; font:16px/1.55 ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+a { color:var(--blue); }
+.page { max-width:1500px; margin:auto; padding:24px; }
+header, main > section { background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:clamp(18px,3vw,34px); margin-bottom:22px; }
+h1 { font-size:clamp(1.7rem,4vw,2.7rem); line-height:1.12; margin:0 0 10px; }
+h2 { font-size:clamp(1.35rem,3vw,2rem); line-height:1.2; margin:0 0 14px; }
+h3 { margin:1.7rem 0 .6rem; }
+p { margin:.55rem 0; }
+.kicker { color:var(--blue); font-weight:750; letter-spacing:.08em; text-transform:uppercase; font-size:.82rem; }
+.notice { margin:20px 0; padding:16px 18px; background:var(--notice); border-left:7px solid #b45309; font-size:1.08rem; font-weight:750; }
+.scope { color:var(--muted); max-width:1100px; }
+nav { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+nav a, .download { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:8px 13px; background:#fff; text-decoration:none; font:inherit; color:var(--blue); }
+button.download { cursor:pointer; }
+.summary { display:grid; grid-template-columns:minmax(170px,240px) 1fr; gap:22px; align-items:start; margin:18px 0; }
+.score { background:var(--blue-soft); padding:18px; border-radius:14px; }
+.score strong { display:block; font-size:2rem; line-height:1; margin-bottom:8px; }
+.review-note { padding:12px 15px; background:#f8fafc; border-left:4px solid var(--line); }
+.diagram-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:14px; background:#fbfdff; padding:12px; }
+.flow-svg { display:block; width:100%; min-width:1050px; height:auto; }
+.edges path { fill:none; stroke:#64748b; stroke-width:3; marker-end:url(#arrow); }
+marker path { fill:#64748b; }
+.node { stroke-width:2.5; }
+.node.complete { fill:var(--green-soft); stroke:var(--green); }
+.node.incomplete { fill:var(--orange-soft); stroke:var(--orange); }
+.node-text { font-size:18px; fill:#172033; }
+.node-text tspan:first-child { font-weight:750; font-size:21px; }
+.status-text { font-size:14px; font-weight:700; fill:#475569; }
+svg a:focus rect, svg a:hover rect { stroke-width:5; }
+details { margin-top:15px; }
+summary { font-weight:700; cursor:pointer; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:16px; background:#0f172a; color:#e2e8f0; border-radius:12px; font-size:.84rem; }
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; min-width:980px; }
+th, td { text-align:left; vertical-align:top; border-bottom:1px solid var(--line); padding:15px 13px; }
+thead th { background:#eef2ff; position:sticky; top:0; z-index:1; }
+tbody th { width:17%; }
+tbody td:nth-child(2) { width:34%; }
+ul { margin:.4rem 0; padding-left:1.25rem; }
+li { margin:.25rem 0; }
+code { color:#334155; font-size:.86em; }
+.field-note, .arm-label, .locator, .relevance { color:var(--muted); font-size:.9rem; }
+.missing { color:#9a3412; }
+.reported { color:#166534; font-weight:700; }
+blockquote { margin:.2rem 0 .45rem; padding:.65rem .85rem; border-left:4px solid #93c5fd; background:#f8fafc; }
+.evidence-item + .evidence-item { margin-top:15px; }
+.pill { display:inline-block; margin-top:8px; padding:3px 9px; border-radius:999px; font-size:.78rem; font-weight:750; }
+.complete-pill { background:var(--green-soft); color:var(--green); }
+.incomplete-pill { background:#ffedd5; color:var(--orange); }
+.backlink { display:inline-block; margin-bottom:6px; font-size:.82rem; }
+.method { border-top:1px solid var(--line); margin-top:18px; padding-top:14px; }
+footer { color:var(--muted); padding:0 4px 24px; }
+@media (max-width:720px) { .page { padding:10px; } header, main > section { border-radius:10px; padding:16px; } .summary { grid-template-columns:1fr; } }
+@media print { @page { size:landscape; margin:12mm; } body { background:#fff; font-size:10pt; } .page { max-width:none; padding:0; } header, main > section { border:0; padding:0; break-inside:avoid; } nav, .download { display:none; } .diagram-wrap, .table-wrap { overflow:visible; border:0; } .flow-svg { min-width:0; } table { min-width:0; font-size:8pt; } thead th { position:static; } tr { break-inside:avoid; } details { display:block; } details > summary { display:none; } details > pre { display:block; white-space:pre-wrap; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="page">
+<header id="top">
+  <div class="kicker">Independent experimental-reporting review · EXP369</div>
+  <h1>A Signal to End Child Marriage: Theory and Experimental Evidence from Bangladesh</h1>
+  <div class="notice" role="alert">AI-generated review — awaits human verification before use.</div>
+  <p class="scope"><strong>Source scope.</strong> Published main article only, including its tables, figures, notes, and footnotes. No appendices, online appendices, supplements, preregistration/registry content, replication files, code, external references, or web sources were consulted. Main-article pointers to excluded material were not treated as supplying evidence.</p>
+  <p class="scope"><strong>Reviewed.</strong> <code>article.pdf</code>, PDF pp. 1–45; the complete main article is PDF pp. 2–45 / printed pp. 2645–2688. The PDF’s bibliographic cover is PDF p. 1.</p>
+  <nav aria-label="Report navigation"><a href="#exp1">Experiment 1</a><a href="#evidence">Evidence table</a><a href="#method">Scoring method</a><button class="download" id="download-json" type="button">Download report.json</button></nav>
+</header>
+<main>
+<section id="exp1">
+  <div class="kicker">Experiment 1</div>
+  <h2>A Child Marriage Policy Experiment</h2>
+  <p class="review-note">One clustered randomized experiment is reported. The randomized unit is the <strong>community</strong>. Reported take-up uses <strong>girls</strong>, but complete receipt counts are not broken out by randomized arm.</p>
+  <div class="summary">
+    <div class="score"><strong>2 of 14</strong>required blocks complete<br><b>14.3%</b></div>
+    <div><p>Eligibility and randomization are complete. Every arm lacks an exact allocation count, an exact count receiving the allocated condition, arm-specific focal-outcome follow-up losses, and arm-specific analysis/exclusion counts and reasons.</p><p>The main article does not explicitly label one outcome as “primary.” This review uses <em>Married &lt;18</em>, the first marriage outcome in Table 2, as the focal flow check. That choice does not change completeness because analyzed counts are not reported by arm for any focal marriage outcome.</p></div>
+  </div>
+  <h3>Participant-flow diagram</h3>
+  <p>Green blocks are complete; orange blocks are incomplete. Select any block to jump to its evidence row.</p>
+  <div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1580 1090" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant-flow diagram for A Child Marriage Policy Experiment</title><desc id="flow-desc">Eligibility and randomization are complete. Allocation, follow-up, and analysis counts are not reported separately for any of four randomized arms. Every node links to its evidence row.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><g class="edges"><path d="M790 125 L790 165"/><path d="M790 275 L790 300 L205 300 L205 335"/><path d="M205 495 L205 565"/><path d="M205 725 L205 815"/><path d="M790 275 L790 300 L595 300 L595 335"/><path d="M595 495 L595 565"/><path d="M595 725 L595 815"/><path d="M790 275 L790 300 L985 300 L985 335"/><path d="M985 495 L985 565"/><path d="M985 725 L985 815"/><path d="M790 275 L790 300 L1375 300 L1375 335"/><path d="M1375 495 L1375 565"/><path d="M1375 725 L1375 815"/></g><a id="node-eligibility" href="#evidence-eligibility" aria-label="Eligibility; Complete. Go to evidence."><rect x="605" y="20" width="370" height="105" rx="14" class="node complete"/><text x="623" y="55" class="node-text"><tspan x="623" dy="0">Eligibility</tspan><tspan x="623" dy="24">Community not too remote</tspan><tspan x="623" dy="24">40–490 adolescent girls; eligible n=460</tspan></text><text x="959" y="111" text-anchor="end" class="status-text">Complete · evidence ↓</text></a><a id="node-randomized" href="#evidence-randomized" aria-label="Randomized; Complete. Go to evidence."><rect x="605" y="165" width="370" height="110" rx="14" class="node complete"/><text x="623" y="200" class="node-text"><tspan x="623" dy="0">Randomized</tspan><tspan x="623" dy="24">460 communities</tspan><tspan x="623" dy="24">Stratified cross-randomized design</tspan></text><text x="959" y="261" text-anchor="end" class="status-text">Complete · evidence ↓</text></a><a id="node-allocation-arm1" href="#evidence-allocation-arm1" aria-label="Allocation; Incomplete. Go to evidence."><rect x="20" y="335" width="370" height="160" rx="14" class="node incomplete"/><text x="38" y="370" class="node-text"><tspan x="38" dy="0">Allocation</tspan><tspan x="38" dy="24">conditional incentive to delay marriage</tspan><tspan x="38" dy="24">Allocated communities: Not reported</tspan><tspan x="38" dy="24">Received: Not reported</tspan></text><text x="374" y="481" text-anchor="end" class="status-text">Incomplete · evidence ↓</text></a><a id="node-follow-up-arm1" href="#evidence-follow-up-arm1" aria-label="Follow-up; Incomplete. Go to evidence."><rect x="20" y="565" width="370" height="160" rx="14" class="node incomplete"/><text x="38" y="600" class="node-text"><tspan x="38" dy="0">Follow-up</tspan><tspan x="38" dy="24">conditional incentive to delay marriage</tspan><tspan x="38" dy="24">Lost for focal outcome: Not reported</tspan><tspan x="38" dy="24">Reasons by arm: Not reported</tspan></text><text x="374" y="711" text-anchor="end" class="status-text">Incomplete · evidence ↓</text></a><a id="node-analysis-arm1" href="#evidence-analysis-arm1" aria-label="Analysis; Incomplete. Go to evidence."><rect x="20" y="815" width="370" height="210" rx="14" class="node incomplete"/><text x="38" y="850" class="node-text"><tspan x="38" dy="0">Analysis</tspan><tspan x="38" dy="24">conditional incentive to delay marriage</tspan><tspan x="38" dy="24">Analyzed: Not reported</tspan><tspan x="38" dy="24">Excluded: Not reported</tspan><tspan x="38" dy="24">Reasons by arm: Not reported</tspan></text><text x="374" y="1011" text-anchor="end" class="status-text">Incomplete · evidence ↓</text></a><a id="node-allocation-arm2" href="#evidence-allocation-arm2" aria-label="Allocation; Incomplete. Go to evidence."><rect x="410" y="335" width="370" height="160" rx="14" class="node incomplete"/><text x="428" y="370" class="node-text"><tspan x="428" dy="0">Allocation</tspan><tspan x="428" dy="24">basic empowerment program</tspan><tspan x="428" dy="24">Allocated communities: Not reported</tspan><tspan x="428" dy="24">Received: Not reported</tspan></text><text x="764" y="481" text-anchor="end" class="status-text">Incomplete · evidence ↓</text></a><a id="node-follow-up-arm2" href="#evidence-follow-up-arm2" aria-label="Follow-up; Incomplete. Go to evidence."><rect x="410" y="565" width="370" height="160" rx="14" class="node incomplete"/><text x="428" y="600" class="node-text"><tspan x="428" dy="0">Follow-up</tspan><tspan x="428" dy="24">basic empowerment program</tspan><tspan x="428" dy="24">Lost for focal outcome: Not reported</tspan><tspan x="428" dy="24">Reasons by arm: Not reported</tspan></text><text x="764" y="711" text-anchor="end" class="status-text">Incomplete · evidence ↓</text></a><a id="node-analysis-arm2" href="#evidence-analysis-arm2" aria-label="Analysis; Incomplete. Go to evidence."><rect x="410" y="815" width="370" height="210" rx="14" class="node incomplete"/><text x="428" y="850" class="node-text"><tspan x="428" dy="0">Analysis</tspan><tspan x="428" dy="24">basic empowerment program</tspan><tspan x="428" dy="24">Analyzed: Not reported</tspan><tspan x="428" dy="24">Excluded: Not reported</tspan><tspan x="428" dy="24">Reasons by arm: Not reported</tspan></text><text x="764" y="1011" text-anchor="end" class="status-text">Incomplete · evidence ↓</text></a><a id="node-allocation-arm3" href="#evidence-allocation-arm3" aria-label="Allocation; Incomplete. Go to evidence."><rect x="800" y="335" width="370" height="160" rx="14" class="node incomplete"/><text x="818" y="370" class="node-text"><tspan x="818" dy="0">Allocation</tspan><tspan x="818" dy="24">empowerment plus conditional incentive</tspan><tspan x="818" dy="24">Allocated communities: Not reported</tspan><tspan x="818" dy="24">Received both: Not reported</tspan></text><text x="1154" y="481" text-anchor="end" class="status-text">Incomplete · evidence ↓</text></a><a id="node-follow-up-arm3" href="#evidence-follow-up-arm3" aria-label="Follow-up; Incomplete. Go to evidence."><rect x="800" y="565" width="370" height="160" rx="14" class="node incomplete"/><text x="818" y="600" class="node-text"><tspan x="818" dy="0">Follow-up</tspan><tspan x="818" dy="24">empowerment plus conditional incentive</tspan><tspan x="818" dy="24">Lost for focal outcome: Not reported</tspan><tspan x="818" dy="24">Reasons by arm: Not reported</tspan></text><text x="1154" y="711" text-anchor="end" class="status-text">Incomplete · evidence ↓</text></a><a id="node-analysis-arm3" href="#evidence-analysis-arm3" aria-label="Analysis; Incomplete. Go to evidence."><rect x="800" y="815" width="370" height="210" rx="14" class="node incomplete"/><text x="818" y="850" class="node-text"><tspan x="818" dy="0">Analysis</tspan><tspan x="818" dy="24">empowerment plus conditional incentive</tspan><tspan x="818" dy="24">Analyzed: Not reported</tspan><tspan x="818" dy="24">Excluded: Not reported</tspan><tspan x="818" dy="24">Reasons by arm: Not reported</tspan></text><text x="1154" y="1011" text-anchor="end" class="status-text">Incomplete · evidence ↓</text></a><a id="node-allocation-arm4" href="#evidence-allocation-arm4" aria-label="Allocation; Incomplete. Go to evidence."><rect x="1190" y="335" width="370" height="160" rx="14" class="node incomplete"/><text x="1208" y="370" class="node-text"><tspan x="1208" dy="0">Allocation</tspan><tspan x="1208" dy="24">status quo</tspan><tspan x="1208" dy="24">Allocated communities: Not reported</tspan><tspan x="1208" dy="24">Received allocation: Not reported</tspan></text><text x="1544" y="481" text-anchor="end" class="status-text">Incomplete · evidence ↓</text></a><a id="node-follow-up-arm4" href="#evidence-follow-up-arm4" aria-label="Follow-up; Incomplete. Go to evidence."><rect x="1190" y="565" width="370" height="160" rx="14" class="node incomplete"/><text x="1208" y="600" class="node-text"><tspan x="1208" dy="0">Follow-up</tspan><tspan x="1208" dy="24">status quo</tspan><tspan x="1208" dy="24">Lost for focal outcome: Not reported</tspan><tspan x="1208" dy="24">Reasons by arm: Not reported</tspan></text><text x="1544" y="711" text-anchor="end" class="status-text">Incomplete · evidence ↓</text></a><a id="node-analysis-arm4" href="#evidence-analysis-arm4" aria-label="Analysis; Incomplete. Go to evidence."><rect x="1190" y="815" width="370" height="210" rx="14" class="node incomplete"/><text x="1208" y="850" class="node-text"><tspan x="1208" dy="0">Analysis</tspan><tspan x="1208" dy="24">status quo</tspan><tspan x="1208" dy="24">Analyzed: Not reported</tspan><tspan x="1208" dy="24">Excluded: Not reported</tspan><tspan x="1208" dy="24">Reasons by arm: Not reported</tspan></text><text x="1544" y="1011" text-anchor="end" class="status-text">Incomplete · evidence ↓</text></a></svg></div>
+  <details><summary>Mermaid source for reproducibility</summary><pre>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;Communities not too remote; 40–490 adolescent girls&lt;br/&gt;Eligible: 460 communities&quot;]
+  R[&quot;Randomized&lt;br/&gt;460 communities&quot;]
+  E --&gt; R
+  A1[&quot;Allocation — conditional incentive to delay marriage&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F1[&quot;Follow-up — conditional incentive to delay marriage&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons by arm: Not reported&quot;]
+  N1[&quot;Analysis — conditional incentive to delay marriage&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons by arm: Not reported&quot;]
+  R --&gt; A1 --&gt; F1 --&gt; N1
+  A2[&quot;Allocation — basic empowerment program&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F2[&quot;Follow-up — basic empowerment program&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons by arm: Not reported&quot;]
+  N2[&quot;Analysis — basic empowerment program&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons by arm: Not reported&quot;]
+  R --&gt; A2 --&gt; F2 --&gt; N2
+  A3[&quot;Allocation — empowerment plus conditional incentive&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F3[&quot;Follow-up — empowerment plus conditional incentive&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons by arm: Not reported&quot;]
+  N3[&quot;Analysis — empowerment plus conditional incentive&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons by arm: Not reported&quot;]
+  R --&gt; A3 --&gt; F3 --&gt; N3
+  A4[&quot;Allocation — status quo&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F4[&quot;Follow-up — status quo&lt;br/&gt;Lost for primary outcome: Not reported&lt;br/&gt;Reasons by arm: Not reported&quot;]
+  N4[&quot;Analysis — status quo&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons by arm: Not reported&quot;]
+  R --&gt; A4 --&gt; F4 --&gt; N4
+  classDef complete fill:#dcfce7,stroke:#166534,color:#052e16;
+  classDef incomplete fill:#fff7ed,stroke:#9a3412,color:#431407;
+  class E,R complete;
+  class A1,A2,A3,A4,F1,F2,F3,F4,N1,N2,N3,N4 incomplete;
+  click E href &quot;#evidence-eligibility&quot;
+  click R href &quot;#evidence-randomized&quot;
+  click A1 href &quot;#evidence-allocation-arm1&quot;
+  click F1 href &quot;#evidence-follow-up-arm1&quot;
+  click N1 href &quot;#evidence-analysis-arm1&quot;
+  click A2 href &quot;#evidence-allocation-arm2&quot;
+  click F2 href &quot;#evidence-follow-up-arm2&quot;
+  click N2 href &quot;#evidence-analysis-arm2&quot;
+  click A3 href &quot;#evidence-allocation-arm3&quot;
+  click F3 href &quot;#evidence-follow-up-arm3&quot;
+  click N3 href &quot;#evidence-analysis-arm3&quot;
+  click A4 href &quot;#evidence-allocation-arm4&quot;
+  click F4 href &quot;#evidence-follow-up-arm4&quot;
+  click N4 href &quot;#evidence-analysis-arm4&quot;</pre></details>
+  <h3 id="evidence">Evidence table</h3>
+  <p>Quotations are exact main-article prose or verbatim table entries. Contextual evidence is retained where it shows why an exact arm-specific value cannot be supplied.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Displayed block</th><th>Fields and status</th><th>Main-article evidence and assessment</th></tr></thead>
+    <tbody><tr id="evidence-eligibility"><th scope="row"><a class="backlink" href="#node-eligibility">↑ Diagram</a><div>Eligibility</div><span class="pill complete-pill">Complete</span></th><td><ul><li><code>eligibility_criteria</code>: <span class="reported">Communities were eligible if they were not too remote for distribution and had 40–490 adolescent girls.</span></li><li><code>number_eligible_optional</code>: <span class="reported">460</span></li></ul></td><td><div class="evidence-item"><blockquote>“To determine which communities were included in the study, we conducted a census of all households with adolescent girls in all 610 communities between January and February 2007. Communities were excluded from our study if they were too remote for distribution or had fewer than 40 or more than 490 adolescent girls, leaving 460 eligible communities in 5 subdistricts.”</blockquote><div class="locator">PDF p. 11; printed p. 2654; Section II.A, Experimental Design · Source: main_article</div><div class="relevance">Directly reports the community eligibility criteria and 460 eligible communities.</div></div></td></tr><tr id="evidence-randomized"><th scope="row"><a class="backlink" href="#node-randomized">↑ Diagram</a><div>Randomized</div><span class="pill complete-pill">Complete</span></th><td><ul><li><code>total_randomized</code>: <span class="reported">460</span></li><li><code>unit</code>: <span class="reported">communities</span></li></ul></td><td><div class="evidence-item"><blockquote>“To determine which communities were included in the study, we conducted a census of all households with adolescent girls in all 610 communities between January and February 2007. Communities were excluded from our study if they were too remote for distribution or had fewer than 40 or more than 490 adolescent girls, leaving 460 eligible communities in 5 subdistricts.”</blockquote><div class="locator">PDF p. 11; printed p. 2654; Section II.A, Experimental Design · Source: main_article</div><div class="relevance">Identifies the 460 eligible sample communities.</div></div><div class="evidence-item"><blockquote>“Using a stratified cross-randomized design in the ratio 1:2:1:2, our sample communities were randomized to receive either (i) the conditional incentive to delay marriage, (ii) the basic empowerment program, (iii) empowerment plus conditional incentive, or (iv) the status quo.”</blockquote><div class="locator">PDF p. 11; printed p. 2654; Section II.A, Experimental Design · Source: main_article</div><div class="relevance">The immediately following sentence states that the sample communities were randomized and enumerates four arms.</div></div></td></tr><tr id="evidence-allocation-arm1"><th scope="row"><a class="backlink" href="#node-allocation-arm1">↑ Diagram</a><div>Allocation<br><span class="arm-label">conditional incentive to delay marriage</span></div><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><code>number_allocated</code>: <strong class="missing">Not reported</strong><span class="field-note"> — Exact number of randomized communities allocated to the conditional incentive to delay marriage arm.</span></li><li><code>number_received_allocated_intervention</code>: <strong class="missing">Not reported</strong><span class="field-note"> — Exact number receiving the allocated condition in the conditional incentive to delay marriage arm; aggregate counts or percentages cannot substitute for an arm-specific count.</span></li><li><code>unit</code>: <span class="reported">communities for allocation; girls for reported intervention take-up</span></li></ul></td><td><div class="evidence-item"><blockquote>“Using a stratified cross-randomized design in the ratio 1:2:1:2, our sample communities were randomized to receive either (i) the conditional incentive to delay marriage, (ii) the basic empowerment program, (iii) empowerment plus conditional incentive, or (iv) the status quo.”</blockquote><div class="locator">PDF p. 11; printed p. 2654; Section II.A, Experimental Design · Source: main_article</div><div class="relevance">Supports the arm’s existence and the overall allocation ratio, but not an exact arm count.</div></div><div class="evidence-item"><blockquote>“Overall, 92 percent of cardholders, encompassing 5,734 unmarried adolescent girls, received the conditional incentive at least once, and the rate is approximately equivalent (93 percent) in communities assigned to both incentive and empowerment programs.”</blockquote><div class="locator">PDF p. 12; printed p. 2655; Section II.B, Conditional Incentive Program · Source: main_article</div><div class="relevance">Reports receipt aggregated across conditional-incentive communities and a percentage for combined-program communities; it does not report an arm-specific recipient count.</div></div></td></tr><tr id="evidence-follow-up-arm1"><th scope="row"><a class="backlink" href="#node-follow-up-arm1">↑ Diagram</a><div>Follow Up<br><span class="arm-label">conditional incentive to delay marriage</span></div><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><code>number_lost_to_follow_up_primary_outcome</code>: <strong class="missing">Not reported</strong><span class="field-note"> — Number lost to follow-up for the focal marriage outcome in the conditional incentive to delay marriage arm.</span></li><li><code>reasons_for_losses</code>: <strong class="missing">Not reported</strong><span class="field-note"> — Reasons tied to losses specifically in the conditional incentive to delay marriage arm; only aggregate reasons are reported.</span></li></ul></td><td><div class="evidence-item"><blockquote>“Third, 3,054 of the 21,749 women we attempted to follow up with from the parents’ survey (14 percent attrition) and 333 of the 2,748 women we attempted to follow up with from the young women’s survey (12 percent attrition) could not be tracked either because respondents could not be reached or refused to be surveyed.”</blockquote><div class="locator">PDF p. 14; printed p. 2657; Section II.D, Study Timeline · Source: main_article</div><div class="relevance">Reports overall parent- and young-women-sample losses and reasons, not arm-specific losses.</div></div><div class="evidence-item"><blockquote>“Attrition from all sources is balanced across treatment arms.”</blockquote><div class="locator">PDF p. 15; printed p. 2658; Section II.D, Study Timeline · Source: main_article</div><div class="relevance">A balance statement does not provide a count or reasons for any arm.</div></div></td></tr><tr id="evidence-analysis-arm1"><th scope="row"><a class="backlink" href="#node-analysis-arm1">↑ Diagram</a><div>Analysis<br><span class="arm-label">conditional incentive to delay marriage</span></div><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><code>number_analyzed_primary_outcome</code>: <strong class="missing">Not reported</strong><span class="field-note"> — Number analyzed for the focal marriage outcome in the conditional incentive to delay marriage arm.</span></li><li><code>number_excluded_from_analysis</code>: <strong class="missing">Not reported</strong><span class="field-note"> — Number excluded from analysis in the conditional incentive to delay marriage arm.</span></li><li><code>reasons_for_analysis_exclusions</code>: <strong class="missing">Not reported</strong><span class="field-note"> — Reasons tied to analysis exclusions specifically in the conditional incentive to delay marriage arm; only aggregate reasons are reported.</span></li></ul></td><td><div class="evidence-item"><blockquote>“Of those with endline data, we further exclude 3,119 observations from the parents’ survey and 660 observations from the young women’s survey due to marriage before the program start in January 2008 (15 percent) or incomplete outcome data (2 percent).”</blockquote><div class="locator">PDF p. 14; printed p. 2657; Section II.D, Study Timeline · Source: main_article</div><div class="relevance">Reports aggregate post-endline exclusions and reasons, not arm-specific exclusions.</div></div><div class="evidence-item"><blockquote>“Our final analysis sample thus contains 15,576 women in the parents’ survey and 1,755 women in the young women’s survey. Attrition from all sources is balanced across treatment arms.”</blockquote><div class="locator">PDF pp. 14–15; printed pp. 2657–2658; Section II.D, Study Timeline · Source: main_article</div><div class="relevance">Reports overall final analysis sample sizes, not arm-specific numbers.</div></div><div class="evidence-item"><blockquote>“Observations 15,549”</blockquote><div class="locator">PDF p. 18; printed p. 2661; Table 2, row ‘Observations,’ column (1) · Source: main_article</div><div class="relevance">Reports the total analyzed for the focal Married &lt;18 model, not counts by randomized arm.</div></div></td></tr><tr id="evidence-allocation-arm2"><th scope="row"><a class="backlink" href="#node-allocation-arm2">↑ Diagram</a><div>Allocation<br><span class="arm-label">basic empowerment program</span></div><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><code>number_allocated</code>: <strong class="missing">Not reported</strong><span class="field-note"> — Exact number of randomized communities allocated to the basic empowerment program arm.</span></li><li><code>number_received_allocated_intervention</code>: <strong class="missing">Not reported</strong><span class="field-note"> — Exact number receiving the allocated condition in the basic empowerment program arm; aggregate counts or percentages cannot substitute for an arm-specific count.</span></li><li><code>unit</code>: <span class="reported">communities for allocation; girls for reported intervention take-up</span></li></ul></td><td><div class="evidence-item"><blockquote>“Using a stratified cross-randomized design in the ratio 1:2:1:2, our sample communities were randomized to receive either (i) the conditional incentive to delay marriage, (ii) the basic empowerment program, (iii) empowerment plus conditional incentive, or (iv) the status quo.”</blockquote><div class="locator">PDF p. 11; printed p. 2654; Section II.A, Experimental Design · Source: main_article</div><div class="relevance">Supports the arm’s existence and the overall allocation ratio, but not an exact arm count.</div></div><div class="evidence-item"><blockquote>“Monitoring data show that Safe Spaces averaged 6 meetings, or 7.8 hours, per week and 41,347 girls, or 93 percent of girls in target communities, were reached. We find higher enrollment in villages assigned to both empowerment and incentive programs (97 percent versus 91 percent).”</blockquote><div class="locator">PDF p. 13; printed p. 2656; Section II.C, Empowerment Program · Source: main_article</div><div class="relevance">Reports an aggregate count and arm percentages, but no recipient count for the basic-empowerment arm.</div></div></td></tr><tr id="evidence-follow-up-arm2"><th scope="row"><a class="backlink" href="#node-follow-up-arm2">↑ Diagram</a><div>Follow Up<br><span class="arm-label">basic empowerment program</span></div><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><code>number_lost_to_follow_up_primary_outcome</code>: <strong class="missing">Not reported</strong><span class="field-note"> — Number lost to follow-up for the focal marriage outcome in the basic empowerment program arm.</span></li><li><code>reasons_for_losses</code>: <strong class="missing">Not reported</strong><span class="field-note"> — Reasons tied to losses specifically in the basic empowerment program arm; only aggregate reasons are reported.</span></li></ul></td><td><div class="evidence-item"><blockquote>“Third, 3,054 of the 21,749 women we attempted to follow up with from the parents’ survey (14 percent attrition) and 333 of the 2,748 women we attempted to follow up with from the young women’s survey (12 percent attrition) could not be tracked either because respondents could not be reached or refused to be surveyed.”</blockquote><div class="locator">PDF p. 14; printed p. 2657; Section II.D, Study Timeline · Source: main_article</div><div class="relevance">Reports overall parent- and young-women-sample losses and reasons, not arm-specific losses.</div></div><div class="evidence-item"><blockquote>“Attrition from all sources is balanced across treatment arms.”</blockquote><div class="locator">PDF p. 15; printed p. 2658; Section II.D, Study Timeline · Source: main_article</div><div class="relevance">A balance statement does not provide a count or reasons for any arm.</div></div></td></tr><tr id="evidence-analysis-arm2"><th scope="row"><a class="backlink" href="#node-analysis-arm2">↑ Diagram</a><div>Analysis<br><span class="arm-label">basic empowerment program</span></div><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><code>number_analyzed_primary_outcome</code>: <strong class="missing">Not reported</strong><span class="field-note"> — Number analyzed for the focal marriage outcome in the basic empowerment program arm.</span></li><li><code>number_excluded_from_analysis</code>: <strong class="missing">Not reported</strong><span class="field-note"> — Number excluded from analysis in the basic empowerment program arm.</span></li><li><code>reasons_for_analysis_exclusions</code>: <strong class="missing">Not reported</strong><span class="field-note"> — Reasons tied to analysis exclusions specifically in the basic empowerment program arm; only aggregate reasons are reported.</span></li></ul></td><td><div class="evidence-item"><blockquote>“Of those with endline data, we further exclude 3,119 observations from the parents’ survey and 660 observations from the young women’s survey due to marriage before the program start in January 2008 (15 percent) or incomplete outcome data (2 percent).”</blockquote><div class="locator">PDF p. 14; printed p. 2657; Section II.D, Study Timeline · Source: main_article</div><div class="relevance">Reports aggregate post-endline exclusions and reasons, not arm-specific exclusions.</div></div><div class="evidence-item"><blockquote>“Our final analysis sample thus contains 15,576 women in the parents’ survey and 1,755 women in the young women’s survey. Attrition from all sources is balanced across treatment arms.”</blockquote><div class="locator">PDF pp. 14–15; printed pp. 2657–2658; Section II.D, Study Timeline · Source: main_article</div><div class="relevance">Reports overall final analysis sample sizes, not arm-specific numbers.</div></div><div class="evidence-item"><blockquote>“Observations 15,549”</blockquote><div class="locator">PDF p. 18; printed p. 2661; Table 2, row ‘Observations,’ column (1) · Source: main_article</div><div class="relevance">Reports the total analyzed for the focal Married &lt;18 model, not counts by randomized arm.</div></div></td></tr><tr id="evidence-allocation-arm3"><th scope="row"><a class="backlink" href="#node-allocation-arm3">↑ Diagram</a><div>Allocation<br><span class="arm-label">empowerment plus conditional incentive</span></div><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><code>number_allocated</code>: <strong class="missing">Not reported</strong><span class="field-note"> — Exact number of randomized communities allocated to the empowerment plus conditional incentive arm.</span></li><li><code>number_received_allocated_intervention</code>: <strong class="missing">Not reported</strong><span class="field-note"> — Exact number receiving the allocated condition in the empowerment plus conditional incentive arm; aggregate counts or percentages cannot substitute for an arm-specific count.</span></li><li><code>unit</code>: <span class="reported">communities for allocation; girls for reported intervention take-up</span></li></ul></td><td><div class="evidence-item"><blockquote>“Using a stratified cross-randomized design in the ratio 1:2:1:2, our sample communities were randomized to receive either (i) the conditional incentive to delay marriage, (ii) the basic empowerment program, (iii) empowerment plus conditional incentive, or (iv) the status quo.”</blockquote><div class="locator">PDF p. 11; printed p. 2654; Section II.A, Experimental Design · Source: main_article</div><div class="relevance">Supports the arm’s existence and the overall allocation ratio, but not an exact arm count.</div></div><div class="evidence-item"><blockquote>“Since not every eligible girl in program communities received the incentive or participated in the empowerment program, these are intention-to-treat estimates, although it is worth noting that the vast majority of girls in treatment villages were eligible for the incentive at the start of the program and take-up of both programs was extremely high (92 percent of eligible girls received the financial incentive, and 93 percent of eligible girls enrolled in the empowerment program).”</blockquote><div class="locator">PDF p. 17; printed p. 2660; Section II.F, Estimation Strategy · Source: main_article</div><div class="relevance">Reports take-up percentages pooled by intervention, not the number receiving both interventions in the combined arm.</div></div></td></tr><tr id="evidence-follow-up-arm3"><th scope="row"><a class="backlink" href="#node-follow-up-arm3">↑ Diagram</a><div>Follow Up<br><span class="arm-label">empowerment plus conditional incentive</span></div><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><code>number_lost_to_follow_up_primary_outcome</code>: <strong class="missing">Not reported</strong><span class="field-note"> — Number lost to follow-up for the focal marriage outcome in the empowerment plus conditional incentive arm.</span></li><li><code>reasons_for_losses</code>: <strong class="missing">Not reported</strong><span class="field-note"> — Reasons tied to losses specifically in the empowerment plus conditional incentive arm; only aggregate reasons are reported.</span></li></ul></td><td><div class="evidence-item"><blockquote>“Third, 3,054 of the 21,749 women we attempted to follow up with from the parents’ survey (14 percent attrition) and 333 of the 2,748 women we attempted to follow up with from the young women’s survey (12 percent attrition) could not be tracked either because respondents could not be reached or refused to be surveyed.”</blockquote><div class="locator">PDF p. 14; printed p. 2657; Section II.D, Study Timeline · Source: main_article</div><div class="relevance">Reports overall parent- and young-women-sample losses and reasons, not arm-specific losses.</div></div><div class="evidence-item"><blockquote>“Attrition from all sources is balanced across treatment arms.”</blockquote><div class="locator">PDF p. 15; printed p. 2658; Section II.D, Study Timeline · Source: main_article</div><div class="relevance">A balance statement does not provide a count or reasons for any arm.</div></div></td></tr><tr id="evidence-analysis-arm3"><th scope="row"><a class="backlink" href="#node-analysis-arm3">↑ Diagram</a><div>Analysis<br><span class="arm-label">empowerment plus conditional incentive</span></div><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><code>number_analyzed_primary_outcome</code>: <strong class="missing">Not reported</strong><span class="field-note"> — Number analyzed for the focal marriage outcome in the empowerment plus conditional incentive arm.</span></li><li><code>number_excluded_from_analysis</code>: <strong class="missing">Not reported</strong><span class="field-note"> — Number excluded from analysis in the empowerment plus conditional incentive arm.</span></li><li><code>reasons_for_analysis_exclusions</code>: <strong class="missing">Not reported</strong><span class="field-note"> — Reasons tied to analysis exclusions specifically in the empowerment plus conditional incentive arm; only aggregate reasons are reported.</span></li></ul></td><td><div class="evidence-item"><blockquote>“Of those with endline data, we further exclude 3,119 observations from the parents’ survey and 660 observations from the young women’s survey due to marriage before the program start in January 2008 (15 percent) or incomplete outcome data (2 percent).”</blockquote><div class="locator">PDF p. 14; printed p. 2657; Section II.D, Study Timeline · Source: main_article</div><div class="relevance">Reports aggregate post-endline exclusions and reasons, not arm-specific exclusions.</div></div><div class="evidence-item"><blockquote>“Our final analysis sample thus contains 15,576 women in the parents’ survey and 1,755 women in the young women’s survey. Attrition from all sources is balanced across treatment arms.”</blockquote><div class="locator">PDF pp. 14–15; printed pp. 2657–2658; Section II.D, Study Timeline · Source: main_article</div><div class="relevance">Reports overall final analysis sample sizes, not arm-specific numbers.</div></div><div class="evidence-item"><blockquote>“Observations 15,549”</blockquote><div class="locator">PDF p. 18; printed p. 2661; Table 2, row ‘Observations,’ column (1) · Source: main_article</div><div class="relevance">Reports the total analyzed for the focal Married &lt;18 model, not counts by randomized arm.</div></div></td></tr><tr id="evidence-allocation-arm4"><th scope="row"><a class="backlink" href="#node-allocation-arm4">↑ Diagram</a><div>Allocation<br><span class="arm-label">status quo</span></div><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><code>number_allocated</code>: <strong class="missing">Not reported</strong><span class="field-note"> — Exact number of randomized communities allocated to the status quo arm.</span></li><li><code>number_received_allocated_intervention</code>: <strong class="missing">Not reported</strong><span class="field-note"> — Exact number receiving the allocated condition in the status quo arm; aggregate counts or percentages cannot substitute for an arm-specific count.</span></li><li><code>unit</code>: <span class="reported">communities for allocation; girls for reported intervention take-up</span></li></ul></td><td><div class="evidence-item"><blockquote>“Using a stratified cross-randomized design in the ratio 1:2:1:2, our sample communities were randomized to receive either (i) the conditional incentive to delay marriage, (ii) the basic empowerment program, (iii) empowerment plus conditional incentive, or (iv) the status quo.”</blockquote><div class="locator">PDF p. 11; printed p. 2654; Section II.A, Experimental Design · Source: main_article</div><div class="relevance">Supports the arm’s existence and the overall allocation ratio, but not an exact arm count.</div></div><div class="evidence-item"><blockquote>“Using a stratified cross-randomized design in the ratio 1:2:1:2, our sample communities were randomized to receive either (i) the conditional incentive to delay marriage, (ii) the basic empowerment program, (iii) empowerment plus conditional incentive, or (iv) the status quo.”</blockquote><div class="locator">PDF p. 11; printed p. 2654; Section II.A, Experimental Design · Source: main_article</div><div class="relevance">Identifies the status-quo arm, but no passage reports how many communities were allocated to or received that allocation.</div></div></td></tr><tr id="evidence-follow-up-arm4"><th scope="row"><a class="backlink" href="#node-follow-up-arm4">↑ Diagram</a><div>Follow Up<br><span class="arm-label">status quo</span></div><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><code>number_lost_to_follow_up_primary_outcome</code>: <strong class="missing">Not reported</strong><span class="field-note"> — Number lost to follow-up for the focal marriage outcome in the status quo arm.</span></li><li><code>reasons_for_losses</code>: <strong class="missing">Not reported</strong><span class="field-note"> — Reasons tied to losses specifically in the status quo arm; only aggregate reasons are reported.</span></li></ul></td><td><div class="evidence-item"><blockquote>“Third, 3,054 of the 21,749 women we attempted to follow up with from the parents’ survey (14 percent attrition) and 333 of the 2,748 women we attempted to follow up with from the young women’s survey (12 percent attrition) could not be tracked either because respondents could not be reached or refused to be surveyed.”</blockquote><div class="locator">PDF p. 14; printed p. 2657; Section II.D, Study Timeline · Source: main_article</div><div class="relevance">Reports overall parent- and young-women-sample losses and reasons, not arm-specific losses.</div></div><div class="evidence-item"><blockquote>“Attrition from all sources is balanced across treatment arms.”</blockquote><div class="locator">PDF p. 15; printed p. 2658; Section II.D, Study Timeline · Source: main_article</div><div class="relevance">A balance statement does not provide a count or reasons for any arm.</div></div></td></tr><tr id="evidence-analysis-arm4"><th scope="row"><a class="backlink" href="#node-analysis-arm4">↑ Diagram</a><div>Analysis<br><span class="arm-label">status quo</span></div><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><code>number_analyzed_primary_outcome</code>: <strong class="missing">Not reported</strong><span class="field-note"> — Number analyzed for the focal marriage outcome in the status quo arm.</span></li><li><code>number_excluded_from_analysis</code>: <strong class="missing">Not reported</strong><span class="field-note"> — Number excluded from analysis in the status quo arm.</span></li><li><code>reasons_for_analysis_exclusions</code>: <strong class="missing">Not reported</strong><span class="field-note"> — Reasons tied to analysis exclusions specifically in the status quo arm; only aggregate reasons are reported.</span></li></ul></td><td><div class="evidence-item"><blockquote>“Of those with endline data, we further exclude 3,119 observations from the parents’ survey and 660 observations from the young women’s survey due to marriage before the program start in January 2008 (15 percent) or incomplete outcome data (2 percent).”</blockquote><div class="locator">PDF p. 14; printed p. 2657; Section II.D, Study Timeline · Source: main_article</div><div class="relevance">Reports aggregate post-endline exclusions and reasons, not arm-specific exclusions.</div></div><div class="evidence-item"><blockquote>“Our final analysis sample thus contains 15,576 women in the parents’ survey and 1,755 women in the young women’s survey. Attrition from all sources is balanced across treatment arms.”</blockquote><div class="locator">PDF pp. 14–15; printed pp. 2657–2658; Section II.D, Study Timeline · Source: main_article</div><div class="relevance">Reports overall final analysis sample sizes, not arm-specific numbers.</div></div><div class="evidence-item"><blockquote>“Observations 15,549”</blockquote><div class="locator">PDF p. 18; printed p. 2661; Table 2, row ‘Observations,’ column (1) · Source: main_article</div><div class="relevance">Reports the total analyzed for the focal Married &lt;18 model, not counts by randomized arm.</div></div></td></tr></tbody>
+  </table></div>
+  <h3>Completion summary</h3>
+  <p><strong>2 of 14 required blocks complete (14.3%).</strong> Denominator = 2 shared blocks + 3 × 4 arms. The optional exclusions-before-randomization branch was not displayed and does not affect scoring.</p>
+  <details><summary>Fields preventing full completion</summary><ul><li>conditional incentive to delay marriage: number allocated and number receiving allocated intervention</li><li>conditional incentive to delay marriage: primary-outcome follow-up loss count and arm-specific reasons</li><li>conditional incentive to delay marriage: primary-outcome analysis count, exclusion count, and arm-specific reasons</li><li>basic empowerment program: number allocated and number receiving allocated intervention</li><li>basic empowerment program: primary-outcome follow-up loss count and arm-specific reasons</li><li>basic empowerment program: primary-outcome analysis count, exclusion count, and arm-specific reasons</li><li>empowerment plus conditional incentive: number allocated and number receiving allocated intervention</li><li>empowerment plus conditional incentive: primary-outcome follow-up loss count and arm-specific reasons</li><li>empowerment plus conditional incentive: primary-outcome analysis count, exclusion count, and arm-specific reasons</li><li>status quo: number allocated and number receiving allocated intervention</li><li>status quo: primary-outcome follow-up loss count and arm-specific reasons</li><li>status quo: primary-outcome analysis count, exclusion count, and arm-specific reasons</li></ul></details>
+  <div class="method" id="method"><h3>Uniform scoring rule</h3><p>A required block is complete only when every required field has direct main-article support. Percentages, allocation ratios, pooled intervention counts, and statements that attrition was balanced were not converted into arm-specific counts. Reasons reported only for pooled losses or exclusions were not assigned to individual arms. Main-article pointers to online appendices were not followed and did not supply missing information.</p></div>
+</section>
+</main>
+<footer>Generated from the same structured records as the embedded JSON and participant-flow diagram. Return to <a href="#top">top</a>.</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP369",
+  "paper_title": "A Signal to End Child Marriage: Theory and Experimental Evidence from Bangladesh",
+  "source_scope": "Published main article only, including its tables, figures, notes, and footnotes. No appendices, online appendices, supplements, preregistration/registry content, replication files, code, external references, or web sources were consulted. Main-article pointers to excluded material were not treated as supplying evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "main_article",
+      "file": "article.pdf",
+      "reviewed_pdf_page_ranges": "1–45 (bibliographic cover on PDF p. 1; complete main article on PDF pp. 2–45)",
+      "reviewed_printed_page_ranges": "2645–2688",
+      "reviewed_paragraph_ranges": "Entire published main article, including all main-text sections, displays, notes, and footnotes.",
+      "excluded_bound_material": "None followed beyond the end of the main article; all online-appendix and external-material pointers were excluded."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "A Child Marriage Policy Experiment",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>Communities not too remote; 40–490 adolescent girls<br/>Eligible: 460 communities\"]\n  R[\"Randomized<br/>460 communities\"]\n  E --> R\n  A1[\"Allocation — conditional incentive to delay marriage<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F1[\"Follow-up — conditional incentive to delay marriage<br/>Lost for primary outcome: Not reported<br/>Reasons by arm: Not reported\"]\n  N1[\"Analysis — conditional incentive to delay marriage<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons by arm: Not reported\"]\n  R --> A1 --> F1 --> N1\n  A2[\"Allocation — basic empowerment program<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F2[\"Follow-up — basic empowerment program<br/>Lost for primary outcome: Not reported<br/>Reasons by arm: Not reported\"]\n  N2[\"Analysis — basic empowerment program<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons by arm: Not reported\"]\n  R --> A2 --> F2 --> N2\n  A3[\"Allocation — empowerment plus conditional incentive<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F3[\"Follow-up — empowerment plus conditional incentive<br/>Lost for primary outcome: Not reported<br/>Reasons by arm: Not reported\"]\n  N3[\"Analysis — empowerment plus conditional incentive<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons by arm: Not reported\"]\n  R --> A3 --> F3 --> N3\n  A4[\"Allocation — status quo<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F4[\"Follow-up — status quo<br/>Lost for primary outcome: Not reported<br/>Reasons by arm: Not reported\"]\n  N4[\"Analysis — status quo<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons by arm: Not reported\"]\n  R --> A4 --> F4 --> N4\n  classDef complete fill:#dcfce7,stroke:#166534,color:#052e16;\n  classDef incomplete fill:#fff7ed,stroke:#9a3412,color:#431407;\n  class E,R complete;\n  class A1,A2,A3,A4,F1,F2,F3,F4,N1,N2,N3,N4 incomplete;\n  click E href \"#evidence-eligibility\"\n  click R href \"#evidence-randomized\"\n  click A1 href \"#evidence-allocation-arm1\"\n  click F1 href \"#evidence-follow-up-arm1\"\n  click N1 href \"#evidence-analysis-arm1\"\n  click A2 href \"#evidence-allocation-arm2\"\n  click F2 href \"#evidence-follow-up-arm2\"\n  click N2 href \"#evidence-analysis-arm2\"\n  click A3 href \"#evidence-allocation-arm3\"\n  click F3 href \"#evidence-follow-up-arm3\"\n  click N3 href \"#evidence-analysis-arm3\"\n  click A4 href \"#evidence-allocation-arm4\"\n  click F4 href \"#evidence-follow-up-arm4\"\n  click N4 href \"#evidence-analysis-arm4\"",
+      "arms": [
+        "conditional incentive to delay marriage",
+        "basic empowerment program",
+        "empowerment plus conditional incentive",
+        "status quo"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Communities were eligible if they were not too remote for distribution and had 40–490 adolescent girls.",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_eligible_optional",
+              "value": 460,
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "To determine which communities were included in the study, we conducted a census of all households with adolescent girls in all 610 communities between January and February 2007. Communities were excluded from our study if they were too remote for distribution or had fewer than 40 or more than 490 adolescent girls, leaving 460 eligible communities in 5 subdistricts.",
+              "locator": "PDF p. 11; printed p. 2654; Section II.A, Experimental Design",
+              "relevance": "Directly reports the community eligibility criteria and 460 eligible communities."
+            }
+          ]
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 460,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "unit",
+              "value": "communities",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "To determine which communities were included in the study, we conducted a census of all households with adolescent girls in all 610 communities between January and February 2007. Communities were excluded from our study if they were too remote for distribution or had fewer than 40 or more than 490 adolescent girls, leaving 460 eligible communities in 5 subdistricts.",
+              "locator": "PDF p. 11; printed p. 2654; Section II.A, Experimental Design",
+              "relevance": "Identifies the 460 eligible sample communities."
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Using a stratified cross-randomized design in the ratio 1:2:1:2, our sample communities were randomized to receive either (i) the conditional incentive to delay marriage, (ii) the basic empowerment program, (iii) empowerment plus conditional incentive, or (iv) the status quo.",
+              "locator": "PDF p. 11; printed p. 2654; Section II.A, Experimental Design",
+              "relevance": "The immediately following sentence states that the sample communities were randomized and enumerates four arms."
+            }
+          ]
+        },
+        {
+          "block_id": "allocation_arm1",
+          "type": "allocation",
+          "arm": "conditional incentive to delay marriage",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact number of randomized communities allocated to the conditional incentive to delay marriage arm."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact number receiving the allocated condition in the conditional incentive to delay marriage arm; aggregate counts or percentages cannot substitute for an arm-specific count."
+            },
+            {
+              "name": "unit",
+              "value": "communities for allocation; girls for reported intervention take-up",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Using a stratified cross-randomized design in the ratio 1:2:1:2, our sample communities were randomized to receive either (i) the conditional incentive to delay marriage, (ii) the basic empowerment program, (iii) empowerment plus conditional incentive, or (iv) the status quo.",
+              "locator": "PDF p. 11; printed p. 2654; Section II.A, Experimental Design",
+              "relevance": "Supports the arm’s existence and the overall allocation ratio, but not an exact arm count."
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Overall, 92 percent of cardholders, encompassing 5,734 unmarried adolescent girls, received the conditional incentive at least once, and the rate is approximately equivalent (93 percent) in communities assigned to both incentive and empowerment programs.",
+              "locator": "PDF p. 12; printed p. 2655; Section II.B, Conditional Incentive Program",
+              "relevance": "Reports receipt aggregated across conditional-incentive communities and a percentage for combined-program communities; it does not report an arm-specific recipient count."
+            }
+          ]
+        },
+        {
+          "block_id": "follow_up_arm1",
+          "type": "follow_up",
+          "arm": "conditional incentive to delay marriage",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Number lost to follow-up for the focal marriage outcome in the conditional incentive to delay marriage arm."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Reasons tied to losses specifically in the conditional incentive to delay marriage arm; only aggregate reasons are reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Third, 3,054 of the 21,749 women we attempted to follow up with from the parents’ survey (14 percent attrition) and 333 of the 2,748 women we attempted to follow up with from the young women’s survey (12 percent attrition) could not be tracked either because respondents could not be reached or refused to be surveyed.",
+              "locator": "PDF p. 14; printed p. 2657; Section II.D, Study Timeline",
+              "relevance": "Reports overall parent- and young-women-sample losses and reasons, not arm-specific losses."
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Attrition from all sources is balanced across treatment arms.",
+              "locator": "PDF p. 15; printed p. 2658; Section II.D, Study Timeline",
+              "relevance": "A balance statement does not provide a count or reasons for any arm."
+            }
+          ]
+        },
+        {
+          "block_id": "analysis_arm1",
+          "type": "analysis",
+          "arm": "conditional incentive to delay marriage",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Number analyzed for the focal marriage outcome in the conditional incentive to delay marriage arm."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Number excluded from analysis in the conditional incentive to delay marriage arm."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Reasons tied to analysis exclusions specifically in the conditional incentive to delay marriage arm; only aggregate reasons are reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Of those with endline data, we further exclude 3,119 observations from the parents’ survey and 660 observations from the young women’s survey due to marriage before the program start in January 2008 (15 percent) or incomplete outcome data (2 percent).",
+              "locator": "PDF p. 14; printed p. 2657; Section II.D, Study Timeline",
+              "relevance": "Reports aggregate post-endline exclusions and reasons, not arm-specific exclusions."
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Our final analysis sample thus contains 15,576 women in the parents’ survey and 1,755 women in the young women’s survey. Attrition from all sources is balanced across treatment arms.",
+              "locator": "PDF pp. 14–15; printed pp. 2657–2658; Section II.D, Study Timeline",
+              "relevance": "Reports overall final analysis sample sizes, not arm-specific numbers."
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Observations 15,549",
+              "locator": "PDF p. 18; printed p. 2661; Table 2, row ‘Observations,’ column (1)",
+              "relevance": "Reports the total analyzed for the focal Married <18 model, not counts by randomized arm."
+            }
+          ]
+        },
+        {
+          "block_id": "allocation_arm2",
+          "type": "allocation",
+          "arm": "basic empowerment program",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact number of randomized communities allocated to the basic empowerment program arm."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact number receiving the allocated condition in the basic empowerment program arm; aggregate counts or percentages cannot substitute for an arm-specific count."
+            },
+            {
+              "name": "unit",
+              "value": "communities for allocation; girls for reported intervention take-up",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Using a stratified cross-randomized design in the ratio 1:2:1:2, our sample communities were randomized to receive either (i) the conditional incentive to delay marriage, (ii) the basic empowerment program, (iii) empowerment plus conditional incentive, or (iv) the status quo.",
+              "locator": "PDF p. 11; printed p. 2654; Section II.A, Experimental Design",
+              "relevance": "Supports the arm’s existence and the overall allocation ratio, but not an exact arm count."
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Monitoring data show that Safe Spaces averaged 6 meetings, or 7.8 hours, per week and 41,347 girls, or 93 percent of girls in target communities, were reached. We find higher enrollment in villages assigned to both empowerment and incentive programs (97 percent versus 91 percent).",
+              "locator": "PDF p. 13; printed p. 2656; Section II.C, Empowerment Program",
+              "relevance": "Reports an aggregate count and arm percentages, but no recipient count for the basic-empowerment arm."
+            }
+          ]
+        },
+        {
+          "block_id": "follow_up_arm2",
+          "type": "follow_up",
+          "arm": "basic empowerment program",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Number lost to follow-up for the focal marriage outcome in the basic empowerment program arm."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Reasons tied to losses specifically in the basic empowerment program arm; only aggregate reasons are reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Third, 3,054 of the 21,749 women we attempted to follow up with from the parents’ survey (14 percent attrition) and 333 of the 2,748 women we attempted to follow up with from the young women’s survey (12 percent attrition) could not be tracked either because respondents could not be reached or refused to be surveyed.",
+              "locator": "PDF p. 14; printed p. 2657; Section II.D, Study Timeline",
+              "relevance": "Reports overall parent- and young-women-sample losses and reasons, not arm-specific losses."
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Attrition from all sources is balanced across treatment arms.",
+              "locator": "PDF p. 15; printed p. 2658; Section II.D, Study Timeline",
+              "relevance": "A balance statement does not provide a count or reasons for any arm."
+            }
+          ]
+        },
+        {
+          "block_id": "analysis_arm2",
+          "type": "analysis",
+          "arm": "basic empowerment program",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Number analyzed for the focal marriage outcome in the basic empowerment program arm."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Number excluded from analysis in the basic empowerment program arm."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Reasons tied to analysis exclusions specifically in the basic empowerment program arm; only aggregate reasons are reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Of those with endline data, we further exclude 3,119 observations from the parents’ survey and 660 observations from the young women’s survey due to marriage before the program start in January 2008 (15 percent) or incomplete outcome data (2 percent).",
+              "locator": "PDF p. 14; printed p. 2657; Section II.D, Study Timeline",
+              "relevance": "Reports aggregate post-endline exclusions and reasons, not arm-specific exclusions."
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Our final analysis sample thus contains 15,576 women in the parents’ survey and 1,755 women in the young women’s survey. Attrition from all sources is balanced across treatment arms.",
+              "locator": "PDF pp. 14–15; printed pp. 2657–2658; Section II.D, Study Timeline",
+              "relevance": "Reports overall final analysis sample sizes, not arm-specific numbers."
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Observations 15,549",
+              "locator": "PDF p. 18; printed p. 2661; Table 2, row ‘Observations,’ column (1)",
+              "relevance": "Reports the total analyzed for the focal Married <18 model, not counts by randomized arm."
+            }
+          ]
+        },
+        {
+          "block_id": "allocation_arm3",
+          "type": "allocation",
+          "arm": "empowerment plus conditional incentive",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact number of randomized communities allocated to the empowerment plus conditional incentive arm."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact number receiving the allocated condition in the empowerment plus conditional incentive arm; aggregate counts or percentages cannot substitute for an arm-specific count."
+            },
+            {
+              "name": "unit",
+              "value": "communities for allocation; girls for reported intervention take-up",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Using a stratified cross-randomized design in the ratio 1:2:1:2, our sample communities were randomized to receive either (i) the conditional incentive to delay marriage, (ii) the basic empowerment program, (iii) empowerment plus conditional incentive, or (iv) the status quo.",
+              "locator": "PDF p. 11; printed p. 2654; Section II.A, Experimental Design",
+              "relevance": "Supports the arm’s existence and the overall allocation ratio, but not an exact arm count."
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Since not every eligible girl in program communities received the incentive or participated in the empowerment program, these are intention-to-treat estimates, although it is worth noting that the vast majority of girls in treatment villages were eligible for the incentive at the start of the program and take-up of both programs was extremely high (92 percent of eligible girls received the financial incentive, and 93 percent of eligible girls enrolled in the empowerment program).",
+              "locator": "PDF p. 17; printed p. 2660; Section II.F, Estimation Strategy",
+              "relevance": "Reports take-up percentages pooled by intervention, not the number receiving both interventions in the combined arm."
+            }
+          ]
+        },
+        {
+          "block_id": "follow_up_arm3",
+          "type": "follow_up",
+          "arm": "empowerment plus conditional incentive",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Number lost to follow-up for the focal marriage outcome in the empowerment plus conditional incentive arm."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Reasons tied to losses specifically in the empowerment plus conditional incentive arm; only aggregate reasons are reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Third, 3,054 of the 21,749 women we attempted to follow up with from the parents’ survey (14 percent attrition) and 333 of the 2,748 women we attempted to follow up with from the young women’s survey (12 percent attrition) could not be tracked either because respondents could not be reached or refused to be surveyed.",
+              "locator": "PDF p. 14; printed p. 2657; Section II.D, Study Timeline",
+              "relevance": "Reports overall parent- and young-women-sample losses and reasons, not arm-specific losses."
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Attrition from all sources is balanced across treatment arms.",
+              "locator": "PDF p. 15; printed p. 2658; Section II.D, Study Timeline",
+              "relevance": "A balance statement does not provide a count or reasons for any arm."
+            }
+          ]
+        },
+        {
+          "block_id": "analysis_arm3",
+          "type": "analysis",
+          "arm": "empowerment plus conditional incentive",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Number analyzed for the focal marriage outcome in the empowerment plus conditional incentive arm."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Number excluded from analysis in the empowerment plus conditional incentive arm."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Reasons tied to analysis exclusions specifically in the empowerment plus conditional incentive arm; only aggregate reasons are reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Of those with endline data, we further exclude 3,119 observations from the parents’ survey and 660 observations from the young women’s survey due to marriage before the program start in January 2008 (15 percent) or incomplete outcome data (2 percent).",
+              "locator": "PDF p. 14; printed p. 2657; Section II.D, Study Timeline",
+              "relevance": "Reports aggregate post-endline exclusions and reasons, not arm-specific exclusions."
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Our final analysis sample thus contains 15,576 women in the parents’ survey and 1,755 women in the young women’s survey. Attrition from all sources is balanced across treatment arms.",
+              "locator": "PDF pp. 14–15; printed pp. 2657–2658; Section II.D, Study Timeline",
+              "relevance": "Reports overall final analysis sample sizes, not arm-specific numbers."
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Observations 15,549",
+              "locator": "PDF p. 18; printed p. 2661; Table 2, row ‘Observations,’ column (1)",
+              "relevance": "Reports the total analyzed for the focal Married <18 model, not counts by randomized arm."
+            }
+          ]
+        },
+        {
+          "block_id": "allocation_arm4",
+          "type": "allocation",
+          "arm": "status quo",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact number of randomized communities allocated to the status quo arm."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact number receiving the allocated condition in the status quo arm; aggregate counts or percentages cannot substitute for an arm-specific count."
+            },
+            {
+              "name": "unit",
+              "value": "communities for allocation; girls for reported intervention take-up",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Using a stratified cross-randomized design in the ratio 1:2:1:2, our sample communities were randomized to receive either (i) the conditional incentive to delay marriage, (ii) the basic empowerment program, (iii) empowerment plus conditional incentive, or (iv) the status quo.",
+              "locator": "PDF p. 11; printed p. 2654; Section II.A, Experimental Design",
+              "relevance": "Supports the arm’s existence and the overall allocation ratio, but not an exact arm count."
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Using a stratified cross-randomized design in the ratio 1:2:1:2, our sample communities were randomized to receive either (i) the conditional incentive to delay marriage, (ii) the basic empowerment program, (iii) empowerment plus conditional incentive, or (iv) the status quo.",
+              "locator": "PDF p. 11; printed p. 2654; Section II.A, Experimental Design",
+              "relevance": "Identifies the status-quo arm, but no passage reports how many communities were allocated to or received that allocation."
+            }
+          ]
+        },
+        {
+          "block_id": "follow_up_arm4",
+          "type": "follow_up",
+          "arm": "status quo",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Number lost to follow-up for the focal marriage outcome in the status quo arm."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Reasons tied to losses specifically in the status quo arm; only aggregate reasons are reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Third, 3,054 of the 21,749 women we attempted to follow up with from the parents’ survey (14 percent attrition) and 333 of the 2,748 women we attempted to follow up with from the young women’s survey (12 percent attrition) could not be tracked either because respondents could not be reached or refused to be surveyed.",
+              "locator": "PDF p. 14; printed p. 2657; Section II.D, Study Timeline",
+              "relevance": "Reports overall parent- and young-women-sample losses and reasons, not arm-specific losses."
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Attrition from all sources is balanced across treatment arms.",
+              "locator": "PDF p. 15; printed p. 2658; Section II.D, Study Timeline",
+              "relevance": "A balance statement does not provide a count or reasons for any arm."
+            }
+          ]
+        },
+        {
+          "block_id": "analysis_arm4",
+          "type": "analysis",
+          "arm": "status quo",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Number analyzed for the focal marriage outcome in the status quo arm."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Number excluded from analysis in the status quo arm."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Reasons tied to analysis exclusions specifically in the status quo arm; only aggregate reasons are reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Of those with endline data, we further exclude 3,119 observations from the parents’ survey and 660 observations from the young women’s survey due to marriage before the program start in January 2008 (15 percent) or incomplete outcome data (2 percent).",
+              "locator": "PDF p. 14; printed p. 2657; Section II.D, Study Timeline",
+              "relevance": "Reports aggregate post-endline exclusions and reasons, not arm-specific exclusions."
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Our final analysis sample thus contains 15,576 women in the parents’ survey and 1,755 women in the young women’s survey. Attrition from all sources is balanced across treatment arms.",
+              "locator": "PDF pp. 14–15; printed pp. 2657–2658; Section II.D, Study Timeline",
+              "relevance": "Reports overall final analysis sample sizes, not arm-specific numbers."
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Observations 15,549",
+              "locator": "PDF p. 18; printed p. 2661; Table 2, row ‘Observations,’ column (1)",
+              "relevance": "Reports the total analyzed for the focal Married <18 model, not counts by randomized arm."
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 2,
+        "denominator": 14,
+        "percentage": 14.3,
+        "missing_fields": [
+          "conditional incentive to delay marriage: number allocated and number receiving allocated intervention",
+          "conditional incentive to delay marriage: primary-outcome follow-up loss count and arm-specific reasons",
+          "conditional incentive to delay marriage: primary-outcome analysis count, exclusion count, and arm-specific reasons",
+          "basic empowerment program: number allocated and number receiving allocated intervention",
+          "basic empowerment program: primary-outcome follow-up loss count and arm-specific reasons",
+          "basic empowerment program: primary-outcome analysis count, exclusion count, and arm-specific reasons",
+          "empowerment plus conditional incentive: number allocated and number receiving allocated intervention",
+          "empowerment plus conditional incentive: primary-outcome follow-up loss count and arm-specific reasons",
+          "empowerment plus conditional incentive: primary-outcome analysis count, exclusion count, and arm-specific reasons",
+          "status quo: number allocated and number receiving allocated intervention",
+          "status quo: primary-outcome follow-up loss count and arm-specific reasons",
+          "status quo: primary-outcome analysis count, exclusion count, and arm-specific reasons"
+        ]
+      },
+      "review_notes": [
+        "One clustered randomized experiment is reported. The nested financial-literacy curriculum variation is stated to be pooled into the empowerment condition and is not reported as a separate analyzed experiment in the main article.",
+        "The unit randomized was the community. Intervention take-up is reported in girls, but only as pooled counts or percentages rather than complete counts by randomized arm.",
+        "The article does not explicitly designate a single primary outcome in the main text. The review uses Married <18—the first marriage outcome in Table 2—as the focal primary-outcome flow check; arm-specific analyzed counts are absent regardless."
+      ]
+    }
+  ]
+}</script>
+<script>
+(function() {
+  const button = document.getElementById('download-json');
+  button.addEventListener('click', function() {
+    const text = document.getElementById('report-data').textContent;
+    const blob = new Blob([text + '\n'], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url; link.download = 'EXP369.json';
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(function() { URL.revokeObjectURL(url); }, 0);
+  });
+})();
+</script>
+</body>
+</html>

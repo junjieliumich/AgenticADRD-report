@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P081 participant-flow review</title>
+<style>
+:root{--ink:#17202a;--muted:#52606d;--paper:#fff;--wash:#f4f7f9;--line:#cbd5df;--accent:#155eef;--complete:#18794e;--complete-bg:#e7f7ee;--missing:#b42318;--missing-bg:#fff2f0;--optional:#667085;--optional-bg:#f3f4f6}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;color:var(--ink);background:var(--wash);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.5} a{color:var(--accent)}
+.shell{max-width:1500px;margin:auto;background:var(--paper);min-height:100vh;box-shadow:0 0 40px rgba(24,34,48,.08)} header{padding:2.2rem clamp(1rem,4vw,4rem) 1.4rem;border-bottom:1px solid var(--line)} h1{font-family:Georgia,serif;font-size:clamp(1.7rem,3.2vw,2.8rem);line-height:1.15;margin:.35rem 0 .9rem} h2{font-size:clamp(1.35rem,2.3vw,2rem);margin:0 0 .6rem} h3{font-size:1.15rem;margin:1.5rem 0 .55rem} p{margin:.45rem 0} .eyebrow{font-weight:700;color:var(--accent);letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+.notice{margin-top:1.25rem;padding:1rem 1.15rem;background:#fff7d6;border:2px solid #a56b00;border-radius:.65rem;font-weight:750} nav{display:flex;gap:.65rem;flex-wrap:wrap;padding:1rem clamp(1rem,4vw,4rem);border-bottom:1px solid var(--line);background:#f9fbfc} nav a,.download{display:inline-block;padding:.55rem .78rem;border:1px solid var(--line);border-radius:.5rem;text-decoration:none;background:#fff;font-weight:650} main{padding:2rem clamp(1rem,4vw,4rem) 4rem} section{scroll-margin-top:1rem} .scope{padding:1rem 1.1rem;background:var(--wash);border-left:5px solid var(--accent);margin:1rem 0 2rem} .summary{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(300px,2fr);gap:1rem;margin:1.1rem 0} .score,.missing-panel{border:1px solid var(--line);border-radius:.7rem;padding:1rem} .score strong{display:block;font-size:2rem;color:var(--missing)} .missing-panel ul{columns:2;margin:.4rem 0 0;padding-left:1.2rem} .missing-panel li{break-inside:avoid;margin:.25rem 0}
+.diagram-wrap{border:1px solid var(--line);border-radius:.75rem;padding:.75rem;background:#fff;overflow-x:auto} .flow-svg{display:block;width:100%;min-width:980px;height:auto} .flow-svg .edges path{fill:none;stroke:#596579;stroke-width:3;marker-end:url(#arrow)} .flow-svg .edges .optional-edge{stroke-dasharray:8 6} .flow-svg rect{stroke-width:2} .flow-svg .node rect,.flow-svg .legend rect{fill:#fff;stroke:#667085} .flow-svg .complete rect,.flow-svg rect.complete{fill:var(--complete-bg);stroke:var(--complete)} .flow-svg .incomplete rect,.flow-svg rect.incomplete{fill:var(--missing-bg);stroke:var(--missing);stroke-dasharray:7 5} .flow-svg .optional rect,.flow-svg rect.optional{fill:var(--optional-bg);stroke:var(--optional)} .flow-svg text{font-family:system-ui,sans-serif;fill:var(--ink);font-size:17px} .flow-svg .node-label tspan:first-child{font-weight:750} .flow-svg a:hover rect,.flow-svg a:focus rect{stroke-width:5} .flow-svg .hint{font-size:16px;fill:var(--muted)}
+details{margin-top:1rem} summary{font-weight:700} pre{white-space:pre-wrap;word-break:break-word;background:#101828;color:#e8eef6;padding:1rem;border-radius:.55rem;overflow:auto;font-size:.78rem} .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:.7rem} table{width:100%;border-collapse:collapse;min-width:1000px} th,td{padding:.85rem;vertical-align:top;text-align:left;border-bottom:1px solid var(--line)} thead th{background:#eef3f7;position:sticky;top:0} tbody th{width:16%} tbody td:nth-child(2){width:31%} .arm-label{display:block;color:var(--muted);font-weight:500;margin:.18rem 0 .4rem} .status{display:inline-block;font-size:.76rem;line-height:1.1;padding:.28rem .42rem;border-radius:999px;font-weight:800} .missing{background:var(--missing-bg);color:var(--missing);border:1px solid #f3b7b0} .unclear{background:#fff7d6;color:#7a4b00} .complete-status{background:var(--complete-bg);color:var(--complete);border:1px solid #a6ddbd} .fields{margin:0;padding-left:1.1rem} .fields li{margin-bottom:.6rem} .missing-detail,.locator{color:var(--muted);font-size:.85rem;margin-top:.18rem} .quotes{margin:0;padding-left:1.25rem} .quotes li{margin-bottom:.75rem} q{font-family:Georgia,serif} .no-support{padding:.6rem .7rem;background:var(--missing-bg);border-left:4px solid var(--missing);font-size:.9rem} .backlink{font-weight:800} footer{padding:1.2rem clamp(1rem,4vw,4rem);border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+@media(max-width:760px){header,main{padding-left:1rem;padding-right:1rem} .summary{grid-template-columns:1fr} .missing-panel ul{columns:1} .diagram-wrap{margin-left:-1rem;margin-right:-1rem;border-radius:0}}
+@media print{body{background:#fff;font-size:9pt} .shell{box-shadow:none;max-width:none} nav,.download{display:none} header,main{padding:1rem} .notice{break-inside:avoid} .diagram-wrap{overflow:visible;border:0;padding:0} .flow-svg{min-width:0} details{display:block} details>summary{display:none} details>pre{display:block;white-space:pre-wrap;background:#fff;color:#111;border:1px solid #aaa} .table-wrap{overflow:visible;border:0} table{min-width:0;font-size:7.5pt} th,td{padding:.35rem} thead th{position:static} tr{break-inside:avoid} a{color:inherit;text-decoration:none} .summary{grid-template-columns:1fr 2fr}}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div><div class="shell">
+<header id="top"><div class="eyebrow">Independent experimental-reporting review · Paper P081</div><h1>Sustaining Exposure to Fact-Checks: Misinformation Discernment, Media Consumption, and Its Political Implications</h1><p>Participant-flow reconstruction from the published report.</p><div class="notice" role="alert">AI-generated review — awaits human verification before use, citation, or decision-making.</div></header>
+<nav aria-label="Report navigation"><a href="#scope">Source scope</a><a href="#exp-1">Experiment 1</a><a href="#diagram-exp-1">Diagram</a><a href="#evidence-exp-1">Evidence table</a><a href="#completion-exp-1">Completion</a><a class="download" id="download-json" href="P081.json" download="report.json">Download JSON</a></nav>
+<main>
+<section id="scope"><h2>Source scope</h2><div class="scope"><p>Published main article only, including its tables, figures, notes, and footnotes. Supplementary Material, appendices, preregistration, data/code, registries, external references, and all web sources were excluded; pointers to excluded material were not treated as evidence.</p><p><strong>Reviewed:</strong> PDF pp. 1–24; printed pp. 1–24 (entire main article) All main-article sections, Tables 1–2, Figures 1–8 and their notes, and footnotes 1–20. Participant-flow evidence was located principally in Participant Recruitment and Treatment Assignment and Delivery (pp. 7–8), Figure 3 and Outcome Measurement (p. 10), and the attrition discussion/footnote 16 (p. 13).</p></div></section>
+<section id="exp-1"><div class="eyebrow">Experiment 1</div><h2>Six-month WhatsApp fact-check field experiment in South Africa</h2><p>The article identifies five main randomized treatment arms. Its additional quiz-incentive randomization is shown in Figure 3 as a cross-randomized factor, not as a replacement enumeration of the five “main treatment arms”; this review therefore uses those five named main arms for the required denominator.</p>
+<section id="completion-exp-1"><h3>Completion summary</h3><div class="summary"><div class="score"><strong>2 of 17</strong><span>required blocks complete (11.8%)</span><p>Denominator: 2 shared blocks + 3 × 5 arms.</p></div><div class="missing-panel"><strong>Fields preventing full completion</strong><ul><li>Control allocation: number who received the allocated intervention</li><li>Control follow-up: number lost to follow-up for the primary outcome and reasons if any</li><li>Control analysis: number analyzed, number excluded, and reasons if any</li><li>Text information allocation: number who received the allocated intervention</li><li>Text information follow-up: number lost to follow-up for the primary outcome and reasons if any</li><li>Text information analysis: number analyzed, number excluded, and reasons if any</li><li>Short podcast allocation: number who received the allocated intervention</li><li>Short podcast follow-up: number lost to follow-up for the primary outcome and reasons if any</li><li>Short podcast analysis: number analyzed, number excluded, and reasons if any</li><li>Long podcast allocation: number who received the allocated intervention</li><li>Long podcast follow-up: number lost to follow-up for the primary outcome and reasons if any</li><li>Long podcast analysis: number analyzed, number excluded, and reasons if any</li><li>Empathetic podcast allocation: number who received the allocated intervention</li><li>Empathetic podcast follow-up: number lost to follow-up for the primary outcome and reasons if any</li><li>Empathetic podcast analysis: number analyzed, number excluded, and reasons if any</li></ul></div></div></section>
+<section id="diagram-exp-1"><h3>Participant-flow diagram</h3><p>Counts are participants. Dashed red blocks contain at least one required field without direct main-article support.</p><div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1500 1420" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant flow for the six-month WhatsApp fact-check field experiment</title><desc id="flow-desc">Eligibility and randomization are complete. Allocation, follow-up, and analysis details are incomplete for each of five arms. Every node links to its evidence row.</desc><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z"/></marker></defs><g class="edges"><path d="M750 140 L750 230"/><path class="optional-edge" d="M560 90 C430 90 390 160 390 230"/><path d="M750 340 C750 430 150 430 150 510"/><path d="M150 650 L150 780"/><path d="M150 900 L150 1030"/><path d="M750 340 C750 430 450 430 450 510"/><path d="M450 650 L450 780"/><path d="M450 900 L450 1030"/><path d="M750 340 C750 430 750 430 750 510"/><path d="M750 650 L750 780"/><path d="M750 900 L750 1030"/><path d="M750 340 C750 430 1050 430 1050 510"/><path d="M1050 650 L1050 780"/><path d="M1050 900 L1050 1030"/><path d="M750 340 C750 430 1350 430 1350 510"/><path d="M1350 650 L1350 780"/><path d="M1350 900 L1350 1030"/></g><a href="#evidence-eligibility" aria-label="Eligibility; view evidence"><g class="node complete"><rect x="560" y="40" width="380" height="100" rx="12"/><text x="750.0" y="68" text-anchor="middle" class="node-label"><tspan x="750.0" dy="0">Eligibility / enrollment assessed</tspan><tspan x="750.0" dy="19">Completed baseline: n=11,672</tspan></text></g></a><a href="#evidence-exclusions-pre" aria-label="Exclusions before randomization; view evidence"><g class="node optional"><rect x="185" y="230" width="410" height="120" rx="12"/><text x="390.0" y="258" text-anchor="middle" class="node-label"><tspan x="390.0" dy="0">Before randomization (optional)</tspan><tspan x="390.0" dy="19">Failed quality checks: n=1,328</tspan><tspan x="390.0" dy="19">Failed to add Africa Check: n=1,397</tspan></text></g></a><a href="#evidence-randomized" aria-label="Randomized; view evidence"><g class="node complete"><rect x="595" y="230" width="310" height="110" rx="12"/><text x="750.0" y="258" text-anchor="middle" class="node-label"><tspan x="750.0" dy="0">Randomized</tspan><tspan x="750.0" dy="19">n=8,947</tspan></text></g></a><a href="#evidence-allocation-control" aria-label="Allocation, Control; view evidence"><g class="node incomplete"><rect x="20" y="510" width="260" height="140" rx="12"/><text x="150.0" y="538" text-anchor="middle" class="node-label"><tspan x="150.0" dy="0">Control</tspan><tspan x="150.0" dy="19">Allocated: n=1,898</tspan><tspan x="150.0" dy="19">Received: Not reported</tspan></text></g></a><a href="#evidence-follow-up-control" aria-label="Follow-up, Control; view evidence"><g class="node incomplete"><rect x="20" y="780" width="260" height="120" rx="12"/><text x="150.0" y="808" text-anchor="middle" class="node-label"><tspan x="150.0" dy="0">Follow-up</tspan><tspan x="150.0" dy="19">Lost: Not reported</tspan><tspan x="150.0" dy="19">Reasons: Not reported</tspan></text></g></a><a href="#evidence-analysis-control" aria-label="Analysis, Control; view evidence"><g class="node incomplete"><rect x="20" y="1030" width="260" height="150" rx="12"/><text x="150.0" y="1058" text-anchor="middle" class="node-label"><tspan x="150.0" dy="0">Analysis</tspan><tspan x="150.0" dy="19">Analyzed: Not reported</tspan><tspan x="150.0" dy="19">Excluded: Not reported</tspan><tspan x="150.0" dy="19">Reasons: Not reported</tspan></text></g></a><a href="#evidence-allocation-text-information" aria-label="Allocation, Text information; view evidence"><g class="node incomplete"><rect x="320" y="510" width="260" height="140" rx="12"/><text x="450.0" y="538" text-anchor="middle" class="node-label"><tspan x="450.0" dy="0">Text information</tspan><tspan x="450.0" dy="19">Allocated: n=781</tspan><tspan x="450.0" dy="19">Received: Not reported</tspan></text></g></a><a href="#evidence-follow-up-text-information" aria-label="Follow-up, Text information; view evidence"><g class="node incomplete"><rect x="320" y="780" width="260" height="120" rx="12"/><text x="450.0" y="808" text-anchor="middle" class="node-label"><tspan x="450.0" dy="0">Follow-up</tspan><tspan x="450.0" dy="19">Lost: Not reported</tspan><tspan x="450.0" dy="19">Reasons: Not reported</tspan></text></g></a><a href="#evidence-analysis-text-information" aria-label="Analysis, Text information; view evidence"><g class="node incomplete"><rect x="320" y="1030" width="260" height="150" rx="12"/><text x="450.0" y="1058" text-anchor="middle" class="node-label"><tspan x="450.0" dy="0">Analysis</tspan><tspan x="450.0" dy="19">Analyzed: Not reported</tspan><tspan x="450.0" dy="19">Excluded: Not reported</tspan><tspan x="450.0" dy="19">Reasons: Not reported</tspan></text></g></a><a href="#evidence-allocation-short-podcast" aria-label="Allocation, Short podcast; view evidence"><g class="node incomplete"><rect x="620" y="510" width="260" height="140" rx="12"/><text x="750.0" y="538" text-anchor="middle" class="node-label"><tspan x="750.0" dy="0">Short podcast</tspan><tspan x="750.0" dy="19">Allocated: n=1,576</tspan><tspan x="750.0" dy="19">Received: Not reported</tspan></text></g></a><a href="#evidence-follow-up-short-podcast" aria-label="Follow-up, Short podcast; view evidence"><g class="node incomplete"><rect x="620" y="780" width="260" height="120" rx="12"/><text x="750.0" y="808" text-anchor="middle" class="node-label"><tspan x="750.0" dy="0">Follow-up</tspan><tspan x="750.0" dy="19">Lost: Not reported</tspan><tspan x="750.0" dy="19">Reasons: Not reported</tspan></text></g></a><a href="#evidence-analysis-short-podcast" aria-label="Analysis, Short podcast; view evidence"><g class="node incomplete"><rect x="620" y="1030" width="260" height="150" rx="12"/><text x="750.0" y="1058" text-anchor="middle" class="node-label"><tspan x="750.0" dy="0">Analysis</tspan><tspan x="750.0" dy="19">Analyzed: Not reported</tspan><tspan x="750.0" dy="19">Excluded: Not reported</tspan><tspan x="750.0" dy="19">Reasons: Not reported</tspan></text></g></a><a href="#evidence-allocation-long-podcast" aria-label="Allocation, Long podcast; view evidence"><g class="node incomplete"><rect x="920" y="510" width="260" height="140" rx="12"/><text x="1050.0" y="538" text-anchor="middle" class="node-label"><tspan x="1050.0" dy="0">Long podcast</tspan><tspan x="1050.0" dy="19">Allocated: n=1,530</tspan><tspan x="1050.0" dy="19">Received: Not reported</tspan></text></g></a><a href="#evidence-follow-up-long-podcast" aria-label="Follow-up, Long podcast; view evidence"><g class="node incomplete"><rect x="920" y="780" width="260" height="120" rx="12"/><text x="1050.0" y="808" text-anchor="middle" class="node-label"><tspan x="1050.0" dy="0">Follow-up</tspan><tspan x="1050.0" dy="19">Lost: Not reported</tspan><tspan x="1050.0" dy="19">Reasons: Not reported</tspan></text></g></a><a href="#evidence-analysis-long-podcast" aria-label="Analysis, Long podcast; view evidence"><g class="node incomplete"><rect x="920" y="1030" width="260" height="150" rx="12"/><text x="1050.0" y="1058" text-anchor="middle" class="node-label"><tspan x="1050.0" dy="0">Analysis</tspan><tspan x="1050.0" dy="19">Analyzed: Not reported</tspan><tspan x="1050.0" dy="19">Excluded: Not reported</tspan><tspan x="1050.0" dy="19">Reasons: Not reported</tspan></text></g></a><a href="#evidence-allocation-empathetic-podcast" aria-label="Allocation, Empathetic podcast; view evidence"><g class="node incomplete"><rect x="1220" y="510" width="260" height="140" rx="12"/><text x="1350.0" y="538" text-anchor="middle" class="node-label"><tspan x="1350.0" dy="0">Empathetic podcast</tspan><tspan x="1350.0" dy="19">Allocated: n=1,547</tspan><tspan x="1350.0" dy="19">Received: Not reported</tspan></text></g></a><a href="#evidence-follow-up-empathetic-podcast" aria-label="Follow-up, Empathetic podcast; view evidence"><g class="node incomplete"><rect x="1220" y="780" width="260" height="120" rx="12"/><text x="1350.0" y="808" text-anchor="middle" class="node-label"><tspan x="1350.0" dy="0">Follow-up</tspan><tspan x="1350.0" dy="19">Lost: Not reported</tspan><tspan x="1350.0" dy="19">Reasons: Not reported</tspan></text></g></a><a href="#evidence-analysis-empathetic-podcast" aria-label="Analysis, Empathetic podcast; view evidence"><g class="node incomplete"><rect x="1220" y="1030" width="260" height="150" rx="12"/><text x="1350.0" y="1058" text-anchor="middle" class="node-label"><tspan x="1350.0" dy="0">Analysis</tspan><tspan x="1350.0" dy="19">Analyzed: Not reported</tspan><tspan x="1350.0" dy="19">Excluded: Not reported</tspan><tspan x="1350.0" dy="19">Reasons: Not reported</tspan></text></g></a><g class="legend"><rect x="420" y="1280" width="24" height="24" class="complete" rx="4"/><text x="456" y="1298">Complete required block</text><rect x="750" y="1280" width="24" height="24" class="incomplete" rx="4"/><text x="786" y="1298">Incomplete required block</text><rect x="1100" y="1280" width="24" height="24" class="optional" rx="4"/><text x="1136" y="1298">Optional block</text><text x="750" y="1360" text-anchor="middle" class="hint">Select any block to jump to its evidence row.</text></g></svg></div>
+<details><summary>Mermaid source (reproducibility)</summary><pre>flowchart TB
+  E[&quot;Eligibility / enrollment assessed&lt;br/&gt;Completed baseline: n=11,672&quot;] --&gt; R[&quot;Randomized: n=8,947&quot;]
+  E -.-&gt; X[&quot;Before randomization&lt;br/&gt;Failed quality checks: n=1,328&lt;br/&gt;Failed to add Africa Check on WhatsApp: n=1,397&quot;]
+  R --&gt; A1[&quot;Control&lt;br/&gt;Allocated: n=1,898&lt;br/&gt;Received: Not reported&quot;]
+  A1 --&gt; F1[&quot;Follow-up&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  F1 --&gt; N1[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  click A1 &quot;#evidence-allocation-control&quot; &quot;View evidence&quot;
+  click F1 &quot;#evidence-follow-up-control&quot; &quot;View evidence&quot;
+  click N1 &quot;#evidence-analysis-control&quot; &quot;View evidence&quot;
+  R --&gt; A2[&quot;Text information&lt;br/&gt;Allocated: n=781&lt;br/&gt;Received: Not reported&quot;]
+  A2 --&gt; F2[&quot;Follow-up&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  F2 --&gt; N2[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  click A2 &quot;#evidence-allocation-text-information&quot; &quot;View evidence&quot;
+  click F2 &quot;#evidence-follow-up-text-information&quot; &quot;View evidence&quot;
+  click N2 &quot;#evidence-analysis-text-information&quot; &quot;View evidence&quot;
+  R --&gt; A3[&quot;Short podcast&lt;br/&gt;Allocated: n=1,576&lt;br/&gt;Received: Not reported&quot;]
+  A3 --&gt; F3[&quot;Follow-up&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  F3 --&gt; N3[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  click A3 &quot;#evidence-allocation-short-podcast&quot; &quot;View evidence&quot;
+  click F3 &quot;#evidence-follow-up-short-podcast&quot; &quot;View evidence&quot;
+  click N3 &quot;#evidence-analysis-short-podcast&quot; &quot;View evidence&quot;
+  R --&gt; A4[&quot;Long podcast&lt;br/&gt;Allocated: n=1,530&lt;br/&gt;Received: Not reported&quot;]
+  A4 --&gt; F4[&quot;Follow-up&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  F4 --&gt; N4[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  click A4 &quot;#evidence-allocation-long-podcast&quot; &quot;View evidence&quot;
+  click F4 &quot;#evidence-follow-up-long-podcast&quot; &quot;View evidence&quot;
+  click N4 &quot;#evidence-analysis-long-podcast&quot; &quot;View evidence&quot;
+  R --&gt; A5[&quot;Empathetic podcast&lt;br/&gt;Allocated: n=1,547&lt;br/&gt;Received: Not reported&quot;]
+  A5 --&gt; F5[&quot;Follow-up&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  F5 --&gt; N5[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  click A5 &quot;#evidence-allocation-empathetic-podcast&quot; &quot;View evidence&quot;
+  click F5 &quot;#evidence-follow-up-empathetic-podcast&quot; &quot;View evidence&quot;
+  click N5 &quot;#evidence-analysis-empathetic-podcast&quot; &quot;View evidence&quot;
+  click E &quot;#evidence-eligibility&quot; &quot;View evidence&quot;
+  click X &quot;#evidence-exclusions-pre&quot; &quot;View evidence&quot;
+  click R &quot;#evidence-randomized&quot; &quot;View evidence&quot;
+  classDef complete fill:#e7f7ee,stroke:#18794e,color:#123b2c,stroke-width:2px
+  classDef incomplete fill:#fff2f0,stroke:#b42318,color:#5b1a14,stroke-width:2px,stroke-dasharray:6 4
+  classDef optional fill:#f3f4f6,stroke:#667085,color:#1f2937,stroke-width:1.5px
+  class E,R complete
+  class X optional
+  class A1,A2,A3,A4,A5,F1,F2,F3,F4,F5,N1,N2,N3,N4,N5 incomplete</pre></details></section>
+<section id="evidence-exp-1"><h3>Block-level evidence</h3><p>Quotations and figure entries are exact. Aggregate evidence is retained where informative but does not complete an arm-specific field.</p><div class="table-wrap"><table><thead><tr><th scope="col">Block</th><th scope="col">Fields</th><th scope="col">Direct evidence and assessment</th></tr></thead><tbody><tr id="evidence-eligibility"><th scope="row"><a class="backlink" href="#diagram-exp-1">Eligibility</a><span class="arm-label">Shared</span><span class="status complete-status">Complete</span></th><td><ul class="fields"><li><strong>eligibility criteria:</strong> Adult Facebook/social-media recruits who were at least 18 years old, lived in South Africa at recruitment, had a South African phone number, understood English, and used WhatsApp. Enrollment additionally required adding/sending a message to the Africa Check number, passing all three attention checks, and taking at least eight minutes to complete the survey.</li><li><strong>number assessed optional:</strong> 11,672</li></ul></td><td><ol class="quotes"><li><q>Individuals were eligible to participate if they were at least 18 years old, lived in South Africa at the time of recruitment, had a South African phone number, understood English, and used WhatsApp.</q><div class="locator">PDF p. 7; printed p. 7; Participant Recruitment · source: main_article</div></li><li><q>Participants were required to send a WhatsApp message to an Africa Check-managed phone number and add that number to their phone contacts to receive a small financial incentive for completing the survey; this was necessary for Africa Check to be able to deliver treatment information to participants through its WhatsApp broadcast lists. Further, we added three simple attention checks (see Section A.1 in the Supplementary Material) to screen out low-quality respondents. Participants had to respond to all attention check questions correctly and not complete the survey in less than eight minutes to enroll in the study.</q><div class="locator">PDF p. 8; printed p. 8; footnote 6 · source: main_article</div></li><li><q>Completed baseline (n=11,672)</q><div class="locator">PDF p. 10; printed p. 10; Figure 3, top-center box · source: main_article</div></li></ol></td></tr><tr id="evidence-exclusions-pre"><th scope="row"><a class="backlink" href="#diagram-exp-1">Exclusions Before Randomization</a><span class="arm-label">Shared</span><span class="status complete-status">Complete</span></th><td><ul class="fields"><li><strong>number excluded optional:</strong> <span class="status missing">Not reported</span><div class="missing-detail">No single total is printed; the display gives two reason-specific counts.</div></li><li><strong>failed quality checks optional:</strong> 1,328</li><li><strong>failed to add africa check on whatsapp optional:</strong> 1,397</li><li><strong>declined to participate optional:</strong> <span class="status missing">Not reported</span><div class="missing-detail">No count is reported.</div></li></ul></td><td><ol class="quotes"><li><q>Failed quality checks (n=1,328)</q><div class="locator">PDF p. 10; printed p. 10; Figure 3, upper-left box · source: main_article</div></li><li><q>Failed to add Africa Check on WhatsApp (n=1,397)</q><div class="locator">PDF p. 10; printed p. 10; Figure 3, upper-right box · source: main_article</div></li></ol></td></tr><tr id="evidence-randomized"><th scope="row"><a class="backlink" href="#diagram-exp-1">Randomized</a><span class="arm-label">Shared</span><span class="status complete-status">Complete</span></th><td><ul class="fields"><li><strong>total randomized:</strong> 8,947</li></ul></td><td><ol class="quotes"><li><q>Randomize treatments (n=8,947)</q><div class="locator">PDF p. 10; printed p. 10; Figure 3, center box · source: main_article</div></li><li><q>11,672 individuals completed the baseline survey and 8,947 satisfied the conditions necessary to enroll in the study.</q><div class="locator">PDF pp. 7–8; printed pp. 7–8; Participant Recruitment · source: main_article</div></li></ol></td></tr><tr id="evidence-allocation-control"><th scope="row"><a class="backlink" href="#diagram-exp-1">Allocation</a><span class="arm-label">Control</span><span class="status missing">Incomplete</span></th><td><ul class="fields"><li><strong>allocated to arm:</strong> 1,898</li><li><strong>received allocated intervention:</strong> <span class="status missing">Not reported</span><div class="missing-detail">The main article gives only an aggregate count who saw an assignment, not a received count for this arm.</div></li><li><strong>aggregate assignment visibility context:</strong> <span class="status unclear">Unclear</span><div class="missing-detail">The prose reports 7,331 who saw assignment and 1,615 who did not; these sum to 8,946, while Figure 3 reports 8,947 randomized. This one-participant discrepancy cannot be resolved from the main article and does not provide an arm-specific received count.</div></li></ul></td><td><ol class="quotes"><li><q>Control (n=1,898)</q><div class="locator">PDF p. 10; printed p. 10; Figure 3, treatment-arm box · source: main_article</div></li><li><q>7,331 participants saw their treatment assignment; the residual 1,615, which was balanced across treatment arms, selected out of continued engagement with the study after completing the baseline survey.</q><div class="locator">PDF p. 8; printed p. 8; Treatment Assignment and Delivery · source: main_article</div></li><li><q>Randomize treatments (n=8,947)</q><div class="locator">PDF p. 10; printed p. 10; Figure 3, center box; 7,331 + 1,615 = 8,946, one fewer than this randomized total · source: main_article</div></li><li><q>Participants were randomly assigned to either a control group that received no fact-checks or one of four treatment conditions that varied how fact-checks were conveyed.</q><div class="locator">PDF p. 8; printed p. 8; Treatment Assignment and Delivery · source: main_article</div></li></ol><p class="no-support"><strong>What remains unsupported:</strong> Required arm-specific fields marked Not reported above. The aggregate passages do not supply those counts. Main article reviewed: PDF pp. 1–24 / printed pp. 1–24; specifically participant-flow reporting on pp. 7–8, Figure 3 and Outcome Measurement on p. 10, and attrition reporting on p. 13.</p></td></tr><tr id="evidence-follow-up-control"><th scope="row"><a class="backlink" href="#diagram-exp-1">Follow Up</a><span class="arm-label">Control</span><span class="status missing">Incomplete</span></th><td><ul class="fields"><li><strong>lost to follow up for primary outcome:</strong> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific loss count is reported.</div></li><li><strong>reasons for losses if any:</strong> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific loss reasons are reported; only aggregate possible reasons for attrition appear.</div></li></ul></td><td><ol class="quotes"><li><q>Endline survey (n=4,543)</q><div class="locator">PDF p. 10; printed p. 10; Figure 3, bottom-center box; aggregate across arms · source: main_article</div></li><li><q>Overall attrition rates from baseline to endline are nearly 50%. These attrition rates owe to the six-month study duration, our use of relatively small financial incentives to induce continued engagement, and our survey enumeration through a WhatsApp chatbot.</q><div class="locator">PDF p. 13; printed p. 13; footnote 16; aggregate, not arm-specific · source: main_article</div></li><li><q>First, we find no evidence of differential attrition across treatment arms.</q><div class="locator">PDF p. 13; printed p. 13; final paragraph before Results; no arm-specific counts · source: main_article</div></li></ol><p class="no-support"><strong>What remains unsupported:</strong> Required arm-specific fields marked Not reported above. The aggregate passages do not supply those counts. Main article reviewed: PDF pp. 1–24 / printed pp. 1–24; specifically participant-flow reporting on pp. 7–8, Figure 3 and Outcome Measurement on p. 10, and attrition reporting on p. 13.</p></td></tr><tr id="evidence-analysis-control"><th scope="row"><a class="backlink" href="#diagram-exp-1">Analysis</a><span class="arm-label">Control</span><span class="status missing">Incomplete</span></th><td><ul class="fields"><li><strong>analyzed for primary outcome:</strong> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific primary-outcome analysis count is reported.</div></li><li><strong>excluded from analysis:</strong> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific analysis-exclusion count is reported.</div></li><li><strong>reasons for analysis exclusions if any:</strong> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific analysis-exclusion reasons are reported.</div></li></ul></td><td><ol class="quotes"><li><q>Those participants who reached the endline (n = 4,543) were highly engaged, taking an average of 88% of the monthly quizzes.</q><div class="locator">PDF p. 10; printed p. 10; Outcome Measurement; aggregate endline count, not an analyzed count · source: main_article</div></li><li><q>Section A.6 of the Supplementary Material explains how we deal with missing data and justifies some differences from our pre-specified outcome measures.</q><div class="locator">PDF p. 10; printed p. 10; Outcome Measurement; pointer to excluded material does not supply counts · source: main_article</div></li></ol><p class="no-support"><strong>What remains unsupported:</strong> Required arm-specific fields marked Not reported above. The aggregate passages do not supply those counts. Main article reviewed: PDF pp. 1–24 / printed pp. 1–24; specifically participant-flow reporting on pp. 7–8, Figure 3 and Outcome Measurement on p. 10, and attrition reporting on p. 13.</p></td></tr><tr id="evidence-allocation-text-information"><th scope="row"><a class="backlink" href="#diagram-exp-1">Allocation</a><span class="arm-label">Text information</span><span class="status missing">Incomplete</span></th><td><ul class="fields"><li><strong>allocated to arm:</strong> 781</li><li><strong>received allocated intervention:</strong> <span class="status missing">Not reported</span><div class="missing-detail">The main article gives only an aggregate count who saw an assignment, not a received count for this arm.</div></li><li><strong>aggregate assignment visibility context:</strong> <span class="status unclear">Unclear</span><div class="missing-detail">The prose reports 7,331 who saw assignment and 1,615 who did not; these sum to 8,946, while Figure 3 reports 8,947 randomized. This one-participant discrepancy cannot be resolved from the main article and does not provide an arm-specific received count.</div></li></ul></td><td><ol class="quotes"><li><q>Text information (n=781)</q><div class="locator">PDF p. 10; printed p. 10; Figure 3, treatment-arm box · source: main_article</div></li><li><q>7,331 participants saw their treatment assignment; the residual 1,615, which was balanced across treatment arms, selected out of continued engagement with the study after completing the baseline survey.</q><div class="locator">PDF p. 8; printed p. 8; Treatment Assignment and Delivery · source: main_article</div></li><li><q>Randomize treatments (n=8,947)</q><div class="locator">PDF p. 10; printed p. 10; Figure 3, center box; 7,331 + 1,615 = 8,946, one fewer than this randomized total · source: main_article</div></li><li><q>Participants were randomly assigned to either a control group that received no fact-checks or one of four treatment conditions that varied how fact-checks were conveyed.</q><div class="locator">PDF p. 8; printed p. 8; Treatment Assignment and Delivery · source: main_article</div></li></ol><p class="no-support"><strong>What remains unsupported:</strong> Required arm-specific fields marked Not reported above. The aggregate passages do not supply those counts. Main article reviewed: PDF pp. 1–24 / printed pp. 1–24; specifically participant-flow reporting on pp. 7–8, Figure 3 and Outcome Measurement on p. 10, and attrition reporting on p. 13.</p></td></tr><tr id="evidence-follow-up-text-information"><th scope="row"><a class="backlink" href="#diagram-exp-1">Follow Up</a><span class="arm-label">Text information</span><span class="status missing">Incomplete</span></th><td><ul class="fields"><li><strong>lost to follow up for primary outcome:</strong> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific loss count is reported.</div></li><li><strong>reasons for losses if any:</strong> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific loss reasons are reported; only aggregate possible reasons for attrition appear.</div></li></ul></td><td><ol class="quotes"><li><q>Endline survey (n=4,543)</q><div class="locator">PDF p. 10; printed p. 10; Figure 3, bottom-center box; aggregate across arms · source: main_article</div></li><li><q>Overall attrition rates from baseline to endline are nearly 50%. These attrition rates owe to the six-month study duration, our use of relatively small financial incentives to induce continued engagement, and our survey enumeration through a WhatsApp chatbot.</q><div class="locator">PDF p. 13; printed p. 13; footnote 16; aggregate, not arm-specific · source: main_article</div></li><li><q>First, we find no evidence of differential attrition across treatment arms.</q><div class="locator">PDF p. 13; printed p. 13; final paragraph before Results; no arm-specific counts · source: main_article</div></li></ol><p class="no-support"><strong>What remains unsupported:</strong> Required arm-specific fields marked Not reported above. The aggregate passages do not supply those counts. Main article reviewed: PDF pp. 1–24 / printed pp. 1–24; specifically participant-flow reporting on pp. 7–8, Figure 3 and Outcome Measurement on p. 10, and attrition reporting on p. 13.</p></td></tr><tr id="evidence-analysis-text-information"><th scope="row"><a class="backlink" href="#diagram-exp-1">Analysis</a><span class="arm-label">Text information</span><span class="status missing">Incomplete</span></th><td><ul class="fields"><li><strong>analyzed for primary outcome:</strong> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific primary-outcome analysis count is reported.</div></li><li><strong>excluded from analysis:</strong> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific analysis-exclusion count is reported.</div></li><li><strong>reasons for analysis exclusions if any:</strong> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific analysis-exclusion reasons are reported.</div></li></ul></td><td><ol class="quotes"><li><q>Those participants who reached the endline (n = 4,543) were highly engaged, taking an average of 88% of the monthly quizzes.</q><div class="locator">PDF p. 10; printed p. 10; Outcome Measurement; aggregate endline count, not an analyzed count · source: main_article</div></li><li><q>Section A.6 of the Supplementary Material explains how we deal with missing data and justifies some differences from our pre-specified outcome measures.</q><div class="locator">PDF p. 10; printed p. 10; Outcome Measurement; pointer to excluded material does not supply counts · source: main_article</div></li></ol><p class="no-support"><strong>What remains unsupported:</strong> Required arm-specific fields marked Not reported above. The aggregate passages do not supply those counts. Main article reviewed: PDF pp. 1–24 / printed pp. 1–24; specifically participant-flow reporting on pp. 7–8, Figure 3 and Outcome Measurement on p. 10, and attrition reporting on p. 13.</p></td></tr><tr id="evidence-allocation-short-podcast"><th scope="row"><a class="backlink" href="#diagram-exp-1">Allocation</a><span class="arm-label">Short podcast</span><span class="status missing">Incomplete</span></th><td><ul class="fields"><li><strong>allocated to arm:</strong> 1,576</li><li><strong>received allocated intervention:</strong> <span class="status missing">Not reported</span><div class="missing-detail">The main article gives only an aggregate count who saw an assignment, not a received count for this arm.</div></li><li><strong>aggregate assignment visibility context:</strong> <span class="status unclear">Unclear</span><div class="missing-detail">The prose reports 7,331 who saw assignment and 1,615 who did not; these sum to 8,946, while Figure 3 reports 8,947 randomized. This one-participant discrepancy cannot be resolved from the main article and does not provide an arm-specific received count.</div></li></ul></td><td><ol class="quotes"><li><q>Short podcast (n=1,576)</q><div class="locator">PDF p. 10; printed p. 10; Figure 3, treatment-arm box · source: main_article</div></li><li><q>7,331 participants saw their treatment assignment; the residual 1,615, which was balanced across treatment arms, selected out of continued engagement with the study after completing the baseline survey.</q><div class="locator">PDF p. 8; printed p. 8; Treatment Assignment and Delivery · source: main_article</div></li><li><q>Randomize treatments (n=8,947)</q><div class="locator">PDF p. 10; printed p. 10; Figure 3, center box; 7,331 + 1,615 = 8,946, one fewer than this randomized total · source: main_article</div></li><li><q>Participants were randomly assigned to either a control group that received no fact-checks or one of four treatment conditions that varied how fact-checks were conveyed.</q><div class="locator">PDF p. 8; printed p. 8; Treatment Assignment and Delivery · source: main_article</div></li></ol><p class="no-support"><strong>What remains unsupported:</strong> Required arm-specific fields marked Not reported above. The aggregate passages do not supply those counts. Main article reviewed: PDF pp. 1–24 / printed pp. 1–24; specifically participant-flow reporting on pp. 7–8, Figure 3 and Outcome Measurement on p. 10, and attrition reporting on p. 13.</p></td></tr><tr id="evidence-follow-up-short-podcast"><th scope="row"><a class="backlink" href="#diagram-exp-1">Follow Up</a><span class="arm-label">Short podcast</span><span class="status missing">Incomplete</span></th><td><ul class="fields"><li><strong>lost to follow up for primary outcome:</strong> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific loss count is reported.</div></li><li><strong>reasons for losses if any:</strong> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific loss reasons are reported; only aggregate possible reasons for attrition appear.</div></li></ul></td><td><ol class="quotes"><li><q>Endline survey (n=4,543)</q><div class="locator">PDF p. 10; printed p. 10; Figure 3, bottom-center box; aggregate across arms · source: main_article</div></li><li><q>Overall attrition rates from baseline to endline are nearly 50%. These attrition rates owe to the six-month study duration, our use of relatively small financial incentives to induce continued engagement, and our survey enumeration through a WhatsApp chatbot.</q><div class="locator">PDF p. 13; printed p. 13; footnote 16; aggregate, not arm-specific · source: main_article</div></li><li><q>First, we find no evidence of differential attrition across treatment arms.</q><div class="locator">PDF p. 13; printed p. 13; final paragraph before Results; no arm-specific counts · source: main_article</div></li></ol><p class="no-support"><strong>What remains unsupported:</strong> Required arm-specific fields marked Not reported above. The aggregate passages do not supply those counts. Main article reviewed: PDF pp. 1–24 / printed pp. 1–24; specifically participant-flow reporting on pp. 7–8, Figure 3 and Outcome Measurement on p. 10, and attrition reporting on p. 13.</p></td></tr><tr id="evidence-analysis-short-podcast"><th scope="row"><a class="backlink" href="#diagram-exp-1">Analysis</a><span class="arm-label">Short podcast</span><span class="status missing">Incomplete</span></th><td><ul class="fields"><li><strong>analyzed for primary outcome:</strong> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific primary-outcome analysis count is reported.</div></li><li><strong>excluded from analysis:</strong> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific analysis-exclusion count is reported.</div></li><li><strong>reasons for analysis exclusions if any:</strong> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific analysis-exclusion reasons are reported.</div></li></ul></td><td><ol class="quotes"><li><q>Those participants who reached the endline (n = 4,543) were highly engaged, taking an average of 88% of the monthly quizzes.</q><div class="locator">PDF p. 10; printed p. 10; Outcome Measurement; aggregate endline count, not an analyzed count · source: main_article</div></li><li><q>Section A.6 of the Supplementary Material explains how we deal with missing data and justifies some differences from our pre-specified outcome measures.</q><div class="locator">PDF p. 10; printed p. 10; Outcome Measurement; pointer to excluded material does not supply counts · source: main_article</div></li></ol><p class="no-support"><strong>What remains unsupported:</strong> Required arm-specific fields marked Not reported above. The aggregate passages do not supply those counts. Main article reviewed: PDF pp. 1–24 / printed pp. 1–24; specifically participant-flow reporting on pp. 7–8, Figure 3 and Outcome Measurement on p. 10, and attrition reporting on p. 13.</p></td></tr><tr id="evidence-allocation-long-podcast"><th scope="row"><a class="backlink" href="#diagram-exp-1">Allocation</a><span class="arm-label">Long podcast</span><span class="status missing">Incomplete</span></th><td><ul class="fields"><li><strong>allocated to arm:</strong> 1,530</li><li><strong>received allocated intervention:</strong> <span class="status missing">Not reported</span><div class="missing-detail">The main article gives only an aggregate count who saw an assignment, not a received count for this arm.</div></li><li><strong>aggregate assignment visibility context:</strong> <span class="status unclear">Unclear</span><div class="missing-detail">The prose reports 7,331 who saw assignment and 1,615 who did not; these sum to 8,946, while Figure 3 reports 8,947 randomized. This one-participant discrepancy cannot be resolved from the main article and does not provide an arm-specific received count.</div></li></ul></td><td><ol class="quotes"><li><q>Long podcast (n=1,530)</q><div class="locator">PDF p. 10; printed p. 10; Figure 3, treatment-arm box · source: main_article</div></li><li><q>7,331 participants saw their treatment assignment; the residual 1,615, which was balanced across treatment arms, selected out of continued engagement with the study after completing the baseline survey.</q><div class="locator">PDF p. 8; printed p. 8; Treatment Assignment and Delivery · source: main_article</div></li><li><q>Randomize treatments (n=8,947)</q><div class="locator">PDF p. 10; printed p. 10; Figure 3, center box; 7,331 + 1,615 = 8,946, one fewer than this randomized total · source: main_article</div></li><li><q>Participants were randomly assigned to either a control group that received no fact-checks or one of four treatment conditions that varied how fact-checks were conveyed.</q><div class="locator">PDF p. 8; printed p. 8; Treatment Assignment and Delivery · source: main_article</div></li></ol><p class="no-support"><strong>What remains unsupported:</strong> Required arm-specific fields marked Not reported above. The aggregate passages do not supply those counts. Main article reviewed: PDF pp. 1–24 / printed pp. 1–24; specifically participant-flow reporting on pp. 7–8, Figure 3 and Outcome Measurement on p. 10, and attrition reporting on p. 13.</p></td></tr><tr id="evidence-follow-up-long-podcast"><th scope="row"><a class="backlink" href="#diagram-exp-1">Follow Up</a><span class="arm-label">Long podcast</span><span class="status missing">Incomplete</span></th><td><ul class="fields"><li><strong>lost to follow up for primary outcome:</strong> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific loss count is reported.</div></li><li><strong>reasons for losses if any:</strong> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific loss reasons are reported; only aggregate possible reasons for attrition appear.</div></li></ul></td><td><ol class="quotes"><li><q>Endline survey (n=4,543)</q><div class="locator">PDF p. 10; printed p. 10; Figure 3, bottom-center box; aggregate across arms · source: main_article</div></li><li><q>Overall attrition rates from baseline to endline are nearly 50%. These attrition rates owe to the six-month study duration, our use of relatively small financial incentives to induce continued engagement, and our survey enumeration through a WhatsApp chatbot.</q><div class="locator">PDF p. 13; printed p. 13; footnote 16; aggregate, not arm-specific · source: main_article</div></li><li><q>First, we find no evidence of differential attrition across treatment arms.</q><div class="locator">PDF p. 13; printed p. 13; final paragraph before Results; no arm-specific counts · source: main_article</div></li></ol><p class="no-support"><strong>What remains unsupported:</strong> Required arm-specific fields marked Not reported above. The aggregate passages do not supply those counts. Main article reviewed: PDF pp. 1–24 / printed pp. 1–24; specifically participant-flow reporting on pp. 7–8, Figure 3 and Outcome Measurement on p. 10, and attrition reporting on p. 13.</p></td></tr><tr id="evidence-analysis-long-podcast"><th scope="row"><a class="backlink" href="#diagram-exp-1">Analysis</a><span class="arm-label">Long podcast</span><span class="status missing">Incomplete</span></th><td><ul class="fields"><li><strong>analyzed for primary outcome:</strong> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific primary-outcome analysis count is reported.</div></li><li><strong>excluded from analysis:</strong> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific analysis-exclusion count is reported.</div></li><li><strong>reasons for analysis exclusions if any:</strong> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific analysis-exclusion reasons are reported.</div></li></ul></td><td><ol class="quotes"><li><q>Those participants who reached the endline (n = 4,543) were highly engaged, taking an average of 88% of the monthly quizzes.</q><div class="locator">PDF p. 10; printed p. 10; Outcome Measurement; aggregate endline count, not an analyzed count · source: main_article</div></li><li><q>Section A.6 of the Supplementary Material explains how we deal with missing data and justifies some differences from our pre-specified outcome measures.</q><div class="locator">PDF p. 10; printed p. 10; Outcome Measurement; pointer to excluded material does not supply counts · source: main_article</div></li></ol><p class="no-support"><strong>What remains unsupported:</strong> Required arm-specific fields marked Not reported above. The aggregate passages do not supply those counts. Main article reviewed: PDF pp. 1–24 / printed pp. 1–24; specifically participant-flow reporting on pp. 7–8, Figure 3 and Outcome Measurement on p. 10, and attrition reporting on p. 13.</p></td></tr><tr id="evidence-allocation-empathetic-podcast"><th scope="row"><a class="backlink" href="#diagram-exp-1">Allocation</a><span class="arm-label">Empathetic podcast</span><span class="status missing">Incomplete</span></th><td><ul class="fields"><li><strong>allocated to arm:</strong> 1,547</li><li><strong>received allocated intervention:</strong> <span class="status missing">Not reported</span><div class="missing-detail">The main article gives only an aggregate count who saw an assignment, not a received count for this arm.</div></li><li><strong>aggregate assignment visibility context:</strong> <span class="status unclear">Unclear</span><div class="missing-detail">The prose reports 7,331 who saw assignment and 1,615 who did not; these sum to 8,946, while Figure 3 reports 8,947 randomized. This one-participant discrepancy cannot be resolved from the main article and does not provide an arm-specific received count.</div></li></ul></td><td><ol class="quotes"><li><q>Empathetic podcast (n=1,547)</q><div class="locator">PDF p. 10; printed p. 10; Figure 3, treatment-arm box · source: main_article</div></li><li><q>7,331 participants saw their treatment assignment; the residual 1,615, which was balanced across treatment arms, selected out of continued engagement with the study after completing the baseline survey.</q><div class="locator">PDF p. 8; printed p. 8; Treatment Assignment and Delivery · source: main_article</div></li><li><q>Randomize treatments (n=8,947)</q><div class="locator">PDF p. 10; printed p. 10; Figure 3, center box; 7,331 + 1,615 = 8,946, one fewer than this randomized total · source: main_article</div></li><li><q>Participants were randomly assigned to either a control group that received no fact-checks or one of four treatment conditions that varied how fact-checks were conveyed.</q><div class="locator">PDF p. 8; printed p. 8; Treatment Assignment and Delivery · source: main_article</div></li></ol><p class="no-support"><strong>What remains unsupported:</strong> Required arm-specific fields marked Not reported above. The aggregate passages do not supply those counts. Main article reviewed: PDF pp. 1–24 / printed pp. 1–24; specifically participant-flow reporting on pp. 7–8, Figure 3 and Outcome Measurement on p. 10, and attrition reporting on p. 13.</p></td></tr><tr id="evidence-follow-up-empathetic-podcast"><th scope="row"><a class="backlink" href="#diagram-exp-1">Follow Up</a><span class="arm-label">Empathetic podcast</span><span class="status missing">Incomplete</span></th><td><ul class="fields"><li><strong>lost to follow up for primary outcome:</strong> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific loss count is reported.</div></li><li><strong>reasons for losses if any:</strong> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific loss reasons are reported; only aggregate possible reasons for attrition appear.</div></li></ul></td><td><ol class="quotes"><li><q>Endline survey (n=4,543)</q><div class="locator">PDF p. 10; printed p. 10; Figure 3, bottom-center box; aggregate across arms · source: main_article</div></li><li><q>Overall attrition rates from baseline to endline are nearly 50%. These attrition rates owe to the six-month study duration, our use of relatively small financial incentives to induce continued engagement, and our survey enumeration through a WhatsApp chatbot.</q><div class="locator">PDF p. 13; printed p. 13; footnote 16; aggregate, not arm-specific · source: main_article</div></li><li><q>First, we find no evidence of differential attrition across treatment arms.</q><div class="locator">PDF p. 13; printed p. 13; final paragraph before Results; no arm-specific counts · source: main_article</div></li></ol><p class="no-support"><strong>What remains unsupported:</strong> Required arm-specific fields marked Not reported above. The aggregate passages do not supply those counts. Main article reviewed: PDF pp. 1–24 / printed pp. 1–24; specifically participant-flow reporting on pp. 7–8, Figure 3 and Outcome Measurement on p. 10, and attrition reporting on p. 13.</p></td></tr><tr id="evidence-analysis-empathetic-podcast"><th scope="row"><a class="backlink" href="#diagram-exp-1">Analysis</a><span class="arm-label">Empathetic podcast</span><span class="status missing">Incomplete</span></th><td><ul class="fields"><li><strong>analyzed for primary outcome:</strong> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific primary-outcome analysis count is reported.</div></li><li><strong>excluded from analysis:</strong> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific analysis-exclusion count is reported.</div></li><li><strong>reasons for analysis exclusions if any:</strong> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific analysis-exclusion reasons are reported.</div></li></ul></td><td><ol class="quotes"><li><q>Those participants who reached the endline (n = 4,543) were highly engaged, taking an average of 88% of the monthly quizzes.</q><div class="locator">PDF p. 10; printed p. 10; Outcome Measurement; aggregate endline count, not an analyzed count · source: main_article</div></li><li><q>Section A.6 of the Supplementary Material explains how we deal with missing data and justifies some differences from our pre-specified outcome measures.</q><div class="locator">PDF p. 10; printed p. 10; Outcome Measurement; pointer to excluded material does not supply counts · source: main_article</div></li></ol><p class="no-support"><strong>What remains unsupported:</strong> Required arm-specific fields marked Not reported above. The aggregate passages do not supply those counts. Main article reviewed: PDF pp. 1–24 / printed pp. 1–24; specifically participant-flow reporting on pp. 7–8, Figure 3 and Outcome Measurement on p. 10, and attrition reporting on p. 13.</p></td></tr></tbody></table></div></section>
+</section>
+</main><footer>Generated from one structured record shared by the diagram, evidence table, completion summary, and JSON. Main article only.</footer>
+<script id="report-data" type="application/json">{
+  "paper_id": "P081",
+  "paper_title": "Sustaining Exposure to Fact-Checks: Misinformation Discernment, Media Consumption, and Its Political Implications",
+  "source_scope": "Published main article only, including its tables, figures, notes, and footnotes. Supplementary Material, appendices, preregistration, data/code, registries, external references, and all web sources were excluded; pointers to excluded material were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "main_article",
+      "description": "article.pdf — published main article",
+      "reviewed_page_ranges": "PDF pp. 1–24; printed pp. 1–24 (entire main article)",
+      "reviewed_paragraph_ranges": "All main-article sections, Tables 1–2, Figures 1–8 and their notes, and footnotes 1–20. Participant-flow evidence was located principally in Participant Recruitment and Treatment Assignment and Delivery (pp. 7–8), Figure 3 and Outcome Measurement (p. 10), and the attrition discussion/footnote 16 (p. 13)."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp-1",
+      "name": "Six-month WhatsApp fact-check field experiment in South Africa",
+      "mermaid": "flowchart TB\n  E[\"Eligibility / enrollment assessed<br/>Completed baseline: n=11,672\"] --> R[\"Randomized: n=8,947\"]\n  E -.-> X[\"Before randomization<br/>Failed quality checks: n=1,328<br/>Failed to add Africa Check on WhatsApp: n=1,397\"]\n  R --> A1[\"Control<br/>Allocated: n=1,898<br/>Received: Not reported\"]\n  A1 --> F1[\"Follow-up<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  F1 --> N1[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\n  click A1 \"#evidence-allocation-control\" \"View evidence\"\n  click F1 \"#evidence-follow-up-control\" \"View evidence\"\n  click N1 \"#evidence-analysis-control\" \"View evidence\"\n  R --> A2[\"Text information<br/>Allocated: n=781<br/>Received: Not reported\"]\n  A2 --> F2[\"Follow-up<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  F2 --> N2[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\n  click A2 \"#evidence-allocation-text-information\" \"View evidence\"\n  click F2 \"#evidence-follow-up-text-information\" \"View evidence\"\n  click N2 \"#evidence-analysis-text-information\" \"View evidence\"\n  R --> A3[\"Short podcast<br/>Allocated: n=1,576<br/>Received: Not reported\"]\n  A3 --> F3[\"Follow-up<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  F3 --> N3[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\n  click A3 \"#evidence-allocation-short-podcast\" \"View evidence\"\n  click F3 \"#evidence-follow-up-short-podcast\" \"View evidence\"\n  click N3 \"#evidence-analysis-short-podcast\" \"View evidence\"\n  R --> A4[\"Long podcast<br/>Allocated: n=1,530<br/>Received: Not reported\"]\n  A4 --> F4[\"Follow-up<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  F4 --> N4[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\n  click A4 \"#evidence-allocation-long-podcast\" \"View evidence\"\n  click F4 \"#evidence-follow-up-long-podcast\" \"View evidence\"\n  click N4 \"#evidence-analysis-long-podcast\" \"View evidence\"\n  R --> A5[\"Empathetic podcast<br/>Allocated: n=1,547<br/>Received: Not reported\"]\n  A5 --> F5[\"Follow-up<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  F5 --> N5[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\n  click A5 \"#evidence-allocation-empathetic-podcast\" \"View evidence\"\n  click F5 \"#evidence-follow-up-empathetic-podcast\" \"View evidence\"\n  click N5 \"#evidence-analysis-empathetic-podcast\" \"View evidence\"\n  click E \"#evidence-eligibility\" \"View evidence\"\n  click X \"#evidence-exclusions-pre\" \"View evidence\"\n  click R \"#evidence-randomized\" \"View evidence\"\n  classDef complete fill:#e7f7ee,stroke:#18794e,color:#123b2c,stroke-width:2px\n  classDef incomplete fill:#fff2f0,stroke:#b42318,color:#5b1a14,stroke-width:2px,stroke-dasharray:6 4\n  classDef optional fill:#f3f4f6,stroke:#667085,color:#1f2937,stroke-width:1.5px\n  class E,R complete\n  class X optional\n  class A1,A2,A3,A4,A5,F1,F2,F3,F4,F5,N1,N2,N3,N4,N5 incomplete",
+      "arms": [
+        "Control",
+        "Text information",
+        "Short podcast",
+        "Long podcast",
+        "Empathetic podcast"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Adult Facebook/social-media recruits who were at least 18 years old, lived in South Africa at recruitment, had a South African phone number, understood English, and used WhatsApp. Enrollment additionally required adding/sending a message to the Africa Check number, passing all three attention checks, and taking at least eight minutes to complete the survey.",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_assessed_optional",
+              "value": 11672,
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Individuals were eligible to participate if they were at least 18 years old, lived in South Africa at the time of recruitment, had a South African phone number, understood English, and used WhatsApp.",
+              "locator": "PDF p. 7; printed p. 7; Participant Recruitment"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Participants were required to send a WhatsApp message to an Africa Check-managed phone number and add that number to their phone contacts to receive a small financial incentive for completing the survey; this was necessary for Africa Check to be able to deliver treatment information to participants through its WhatsApp broadcast lists. Further, we added three simple attention checks (see Section A.1 in the Supplementary Material) to screen out low-quality respondents. Participants had to respond to all attention check questions correctly and not complete the survey in less than eight minutes to enroll in the study.",
+              "locator": "PDF p. 8; printed p. 8; footnote 6"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Completed baseline (n=11,672)",
+              "locator": "PDF p. 10; printed p. 10; Figure 3, top-center box"
+            }
+          ]
+        },
+        {
+          "block_id": "exclusions-pre",
+          "type": "exclusions_before_randomization",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_excluded_optional",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No single total is printed; the display gives two reason-specific counts."
+            },
+            {
+              "name": "failed_quality_checks_optional",
+              "value": 1328,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "failed_to_add_africa_check_on_whatsapp_optional",
+              "value": 1397,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "declined_to_participate_optional",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No count is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Failed quality checks (n=1,328)",
+              "locator": "PDF p. 10; printed p. 10; Figure 3, upper-left box"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Failed to add Africa Check on WhatsApp (n=1,397)",
+              "locator": "PDF p. 10; printed p. 10; Figure 3, upper-right box"
+            }
+          ]
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 8947,
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Randomize treatments (n=8,947)",
+              "locator": "PDF p. 10; printed p. 10; Figure 3, center box"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "11,672 individuals completed the baseline survey and 8,947 satisfied the conditions necessary to enroll in the study.",
+              "locator": "PDF pp. 7–8; printed pp. 7–8; Participant Recruitment"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-control",
+          "type": "allocation",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "allocated_to_arm",
+              "value": 1898,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The main article gives only an aggregate count who saw an assignment, not a received count for this arm."
+            },
+            {
+              "name": "aggregate_assignment_visibility_context",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The prose reports 7,331 who saw assignment and 1,615 who did not; these sum to 8,946, while Figure 3 reports 8,947 randomized. This one-participant discrepancy cannot be resolved from the main article and does not provide an arm-specific received count."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Control (n=1,898)",
+              "locator": "PDF p. 10; printed p. 10; Figure 3, treatment-arm box"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "7,331 participants saw their treatment assignment; the residual 1,615, which was balanced across treatment arms, selected out of continued engagement with the study after completing the baseline survey.",
+              "locator": "PDF p. 8; printed p. 8; Treatment Assignment and Delivery"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Randomize treatments (n=8,947)",
+              "locator": "PDF p. 10; printed p. 10; Figure 3, center box; 7,331 + 1,615 = 8,946, one fewer than this randomized total"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Participants were randomly assigned to either a control group that received no fact-checks or one of four treatment conditions that varied how fact-checks were conveyed.",
+              "locator": "PDF p. 8; printed p. 8; Treatment Assignment and Delivery"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-control",
+          "type": "follow_up",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific loss count is reported."
+            },
+            {
+              "name": "reasons_for_losses_if_any",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific loss reasons are reported; only aggregate possible reasons for attrition appear."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Endline survey (n=4,543)",
+              "locator": "PDF p. 10; printed p. 10; Figure 3, bottom-center box; aggregate across arms"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Overall attrition rates from baseline to endline are nearly 50%. These attrition rates owe to the six-month study duration, our use of relatively small financial incentives to induce continued engagement, and our survey enumeration through a WhatsApp chatbot.",
+              "locator": "PDF p. 13; printed p. 13; footnote 16; aggregate, not arm-specific"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "First, we find no evidence of differential attrition across treatment arms.",
+              "locator": "PDF p. 13; printed p. 13; final paragraph before Results; no arm-specific counts"
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-control",
+          "type": "analysis",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific primary-outcome analysis count is reported."
+            },
+            {
+              "name": "excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions_if_any",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific analysis-exclusion reasons are reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Those participants who reached the endline (n = 4,543) were highly engaged, taking an average of 88% of the monthly quizzes.",
+              "locator": "PDF p. 10; printed p. 10; Outcome Measurement; aggregate endline count, not an analyzed count"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Section A.6 of the Supplementary Material explains how we deal with missing data and justifies some differences from our pre-specified outcome measures.",
+              "locator": "PDF p. 10; printed p. 10; Outcome Measurement; pointer to excluded material does not supply counts"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-text-information",
+          "type": "allocation",
+          "arm": "Text information",
+          "complete": false,
+          "fields": [
+            {
+              "name": "allocated_to_arm",
+              "value": 781,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The main article gives only an aggregate count who saw an assignment, not a received count for this arm."
+            },
+            {
+              "name": "aggregate_assignment_visibility_context",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The prose reports 7,331 who saw assignment and 1,615 who did not; these sum to 8,946, while Figure 3 reports 8,947 randomized. This one-participant discrepancy cannot be resolved from the main article and does not provide an arm-specific received count."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Text information (n=781)",
+              "locator": "PDF p. 10; printed p. 10; Figure 3, treatment-arm box"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "7,331 participants saw their treatment assignment; the residual 1,615, which was balanced across treatment arms, selected out of continued engagement with the study after completing the baseline survey.",
+              "locator": "PDF p. 8; printed p. 8; Treatment Assignment and Delivery"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Randomize treatments (n=8,947)",
+              "locator": "PDF p. 10; printed p. 10; Figure 3, center box; 7,331 + 1,615 = 8,946, one fewer than this randomized total"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Participants were randomly assigned to either a control group that received no fact-checks or one of four treatment conditions that varied how fact-checks were conveyed.",
+              "locator": "PDF p. 8; printed p. 8; Treatment Assignment and Delivery"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-text-information",
+          "type": "follow_up",
+          "arm": "Text information",
+          "complete": false,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific loss count is reported."
+            },
+            {
+              "name": "reasons_for_losses_if_any",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific loss reasons are reported; only aggregate possible reasons for attrition appear."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Endline survey (n=4,543)",
+              "locator": "PDF p. 10; printed p. 10; Figure 3, bottom-center box; aggregate across arms"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Overall attrition rates from baseline to endline are nearly 50%. These attrition rates owe to the six-month study duration, our use of relatively small financial incentives to induce continued engagement, and our survey enumeration through a WhatsApp chatbot.",
+              "locator": "PDF p. 13; printed p. 13; footnote 16; aggregate, not arm-specific"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "First, we find no evidence of differential attrition across treatment arms.",
+              "locator": "PDF p. 13; printed p. 13; final paragraph before Results; no arm-specific counts"
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-text-information",
+          "type": "analysis",
+          "arm": "Text information",
+          "complete": false,
+          "fields": [
+            {
+              "name": "analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific primary-outcome analysis count is reported."
+            },
+            {
+              "name": "excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions_if_any",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific analysis-exclusion reasons are reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Those participants who reached the endline (n = 4,543) were highly engaged, taking an average of 88% of the monthly quizzes.",
+              "locator": "PDF p. 10; printed p. 10; Outcome Measurement; aggregate endline count, not an analyzed count"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Section A.6 of the Supplementary Material explains how we deal with missing data and justifies some differences from our pre-specified outcome measures.",
+              "locator": "PDF p. 10; printed p. 10; Outcome Measurement; pointer to excluded material does not supply counts"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-short-podcast",
+          "type": "allocation",
+          "arm": "Short podcast",
+          "complete": false,
+          "fields": [
+            {
+              "name": "allocated_to_arm",
+              "value": 1576,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The main article gives only an aggregate count who saw an assignment, not a received count for this arm."
+            },
+            {
+              "name": "aggregate_assignment_visibility_context",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The prose reports 7,331 who saw assignment and 1,615 who did not; these sum to 8,946, while Figure 3 reports 8,947 randomized. This one-participant discrepancy cannot be resolved from the main article and does not provide an arm-specific received count."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Short podcast (n=1,576)",
+              "locator": "PDF p. 10; printed p. 10; Figure 3, treatment-arm box"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "7,331 participants saw their treatment assignment; the residual 1,615, which was balanced across treatment arms, selected out of continued engagement with the study after completing the baseline survey.",
+              "locator": "PDF p. 8; printed p. 8; Treatment Assignment and Delivery"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Randomize treatments (n=8,947)",
+              "locator": "PDF p. 10; printed p. 10; Figure 3, center box; 7,331 + 1,615 = 8,946, one fewer than this randomized total"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Participants were randomly assigned to either a control group that received no fact-checks or one of four treatment conditions that varied how fact-checks were conveyed.",
+              "locator": "PDF p. 8; printed p. 8; Treatment Assignment and Delivery"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-short-podcast",
+          "type": "follow_up",
+          "arm": "Short podcast",
+          "complete": false,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific loss count is reported."
+            },
+            {
+              "name": "reasons_for_losses_if_any",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific loss reasons are reported; only aggregate possible reasons for attrition appear."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Endline survey (n=4,543)",
+              "locator": "PDF p. 10; printed p. 10; Figure 3, bottom-center box; aggregate across arms"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Overall attrition rates from baseline to endline are nearly 50%. These attrition rates owe to the six-month study duration, our use of relatively small financial incentives to induce continued engagement, and our survey enumeration through a WhatsApp chatbot.",
+              "locator": "PDF p. 13; printed p. 13; footnote 16; aggregate, not arm-specific"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "First, we find no evidence of differential attrition across treatment arms.",
+              "locator": "PDF p. 13; printed p. 13; final paragraph before Results; no arm-specific counts"
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-short-podcast",
+          "type": "analysis",
+          "arm": "Short podcast",
+          "complete": false,
+          "fields": [
+            {
+              "name": "analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific primary-outcome analysis count is reported."
+            },
+            {
+              "name": "excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions_if_any",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific analysis-exclusion reasons are reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Those participants who reached the endline (n = 4,543) were highly engaged, taking an average of 88% of the monthly quizzes.",
+              "locator": "PDF p. 10; printed p. 10; Outcome Measurement; aggregate endline count, not an analyzed count"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Section A.6 of the Supplementary Material explains how we deal with missing data and justifies some differences from our pre-specified outcome measures.",
+              "locator": "PDF p. 10; printed p. 10; Outcome Measurement; pointer to excluded material does not supply counts"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-long-podcast",
+          "type": "allocation",
+          "arm": "Long podcast",
+          "complete": false,
+          "fields": [
+            {
+              "name": "allocated_to_arm",
+              "value": 1530,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The main article gives only an aggregate count who saw an assignment, not a received count for this arm."
+            },
+            {
+              "name": "aggregate_assignment_visibility_context",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The prose reports 7,331 who saw assignment and 1,615 who did not; these sum to 8,946, while Figure 3 reports 8,947 randomized. This one-participant discrepancy cannot be resolved from the main article and does not provide an arm-specific received count."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Long podcast (n=1,530)",
+              "locator": "PDF p. 10; printed p. 10; Figure 3, treatment-arm box"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "7,331 participants saw their treatment assignment; the residual 1,615, which was balanced across treatment arms, selected out of continued engagement with the study after completing the baseline survey.",
+              "locator": "PDF p. 8; printed p. 8; Treatment Assignment and Delivery"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Randomize treatments (n=8,947)",
+              "locator": "PDF p. 10; printed p. 10; Figure 3, center box; 7,331 + 1,615 = 8,946, one fewer than this randomized total"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Participants were randomly assigned to either a control group that received no fact-checks or one of four treatment conditions that varied how fact-checks were conveyed.",
+              "locator": "PDF p. 8; printed p. 8; Treatment Assignment and Delivery"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-long-podcast",
+          "type": "follow_up",
+          "arm": "Long podcast",
+          "complete": false,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific loss count is reported."
+            },
+            {
+              "name": "reasons_for_losses_if_any",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific loss reasons are reported; only aggregate possible reasons for attrition appear."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Endline survey (n=4,543)",
+              "locator": "PDF p. 10; printed p. 10; Figure 3, bottom-center box; aggregate across arms"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Overall attrition rates from baseline to endline are nearly 50%. These attrition rates owe to the six-month study duration, our use of relatively small financial incentives to induce continued engagement, and our survey enumeration through a WhatsApp chatbot.",
+              "locator": "PDF p. 13; printed p. 13; footnote 16; aggregate, not arm-specific"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "First, we find no evidence of differential attrition across treatment arms.",
+              "locator": "PDF p. 13; printed p. 13; final paragraph before Results; no arm-specific counts"
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-long-podcast",
+          "type": "analysis",
+          "arm": "Long podcast",
+          "complete": false,
+          "fields": [
+            {
+              "name": "analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific primary-outcome analysis count is reported."
+            },
+            {
+              "name": "excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions_if_any",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific analysis-exclusion reasons are reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Those participants who reached the endline (n = 4,543) were highly engaged, taking an average of 88% of the monthly quizzes.",
+              "locator": "PDF p. 10; printed p. 10; Outcome Measurement; aggregate endline count, not an analyzed count"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Section A.6 of the Supplementary Material explains how we deal with missing data and justifies some differences from our pre-specified outcome measures.",
+              "locator": "PDF p. 10; printed p. 10; Outcome Measurement; pointer to excluded material does not supply counts"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-empathetic-podcast",
+          "type": "allocation",
+          "arm": "Empathetic podcast",
+          "complete": false,
+          "fields": [
+            {
+              "name": "allocated_to_arm",
+              "value": 1547,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The main article gives only an aggregate count who saw an assignment, not a received count for this arm."
+            },
+            {
+              "name": "aggregate_assignment_visibility_context",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The prose reports 7,331 who saw assignment and 1,615 who did not; these sum to 8,946, while Figure 3 reports 8,947 randomized. This one-participant discrepancy cannot be resolved from the main article and does not provide an arm-specific received count."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Empathetic podcast (n=1,547)",
+              "locator": "PDF p. 10; printed p. 10; Figure 3, treatment-arm box"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "7,331 participants saw their treatment assignment; the residual 1,615, which was balanced across treatment arms, selected out of continued engagement with the study after completing the baseline survey.",
+              "locator": "PDF p. 8; printed p. 8; Treatment Assignment and Delivery"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Randomize treatments (n=8,947)",
+              "locator": "PDF p. 10; printed p. 10; Figure 3, center box; 7,331 + 1,615 = 8,946, one fewer than this randomized total"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Participants were randomly assigned to either a control group that received no fact-checks or one of four treatment conditions that varied how fact-checks were conveyed.",
+              "locator": "PDF p. 8; printed p. 8; Treatment Assignment and Delivery"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-empathetic-podcast",
+          "type": "follow_up",
+          "arm": "Empathetic podcast",
+          "complete": false,
+          "fields": [
+            {
+              "name": "lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific loss count is reported."
+            },
+            {
+              "name": "reasons_for_losses_if_any",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific loss reasons are reported; only aggregate possible reasons for attrition appear."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Endline survey (n=4,543)",
+              "locator": "PDF p. 10; printed p. 10; Figure 3, bottom-center box; aggregate across arms"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Overall attrition rates from baseline to endline are nearly 50%. These attrition rates owe to the six-month study duration, our use of relatively small financial incentives to induce continued engagement, and our survey enumeration through a WhatsApp chatbot.",
+              "locator": "PDF p. 13; printed p. 13; footnote 16; aggregate, not arm-specific"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "First, we find no evidence of differential attrition across treatment arms.",
+              "locator": "PDF p. 13; printed p. 13; final paragraph before Results; no arm-specific counts"
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-empathetic-podcast",
+          "type": "analysis",
+          "arm": "Empathetic podcast",
+          "complete": false,
+          "fields": [
+            {
+              "name": "analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific primary-outcome analysis count is reported."
+            },
+            {
+              "name": "excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions_if_any",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific analysis-exclusion reasons are reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Those participants who reached the endline (n = 4,543) were highly engaged, taking an average of 88% of the monthly quizzes.",
+              "locator": "PDF p. 10; printed p. 10; Outcome Measurement; aggregate endline count, not an analyzed count"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Section A.6 of the Supplementary Material explains how we deal with missing data and justifies some differences from our pre-specified outcome measures.",
+              "locator": "PDF p. 10; printed p. 10; Outcome Measurement; pointer to excluded material does not supply counts"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 2,
+        "denominator": 17,
+        "percentage": 11.8,
+        "missing_fields": [
+          "Control allocation: number who received the allocated intervention",
+          "Control follow-up: number lost to follow-up for the primary outcome and reasons if any",
+          "Control analysis: number analyzed, number excluded, and reasons if any",
+          "Text information allocation: number who received the allocated intervention",
+          "Text information follow-up: number lost to follow-up for the primary outcome and reasons if any",
+          "Text information analysis: number analyzed, number excluded, and reasons if any",
+          "Short podcast allocation: number who received the allocated intervention",
+          "Short podcast follow-up: number lost to follow-up for the primary outcome and reasons if any",
+          "Short podcast analysis: number analyzed, number excluded, and reasons if any",
+          "Long podcast allocation: number who received the allocated intervention",
+          "Long podcast follow-up: number lost to follow-up for the primary outcome and reasons if any",
+          "Long podcast analysis: number analyzed, number excluded, and reasons if any",
+          "Empathetic podcast allocation: number who received the allocated intervention",
+          "Empathetic podcast follow-up: number lost to follow-up for the primary outcome and reasons if any",
+          "Empathetic podcast analysis: number analyzed, number excluded, and reasons if any"
+        ]
+      }
+    }
+  ]
+}</script>
+<script>(function(){const a=document.getElementById('download-json');const raw=document.getElementById('report-data').textContent;try{const blob=new Blob([raw+'
+'],{type:'application/json'});a.href=URL.createObjectURL(blob);window.addEventListener('unload',()=>URL.revokeObjectURL(a.href));}catch(e){a.href='P081.json';}})();</script>
+</div></body></html>

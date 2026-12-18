@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP062 participant-flow review</title>
+<style>
+:root { --ink:#172033; --muted:#596579; --paper:#f7f8fb; --panel:#ffffff; --line:#d8dee8; --navy:#183b64; --blue:#eaf2fb; --green:#176b4d; --green-bg:#eaf7f1; --amber:#8a4b08; --amber-bg:#fff4de; --red:#8f2d2d; --red-bg:#fff0ef; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--paper); color:var(--ink); font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.55; }
+a { color:#0b5ca8; }
+.wrap { width:min(1180px,calc(100% - 32px)); margin:auto; }
+header { color:white; background:linear-gradient(120deg,#173556,#285c83); padding:40px 0 28px; }
+.eyebrow { text-transform:uppercase; letter-spacing:.12em; font-size:.78rem; opacity:.82; font-weight:700; }
+h1 { font-family:Georgia,serif; font-size:clamp(2rem,5vw,3.4rem); max-width:950px; line-height:1.08; margin:.35rem 0 1rem; }
+header p { max-width:850px; margin:.35rem 0; }
+.notice { margin-top:22px; padding:14px 16px; background:#fff3cd; color:#5f4300; border-left:6px solid #d49b00; font-weight:800; }
+nav { background:#102a45; color:white; position:sticky; top:0; z-index:4; box-shadow:0 2px 10px #0002; }
+nav .wrap { display:flex; flex-wrap:wrap; gap:18px; padding:10px 0; }
+nav a { color:white; text-decoration:none; font-weight:650; }
+main { padding:28px 0 54px; }
+.panel { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:clamp(18px,3vw,30px); margin:0 0 24px; box-shadow:0 8px 28px #183b6410; }
+h2 { font-family:Georgia,serif; color:var(--navy); font-size:clamp(1.55rem,3vw,2.15rem); margin:0 0 14px; }
+h3 { margin:24px 0 8px; color:var(--navy); }
+.meta-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
+.meta { border-left:4px solid #87a8c8; padding-left:14px; }
+.meta strong { display:block; color:var(--navy); }
+.score { display:flex; flex-wrap:wrap; align-items:baseline; gap:12px; margin:12px 0; }
+.score strong { font-size:2rem; color:var(--navy); }
+.score span { color:var(--muted); }
+.diagram-scroll { overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:#fbfcfe; }
+.flow-svg { display:block; width:100%; min-width:920px; height:auto; }
+.flow-svg .edges path { fill:none; stroke:#58738f; stroke-width:3; marker-end:url(#arrow); }
+.flow-svg marker path { fill:#58738f; }
+.flow-svg .node rect { stroke-width:2.5; }
+.flow-svg .node.complete rect { fill:var(--green-bg); stroke:var(--green); }
+.flow-svg .node.incomplete rect { fill:var(--red-bg); stroke:var(--red); }
+.flow-svg .node text { fill:var(--ink); font-size:16px; }
+.flow-svg .node-title { font-weight:800; font-size:17px; }
+.flow-svg a:hover rect, .flow-svg a:focus rect { stroke-width:5; }
+.legend { display:flex; flex-wrap:wrap; gap:16px; margin-top:10px; color:var(--muted); font-size:.9rem; }
+.swatch { display:inline-block; width:14px; height:14px; border-radius:3px; margin-right:6px; vertical-align:-2px; }
+.green { background:var(--green-bg); border:2px solid var(--green); } .red { background:var(--red-bg); border:2px solid var(--red); }
+details { margin-top:16px; } summary { font-weight:750; color:var(--navy); }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#101827; color:#e7edf6; border-radius:8px; padding:16px; font-size:.82rem; }
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; min-width:900px; font-size:.93rem; }
+th,td { text-align:left; vertical-align:top; border-bottom:1px solid var(--line); padding:16px 12px; }
+thead th { background:#edf3f8; color:var(--navy); position:sticky; top:44px; }
+tbody th { width:19%; } td:nth-child(2) { width:30%; }
+.arm { color:var(--muted); font-size:.86rem; margin:4px 0 8px; overflow-wrap:anywhere; }
+.pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:.76rem; font-weight:800; }
+.complete-pill { background:var(--green-bg); color:var(--green); } .incomplete-pill { background:var(--red-bg); color:var(--red); }
+.field-name { font-weight:700; } .reported { color:var(--green); font-weight:700; }
+.status { font-weight:800; } .unclear { color:var(--amber); } .not-reported { color:var(--red); }
+.missing { color:var(--muted); margin:3px 0 10px; font-size:.86rem; }
+blockquote { margin:0 0 5px; padding:0 0 0 12px; border-left:3px solid #9bb3ca; }
+.locator { color:var(--muted); font-size:.82rem; margin-bottom:13px; }
+.assessment { background:#f2f5f8; padding:10px; border-radius:7px; margin:10px 0 0; }
+.back { font-weight:800; text-decoration:none; }
+.download { display:inline-block; background:var(--navy); color:white; text-decoration:none; padding:10px 14px; border-radius:8px; font-weight:750; }
+footer { color:var(--muted); padding:12px 0 40px; }
+@media (max-width:650px) { .wrap { width:min(100% - 20px,1180px); } header { padding-top:26px; } nav { position:static; } .panel { border-radius:10px; } }
+@media print { body { background:white; font-size:10pt; } nav,.download { display:none; } .wrap { width:100%; } header { color:black; background:white; padding:0 0 12px; } .notice { border:2px solid #8a6700; } .panel { box-shadow:none; border:0; padding:0; break-inside:auto; } .diagram-scroll,.table-wrap { overflow:visible; border:0; } .flow-svg { min-width:0; } table { min-width:0; font-size:7.5pt; } th,td { padding:7px 5px; } thead th { position:static; } tr { break-inside:avoid; } details { display:block; } details pre { display:none; } a { color:inherit; text-decoration:none; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Independent experimental-reporting review · EXP062</div>
+    <h1>Can community monitoring save the commons? Evidence on forest use and displacement</h1>
+    <p>Published main article only. The review excludes appendices, supporting information, preregistrations, registries, replication files, code, external references, and all linked material. Pointers to the SI Appendix, ref. 30, and repositories were treated only as pointers and not as evidence.</p>
+    <div class="notice" role="alert">⚠ AI-generated review — awaits human verification before use.</div>
+  </div>
+</header>
+<nav aria-label="Report navigation"><div class="wrap"><a href="#scope">Scope</a><a href="#experiment-1">Experiment 1</a><a href="#diagram">Diagram</a><a href="#evidence">Evidence</a><a href="#data">Data</a></div></nav>
+<main class="wrap">
+  <section class="panel" id="scope">
+    <h2>Review scope</h2>
+    <div class="meta-grid">
+      <div class="meta"><strong>Source reviewed</strong>article.pdf, main article only</div>
+      <div class="meta"><strong>Pages reviewed</strong>PDF pp. 1–6; printed pp. 1 of 6–6 of 6</div>
+      <div class="meta"><strong>Displays reviewed</strong>Figs. 1–3 and notes; footnotes; all main-text sections</div>
+      <div class="meta"><strong>Excluded by rule</strong>SI Appendix, ref. 30, repositories, and all external or linked material</div>
+    </div>
+    <p>The article reports one randomized field experiment. A separate article is cited for the additional treatment; that citation is not treated as another experiment in this paper and was not consulted.</p>
+  </section>
+  <article id="experiment-1">
+    <section class="panel">
+      <h2>Experiment 1 · Village-level randomized community-monitoring field experiment</h2>
+      <p><strong>Randomization unit:</strong> village. <strong>Article-identified arms:</strong> control; community-monitoring treatment; combination of the community-monitoring treatment and another treatment.</p>
+      <div class="score"><strong>4 of 11 required blocks complete (36.4%)</strong><span>Denominator = 2 shared blocks + 3 blocks × 3 arms.</span></div>
+      <h3>Fields preventing full completion</h3>
+      <ul><li>Complete combination receipt for the 10-village combination arm.</li><li>Arm-level primary-outcome follow-up loss counts and any reasons for all three arms; the main article reports only pooled household attrition and defines two main outcome indices at different units.</li><li>Arm-level primary-outcome analyzed counts, analysis-exclusion counts, and any exclusion reasons for all three arms.</li></ul>
+      <p>The two allocation blocks scored complete rely on universal wording: no monitoring took place in control villages, and each selected treatment village underwent the intervention training. The combination block remains incomplete because receipt of the other treatment is not documented in the main article.</p>
+    </section>
+    <section class="panel" id="diagram">
+      <h2>Participant-flow diagram</h2>
+      <p>Select any block to jump to its evidence row. Counts are villages unless a block says otherwise.</p>
+      <div class="diagram-scroll"><svg class="flow-svg" viewBox="0 0 1240 1030" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant flow for the village-level randomized community-monitoring field experiment</title><desc id="flow-desc">Eligibility and randomization lead to three arms, each with allocation, follow-up, and analysis blocks. Every block links to its evidence-table row.</desc><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" /></marker></defs><g class="edges"><path d="M620 130 L620 175" /><path d="M620 285 L620 330 L210 330 L210 380" /><path d="M620 285 L620 380" /><path d="M620 285 L620 330 L1030 330 L1030 380" /><path d="M210 530 L210 610" /><path d="M620 530 L620 610" /><path d="M1030 530 L1030 610" /><path d="M210 745 L210 825" /><path d="M620 745 L620 825" /><path d="M1030 745 L1030 825" /></g><a href="#ev-eligibility" aria-label="Eligibility: jump to evidence"><g class="node complete"><rect x="390" y="20" width="460" height="110" rx="12" /><text x="408" y="50"><tspan x="408" dy="0" class="node-title">Eligibility</tspan><tspan x="408" dy="23">De jure rights over a common pool forest</tspan><tspan x="408" dy="23">Included villages were not contiguous</tspan></text></g></a><a href="#ev-randomized" aria-label="Randomized: jump to evidence"><g class="node complete"><rect x="450" y="175" width="340" height="110" rx="12" /><text x="468" y="205"><tspan x="468" dy="0" class="node-title">Randomized</tspan><tspan x="468" dy="23">110 villages</tspan></text></g></a><a href="#ev-allocation_arm_1" aria-label="Allocation · Control: jump to evidence"><g class="node complete"><rect x="30" y="380" width="360" height="150" rx="12" /><text x="48" y="410"><tspan x="48" dy="0" class="node-title">Allocation · Control</tspan><tspan x="48" dy="23">Allocated: 50 villages</tspan><tspan x="48" dy="23">Received: 50 villages (no monitoring)</tspan></text></g></a><a href="#ev-follow_up_arm_1" aria-label="Follow-up · Control: jump to evidence"><g class="node incomplete"><rect x="30" y="610" width="360" height="135" rx="12" /><text x="48" y="640"><tspan x="48" dy="0" class="node-title">Follow-up · Control</tspan><tspan x="48" dy="23">Lost for primary outcome: Unclear</tspan><tspan x="48" dy="23">Reasons: Not reported</tspan></text></g></a><a href="#ev-analysis_arm_1" aria-label="Analysis · Control: jump to evidence"><g class="node incomplete"><rect x="30" y="825" width="360" height="155" rx="12" /><text x="48" y="855"><tspan x="48" dy="0" class="node-title">Analysis · Control</tspan><tspan x="48" dy="23">Analyzed: Not reported</tspan><tspan x="48" dy="23">Excluded: Not reported</tspan><tspan x="48" dy="23">Reasons: Not reported</tspan></text></g></a><a href="#ev-allocation_arm_2" aria-label="Allocation · Community-monitoring treatment: jump to evidence"><g class="node complete"><rect x="440" y="380" width="360" height="150" rx="12" /><text x="458" y="410"><tspan x="458" dy="0" class="node-title">Allocation · Community-monitoring treatment</tspan><tspan x="458" dy="23">Allocated: 50 villages</tspan><tspan x="458" dy="23">Received: 50 villages</tspan></text></g></a><a href="#ev-follow_up_arm_2" aria-label="Follow-up · Community-monitoring treatment: jump to evidence"><g class="node incomplete"><rect x="440" y="610" width="360" height="135" rx="12" /><text x="458" y="640"><tspan x="458" dy="0" class="node-title">Follow-up · Community-monitoring treatment</tspan><tspan x="458" dy="23">Lost for primary outcome: Unclear</tspan><tspan x="458" dy="23">Reasons: Not reported</tspan></text></g></a><a href="#ev-analysis_arm_2" aria-label="Analysis · Community-monitoring treatment: jump to evidence"><g class="node incomplete"><rect x="440" y="825" width="360" height="155" rx="12" /><text x="458" y="855"><tspan x="458" dy="0" class="node-title">Analysis · Community-monitoring treatment</tspan><tspan x="458" dy="23">Analyzed: Not reported</tspan><tspan x="458" dy="23">Excluded: Not reported</tspan><tspan x="458" dy="23">Reasons: Not reported</tspan></text></g></a><a href="#ev-allocation_arm_3" aria-label="Allocation · Combination treatment: jump to evidence"><g class="node incomplete"><rect x="850" y="380" width="360" height="150" rx="12" /><text x="868" y="410"><tspan x="868" dy="0" class="node-title">Allocation · Combination treatment</tspan><tspan x="868" dy="23">Allocated: 10 villages</tspan><tspan x="868" dy="23">Received complete combination: Not reported</tspan></text></g></a><a href="#ev-follow_up_arm_3" aria-label="Follow-up · Combination treatment: jump to evidence"><g class="node incomplete"><rect x="850" y="610" width="360" height="135" rx="12" /><text x="868" y="640"><tspan x="868" dy="0" class="node-title">Follow-up · Combination treatment</tspan><tspan x="868" dy="23">Lost for primary outcome: Unclear</tspan><tspan x="868" dy="23">Reasons: Not reported</tspan></text></g></a><a href="#ev-analysis_arm_3" aria-label="Analysis · Combination treatment: jump to evidence"><g class="node incomplete"><rect x="850" y="825" width="360" height="155" rx="12" /><text x="868" y="855"><tspan x="868" dy="0" class="node-title">Analysis · Combination treatment</tspan><tspan x="868" dy="23">Analyzed: Not reported</tspan><tspan x="868" dy="23">Excluded: Not reported</tspan><tspan x="868" dy="23">Reasons: Not reported</tspan></text></g></a></svg></div>
+      <div class="legend" aria-label="Diagram legend"><span><i class="swatch green"></i>Complete required block</span><span><i class="swatch red"></i>Incomplete required block</span></div>
+      <details><summary>Mermaid source for reproducibility</summary><pre>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;Ugandan villages with de jure forest-management rights over a common pool forest&lt;br/&gt;Included villages were not contiguous&quot;]
+  R[&quot;Randomized&lt;br/&gt;110 villages&quot;]
+  E --&gt; R
+  R --&gt; A1[&quot;Allocation — control&lt;br/&gt;Allocated: 50 villages&lt;br/&gt;Received: 50 villages (no monitoring)&quot;]
+  R --&gt; A2[&quot;Allocation — community-monitoring treatment&lt;br/&gt;Allocated: 50 villages&lt;br/&gt;Received: 50 villages&quot;]
+  R --&gt; A3[&quot;Allocation — combination of the community-monitoring treatment and another treatment&lt;br/&gt;Allocated: 10 villages&lt;br/&gt;Received complete combination: Not reported&quot;]
+  A1 --&gt; F1[&quot;Follow-up — control&lt;br/&gt;Lost for primary outcome: Unclear&lt;br/&gt;Reasons: Not reported&quot;]
+  A2 --&gt; F2[&quot;Follow-up — community-monitoring treatment&lt;br/&gt;Lost for primary outcome: Unclear&lt;br/&gt;Reasons: Not reported&quot;]
+  A3 --&gt; F3[&quot;Follow-up — combination&lt;br/&gt;Lost for primary outcome: Unclear&lt;br/&gt;Reasons: Not reported&quot;]
+  F1 --&gt; N1[&quot;Analysis — control&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded/reasons: Not reported&quot;]
+  F2 --&gt; N2[&quot;Analysis — community-monitoring treatment&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded/reasons: Not reported&quot;]
+  F3 --&gt; N3[&quot;Analysis — combination&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded/reasons: Not reported&quot;]
+  click E &quot;#ev-eligibility&quot; &quot;View evidence&quot;
+  click R &quot;#ev-randomized&quot; &quot;View evidence&quot;
+  click A1 &quot;#ev-allocation_arm_1&quot; &quot;View evidence&quot;
+  click F1 &quot;#ev-follow_up_arm_1&quot; &quot;View evidence&quot;
+  click N1 &quot;#ev-analysis_arm_1&quot; &quot;View evidence&quot;
+  click A2 &quot;#ev-allocation_arm_2&quot; &quot;View evidence&quot;
+  click F2 &quot;#ev-follow_up_arm_2&quot; &quot;View evidence&quot;
+  click N2 &quot;#ev-analysis_arm_2&quot; &quot;View evidence&quot;
+  click A3 &quot;#ev-allocation_arm_3&quot; &quot;View evidence&quot;
+  click F3 &quot;#ev-follow_up_arm_3&quot; &quot;View evidence&quot;
+  click N3 &quot;#ev-analysis_arm_3&quot; &quot;View evidence&quot;
+</pre></details>
+    </section>
+    <section class="panel" id="evidence">
+      <h2>Evidence table</h2>
+      <p>Every displayed block has one row. Quotations are exact main-article prose. “Unclear” is used where the article's pooled household attrition and two differently unitized main outcomes do not resolve an arm-level primary-outcome flow count.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Block</th><th scope="col">Fields</th><th scope="col">Exact evidence, locator, and assessment</th></tr></thead>
+        <tbody><tr id="ev-eligibility"><th scope="row"><a class="back" href="#diagram">Eligibility</a><span class="pill complete-pill">Complete</span></th><td><div><span class="field-name">eligibility criteria:</span> <span class="reported">Villages in Central, West, and Southwest Uganda with de jure management rights over a common pool forest; included study villages were not contiguous.</span></div></td><td><blockquote>“The study is located in 110 villages in Central, West, and Southwest Uganda with de jure management rights over a common pool forest.”</blockquote><div class="locator"><code>main_article</code> · PDF p. 2; printed p. 2 of 6; Study Design, right column.</div><blockquote>“A total of 110 villages were selected from eligible Ugandan villages with de jure forest-management rights (573 in total). We ensured that villages included in the study were not contiguous to avoid contamination from the treatment to the control group (SI Appendix, section S1C).”</blockquote><div class="locator"><code>main_article</code> · PDF p. 2; printed p. 2 of 6; Study Design, right column.</div><p class="assessment">Complete. The eligibility criteria are directly stated. The article reports an eligible pool of 573 villages, but not a distinct number assessed for eligibility; that count is optional and does not affect scoring.</p></td></tr><tr id="ev-randomized"><th scope="row"><a class="back" href="#diagram">Randomized</a><span class="pill complete-pill">Complete</span></th><td><div><span class="field-name">total number randomized:</span> <span class="reported">110</span></div><div><span class="field-name">unit:</span> <span class="reported">villages</span></div></td><td><blockquote>“The 110 study villages were randomized in 50 control villages, 50 community-monitoring treatment villages, and 10 villages which received a combination of the community-monitoring treatment and another treatment, which is covered in ref. 30. See SI Appendix, section S1E for details.”</blockquote><div class="locator"><code>main_article</code> · PDF p. 2; printed p. 2 of 6; Study Design, right column.</div><p class="assessment">Complete. The total and unit randomized are directly reported.</p></td></tr><tr id="ev-allocation_arm_1"><th scope="row"><a class="back" href="#diagram">Allocation</a><div class="arm">control</div><span class="pill complete-pill">Complete</span></th><td><div><span class="field-name">number allocated:</span> <span class="reported">50</span></div><div><span class="field-name">number received allocated intervention:</span> <span class="reported">50</span></div><div><span class="field-name">unit:</span> <span class="reported">villages</span></div></td><td><blockquote>“The 110 study villages were randomized in 50 control villages, 50 community-monitoring treatment villages, and 10 villages which received a combination of the community-monitoring treatment and another treatment, which is covered in ref. 30. See SI Appendix, section S1E for details.”</blockquote><div class="locator"><code>main_article</code> · PDF p. 2; printed p. 2 of 6; Study Design, right column.</div><blockquote>“In control villages, no monitoring took place, but on-the-ground assessments defined a commensurate area.”</blockquote><div class="locator"><code>main_article</code> · PDF p. 3; printed p. 3 of 6; Study Design, left column.</div><p class="assessment">Complete. The article assigns 50 villages to control and states without qualification that no monitoring took place in control villages; the receipt count is therefore 50 villages.</p></td></tr><tr id="ev-follow_up_arm_1"><th scope="row"><a class="back" href="#diagram">Follow-up</a><div class="arm">control</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><span class="field-name">number lost to follow up for primary outcome:</span> <span class="status unclear">Unclear</span><div class="missing">Missing: No arm-level count is reported. The article identifies two main outcome indices at different units (village and household) and reports only 10.7% overall household attrition, without an arm count or village-level follow-up flow.</div></div><div><span class="field-name">reasons for losses:</span> <span class="status not-reported">Not reported</span><div class="missing">Missing: No reasons for household attrition or any other primary-outcome losses are reported in the main article.</div></div></td><td><blockquote>“Our main outcome indicators are two standardized indices of forest use: an index of on-the-ground and satellite measures at the village level, and an index of survey and satellite measures at the HH level (SI Appendix, section S2B).”</blockquote><div class="locator"><code>main_article</code> · PDF p. 3; printed p. 3 of 6; Study Design, left column.</div><blockquote>“Attrition between baseline and endline was 10.7%. Attrition is balanced across treatment conditions (p = 0.55). SI Appendix, section S1C provides more details.”</blockquote><div class="locator"><code>main_article</code> · PDF p. 6; printed p. 6 of 6; Materials and Methods, Household Survey.</div><p class="assessment">Incomplete. The quoted 10.7% is pooled across treatment conditions and applies to the household survey; it cannot supply this arm&#x27;s count, a village-level count, or reasons. Reviewed main-article PDF pp. 1–6, including Figs. 1–3 and Materials and Methods.</p></td></tr><tr id="ev-analysis_arm_1"><th scope="row"><a class="back" href="#diagram">Analysis</a><div class="arm">control</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><span class="field-name">number analyzed for primary outcome:</span> <span class="status not-reported">Not reported</span><div class="missing">Missing: No arm-level number of villages or households analyzed for either main outcome index is reported in the main article.</div></div><div><span class="field-name">number excluded from analysis:</span> <span class="status not-reported">Not reported</span><div class="missing">Missing: No arm-level count excluded from the primary analysis is reported in the main article.</div></div><div><span class="field-name">reasons for analysis exclusions:</span> <span class="status not-reported">Not reported</span><div class="missing">Missing: No arm-level analysis-exclusion reasons are reported in the main article.</div></div></td><td><blockquote>“Our main outcome indicators are two standardized indices of forest use: an index of on-the-ground and satellite measures at the village level, and an index of survey and satellite measures at the HH level (SI Appendix, section S2B).”</blockquote><div class="locator"><code>main_article</code> · PDF p. 3; printed p. 3 of 6; Study Design, left column.</div><blockquote>“The sample for the HH survey consisted of 10 stratified randomly selected HHs per village, selected from a list provided by local government, and oversampling forest-bordering HHs.”</blockquote><div class="locator"><code>main_article</code> · PDF p. 6; printed p. 6 of 6; Materials and Methods, Household Survey.</div><blockquote>“Figs. 1 and 2 display β1 obtained from estimating following specification using Analysis of Covariance:”</blockquote><div class="locator"><code>main_article</code> · PDF p. 6; printed p. 6 of 6; Materials and Methods, Estimation.</div><p class="assessment">Incomplete. The outcome definitions, intended household sampling, regression specification, and Figs. 1–2 provide no arm-level analyzed or excluded counts. Reviewed main-article PDF pp. 1–6, including Figs. 1–3 and Materials and Methods.</p></td></tr><tr id="ev-allocation_arm_2"><th scope="row"><a class="back" href="#diagram">Allocation</a><div class="arm">community-monitoring treatment</div><span class="pill complete-pill">Complete</span></th><td><div><span class="field-name">number allocated:</span> <span class="reported">50</span></div><div><span class="field-name">number received allocated intervention:</span> <span class="reported">50</span></div><div><span class="field-name">unit:</span> <span class="reported">villages</span></div></td><td><blockquote>“The 110 study villages were randomized in 50 control villages, 50 community-monitoring treatment villages, and 10 villages which received a combination of the community-monitoring treatment and another treatment, which is covered in ref. 30. See SI Appendix, section S1E for details.”</blockquote><div class="locator"><code>main_article</code> · PDF p. 2; printed p. 2 of 6; Study Design, right column.</div><blockquote>“First, in each selected treatment village, six community members underwent a training in which they learned to measure forest use along forest transects (existing paths into the forest).”</blockquote><div class="locator"><code>main_article</code> · PDF p. 2; printed p. 2 of 6; Study Design, right column.</div><p class="assessment">Complete. The article assigns 50 villages to this arm and says each selected treatment village underwent the intervention&#x27;s initial training; the receipt count is therefore 50 villages.</p></td></tr><tr id="ev-follow_up_arm_2"><th scope="row"><a class="back" href="#diagram">Follow-up</a><div class="arm">community-monitoring treatment</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><span class="field-name">number lost to follow up for primary outcome:</span> <span class="status unclear">Unclear</span><div class="missing">Missing: No arm-level count is reported. The article identifies two main outcome indices at different units (village and household) and reports only 10.7% overall household attrition, without an arm count or village-level follow-up flow.</div></div><div><span class="field-name">reasons for losses:</span> <span class="status not-reported">Not reported</span><div class="missing">Missing: No reasons for household attrition or any other primary-outcome losses are reported in the main article.</div></div></td><td><blockquote>“Our main outcome indicators are two standardized indices of forest use: an index of on-the-ground and satellite measures at the village level, and an index of survey and satellite measures at the HH level (SI Appendix, section S2B).”</blockquote><div class="locator"><code>main_article</code> · PDF p. 3; printed p. 3 of 6; Study Design, left column.</div><blockquote>“Attrition between baseline and endline was 10.7%. Attrition is balanced across treatment conditions (p = 0.55). SI Appendix, section S1C provides more details.”</blockquote><div class="locator"><code>main_article</code> · PDF p. 6; printed p. 6 of 6; Materials and Methods, Household Survey.</div><p class="assessment">Incomplete. The quoted 10.7% is pooled across treatment conditions and applies to the household survey; it cannot supply this arm&#x27;s count, a village-level count, or reasons. Reviewed main-article PDF pp. 1–6, including Figs. 1–3 and Materials and Methods.</p></td></tr><tr id="ev-analysis_arm_2"><th scope="row"><a class="back" href="#diagram">Analysis</a><div class="arm">community-monitoring treatment</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><span class="field-name">number analyzed for primary outcome:</span> <span class="status not-reported">Not reported</span><div class="missing">Missing: No arm-level number of villages or households analyzed for either main outcome index is reported in the main article.</div></div><div><span class="field-name">number excluded from analysis:</span> <span class="status not-reported">Not reported</span><div class="missing">Missing: No arm-level count excluded from the primary analysis is reported in the main article.</div></div><div><span class="field-name">reasons for analysis exclusions:</span> <span class="status not-reported">Not reported</span><div class="missing">Missing: No arm-level analysis-exclusion reasons are reported in the main article.</div></div></td><td><blockquote>“Our main outcome indicators are two standardized indices of forest use: an index of on-the-ground and satellite measures at the village level, and an index of survey and satellite measures at the HH level (SI Appendix, section S2B).”</blockquote><div class="locator"><code>main_article</code> · PDF p. 3; printed p. 3 of 6; Study Design, left column.</div><blockquote>“The sample for the HH survey consisted of 10 stratified randomly selected HHs per village, selected from a list provided by local government, and oversampling forest-bordering HHs.”</blockquote><div class="locator"><code>main_article</code> · PDF p. 6; printed p. 6 of 6; Materials and Methods, Household Survey.</div><blockquote>“Figs. 1 and 2 display β1 obtained from estimating following specification using Analysis of Covariance:”</blockquote><div class="locator"><code>main_article</code> · PDF p. 6; printed p. 6 of 6; Materials and Methods, Estimation.</div><p class="assessment">Incomplete. The outcome definitions, intended household sampling, regression specification, and Figs. 1–2 provide no arm-level analyzed or excluded counts. Reviewed main-article PDF pp. 1–6, including Figs. 1–3 and Materials and Methods.</p></td></tr><tr id="ev-allocation_arm_3"><th scope="row"><a class="back" href="#diagram">Allocation</a><div class="arm">combination of the community-monitoring treatment and another treatment</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><span class="field-name">number allocated:</span> <span class="reported">10</span></div><div><span class="field-name">number received allocated intervention:</span> <span class="status not-reported">Not reported</span><div class="missing">Missing: The number of villages that received the complete allocated combination is not reported in the main article; the description points to ref. 30 and the excluded SI Appendix for details.</div></div><div><span class="field-name">unit:</span> <span class="reported">villages</span></div></td><td><blockquote>“The 110 study villages were randomized in 50 control villages, 50 community-monitoring treatment villages, and 10 villages which received a combination of the community-monitoring treatment and another treatment, which is covered in ref. 30. See SI Appendix, section S1E for details.”</blockquote><div class="locator"><code>main_article</code> · PDF p. 2; printed p. 2 of 6; Study Design, right column.</div><p class="assessment">Incomplete. Allocation of 10 villages is reported, but receipt of the complete combination is not. Reviewed main-article PDF pp. 1–6, especially Study Design (p. 2), Results (pp. 3–5), and Materials and Methods (pp. 5–6).</p></td></tr><tr id="ev-follow_up_arm_3"><th scope="row"><a class="back" href="#diagram">Follow-up</a><div class="arm">combination of the community-monitoring treatment and another treatment</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><span class="field-name">number lost to follow up for primary outcome:</span> <span class="status unclear">Unclear</span><div class="missing">Missing: No arm-level count is reported. The article identifies two main outcome indices at different units (village and household) and reports only 10.7% overall household attrition, without an arm count or village-level follow-up flow.</div></div><div><span class="field-name">reasons for losses:</span> <span class="status not-reported">Not reported</span><div class="missing">Missing: No reasons for household attrition or any other primary-outcome losses are reported in the main article.</div></div></td><td><blockquote>“Our main outcome indicators are two standardized indices of forest use: an index of on-the-ground and satellite measures at the village level, and an index of survey and satellite measures at the HH level (SI Appendix, section S2B).”</blockquote><div class="locator"><code>main_article</code> · PDF p. 3; printed p. 3 of 6; Study Design, left column.</div><blockquote>“Attrition between baseline and endline was 10.7%. Attrition is balanced across treatment conditions (p = 0.55). SI Appendix, section S1C provides more details.”</blockquote><div class="locator"><code>main_article</code> · PDF p. 6; printed p. 6 of 6; Materials and Methods, Household Survey.</div><p class="assessment">Incomplete. The quoted 10.7% is pooled across treatment conditions and applies to the household survey; it cannot supply this arm&#x27;s count, a village-level count, or reasons. Reviewed main-article PDF pp. 1–6, including Figs. 1–3 and Materials and Methods.</p></td></tr><tr id="ev-analysis_arm_3"><th scope="row"><a class="back" href="#diagram">Analysis</a><div class="arm">combination of the community-monitoring treatment and another treatment</div><span class="pill incomplete-pill">Incomplete</span></th><td><div><span class="field-name">number analyzed for primary outcome:</span> <span class="status not-reported">Not reported</span><div class="missing">Missing: No arm-level number of villages or households analyzed for either main outcome index is reported in the main article.</div></div><div><span class="field-name">number excluded from analysis:</span> <span class="status not-reported">Not reported</span><div class="missing">Missing: No arm-level count excluded from the primary analysis is reported in the main article.</div></div><div><span class="field-name">reasons for analysis exclusions:</span> <span class="status not-reported">Not reported</span><div class="missing">Missing: No arm-level analysis-exclusion reasons are reported in the main article.</div></div></td><td><blockquote>“Our main outcome indicators are two standardized indices of forest use: an index of on-the-ground and satellite measures at the village level, and an index of survey and satellite measures at the HH level (SI Appendix, section S2B).”</blockquote><div class="locator"><code>main_article</code> · PDF p. 3; printed p. 3 of 6; Study Design, left column.</div><blockquote>“The sample for the HH survey consisted of 10 stratified randomly selected HHs per village, selected from a list provided by local government, and oversampling forest-bordering HHs.”</blockquote><div class="locator"><code>main_article</code> · PDF p. 6; printed p. 6 of 6; Materials and Methods, Household Survey.</div><blockquote>“Figs. 1 and 2 display β1 obtained from estimating following specification using Analysis of Covariance:”</blockquote><div class="locator"><code>main_article</code> · PDF p. 6; printed p. 6 of 6; Materials and Methods, Estimation.</div><p class="assessment">Incomplete. The outcome definitions, intended household sampling, regression specification, and Figs. 1–2 provide no arm-level analyzed or excluded counts. Reviewed main-article PDF pp. 1–6, including Figs. 1–3 and Materials and Methods.</p></td></tr></tbody>
+      </table></div>
+    </section>
+  </article>
+  <section class="panel" id="data">
+    <h2>Structured data</h2>
+    <p>The downloadable JSON, diagram, evidence table, and completion score are generated from the same records.</p>
+    <a class="download" id="download-json" download="report.json" href="#">Download report.json</a>
+    <noscript><p>JavaScript is required only to activate the embedded JSON download. The full JSON is also saved beside this report as report.json.</p></noscript>
+  </section>
+</main>
+<footer class="wrap">Prepared from the published main article only. Human verification remains required.</footer>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP062",
+  "paper_title": "Can community monitoring save the commons? Evidence on forest use and displacement",
+  "source_scope": "Published main article only. The review excludes appendices, supporting information, preregistrations, registries, replication files, code, external references, and all linked material. Pointers to the SI Appendix, ref. 30, and repositories were treated only as pointers and not as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "main_article",
+      "description": "article.pdf — published main article",
+      "reviewed_page_paragraph_ranges": "PDF pages 1–6 (printed pages 1 of 6–6 of 6), including all main-text sections, Figs. 1–3 and their notes, footnotes, and the Materials and Methods page."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "experiment_1",
+      "name": "Village-level randomized community-monitoring field experiment",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>Ugandan villages with de jure forest-management rights over a common pool forest<br/>Included villages were not contiguous\"]\n  R[\"Randomized<br/>110 villages\"]\n  E --> R\n  R --> A1[\"Allocation — control<br/>Allocated: 50 villages<br/>Received: 50 villages (no monitoring)\"]\n  R --> A2[\"Allocation — community-monitoring treatment<br/>Allocated: 50 villages<br/>Received: 50 villages\"]\n  R --> A3[\"Allocation — combination of the community-monitoring treatment and another treatment<br/>Allocated: 10 villages<br/>Received complete combination: Not reported\"]\n  A1 --> F1[\"Follow-up — control<br/>Lost for primary outcome: Unclear<br/>Reasons: Not reported\"]\n  A2 --> F2[\"Follow-up — community-monitoring treatment<br/>Lost for primary outcome: Unclear<br/>Reasons: Not reported\"]\n  A3 --> F3[\"Follow-up — combination<br/>Lost for primary outcome: Unclear<br/>Reasons: Not reported\"]\n  F1 --> N1[\"Analysis — control<br/>Analyzed: Not reported<br/>Excluded/reasons: Not reported\"]\n  F2 --> N2[\"Analysis — community-monitoring treatment<br/>Analyzed: Not reported<br/>Excluded/reasons: Not reported\"]\n  F3 --> N3[\"Analysis — combination<br/>Analyzed: Not reported<br/>Excluded/reasons: Not reported\"]\n  click E \"#ev-eligibility\" \"View evidence\"\n  click R \"#ev-randomized\" \"View evidence\"\n  click A1 \"#ev-allocation_arm_1\" \"View evidence\"\n  click F1 \"#ev-follow_up_arm_1\" \"View evidence\"\n  click N1 \"#ev-analysis_arm_1\" \"View evidence\"\n  click A2 \"#ev-allocation_arm_2\" \"View evidence\"\n  click F2 \"#ev-follow_up_arm_2\" \"View evidence\"\n  click N2 \"#ev-analysis_arm_2\" \"View evidence\"\n  click A3 \"#ev-allocation_arm_3\" \"View evidence\"\n  click F3 \"#ev-follow_up_arm_3\" \"View evidence\"\n  click N3 \"#ev-analysis_arm_3\" \"View evidence\"\n",
+      "arms": [
+        "control",
+        "community-monitoring treatment",
+        "combination of the community-monitoring treatment and another treatment"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Villages in Central, West, and Southwest Uganda with de jure management rights over a common pool forest; included study villages were not contiguous.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "The study is located in 110 villages in Central, West, and Southwest Uganda with de jure management rights over a common pool forest.",
+              "locator": "PDF p. 2; printed p. 2 of 6; Study Design, right column."
+            },
+            {
+              "source_id": "main_article",
+              "quote": "A total of 110 villages were selected from eligible Ugandan villages with de jure forest-management rights (573 in total). We ensured that villages included in the study were not contiguous to avoid contamination from the treatment to the control group (SI Appendix, section S1C).",
+              "locator": "PDF p. 2; printed p. 2 of 6; Study Design, right column."
+            }
+          ]
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_number_randomized",
+              "value": 110,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "unit",
+              "value": "villages",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "The 110 study villages were randomized in 50 control villages, 50 community-monitoring treatment villages, and 10 villages which received a combination of the community-monitoring treatment and another treatment, which is covered in ref. 30. See SI Appendix, section S1E for details.",
+              "locator": "PDF p. 2; printed p. 2 of 6; Study Design, right column."
+            }
+          ]
+        },
+        {
+          "block_id": "allocation_arm_1",
+          "type": "allocation",
+          "arm": "control",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 50,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 50,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "unit",
+              "value": "villages",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "The 110 study villages were randomized in 50 control villages, 50 community-monitoring treatment villages, and 10 villages which received a combination of the community-monitoring treatment and another treatment, which is covered in ref. 30. See SI Appendix, section S1E for details.",
+              "locator": "PDF p. 2; printed p. 2 of 6; Study Design, right column."
+            },
+            {
+              "source_id": "main_article",
+              "quote": "In control villages, no monitoring took place, but on-the-ground assessments defined a commensurate area.",
+              "locator": "PDF p. 3; printed p. 3 of 6; Study Design, left column."
+            }
+          ]
+        },
+        {
+          "block_id": "follow_up_arm_1",
+          "type": "follow_up",
+          "arm": "control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "No arm-level count is reported. The article identifies two main outcome indices at different units (village and household) and reports only 10.7% overall household attrition, without an arm count or village-level follow-up flow."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No reasons for household attrition or any other primary-outcome losses are reported in the main article."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Our main outcome indicators are two standardized indices of forest use: an index of on-the-ground and satellite measures at the village level, and an index of survey and satellite measures at the HH level (SI Appendix, section S2B).",
+              "locator": "PDF p. 3; printed p. 3 of 6; Study Design, left column."
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Attrition between baseline and endline was 10.7%. Attrition is balanced across treatment conditions (p = 0.55). SI Appendix, section S1C provides more details.",
+              "locator": "PDF p. 6; printed p. 6 of 6; Materials and Methods, Household Survey."
+            }
+          ]
+        },
+        {
+          "block_id": "analysis_arm_1",
+          "type": "analysis",
+          "arm": "control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level number of villages or households analyzed for either main outcome index is reported in the main article."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level count excluded from the primary analysis is reported in the main article."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level analysis-exclusion reasons are reported in the main article."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Our main outcome indicators are two standardized indices of forest use: an index of on-the-ground and satellite measures at the village level, and an index of survey and satellite measures at the HH level (SI Appendix, section S2B).",
+              "locator": "PDF p. 3; printed p. 3 of 6; Study Design, left column."
+            },
+            {
+              "source_id": "main_article",
+              "quote": "The sample for the HH survey consisted of 10 stratified randomly selected HHs per village, selected from a list provided by local government, and oversampling forest-bordering HHs.",
+              "locator": "PDF p. 6; printed p. 6 of 6; Materials and Methods, Household Survey."
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Figs. 1 and 2 display β1 obtained from estimating following specification using Analysis of Covariance:",
+              "locator": "PDF p. 6; printed p. 6 of 6; Materials and Methods, Estimation."
+            }
+          ]
+        },
+        {
+          "block_id": "allocation_arm_2",
+          "type": "allocation",
+          "arm": "community-monitoring treatment",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 50,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 50,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "unit",
+              "value": "villages",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "The 110 study villages were randomized in 50 control villages, 50 community-monitoring treatment villages, and 10 villages which received a combination of the community-monitoring treatment and another treatment, which is covered in ref. 30. See SI Appendix, section S1E for details.",
+              "locator": "PDF p. 2; printed p. 2 of 6; Study Design, right column."
+            },
+            {
+              "source_id": "main_article",
+              "quote": "First, in each selected treatment village, six community members underwent a training in which they learned to measure forest use along forest transects (existing paths into the forest).",
+              "locator": "PDF p. 2; printed p. 2 of 6; Study Design, right column."
+            }
+          ]
+        },
+        {
+          "block_id": "follow_up_arm_2",
+          "type": "follow_up",
+          "arm": "community-monitoring treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "No arm-level count is reported. The article identifies two main outcome indices at different units (village and household) and reports only 10.7% overall household attrition, without an arm count or village-level follow-up flow."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No reasons for household attrition or any other primary-outcome losses are reported in the main article."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Our main outcome indicators are two standardized indices of forest use: an index of on-the-ground and satellite measures at the village level, and an index of survey and satellite measures at the HH level (SI Appendix, section S2B).",
+              "locator": "PDF p. 3; printed p. 3 of 6; Study Design, left column."
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Attrition between baseline and endline was 10.7%. Attrition is balanced across treatment conditions (p = 0.55). SI Appendix, section S1C provides more details.",
+              "locator": "PDF p. 6; printed p. 6 of 6; Materials and Methods, Household Survey."
+            }
+          ]
+        },
+        {
+          "block_id": "analysis_arm_2",
+          "type": "analysis",
+          "arm": "community-monitoring treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level number of villages or households analyzed for either main outcome index is reported in the main article."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level count excluded from the primary analysis is reported in the main article."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level analysis-exclusion reasons are reported in the main article."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Our main outcome indicators are two standardized indices of forest use: an index of on-the-ground and satellite measures at the village level, and an index of survey and satellite measures at the HH level (SI Appendix, section S2B).",
+              "locator": "PDF p. 3; printed p. 3 of 6; Study Design, left column."
+            },
+            {
+              "source_id": "main_article",
+              "quote": "The sample for the HH survey consisted of 10 stratified randomly selected HHs per village, selected from a list provided by local government, and oversampling forest-bordering HHs.",
+              "locator": "PDF p. 6; printed p. 6 of 6; Materials and Methods, Household Survey."
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Figs. 1 and 2 display β1 obtained from estimating following specification using Analysis of Covariance:",
+              "locator": "PDF p. 6; printed p. 6 of 6; Materials and Methods, Estimation."
+            }
+          ]
+        },
+        {
+          "block_id": "allocation_arm_3",
+          "type": "allocation",
+          "arm": "combination of the community-monitoring treatment and another treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 10,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number of villages that received the complete allocated combination is not reported in the main article; the description points to ref. 30 and the excluded SI Appendix for details."
+            },
+            {
+              "name": "unit",
+              "value": "villages",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "The 110 study villages were randomized in 50 control villages, 50 community-monitoring treatment villages, and 10 villages which received a combination of the community-monitoring treatment and another treatment, which is covered in ref. 30. See SI Appendix, section S1E for details.",
+              "locator": "PDF p. 2; printed p. 2 of 6; Study Design, right column."
+            }
+          ]
+        },
+        {
+          "block_id": "follow_up_arm_3",
+          "type": "follow_up",
+          "arm": "combination of the community-monitoring treatment and another treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "No arm-level count is reported. The article identifies two main outcome indices at different units (village and household) and reports only 10.7% overall household attrition, without an arm count or village-level follow-up flow."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No reasons for household attrition or any other primary-outcome losses are reported in the main article."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Our main outcome indicators are two standardized indices of forest use: an index of on-the-ground and satellite measures at the village level, and an index of survey and satellite measures at the HH level (SI Appendix, section S2B).",
+              "locator": "PDF p. 3; printed p. 3 of 6; Study Design, left column."
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Attrition between baseline and endline was 10.7%. Attrition is balanced across treatment conditions (p = 0.55). SI Appendix, section S1C provides more details.",
+              "locator": "PDF p. 6; printed p. 6 of 6; Materials and Methods, Household Survey."
+            }
+          ]
+        },
+        {
+          "block_id": "analysis_arm_3",
+          "type": "analysis",
+          "arm": "combination of the community-monitoring treatment and another treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level number of villages or households analyzed for either main outcome index is reported in the main article."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level count excluded from the primary analysis is reported in the main article."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level analysis-exclusion reasons are reported in the main article."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "Our main outcome indicators are two standardized indices of forest use: an index of on-the-ground and satellite measures at the village level, and an index of survey and satellite measures at the HH level (SI Appendix, section S2B).",
+              "locator": "PDF p. 3; printed p. 3 of 6; Study Design, left column."
+            },
+            {
+              "source_id": "main_article",
+              "quote": "The sample for the HH survey consisted of 10 stratified randomly selected HHs per village, selected from a list provided by local government, and oversampling forest-bordering HHs.",
+              "locator": "PDF p. 6; printed p. 6 of 6; Materials and Methods, Household Survey."
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Figs. 1 and 2 display β1 obtained from estimating following specification using Analysis of Covariance:",
+              "locator": "PDF p. 6; printed p. 6 of 6; Materials and Methods, Estimation."
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 4,
+        "denominator": 11,
+        "percentage": 36.4,
+        "missing_fields": [
+          {
+            "block_id": "follow_up_arm_1",
+            "arm": "control",
+            "field": "number_lost_to_follow_up_for_primary_outcome",
+            "status": "Unclear"
+          },
+          {
+            "block_id": "follow_up_arm_1",
+            "arm": "control",
+            "field": "reasons_for_losses",
+            "status": "Not reported"
+          },
+          {
+            "block_id": "analysis_arm_1",
+            "arm": "control",
+            "field": "number_analyzed_for_primary_outcome",
+            "status": "Not reported"
+          },
+          {
+            "block_id": "analysis_arm_1",
+            "arm": "control",
+            "field": "number_excluded_from_analysis",
+            "status": "Not reported"
+          },
+          {
+            "block_id": "analysis_arm_1",
+            "arm": "control",
+            "field": "reasons_for_analysis_exclusions",
+            "status": "Not reported"
+          },
+          {
+            "block_id": "follow_up_arm_2",
+            "arm": "community-monitoring treatment",
+            "field": "number_lost_to_follow_up_for_primary_outcome",
+            "status": "Unclear"
+          },
+          {
+            "block_id": "follow_up_arm_2",
+            "arm": "community-monitoring treatment",
+            "field": "reasons_for_losses",
+            "status": "Not reported"
+          },
+          {
+            "block_id": "analysis_arm_2",
+            "arm": "community-monitoring treatment",
+            "field": "number_analyzed_for_primary_outcome",
+            "status": "Not reported"
+          },
+          {
+            "block_id": "analysis_arm_2",
+            "arm": "community-monitoring treatment",
+            "field": "number_excluded_from_analysis",
+            "status": "Not reported"
+          },
+          {
+            "block_id": "analysis_arm_2",
+            "arm": "community-monitoring treatment",
+            "field": "reasons_for_analysis_exclusions",
+            "status": "Not reported"
+          },
+          {
+            "block_id": "allocation_arm_3",
+            "arm": "combination of the community-monitoring treatment and another treatment",
+            "field": "number_received_allocated_intervention",
+            "status": "Not reported"
+          },
+          {
+            "block_id": "follow_up_arm_3",
+            "arm": "combination of the community-monitoring treatment and another treatment",
+            "field": "number_lost_to_follow_up_for_primary_outcome",
+            "status": "Unclear"
+          },
+          {
+            "block_id": "follow_up_arm_3",
+            "arm": "combination of the community-monitoring treatment and another treatment",
+            "field": "reasons_for_losses",
+            "status": "Not reported"
+          },
+          {
+            "block_id": "analysis_arm_3",
+            "arm": "combination of the community-monitoring treatment and another treatment",
+            "field": "number_analyzed_for_primary_outcome",
+            "status": "Not reported"
+          },
+          {
+            "block_id": "analysis_arm_3",
+            "arm": "combination of the community-monitoring treatment and another treatment",
+            "field": "number_excluded_from_analysis",
+            "status": "Not reported"
+          },
+          {
+            "block_id": "analysis_arm_3",
+            "arm": "combination of the community-monitoring treatment and another treatment",
+            "field": "reasons_for_analysis_exclusions",
+            "status": "Not reported"
+          }
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function() {
+  var link = document.getElementById('download-json');
+  var data = document.getElementById('report-data').textContent;
+  var blob = new Blob([data + '\n'], {type:'application/json;charset=utf-8'});
+  var url = URL.createObjectURL(blob);
+  link.href = url;
+}());
+</script>
+</body>
+</html>

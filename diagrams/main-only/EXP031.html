@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EXP031 participant-flow review</title>
+<style>
+:root{--ink:#17212b;--muted:#596673;--paper:#f4f7f8;--panel:#fff;--line:#cad3d9;--accent:#126e75;--accent-dark:#0b4b50;--warn:#9b5600;--warn-bg:#fff4e5;--ok:#176b45;--ok-bg:#eaf7f0;--notice:#7b2530;--notice-bg:#fff0f2}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif} a{color:var(--accent-dark)}
+.page{max-width:1180px;margin:auto;padding:0 24px 64px} header{padding:42px 0 28px} h1{font-size:clamp(2rem,5vw,3.65rem);line-height:1.05;max-width:1000px;margin:.3rem 0 1.2rem;letter-spacing:-.035em} h2{font-size:clamp(1.55rem,3vw,2.25rem);line-height:1.15;margin:0} h3{font-size:1.2rem;margin:1.6rem 0 .6rem} p{margin:.5rem 0} .eyebrow{color:var(--accent);font-size:.78rem;font-weight:800;letter-spacing:.13em;margin:0;text-transform:uppercase}
+.notice{background:var(--notice-bg);border-left:6px solid var(--notice);padding:16px 18px;font-weight:750;font-size:1.05rem;margin:20px 0} .scope{max-width:940px;color:var(--muted)} nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px} nav a{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;text-decoration:none;font-weight:700}
+.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px} button{appearance:none;border:0;border-radius:8px;background:var(--accent-dark);color:white;padding:10px 15px;font:inherit;font-weight:750} .experiment{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,4vw,38px);margin:26px 0;box-shadow:0 12px 32px rgba(20,40,50,.06)} .section-heading{display:flex;align-items:start;justify-content:space-between;gap:20px} .section-heading>a{white-space:nowrap} .summary-box{background:var(--warn-bg);border-left:5px solid var(--warn);padding:14px 16px;margin:20px 0}
+.diagram-card{scroll-margin-top:18px} .diagram-help{color:var(--muted);font-size:.92rem} .flow-svg{display:block;width:100%;height:auto;max-height:440px;margin:10px auto} .flow-svg rect{fill:#eef8f7;stroke:var(--accent);stroke-width:2} .flow-svg text{fill:var(--ink);font-size:15px} .flow-svg .node-title{font-weight:800;font-size:16px} .flow-svg .incomplete rect{fill:var(--warn-bg);stroke:var(--warn)} .flow-svg .note rect{fill:#f0f3f5;stroke:#687681;stroke-width:1.8;stroke-dasharray:6 5} .flow-svg .arrow{fill:none;stroke:#566671;stroke-width:2.2;marker-end:url(#arrow)} .flow-svg marker path{fill:#566671} .flow-svg .dashed{stroke-dasharray:7 5} .flow-svg a:focus g rect{stroke-width:5}
+details{border-top:1px solid var(--line);padding-top:10px} summary{font-weight:750;color:var(--accent-dark)} pre{background:#15232b;color:#e7f2f3;padding:16px;border-radius:10px;overflow:auto;white-space:pre-wrap;font-size:.85rem} .table-wrap{overflow-x:auto} table{border-collapse:collapse;width:100%;min-width:850px;font-size:.91rem} th,td{border-bottom:1px solid var(--line);padding:14px 12px;text-align:left;vertical-align:top} thead th{background:#edf3f4;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em} tbody th{width:16%} tbody td:nth-child(2){width:28%} tbody td:nth-child(3){width:43%} .block-id,.locator,.optional,.review-note{color:var(--muted);font-size:.82rem} .back{text-decoration:none} .field-name{font-weight:750} .missing{color:var(--muted);font-size:.84rem;margin:2px 0 8px} blockquote{margin:0 0 4px;border-left:3px solid var(--line);padding-left:10px} .locator{margin:0 0 12px} .badge{display:inline-block;border-radius:999px;padding:3px 9px;font-weight:800;font-size:.76rem} .badge.complete{background:var(--ok-bg);color:var(--ok)} .badge.incomplete{background:var(--warn-bg);color:var(--warn)} .status.not-reported,.status.unclear{font-weight:800;color:var(--warn)} .completion{border-top:1px solid var(--line);margin-top:24px;padding-top:4px} footer{color:var(--muted);font-size:.88rem;padding-top:12px}
+@media(max-width:680px){.page{padding:0 12px 40px} header{padding-top:26px} .experiment{border-radius:12px;padding:16px} .section-heading{display:block} .section-heading>a{display:inline-block;margin-top:8px} .flow-svg text{font-size:13px} .flow-svg .node-title{font-size:14px}}
+@media print{body{background:white;font-size:10.5pt} .page{max-width:none;padding:0} nav,.actions,.section-heading>a,.diagram-help,.back{display:none} header{padding:0 0 14px} .notice{break-inside:avoid} .experiment{border:0;box-shadow:none;border-radius:0;margin:0;padding:16px 0;break-before:page} .experiment:first-of-type{break-before:auto} details{display:block} details summary{display:none} details pre{color:#111;background:#f2f2f2} .table-wrap{overflow:visible} table{min-width:0;font-size:8pt} th,td{padding:7px 5px} a{color:inherit;text-decoration:none} .flow-svg{max-height:330px}}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div><main class="page" id="top">
+<header><p class="eyebrow">Independent experimental-reporting review · EXP031</p><h1>Cultural impediments to learning to cooperate: An experimental study of high- and low-caste men in rural India</h1>
+<div class="notice">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION</div>
+<p class="scope"><strong>Source scope.</strong> Main article only: article.pdf, PDF pages 1–8 (printed pages 11385–11392), including main-text prose, tables, figures, notes, and footnotes. The article’s supporting-information pointers were not followed, and no appendix, supplement, registry, code, replication file, external reference, web source, prior review, or other project file was used.</p>
+<nav aria-label="Experiments"><a href="#study-1">Study 1</a><a href="#study-2">Study 2</a><a href="#study-3">Study 3</a><a href="#study-4">Study 4</a></nav>
+<div class="actions"><button type="button" id="download-json">Download report.json</button><span class="review-note">The embedded JSON is the same record used to generate every diagram, evidence row, and summary.</span></div>
+</header>
+
+    <section class="experiment" id="study-1">
+      <div class="section-heading"><div><p class="eyebrow">STUDY 1</p><h2>Study 1: The Coordination Game (Stag Hunt)</h2></div><a href="#top">Back to top</a></div>
+      <div class="summary-box" role="note"><strong>Completion percentage: cannot be calculated.</strong> The main article does not establish the number and names of randomized arms, so the required denominator (2 + 3 × arms) is unknown. Numerator, denominator, and percentage are null.</div>
+      <div class="diagram-card" id="study-1-diagram">
+        <h3>Participant flow</h3>
+        <p class="diagram-help">Select a stage to jump to its evidence row. Dashed routing marks an optional exclusion branch.</p>
+        <svg class="flow-svg" viewBox="0 0 820 390" role="img" aria-labelledby="svg-title-study-1 svg-desc-study-1"><title id="svg-title-study-1">Participant-flow diagram for Study 1: The Coordination Game (Stag Hunt)</title><desc id="svg-desc-study-1">Eligibility leads to a randomized stage whose total and arm enumeration are not reported. Each stage links to its evidence row.</desc><defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z"/></marker></defs><a href="#ev-s1-eligibility" aria-label="Open evidence for Eligibility"><g class="node"><rect x="210" y="20" width="400" height="96" rx="14"/><text x="410.0" y="50" text-anchor="middle" class="node-title">Eligibility</text><text x="410.0" y="73" text-anchor="middle">Men sampled from 10 villages</text><text x="410.0" y="96" text-anchor="middle">High- and low-caste volunteers</text></g></a><path class="arrow" d="M410 116 L410 162"/><a href="#ev-s1-randomized" aria-label="Open evidence for Randomized"><g class="node incomplete"><rect x="210" y="164" width="400" height="86" rx="14"/><text x="410.0" y="194" text-anchor="middle" class="node-title">Randomized</text><text x="410.0" y="217" text-anchor="middle">Total: Not reported</text></g></a><path class="arrow" d="M410 250 L410 286"/><g class="note"><rect x="180" y="288" width="460" height="62" rx="12"/><text x="410" y="314" text-anchor="middle" class="node-title">Randomized arms unclear</text><text x="410" y="338" text-anchor="middle">Per-arm flow cannot be drawn from the main article</text></g><path class="arrow dashed" d="M610 68 C700 68 700 166 660 196"/><a href="#ev-s1-exclusions" aria-label="Open evidence for Excluded? (optional)"><g class="node"><rect x="620" y="164" width="185" height="96" rx="14"/><text x="712.5" y="194" text-anchor="middle" class="node-title">Excluded? (optional)</text><text x="712.5" y="217" text-anchor="middle">2 dismissed</text><text x="712.5" y="240" text-anchor="middle">Did not understand game</text></g></a></svg>
+      </div>
+      <details><summary>Mermaid source</summary><pre><code>flowchart TD
+  E[&quot;Eligibility&lt;br/&gt;Men sampled from 10 villages; high- and low-caste volunteers&quot;] --&gt; R[&quot;Randomized&lt;br/&gt;Total: Not reported&quot;]
+  E -.-&gt; X[&quot;Excluded before randomization? (optional)&lt;br/&gt;2 dismissed: did not understand game&quot;]
+  click X &quot;#ev-s1-exclusions&quot; &quot;Open evidence&quot;
+  R --&gt; U[&quot;Randomized arms unclear&lt;br/&gt;Per-arm flow cannot be drawn from the main article&quot;]
+  click E &quot;#ev-s1-eligibility&quot; &quot;Open evidence&quot;
+  click R &quot;#ev-s1-randomized&quot; &quot;Open evidence&quot;
+  classDef incomplete fill:#fff4e5,stroke:#a85d00,color:#3d2900;
+  classDef note fill:#f2f4f7,stroke:#667085,color:#344054,stroke-dasharray: 5 4;
+  class R incomplete;
+  class U note;</code></pre></details>
+      <h3>Evidence table</h3>
+      <div class="table-wrap"><table><thead><tr><th>Block</th><th>Fields</th><th>Exact evidence and locator</th><th>Assessment</th></tr></thead><tbody><tr id="ev-s1-eligibility"><th scope="row"><a class="back" href="#study-1-diagram" aria-label="Back to diagram">↥</a> Eligibility<div class="block-id">s1-eligibility</div></th><td><div><span class="field-name">eligibility criteria:</span> <span class="status reported">Male volunteers from systematically sampled households in 10 selected villages in Bakshi Ka Talab, Lucknow district; recruitment sought roughly equal numbers of high-caste and low-caste men.</span></div></td><td><blockquote>“In 2006, we recruited 122 male subjects in the block Bakshi Ka Talab in the district of Lucknow.”</blockquote><div class="locator">article.pdf — PDF p. 7; printed p. 11391; Methods—Study 1, Participants</div><blockquote>“In each of 10 villages, we recruited an equal number (generally six) of high-caste and low-caste subjects using systematic sampling that covered the entire village.”</blockquote><div class="locator">article.pdf — PDF p. 7; printed p. 11391; Methods—Study 1, Participants</div><blockquote>“we asked if one man in the household would volunteer to take part in the game, in which he would earn money. In every selected household, a person volunteered.”</blockquote><div class="locator">article.pdf — PDF p. 7; printed p. 11391; Methods—Study 1, Participants</div></td><td><span class="badge complete">Complete</span></td></tr><tr id="ev-s1-exclusions"><th scope="row"><a class="back" href="#study-1-diagram" aria-label="Back to diagram">↥</a> Exclusions Before Randomization<div class="block-id">s1-exclusions</div></th><td><div><span class="field-name">number excluded:</span> <span class="status reported">2</span></div><div><span class="field-name">number not meeting inclusion criteria:</span> <span class="status not-reported">Not reported</span><div class="missing">The article does not classify the two dismissals as failures of inclusion criteria.</div></div><div><span class="field-name">number declining to participate:</span> <span class="status not-reported">Not reported</span><div class="missing">The article says each selected household supplied a volunteer but does not report whether any individuals declined.</div></div><div><span class="field-name">number excluded for other reasons:</span> <span class="status reported">2</span></div><div><span class="field-name">other reason:</span> <span class="status reported">Did not understand the game and were dismissed.</span></div><div><span class="field-name">timing relative to randomization:</span> <span class="status unclear">Unclear</span><div class="missing">The article does not say whether random assignment of partner order occurred before or after these dismissals.</div></div></td><td><blockquote>“Two subjects did not understand the game and were dismissed.”</blockquote><div class="locator">article.pdf — PDF p. 7; printed p. 11391; Methods—Study 1, Procedure</div><blockquote>“In every selected household, a person volunteered.”</blockquote><div class="locator">article.pdf — PDF p. 7; printed p. 11391; Methods—Study 1, Participants</div></td><td><span class="badge incomplete">Incomplete</span><div class="optional">Optional; not scored</div></td></tr><tr id="ev-s1-randomized"><th scope="row"><a class="back" href="#study-1-diagram" aria-label="Back to diagram">↥</a> Randomized<div class="block-id">s1-randomized</div></th><td><div><span class="field-name">total number randomized:</span> <span class="status not-reported">Not reported</span><div class="missing">The article states that order was randomized but does not state how many participants were randomized, whether randomization preceded the two dismissals, or counts by order.</div></div><div><span class="field-name">randomized arm enumeration:</span> <span class="status unclear">Unclear</span><div class="missing">Two possible partner-order sequences are implied, but the article gives no arm names or arm counts.</div></div></td><td><blockquote>“A participant played the Stag Hunt for five periods with a high-caste man and for five periods with a low-caste man, with a separate game box for each five periods (SI Appendix, Fig. S1). We assigned the order to subjects randomly.”</blockquote><div class="locator">article.pdf — PDF p. 3; printed p. 11387; Results—Study 1</div><blockquote>“In 2006, we recruited 122 male subjects in the block Bakshi Ka Talab in the district of Lucknow.”</blockquote><div class="locator">article.pdf — PDF p. 7; printed p. 11391; Methods—Study 1, Participants</div><blockquote>“Two subjects did not understand the game and were dismissed.”</blockquote><div class="locator">article.pdf — PDF p. 7; printed p. 11391; Methods—Study 1, Procedure</div></td><td><span class="badge incomplete">Incomplete</span></td></tr></tbody></table></div>
+      <div class="completion"><h3>Completion summary</h3><p><strong>Not calculable.</strong> Required fields preventing full completion:</p><ul><li>Total number randomized</li><li>Article-defined randomized arm names and counts</li><li>Per-arm allocation, primary-outcome follow-up, and primary-outcome analysis counts</li></ul><p class="review-note">Pages/displays reviewed for this judgment: the full main article, PDF pp. 1–8 (printed pp. 11385–11392), including Table 1 and note, Figures 1–2 and notes, Methods for Studies 1–4, footnotes, and ethics statement. Supporting-information pointers were not treated as evidence.</p></div>
+    </section>
+    <section class="experiment" id="study-2">
+      <div class="section-heading"><div><p class="eyebrow">STUDY 2</p><h2>Study 2: Concern for Status and Honor (vignette-based survey)</h2></div><a href="#top">Back to top</a></div>
+      <div class="summary-box" role="note"><strong>Completion percentage: cannot be calculated.</strong> The main article does not establish the number and names of randomized arms, so the required denominator (2 + 3 × arms) is unknown. Numerator, denominator, and percentage are null.</div>
+      <div class="diagram-card" id="study-2-diagram">
+        <h3>Participant flow</h3>
+        <p class="diagram-help">Select a stage to jump to its evidence row. Dashed routing marks an optional exclusion branch.</p>
+        <svg class="flow-svg" viewBox="0 0 820 330" role="img" aria-labelledby="svg-title-study-2 svg-desc-study-2"><title id="svg-title-study-2">Participant-flow diagram for Study 2: Concern for Status and Honor (vignette-based survey)</title><desc id="svg-desc-study-2">Eligibility leads to a randomized stage whose total and arm enumeration are not reported. Each stage links to its evidence row.</desc><defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z"/></marker></defs><a href="#ev-s2-eligibility" aria-label="Open evidence for Eligibility"><g class="node"><rect x="210" y="20" width="400" height="96" rx="14"/><text x="410.0" y="50" text-anchor="middle" class="node-title">Eligibility</text><text x="410.0" y="73" text-anchor="middle">High- and low-caste men from 22 hamlets</text><text x="410.0" y="96" text-anchor="middle">Recruited: 241 men</text></g></a><path class="arrow" d="M410 116 L410 162"/><a href="#ev-s2-randomized" aria-label="Open evidence for Randomized"><g class="node incomplete"><rect x="210" y="164" width="400" height="86" rx="14"/><text x="410.0" y="194" text-anchor="middle" class="node-title">Randomized</text><text x="410.0" y="217" text-anchor="middle">Total: Not reported</text></g></a><path class="arrow" d="M410 250 L410 286"/><g class="note"><rect x="180" y="288" width="460" height="62" rx="12"/><text x="410" y="314" text-anchor="middle" class="node-title">Randomized arms unclear</text><text x="410" y="338" text-anchor="middle">Per-arm flow cannot be drawn from the main article</text></g></svg>
+      </div>
+      <details><summary>Mermaid source</summary><pre><code>flowchart TD
+  E[&quot;Eligibility&lt;br/&gt;High- and low-caste men from 22 hamlets (n recruited = 241)&quot;] --&gt; R[&quot;Randomized&lt;br/&gt;Total: Not reported&quot;]
+  R --&gt; U[&quot;Randomized arms unclear&lt;br/&gt;Per-arm flow cannot be drawn from the main article&quot;]
+  click E &quot;#ev-s2-eligibility&quot; &quot;Open evidence&quot;
+  click R &quot;#ev-s2-randomized&quot; &quot;Open evidence&quot;
+  classDef incomplete fill:#fff4e5,stroke:#a85d00,color:#3d2900;
+  classDef note fill:#f2f4f7,stroke:#667085,color:#344054,stroke-dasharray: 5 4;
+  class R incomplete;
+  class U note;</code></pre></details>
+      <h3>Evidence table</h3>
+      <div class="table-wrap"><table><thead><tr><th>Block</th><th>Fields</th><th>Exact evidence and locator</th><th>Assessment</th></tr></thead><tbody><tr id="ev-s2-eligibility"><th scope="row"><a class="back" href="#study-2-diagram" aria-label="Back to diagram">↥</a> Eligibility<div class="block-id">s2-eligibility</div></th><td><div><span class="field-name">eligibility criteria:</span> <span class="status reported">High-caste and low-caste men recruited from 22 hamlets in the same area and by the same systematic household-volunteer method as Study 1.</span></div></td><td><blockquote>“The survey was conducted in 22 hamlets in the same area in which we had conducted the Stag Hunt experiment. We recruited 121 high-caste men and 120 low-caste men in the same way we had recruited subjects for the Stag Hunt experiment.”</blockquote><div class="locator">article.pdf — PDF p. 7 continuing to PDF p. 8; printed pp. 11391–11392; Methods—Study 2, Participants</div><blockquote>“we asked if one man in the household would volunteer to take part in the game, in which he would earn money. In every selected household, a person volunteered.”</blockquote><div class="locator">article.pdf — PDF p. 7; printed p. 11391; Methods—Study 1, Participants (the recruitment method incorporated by Study 2)</div></td><td><span class="badge complete">Complete</span></td></tr><tr id="ev-s2-randomized"><th scope="row"><a class="back" href="#study-2-diagram" aria-label="Back to diagram">↥</a> Randomized<div class="block-id">s2-randomized</div></th><td><div><span class="field-name">total number randomized:</span> <span class="status not-reported">Not reported</span><div class="missing">The article reports 241 recruited respondents but does not say they were randomized.</div></div><div><span class="field-name">randomized arm enumeration:</span> <span class="status unclear">Unclear</span><div class="missing">The article says each respondent received one of V0–V3 and then V4, but does not report a random assignment method, article-defined randomized arms, or counts per vignette sequence.</div></div></td><td><blockquote>“We recruited 121 high-caste men and 120 low-caste men in the same way we had recruited subjects for the Stag Hunt experiment.”</blockquote><div class="locator">article.pdf — PDF pp. 7–8; printed pp. 11391–11392; Methods—Study 2, Participants</div><blockquote>“we asked each respondent about only one of the vignettes V0–V3 and then asked about V4 (on intercaste marriage).”</blockquote><div class="locator">article.pdf — PDF p. 8; printed p. 11392; Methods—Study 2, Procedure</div></td><td><span class="badge incomplete">Incomplete</span></td></tr></tbody></table></div>
+      <div class="completion"><h3>Completion summary</h3><p><strong>Not calculable.</strong> Required fields preventing full completion:</p><ul><li>Evidence that participants were randomized and the total randomized</li><li>Article-defined randomized arm names and counts</li><li>Per-arm allocation, primary-outcome follow-up, and primary-outcome analysis counts</li></ul><p class="review-note">Pages/displays reviewed for this judgment: the full main article, PDF pp. 1–8 (printed pp. 11385–11392), including Table 1 and note, Figures 1–2 and notes, Methods for Studies 1–4, footnotes, and ethics statement. Supporting-information pointers were not treated as evidence.</p></div>
+    </section>
+    <section class="experiment" id="study-3">
+      <div class="section-heading"><div><p class="eyebrow">STUDY 3</p><h2>Study 3: Testing trust as an alternative hypothesis (binary trust game)</h2></div><a href="#top">Back to top</a></div>
+      <div class="summary-box" role="note"><strong>Completion percentage: cannot be calculated.</strong> The main article does not establish the number and names of randomized arms, so the required denominator (2 + 3 × arms) is unknown. Numerator, denominator, and percentage are null.</div>
+      <div class="diagram-card" id="study-3-diagram">
+        <h3>Participant flow</h3>
+        <p class="diagram-help">Select a stage to jump to its evidence row. Dashed routing marks an optional exclusion branch.</p>
+        <svg class="flow-svg" viewBox="0 0 820 390" role="img" aria-labelledby="svg-title-study-3 svg-desc-study-3"><title id="svg-title-study-3">Participant-flow diagram for Study 3: Testing trust as an alternative hypothesis (binary trust game)</title><desc id="svg-desc-study-3">Eligibility leads to a randomized stage whose total and arm enumeration are not reported. Each stage links to its evidence row.</desc><defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z"/></marker></defs><a href="#ev-s3-eligibility" aria-label="Open evidence for Eligibility — unclear"><g class="node"><rect x="210" y="20" width="400" height="96" rx="14"/><text x="410.0" y="50" text-anchor="middle" class="node-title">Eligibility — unclear</text><text x="410.0" y="73" text-anchor="middle">Interested adults recruited</text><text x="410.0" y="96" text-anchor="middle">Principal and agent roles</text></g></a><path class="arrow" d="M410 116 L410 162"/><a href="#ev-s3-randomized" aria-label="Open evidence for Randomized"><g class="node incomplete"><rect x="210" y="164" width="400" height="86" rx="14"/><text x="410.0" y="194" text-anchor="middle" class="node-title">Randomized</text><text x="410.0" y="217" text-anchor="middle">Total: Not reported</text></g></a><path class="arrow" d="M410 250 L410 286"/><g class="note"><rect x="180" y="288" width="460" height="62" rx="12"/><text x="410" y="314" text-anchor="middle" class="node-title">Randomized arms unclear</text><text x="410" y="338" text-anchor="middle">Per-arm flow cannot be drawn from the main article</text></g><path class="arrow dashed" d="M610 68 C700 68 700 166 660 196"/><a href="#ev-s3-exclusions" aria-label="Open evidence for Excluded? (optional)"><g class="node incomplete"><rect x="620" y="164" width="185" height="96" rx="14"/><text x="712.5" y="194" text-anchor="middle" class="node-title">Excluded? (optional)</text><text x="712.5" y="217" text-anchor="middle">Comprehension failures</text><text x="712.5" y="240" text-anchor="middle">Count: Not reported</text></g></a></svg>
+      </div>
+      <details><summary>Mermaid source</summary><pre><code>flowchart TD
+  E[&quot;Eligibility&lt;br/&gt;Interested adults recruited for principal/agent roles&quot;] --&gt; R[&quot;Randomized&lt;br/&gt;Total: Not reported&quot;]
+  E -.-&gt; X[&quot;Exclusions before randomization? (optional)&lt;br/&gt;Comprehension failures; count not reported&quot;]
+  click X &quot;#ev-s3-exclusions&quot; &quot;Open evidence&quot;
+  R --&gt; U[&quot;Randomized arms unclear&lt;br/&gt;Per-arm flow cannot be drawn from the main article&quot;]
+  click E &quot;#ev-s3-eligibility&quot; &quot;Open evidence&quot;
+  click R &quot;#ev-s3-randomized&quot; &quot;Open evidence&quot;
+  classDef incomplete fill:#fff4e5,stroke:#a85d00,color:#3d2900;
+  classDef note fill:#f2f4f7,stroke:#667085,color:#344054,stroke-dasharray: 5 4;
+  class R incomplete;
+  class U note;</code></pre></details>
+      <h3>Evidence table</h3>
+      <div class="table-wrap"><table><thead><tr><th>Block</th><th>Fields</th><th>Exact evidence and locator</th><th>Assessment</th></tr></thead><tbody><tr id="ev-s3-eligibility"><th scope="row"><a class="back" href="#study-3-diagram" aria-label="Back to diagram">↥</a> Eligibility<div class="block-id">s3-eligibility</div></th><td><div><span class="field-name">eligibility criteria:</span> <span class="status unclear">Recruiters approached interested individuals in public places; participants were aged 24–50, no two were from the same household, and no one joined more than one treatment.</span><div class="missing">The article describes the recruited sample and design restrictions but does not identify a complete set of eligibility criteria.</div></div></td><td><blockquote>“In public places in the neighborhoods, the recruiters asked individuals if they were interested in participating in an experiment about decision making that would last 2 h and in which they would earn some money.”</blockquote><div class="locator">article.pdf — PDF p. 8; printed p. 11392; Methods—Study 3, Participants</div><blockquote>“No subjects were from the same household. No subject participated in more than one treatment. Age ranged from 24 to 50 y.”</blockquote><div class="locator">article.pdf — PDF p. 8; printed p. 11392; Methods—Study 3, Participants</div></td><td><span class="badge incomplete">Incomplete</span></td></tr><tr id="ev-s3-exclusions"><th scope="row"><a class="back" href="#study-3-diagram" aria-label="Back to diagram">↥</a> Exclusions Before Randomization<div class="block-id">s3-exclusions</div></th><td><div><span class="field-name">number excluded:</span> <span class="status not-reported">Not reported</span><div class="missing">No count is given for people who failed the comprehension test.</div></div><div><span class="field-name">number not meeting inclusion criteria:</span> <span class="status not-reported">Not reported</span><div class="missing">Not classified in the article.</div></div><div><span class="field-name">number declining to participate:</span> <span class="status not-reported">Not reported</span><div class="missing">No count is given.</div></div><div><span class="field-name">number excluded for other reasons:</span> <span class="status not-reported">Not reported</span><div class="missing">The reason is given but its count is not.</div></div><div><span class="field-name">other reason:</span> <span class="status reported">Did not pass a basic comprehension test.</span></div></td><td><blockquote>“Subjects who did not pass a basic test of comprehension did not go on to participate in the game.”</blockquote><div class="locator">article.pdf — PDF p. 8; printed p. 11392; Methods—Study 3, Procedure</div></td><td><span class="badge incomplete">Incomplete</span><div class="optional">Optional; not scored</div></td></tr><tr id="ev-s3-randomized"><th scope="row"><a class="back" href="#study-3-diagram" aria-label="Back to diagram">↥</a> Randomized<div class="block-id">s3-randomized</div></th><td><div><span class="field-name">total number randomized:</span> <span class="status not-reported">Not reported</span><div class="missing">The 120 reported pairs (240 participant positions) are treatment pair counts, not a stated total randomized.</div></div><div><span class="field-name">randomized arm enumeration:</span> <span class="status unclear">Unclear</span><div class="missing">Four pair types are reported, but participant assignment to those treatments is not described as randomized; only villages are described as randomly chosen.</div></div></td><td><blockquote>“We recruited subjects for the role of principal and agent from two nonoverlapping sets of villages in central Uttar Pradesh randomly chosen from all villages within a 2.5-h drive from Unnao.”</blockquote><div class="locator">article.pdf — PDF p. 8; printed p. 11392; Methods—Study 3, Participants</div><blockquote>“We recruited five or six subjects for a single treatment from a given village.”</blockquote><div class="locator">article.pdf — PDF p. 8; printed p. 11392; Methods—Study 3, Participants</div><blockquote>“The numbers of pairs were 26 LL, 34 LH, 30 HH, and 30 HL.”</blockquote><div class="locator">article.pdf — PDF p. 8; printed p. 11392; Methods—Study 3, Participants</div></td><td><span class="badge incomplete">Incomplete</span></td></tr></tbody></table></div>
+      <div class="completion"><h3>Completion summary</h3><p><strong>Not calculable.</strong> Required fields preventing full completion:</p><ul><li>Complete eligibility criteria</li><li>Evidence of participant randomization and the total randomized</li><li>Whether LL, LH, HH, and HL were randomized arms</li><li>Per-arm allocation, primary-outcome follow-up, and primary-outcome analysis counts</li></ul><p class="review-note">Pages/displays reviewed for this judgment: the full main article, PDF pp. 1–8 (printed pp. 11385–11392), including Table 1 and note, Figures 1–2 and notes, Methods for Studies 1–4, footnotes, and ethics statement. Supporting-information pointers were not treated as evidence.</p></div>
+    </section>
+    <section class="experiment" id="study-4">
+      <div class="section-heading"><div><p class="eyebrow">STUDY 4</p><h2>Study 4: Testing self-efficacy as an alternative hypothesis</h2></div><a href="#top">Back to top</a></div>
+      <div class="summary-box" role="note"><strong>Completion percentage: cannot be calculated.</strong> The main article does not establish the number and names of randomized arms, so the required denominator (2 + 3 × arms) is unknown. Numerator, denominator, and percentage are null.</div>
+      <div class="diagram-card" id="study-4-diagram">
+        <h3>Participant flow</h3>
+        <p class="diagram-help">Select a stage to jump to its evidence row. Dashed routing marks an optional exclusion branch.</p>
+        <svg class="flow-svg" viewBox="0 0 820 330" role="img" aria-labelledby="svg-title-study-4 svg-desc-study-4"><title id="svg-title-study-4">Participant-flow diagram for Study 4: Testing self-efficacy as an alternative hypothesis</title><desc id="svg-desc-study-4">Eligibility leads to a randomized stage whose total and arm enumeration are not reported. Each stage links to its evidence row.</desc><defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z"/></marker></defs><a href="#ev-s4-eligibility" aria-label="Open evidence for Eligibility"><g class="node"><rect x="210" y="20" width="400" height="96" rx="14"/><text x="410.0" y="50" text-anchor="middle" class="node-title">Eligibility</text><text x="410.0" y="73" text-anchor="middle">Men from 7 villages</text><text x="410.0" y="96" text-anchor="middle">Surveyed: 62 men</text></g></a><path class="arrow" d="M410 116 L410 162"/><a href="#ev-s4-randomized" aria-label="Open evidence for Randomized"><g class="node incomplete"><rect x="210" y="164" width="400" height="86" rx="14"/><text x="410.0" y="194" text-anchor="middle" class="node-title">Randomized</text><text x="410.0" y="217" text-anchor="middle">Total: Not reported</text></g></a><path class="arrow" d="M410 250 L410 286"/><g class="note"><rect x="180" y="288" width="460" height="62" rx="12"/><text x="410" y="314" text-anchor="middle" class="node-title">Randomized arms unclear</text><text x="410" y="338" text-anchor="middle">Per-arm flow cannot be drawn from the main article</text></g></svg>
+      </div>
+      <details><summary>Mermaid source</summary><pre><code>flowchart TD
+  E[&quot;Eligibility&lt;br/&gt;Men from 7 villages (n surveyed = 62)&quot;] --&gt; R[&quot;Randomized&lt;br/&gt;Total: Not reported&quot;]
+  R --&gt; U[&quot;Randomized arms unclear&lt;br/&gt;Per-arm flow cannot be drawn from the main article&quot;]
+  click E &quot;#ev-s4-eligibility&quot; &quot;Open evidence&quot;
+  click R &quot;#ev-s4-randomized&quot; &quot;Open evidence&quot;
+  classDef incomplete fill:#fff4e5,stroke:#a85d00,color:#3d2900;
+  classDef note fill:#f2f4f7,stroke:#667085,color:#344054,stroke-dasharray: 5 4;
+  class R incomplete;
+  class U note;</code></pre></details>
+      <h3>Evidence table</h3>
+      <div class="table-wrap"><table><thead><tr><th>Block</th><th>Fields</th><th>Exact evidence and locator</th><th>Assessment</th></tr></thead><tbody><tr id="ev-s4-eligibility"><th scope="row"><a class="back" href="#study-4-diagram" aria-label="Back to diagram">↥</a> Eligibility<div class="block-id">s4-eligibility</div></th><td><div><span class="field-name">eligibility criteria:</span> <span class="status reported">Men recruited from seven Study 1 villages by the same systematic household-volunteer method; the sample included high-caste and low-caste men.</span></div></td><td><blockquote>“We selected participants from seven of the villages in which we had conducted the Stag Hunt experiment and recruited them in the same way that we had recruited subjects for the Stag Hunt experiment.”</blockquote><div class="locator">article.pdf — PDF p. 8; printed p. 11392; Methods—Study 4, Participants</div><blockquote>“We conducted the survey in 2013 involving 62 men, 30 high-caste and 32 low-caste.”</blockquote><div class="locator">article.pdf — PDF p. 8; printed p. 11392; Methods—Study 4, Participants</div><blockquote>“we asked if one man in the household would volunteer to take part in the game, in which he would earn money. In every selected household, a person volunteered.”</blockquote><div class="locator">article.pdf — PDF p. 7; printed p. 11391; Methods—Study 1, Participants (the recruitment method incorporated by Study 4)</div></td><td><span class="badge complete">Complete</span></td></tr><tr id="ev-s4-randomized"><th scope="row"><a class="back" href="#study-4-diagram" aria-label="Back to diagram">↥</a> Randomized<div class="block-id">s4-randomized</div></th><td><div><span class="field-name">total number randomized:</span> <span class="status not-reported">Not reported</span><div class="missing">The article reports a 62-man survey sample but no random assignment.</div></div><div><span class="field-name">randomized arm enumeration:</span> <span class="status unclear">Unclear</span><div class="missing">High-caste and low-caste are reported sample groups, not reported randomized arms.</div></div></td><td><blockquote>“We conducted the survey in 2013 involving 62 men, 30 high-caste and 32 low-caste.”</blockquote><div class="locator">article.pdf — PDF p. 8; printed p. 11392; Methods—Study 4, Participants</div><blockquote>“We employed a survey design from the psychology literature (46).”</blockquote><div class="locator">article.pdf — PDF p. 8; printed p. 11392; Methods—Study 4, Procedure</div></td><td><span class="badge incomplete">Incomplete</span></td></tr></tbody></table></div>
+      <div class="completion"><h3>Completion summary</h3><p><strong>Not calculable.</strong> Required fields preventing full completion:</p><ul><li>Evidence that participants were randomized and the total randomized</li><li>Article-defined randomized arm names and counts</li><li>Per-arm allocation, primary-outcome follow-up, and primary-outcome analysis counts</li></ul><p class="review-note">Pages/displays reviewed for this judgment: the full main article, PDF pp. 1–8 (printed pp. 11385–11392), including Table 1 and note, Figures 1–2 and notes, Methods for Studies 1–4, footnotes, and ethics statement. Supporting-information pointers were not treated as evidence.</p></div>
+    </section>
+<footer>Prepared from article.pdf only. Optional pre-randomization exclusions do not affect completion scoring. “Not reported” means no direct support was found in the reviewed main article; “Unclear” marks ambiguity or a distinction the article does not resolve.</footer>
+</main>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP031",
+  "paper_title": "Cultural impediments to learning to cooperate: An experimental study of high- and low-caste men in rural India",
+  "source_scope": "Main article only: article.pdf, PDF pages 1–8 (printed pages 11385–11392), including main-text prose, tables, figures, notes, and footnotes. The article’s supporting-information pointers were not followed, and no appendix, supplement, registry, code, replication file, external reference, web source, prior review, or other project file was used.",
+  "reviewed_sources": [
+    {
+      "source_id": "article.pdf",
+      "reviewed_ranges": [
+        "PDF pages 1–8 in full (printed pages 11385–11392): title/abstract, all main-text sections, Table 1 and its note, Figures 1–2 and their notes, Methods for Studies 1–4, footnotes, ethics statement, acknowledgments, and references. Supporting-information content was excluded."
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "study-1",
+      "name": "Study 1: The Coordination Game (Stag Hunt)",
+      "arms": null,
+      "blocks": [
+        {
+          "block_id": "s1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility criteria",
+              "status": "Reported",
+              "value": "Male volunteers from systematically sampled households in 10 selected villages in Bakshi Ka Talab, Lucknow district; recruitment sought roughly equal numbers of high-caste and low-caste men.",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "In 2006, we recruited 122 male subjects in the block Bakshi Ka Talab in the district of Lucknow.",
+              "locator": "PDF p. 7; printed p. 11391; Methods—Study 1, Participants"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "In each of 10 villages, we recruited an equal number (generally six) of high-caste and low-caste subjects using systematic sampling that covered the entire village.",
+              "locator": "PDF p. 7; printed p. 11391; Methods—Study 1, Participants"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "we asked if one man in the household would volunteer to take part in the game, in which he would earn money. In every selected household, a person volunteered.",
+              "locator": "PDF p. 7; printed p. 11391; Methods—Study 1, Participants"
+            }
+          ]
+        },
+        {
+          "block_id": "s1-exclusions",
+          "type": "exclusions_before_randomization",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "number excluded",
+              "status": "Reported",
+              "value": 2,
+              "missing_information": null
+            },
+            {
+              "name": "number not meeting inclusion criteria",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "The article does not classify the two dismissals as failures of inclusion criteria."
+            },
+            {
+              "name": "number declining to participate",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "The article says each selected household supplied a volunteer but does not report whether any individuals declined."
+            },
+            {
+              "name": "number excluded for other reasons",
+              "status": "Reported",
+              "value": 2,
+              "missing_information": null
+            },
+            {
+              "name": "other reason",
+              "status": "Reported",
+              "value": "Did not understand the game and were dismissed.",
+              "missing_information": null
+            },
+            {
+              "name": "timing relative to randomization",
+              "status": "Unclear",
+              "value": null,
+              "missing_information": "The article does not say whether random assignment of partner order occurred before or after these dismissals."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Two subjects did not understand the game and were dismissed.",
+              "locator": "PDF p. 7; printed p. 11391; Methods—Study 1, Procedure"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "In every selected household, a person volunteered.",
+              "locator": "PDF p. 7; printed p. 11391; Methods—Study 1, Participants"
+            }
+          ]
+        },
+        {
+          "block_id": "s1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total number randomized",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "The article states that order was randomized but does not state how many participants were randomized, whether randomization preceded the two dismissals, or counts by order."
+            },
+            {
+              "name": "randomized arm enumeration",
+              "status": "Unclear",
+              "value": null,
+              "missing_information": "Two possible partner-order sequences are implied, but the article gives no arm names or arm counts."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "A participant played the Stag Hunt for five periods with a high-caste man and for five periods with a low-caste man, with a separate game box for each five periods (SI Appendix, Fig. S1). We assigned the order to subjects randomly.",
+              "locator": "PDF p. 3; printed p. 11387; Results—Study 1"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "In 2006, we recruited 122 male subjects in the block Bakshi Ka Talab in the district of Lucknow.",
+              "locator": "PDF p. 7; printed p. 11391; Methods—Study 1, Participants"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Two subjects did not understand the game and were dismissed.",
+              "locator": "PDF p. 7; printed p. 11391; Methods—Study 1, Procedure"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": null,
+        "denominator": null,
+        "percentage": null,
+        "missing_fields": [
+          "Total number randomized",
+          "Article-defined randomized arm names and counts",
+          "Per-arm allocation, primary-outcome follow-up, and primary-outcome analysis counts"
+        ]
+      },
+      "mermaid": "flowchart TD\n  E[\"Eligibility<br/>Men sampled from 10 villages; high- and low-caste volunteers\"] --> R[\"Randomized<br/>Total: Not reported\"]\n  E -.-> X[\"Excluded before randomization? (optional)<br/>2 dismissed: did not understand game\"]\n  click X \"#ev-s1-exclusions\" \"Open evidence\"\n  R --> U[\"Randomized arms unclear<br/>Per-arm flow cannot be drawn from the main article\"]\n  click E \"#ev-s1-eligibility\" \"Open evidence\"\n  click R \"#ev-s1-randomized\" \"Open evidence\"\n  classDef incomplete fill:#fff4e5,stroke:#a85d00,color:#3d2900;\n  classDef note fill:#f2f4f7,stroke:#667085,color:#344054,stroke-dasharray: 5 4;\n  class R incomplete;\n  class U note;"
+    },
+    {
+      "experiment_id": "study-2",
+      "name": "Study 2: Concern for Status and Honor (vignette-based survey)",
+      "arms": null,
+      "blocks": [
+        {
+          "block_id": "s2-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility criteria",
+              "status": "Reported",
+              "value": "High-caste and low-caste men recruited from 22 hamlets in the same area and by the same systematic household-volunteer method as Study 1.",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "The survey was conducted in 22 hamlets in the same area in which we had conducted the Stag Hunt experiment. We recruited 121 high-caste men and 120 low-caste men in the same way we had recruited subjects for the Stag Hunt experiment.",
+              "locator": "PDF p. 7 continuing to PDF p. 8; printed pp. 11391–11392; Methods—Study 2, Participants"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "we asked if one man in the household would volunteer to take part in the game, in which he would earn money. In every selected household, a person volunteered.",
+              "locator": "PDF p. 7; printed p. 11391; Methods—Study 1, Participants (the recruitment method incorporated by Study 2)"
+            }
+          ]
+        },
+        {
+          "block_id": "s2-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total number randomized",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "The article reports 241 recruited respondents but does not say they were randomized."
+            },
+            {
+              "name": "randomized arm enumeration",
+              "status": "Unclear",
+              "value": null,
+              "missing_information": "The article says each respondent received one of V0–V3 and then V4, but does not report a random assignment method, article-defined randomized arms, or counts per vignette sequence."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "We recruited 121 high-caste men and 120 low-caste men in the same way we had recruited subjects for the Stag Hunt experiment.",
+              "locator": "PDF pp. 7–8; printed pp. 11391–11392; Methods—Study 2, Participants"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "we asked each respondent about only one of the vignettes V0–V3 and then asked about V4 (on intercaste marriage).",
+              "locator": "PDF p. 8; printed p. 11392; Methods—Study 2, Procedure"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": null,
+        "denominator": null,
+        "percentage": null,
+        "missing_fields": [
+          "Evidence that participants were randomized and the total randomized",
+          "Article-defined randomized arm names and counts",
+          "Per-arm allocation, primary-outcome follow-up, and primary-outcome analysis counts"
+        ]
+      },
+      "mermaid": "flowchart TD\n  E[\"Eligibility<br/>High- and low-caste men from 22 hamlets (n recruited = 241)\"] --> R[\"Randomized<br/>Total: Not reported\"]\n  R --> U[\"Randomized arms unclear<br/>Per-arm flow cannot be drawn from the main article\"]\n  click E \"#ev-s2-eligibility\" \"Open evidence\"\n  click R \"#ev-s2-randomized\" \"Open evidence\"\n  classDef incomplete fill:#fff4e5,stroke:#a85d00,color:#3d2900;\n  classDef note fill:#f2f4f7,stroke:#667085,color:#344054,stroke-dasharray: 5 4;\n  class R incomplete;\n  class U note;"
+    },
+    {
+      "experiment_id": "study-3",
+      "name": "Study 3: Testing trust as an alternative hypothesis (binary trust game)",
+      "arms": null,
+      "blocks": [
+        {
+          "block_id": "s3-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility criteria",
+              "status": "Unclear",
+              "value": "Recruiters approached interested individuals in public places; participants were aged 24–50, no two were from the same household, and no one joined more than one treatment.",
+              "missing_information": "The article describes the recruited sample and design restrictions but does not identify a complete set of eligibility criteria."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "In public places in the neighborhoods, the recruiters asked individuals if they were interested in participating in an experiment about decision making that would last 2 h and in which they would earn some money.",
+              "locator": "PDF p. 8; printed p. 11392; Methods—Study 3, Participants"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "No subjects were from the same household. No subject participated in more than one treatment. Age ranged from 24 to 50 y.",
+              "locator": "PDF p. 8; printed p. 11392; Methods—Study 3, Participants"
+            }
+          ]
+        },
+        {
+          "block_id": "s3-exclusions",
+          "type": "exclusions_before_randomization",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "number excluded",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No count is given for people who failed the comprehension test."
+            },
+            {
+              "name": "number not meeting inclusion criteria",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "Not classified in the article."
+            },
+            {
+              "name": "number declining to participate",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "No count is given."
+            },
+            {
+              "name": "number excluded for other reasons",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "The reason is given but its count is not."
+            },
+            {
+              "name": "other reason",
+              "status": "Reported",
+              "value": "Did not pass a basic comprehension test.",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Subjects who did not pass a basic test of comprehension did not go on to participate in the game.",
+              "locator": "PDF p. 8; printed p. 11392; Methods—Study 3, Procedure"
+            }
+          ]
+        },
+        {
+          "block_id": "s3-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total number randomized",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "The 120 reported pairs (240 participant positions) are treatment pair counts, not a stated total randomized."
+            },
+            {
+              "name": "randomized arm enumeration",
+              "status": "Unclear",
+              "value": null,
+              "missing_information": "Four pair types are reported, but participant assignment to those treatments is not described as randomized; only villages are described as randomly chosen."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "We recruited subjects for the role of principal and agent from two nonoverlapping sets of villages in central Uttar Pradesh randomly chosen from all villages within a 2.5-h drive from Unnao.",
+              "locator": "PDF p. 8; printed p. 11392; Methods—Study 3, Participants"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "We recruited five or six subjects for a single treatment from a given village.",
+              "locator": "PDF p. 8; printed p. 11392; Methods—Study 3, Participants"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "The numbers of pairs were 26 LL, 34 LH, 30 HH, and 30 HL.",
+              "locator": "PDF p. 8; printed p. 11392; Methods—Study 3, Participants"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": null,
+        "denominator": null,
+        "percentage": null,
+        "missing_fields": [
+          "Complete eligibility criteria",
+          "Evidence of participant randomization and the total randomized",
+          "Whether LL, LH, HH, and HL were randomized arms",
+          "Per-arm allocation, primary-outcome follow-up, and primary-outcome analysis counts"
+        ]
+      },
+      "mermaid": "flowchart TD\n  E[\"Eligibility<br/>Interested adults recruited for principal/agent roles\"] --> R[\"Randomized<br/>Total: Not reported\"]\n  E -.-> X[\"Exclusions before randomization? (optional)<br/>Comprehension failures; count not reported\"]\n  click X \"#ev-s3-exclusions\" \"Open evidence\"\n  R --> U[\"Randomized arms unclear<br/>Per-arm flow cannot be drawn from the main article\"]\n  click E \"#ev-s3-eligibility\" \"Open evidence\"\n  click R \"#ev-s3-randomized\" \"Open evidence\"\n  classDef incomplete fill:#fff4e5,stroke:#a85d00,color:#3d2900;\n  classDef note fill:#f2f4f7,stroke:#667085,color:#344054,stroke-dasharray: 5 4;\n  class R incomplete;\n  class U note;"
+    },
+    {
+      "experiment_id": "study-4",
+      "name": "Study 4: Testing self-efficacy as an alternative hypothesis",
+      "arms": null,
+      "blocks": [
+        {
+          "block_id": "s4-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility criteria",
+              "status": "Reported",
+              "value": "Men recruited from seven Study 1 villages by the same systematic household-volunteer method; the sample included high-caste and low-caste men.",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "We selected participants from seven of the villages in which we had conducted the Stag Hunt experiment and recruited them in the same way that we had recruited subjects for the Stag Hunt experiment.",
+              "locator": "PDF p. 8; printed p. 11392; Methods—Study 4, Participants"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "We conducted the survey in 2013 involving 62 men, 30 high-caste and 32 low-caste.",
+              "locator": "PDF p. 8; printed p. 11392; Methods—Study 4, Participants"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "we asked if one man in the household would volunteer to take part in the game, in which he would earn money. In every selected household, a person volunteered.",
+              "locator": "PDF p. 7; printed p. 11391; Methods—Study 1, Participants (the recruitment method incorporated by Study 4)"
+            }
+          ]
+        },
+        {
+          "block_id": "s4-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total number randomized",
+              "status": "Not reported",
+              "value": null,
+              "missing_information": "The article reports a 62-man survey sample but no random assignment."
+            },
+            {
+              "name": "randomized arm enumeration",
+              "status": "Unclear",
+              "value": null,
+              "missing_information": "High-caste and low-caste are reported sample groups, not reported randomized arms."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "We conducted the survey in 2013 involving 62 men, 30 high-caste and 32 low-caste.",
+              "locator": "PDF p. 8; printed p. 11392; Methods—Study 4, Participants"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "We employed a survey design from the psychology literature (46).",
+              "locator": "PDF p. 8; printed p. 11392; Methods—Study 4, Procedure"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": null,
+        "denominator": null,
+        "percentage": null,
+        "missing_fields": [
+          "Evidence that participants were randomized and the total randomized",
+          "Article-defined randomized arm names and counts",
+          "Per-arm allocation, primary-outcome follow-up, and primary-outcome analysis counts"
+        ]
+      },
+      "mermaid": "flowchart TD\n  E[\"Eligibility<br/>Men from 7 villages (n surveyed = 62)\"] --> R[\"Randomized<br/>Total: Not reported\"]\n  R --> U[\"Randomized arms unclear<br/>Per-arm flow cannot be drawn from the main article\"]\n  click E \"#ev-s4-eligibility\" \"Open evidence\"\n  click R \"#ev-s4-randomized\" \"Open evidence\"\n  classDef incomplete fill:#fff4e5,stroke:#a85d00,color:#3d2900;\n  classDef note fill:#f2f4f7,stroke:#667085,color:#344054,stroke-dasharray: 5 4;\n  class R incomplete;\n  class U note;"
+    }
+  ]
+}</script>
+<script>(function(){const b=document.getElementById('download-json');b.addEventListener('click',function(){const text=document.getElementById('report-data').textContent;const blob=new Blob([text+'\n'],{type:'application/json'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download='EXP031.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000)})})();</script>
+</body></html>

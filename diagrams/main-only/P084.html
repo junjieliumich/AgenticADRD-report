@@ -1,0 +1,1201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P084 participant-flow review</title>
+<style>
+:root { color-scheme: light; --ink:#17212b; --muted:#526170; --line:#c9d2dc; --paper:#fff; --soft:#f3f6f8; --blue:#175a91; --blue-soft:#e7f1f8; --amber:#8a4b08; --amber-soft:#fff1dc; --green:#246b42; --green-soft:#e6f4eb; }
+* { box-sizing:border-box }
+html { scroll-behavior:smooth }
+body { margin:0; background:var(--soft); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif }
+a { color:var(--blue) }
+.shell { max-width:1500px; margin:auto; background:var(--paper); min-height:100vh }
+header { padding:2rem clamp(1rem,4vw,3rem) 1.3rem; border-bottom:1px solid var(--line) }
+h1 { max-width:1100px; margin:.2rem 0 .6rem; font:700 clamp(1.65rem,4vw,2.65rem)/1.16 Georgia,serif }
+h2 { margin:0 0 .75rem; font-size:1.55rem } h3 { margin:1.6rem 0 .6rem }
+.eyebrow { color:var(--blue); font-weight:700; letter-spacing:.08em; text-transform:uppercase; font-size:.78rem }
+.notice { margin:1rem 0 0; padding:.9rem 1rem; border-left:6px solid var(--amber); background:var(--amber-soft); font-weight:700 }
+nav { display:flex; gap:.6rem; flex-wrap:wrap; padding:1rem clamp(1rem,4vw,3rem); border-bottom:1px solid var(--line); position:sticky; top:0; background:rgba(255,255,255,.96); z-index:3 }
+nav a,.download { display:inline-block; padding:.48rem .72rem; border:1px solid var(--line); border-radius:.35rem; text-decoration:none; background:white; font-weight:650 }
+main { padding:1.5rem clamp(1rem,4vw,3rem) 3rem } section { scroll-margin-top:5rem; margin-bottom:2rem }
+.scope { max-width:1000px }
+.summary { display:grid; grid-template-columns:minmax(220px,320px) 1fr; gap:1rem; align-items:start; margin:1rem 0 }
+.score { padding:1rem; background:var(--blue-soft); border-left:6px solid var(--blue) }
+.score strong { display:block; font-size:1.5rem }
+.method-note { color:var(--muted); max-width:1000px }
+.diagram-wrap { overflow-x:auto; border:1px solid var(--line); background:#fbfcfd; padding:.75rem }
+.flow-svg { width:100%; min-width:1120px; height:auto; display:block }
+.flow-svg .edges path { fill:none; stroke:#647789; stroke-width:3; marker-end:url(#arrow) }
+.flow-svg .edges .trunk { marker-end:none } .flow-svg marker path { fill:#647789 }
+.flow-svg .node rect { stroke-width:2.5 }
+.flow-svg .node.complete rect { fill:var(--green-soft); stroke:var(--green) }
+.flow-svg .node.incomplete rect { fill:var(--amber-soft); stroke:var(--amber) }
+.flow-svg text { fill:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",sans-serif }
+.flow-svg .node-title { font-size:22px; font-weight:750 } .flow-svg .label { font-size:17px }
+.flow-svg .status-label { font-size:14px; font-weight:750; text-transform:uppercase }
+.flow-svg a:focus .node rect,.flow-svg a:hover .node rect { stroke-width:5 }
+.legend { display:flex; flex-wrap:wrap; gap:1rem; margin:.55rem 0 0; color:var(--muted); font-size:.9rem }
+.key::before { content:""; display:inline-block; width:.8rem; height:.8rem; margin-right:.35rem; border-radius:.15rem; vertical-align:-.05rem }
+.key.complete::before { background:var(--green-soft); border:1px solid var(--green) } .key.incomplete::before { background:var(--amber-soft); border:1px solid var(--amber) }
+details { margin-top:1rem } summary { font-weight:700; color:var(--blue) } pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#17212b; color:#f5f7fa; padding:1rem; border-radius:.35rem; font-size:.82rem }
+.table-scroll { overflow-x:auto; border:1px solid var(--line) } table { width:100%; border-collapse:collapse; min-width:1000px }
+th,td { padding:.85rem; border-bottom:1px solid var(--line); vertical-align:top; text-align:left } thead th { background:#eaf0f5; position:sticky; top:4.2rem; z-index:2 } tbody th { width:20% }
+.arm { color:var(--muted); font-weight:500 } .pill { display:inline-block; padding:.2rem .5rem; border-radius:999px; font-size:.82rem; font-weight:750 }
+.pill.ok { color:var(--green); background:var(--green-soft) } .pill.bad { color:var(--amber); background:var(--amber-soft) }
+dl { margin:0 } dt { font-size:.78rem; color:var(--muted); text-transform:uppercase; letter-spacing:.04em } dd { margin:0 0 .7rem } .missing { color:var(--amber); font-weight:750 } .detail,.locator { color:var(--muted); font-size:.9rem }
+.quotes { margin:0; padding-left:1.2rem } .quotes li+li { margin-top:.75rem } q { font-family:Georgia,serif } .review-note { font-size:.88rem; color:var(--muted); margin:.8rem 0 0 }
+.missing-list { columns:2; column-gap:2rem } .missing-list li { break-inside:avoid; margin-bottom:.35rem }
+footer { border-top:1px solid var(--line); padding:1.2rem clamp(1rem,4vw,3rem); color:var(--muted); font-size:.9rem }
+@media(max-width:760px) { .summary { grid-template-columns:1fr } .missing-list { columns:1 } nav { position:static } thead th { position:static } }
+@media print { body,.shell { background:white } nav,.download { display:none!important } main,header { padding-left:0; padding-right:0 } .diagram-wrap,.table-scroll { overflow:visible; border:0 } .flow-svg { min-width:0 } table { min-width:0; font-size:9pt } th,td { padding:.35rem } thead { display:table-header-group } tr { break-inside:avoid } details { break-inside:avoid } details:not([open]) > *:not(summary) { display:none } a { color:inherit; text-decoration:none } section { break-before:page } #overview { break-before:auto } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="shell">
+<header>
+<div class="eyebrow">Independent experimental-reporting review · P084</div>
+<h1>When Are Legislators Responsive to Ethnic Minorities? Testing the Role of Electoral Incentives and Candidate Selection for Mitigating Ethnocentric Responsiveness</h1>
+<p class="scope"><strong>Source scope:</strong> Published main article only: PDF pages 1–17 (printed pages 450–466), including its tables, figures, notes, and footnotes. Appendices, online appendices, preregistration, Dataverse/replication materials, code, registries, external references, and linked correction notice were not consulted. Pointers to those materials were not treated as evidence.</p>
+<div class="notice" role="alert">AI-generated review — awaits human verification before use.</div>
+</header>
+<nav aria-label="Report navigation"><a href="#overview">Overview</a><a href="#exp1">Experiment 1</a><a href="#diagram-exp1">Diagram</a><a href="#evidence-exp1">Evidence</a><a href="#completion-exp1">Completion</a><button class="download" id="download-json" type="button">Download JSON</button></nav>
+<main>
+<section id="overview">
+<h2>Review overview</h2>
+<p>The article reports one randomized field experimental audit study. The eight arms below are the Cartesian combinations explicitly established by the reported 2 × 2 × 2 design.</p>
+<p class="method-note">For the primary binary outcome, nonresponse is itself an observed outcome. The full experimental N (2,395), the 2,395 sent requests, and Table 1’s 2,395 observations support zero follow-up losses and zero analysis exclusions overall; because every randomized unit belongs to exactly one arm, the corresponding zero count applies to each arm. The article nevertheless omits each arm’s analyzed N.</p>
+</section>
+<section id="exp1">
+<div class="eyebrow">Experiment 1</div><h2>Field experimental audit study in the 2017 Danish municipal elections</h2>
+<div class="summary"><div class="score"><span>Required-block completion</span><strong>10 of 26</strong><span>38.5% complete</span></div><p>Eligibility, randomization, and all eight follow-up blocks are complete. All eight allocation blocks and all eight analysis blocks are incomplete because arm-specific counts are absent.</p></div>
+<div id="diagram-exp1"><h3>Participant-flow diagram</h3><p class="method-note">Select any block to jump to its evidence row. Units are politicians throughout.</p>
+<div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 2140 1735" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant flow for the field experimental audit study</title><desc id="flow-desc">Eligibility and randomization lead to eight treatment-combination branches, each with allocation, follow-up, and analysis blocks. Every block links to its evidence-table row.</desc><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z"/></marker></defs><g class="edges"><path d="M 1070.0 120 L 1070.0 160"/><path d="M 760 206.0 L 30 206.0 L 30 1607.0" class="trunk"/><path d="M 30 389.0 L 65 389.0"/><path d="M 675 389.0 L 765 389.0"/><path d="M 1375 389.0 L 1465 389.0"/><path d="M 30 563.0 L 65 563.0"/><path d="M 675 563.0 L 765 563.0"/><path d="M 1375 563.0 L 1465 563.0"/><path d="M 30 737.0 L 65 737.0"/><path d="M 675 737.0 L 765 737.0"/><path d="M 1375 737.0 L 1465 737.0"/><path d="M 30 911.0 L 65 911.0"/><path d="M 675 911.0 L 765 911.0"/><path d="M 1375 911.0 L 1465 911.0"/><path d="M 30 1085.0 L 65 1085.0"/><path d="M 675 1085.0 L 765 1085.0"/><path d="M 1375 1085.0 L 1465 1085.0"/><path d="M 30 1259.0 L 65 1259.0"/><path d="M 675 1259.0 L 765 1259.0"/><path d="M 1375 1259.0 L 1465 1259.0"/><path d="M 30 1433.0 L 65 1433.0"/><path d="M 675 1433.0 L 765 1433.0"/><path d="M 1375 1433.0 L 1465 1433.0"/><path d="M 30 1607.0 L 65 1607.0"/><path d="M 675 1607.0 L 765 1607.0"/><path d="M 1375 1607.0 L 1465 1607.0"/></g><a href="#evidence-exp1-eligibility" aria-label="Eligibility; view evidence"><g class="node complete"><rect x="760" y="20" width="620" height="100" rx="12"/><text x="778" y="51" class="node-title"><tspan x="778" dy="0">Eligibility</tspan></text><text x="778" y="81" class="label"><tspan x="778" dy="0">Incumbent municipal politicians</tspan><tspan x="778" dy="21">with a publicly available email address</tspan></text><text x="1362" y="49" text-anchor="end" class="status-label">Complete</text></g></a><a href="#evidence-exp1-randomized" aria-label="Randomized; view evidence"><g class="node complete"><rect x="760" y="160" width="620" height="92" rx="12"/><text x="778" y="191" class="node-title"><tspan x="778" dy="0">Randomized</tspan></text><text x="778" y="221" class="label"><tspan x="778" dy="0">2,395 politicians · units: politicians</tspan></text><text x="1362" y="189" text-anchor="end" class="status-label">Complete</text></g></a><a href="#evidence-exp1-arm1-allocation" aria-label="Allocation · Arm 1; view evidence"><g class="node incomplete"><rect x="65" y="315" width="610" height="148" rx="12"/><text x="83" y="346" class="node-title"><tspan x="83" dy="0">Allocation · Arm 1</tspan></text><text x="83" y="376" class="label"><tspan x="83" dy="0">Majority alias · Female · Vote cue</tspan><tspan x="83" dy="21">Allocated: Not reported</tspan><tspan x="83" dy="21">Received intervention: Not reported</tspan></text><text x="657" y="344" text-anchor="end" class="status-label">Incomplete</text></g></a><a href="#evidence-exp1-arm1-follow-up" aria-label="Follow-up · Arm 1; view evidence"><g class="node complete"><rect x="765" y="315" width="610" height="148" rx="12"/><text x="783" y="346" class="node-title"><tspan x="783" dy="0">Follow-up · Arm 1</tspan></text><text x="783" y="376" class="label"><tspan x="783" dy="0">Majority alias · Female · Vote cue</tspan><tspan x="783" dy="21">Lost for primary outcome: 0</tspan><tspan x="783" dy="21">Reason: not applicable</tspan></text><text x="1357" y="344" text-anchor="end" class="status-label">Complete</text></g></a><a href="#evidence-exp1-arm1-analysis" aria-label="Analysis · Arm 1; view evidence"><g class="node incomplete"><rect x="1465" y="315" width="610" height="148" rx="12"/><text x="1483" y="346" class="node-title"><tspan x="1483" dy="0">Analysis · Arm 1</tspan></text><text x="1483" y="376" class="label"><tspan x="1483" dy="0">Majority alias · Female · Vote cue</tspan><tspan x="1483" dy="21">Analyzed: Not reported</tspan><tspan x="1483" dy="21">Excluded: 0</tspan></text><text x="2057" y="344" text-anchor="end" class="status-label">Incomplete</text></g></a><a href="#evidence-exp1-arm2-allocation" aria-label="Allocation · Arm 2; view evidence"><g class="node incomplete"><rect x="65" y="489" width="610" height="148" rx="12"/><text x="83" y="520" class="node-title"><tspan x="83" dy="0">Allocation · Arm 2</tspan></text><text x="83" y="550" class="label"><tspan x="83" dy="0">Majority alias · Female · Control (no vote cue)</tspan><tspan x="83" dy="21">Allocated: Not reported</tspan><tspan x="83" dy="21">Received intervention: Not reported</tspan></text><text x="657" y="518" text-anchor="end" class="status-label">Incomplete</text></g></a><a href="#evidence-exp1-arm2-follow-up" aria-label="Follow-up · Arm 2; view evidence"><g class="node complete"><rect x="765" y="489" width="610" height="148" rx="12"/><text x="783" y="520" class="node-title"><tspan x="783" dy="0">Follow-up · Arm 2</tspan></text><text x="783" y="550" class="label"><tspan x="783" dy="0">Majority alias · Female · Control (no vote cue)</tspan><tspan x="783" dy="21">Lost for primary outcome: 0</tspan><tspan x="783" dy="21">Reason: not applicable</tspan></text><text x="1357" y="518" text-anchor="end" class="status-label">Complete</text></g></a><a href="#evidence-exp1-arm2-analysis" aria-label="Analysis · Arm 2; view evidence"><g class="node incomplete"><rect x="1465" y="489" width="610" height="148" rx="12"/><text x="1483" y="520" class="node-title"><tspan x="1483" dy="0">Analysis · Arm 2</tspan></text><text x="1483" y="550" class="label"><tspan x="1483" dy="0">Majority alias · Female · Control (no vote cue)</tspan><tspan x="1483" dy="21">Analyzed: Not reported</tspan><tspan x="1483" dy="21">Excluded: 0</tspan></text><text x="2057" y="518" text-anchor="end" class="status-label">Incomplete</text></g></a><a href="#evidence-exp1-arm3-allocation" aria-label="Allocation · Arm 3; view evidence"><g class="node incomplete"><rect x="65" y="663" width="610" height="148" rx="12"/><text x="83" y="694" class="node-title"><tspan x="83" dy="0">Allocation · Arm 3</tspan></text><text x="83" y="724" class="label"><tspan x="83" dy="0">Majority alias · Male · Vote cue</tspan><tspan x="83" dy="21">Allocated: Not reported</tspan><tspan x="83" dy="21">Received intervention: Not reported</tspan></text><text x="657" y="692" text-anchor="end" class="status-label">Incomplete</text></g></a><a href="#evidence-exp1-arm3-follow-up" aria-label="Follow-up · Arm 3; view evidence"><g class="node complete"><rect x="765" y="663" width="610" height="148" rx="12"/><text x="783" y="694" class="node-title"><tspan x="783" dy="0">Follow-up · Arm 3</tspan></text><text x="783" y="724" class="label"><tspan x="783" dy="0">Majority alias · Male · Vote cue</tspan><tspan x="783" dy="21">Lost for primary outcome: 0</tspan><tspan x="783" dy="21">Reason: not applicable</tspan></text><text x="1357" y="692" text-anchor="end" class="status-label">Complete</text></g></a><a href="#evidence-exp1-arm3-analysis" aria-label="Analysis · Arm 3; view evidence"><g class="node incomplete"><rect x="1465" y="663" width="610" height="148" rx="12"/><text x="1483" y="694" class="node-title"><tspan x="1483" dy="0">Analysis · Arm 3</tspan></text><text x="1483" y="724" class="label"><tspan x="1483" dy="0">Majority alias · Male · Vote cue</tspan><tspan x="1483" dy="21">Analyzed: Not reported</tspan><tspan x="1483" dy="21">Excluded: 0</tspan></text><text x="2057" y="692" text-anchor="end" class="status-label">Incomplete</text></g></a><a href="#evidence-exp1-arm4-allocation" aria-label="Allocation · Arm 4; view evidence"><g class="node incomplete"><rect x="65" y="837" width="610" height="148" rx="12"/><text x="83" y="868" class="node-title"><tspan x="83" dy="0">Allocation · Arm 4</tspan></text><text x="83" y="898" class="label"><tspan x="83" dy="0">Majority alias · Male · Control (no vote cue)</tspan><tspan x="83" dy="21">Allocated: Not reported</tspan><tspan x="83" dy="21">Received intervention: Not reported</tspan></text><text x="657" y="866" text-anchor="end" class="status-label">Incomplete</text></g></a><a href="#evidence-exp1-arm4-follow-up" aria-label="Follow-up · Arm 4; view evidence"><g class="node complete"><rect x="765" y="837" width="610" height="148" rx="12"/><text x="783" y="868" class="node-title"><tspan x="783" dy="0">Follow-up · Arm 4</tspan></text><text x="783" y="898" class="label"><tspan x="783" dy="0">Majority alias · Male · Control (no vote cue)</tspan><tspan x="783" dy="21">Lost for primary outcome: 0</tspan><tspan x="783" dy="21">Reason: not applicable</tspan></text><text x="1357" y="866" text-anchor="end" class="status-label">Complete</text></g></a><a href="#evidence-exp1-arm4-analysis" aria-label="Analysis · Arm 4; view evidence"><g class="node incomplete"><rect x="1465" y="837" width="610" height="148" rx="12"/><text x="1483" y="868" class="node-title"><tspan x="1483" dy="0">Analysis · Arm 4</tspan></text><text x="1483" y="898" class="label"><tspan x="1483" dy="0">Majority alias · Male · Control (no vote cue)</tspan><tspan x="1483" dy="21">Analyzed: Not reported</tspan><tspan x="1483" dy="21">Excluded: 0</tspan></text><text x="2057" y="866" text-anchor="end" class="status-label">Incomplete</text></g></a><a href="#evidence-exp1-arm5-allocation" aria-label="Allocation · Arm 5; view evidence"><g class="node incomplete"><rect x="65" y="1011" width="610" height="148" rx="12"/><text x="83" y="1042" class="node-title"><tspan x="83" dy="0">Allocation · Arm 5</tspan></text><text x="83" y="1072" class="label"><tspan x="83" dy="0">Minority alias · Female · Vote cue</tspan><tspan x="83" dy="21">Allocated: Not reported</tspan><tspan x="83" dy="21">Received intervention: Not reported</tspan></text><text x="657" y="1040" text-anchor="end" class="status-label">Incomplete</text></g></a><a href="#evidence-exp1-arm5-follow-up" aria-label="Follow-up · Arm 5; view evidence"><g class="node complete"><rect x="765" y="1011" width="610" height="148" rx="12"/><text x="783" y="1042" class="node-title"><tspan x="783" dy="0">Follow-up · Arm 5</tspan></text><text x="783" y="1072" class="label"><tspan x="783" dy="0">Minority alias · Female · Vote cue</tspan><tspan x="783" dy="21">Lost for primary outcome: 0</tspan><tspan x="783" dy="21">Reason: not applicable</tspan></text><text x="1357" y="1040" text-anchor="end" class="status-label">Complete</text></g></a><a href="#evidence-exp1-arm5-analysis" aria-label="Analysis · Arm 5; view evidence"><g class="node incomplete"><rect x="1465" y="1011" width="610" height="148" rx="12"/><text x="1483" y="1042" class="node-title"><tspan x="1483" dy="0">Analysis · Arm 5</tspan></text><text x="1483" y="1072" class="label"><tspan x="1483" dy="0">Minority alias · Female · Vote cue</tspan><tspan x="1483" dy="21">Analyzed: Not reported</tspan><tspan x="1483" dy="21">Excluded: 0</tspan></text><text x="2057" y="1040" text-anchor="end" class="status-label">Incomplete</text></g></a><a href="#evidence-exp1-arm6-allocation" aria-label="Allocation · Arm 6; view evidence"><g class="node incomplete"><rect x="65" y="1185" width="610" height="148" rx="12"/><text x="83" y="1216" class="node-title"><tspan x="83" dy="0">Allocation · Arm 6</tspan></text><text x="83" y="1246" class="label"><tspan x="83" dy="0">Minority alias · Female · Control (no vote cue)</tspan><tspan x="83" dy="21">Allocated: Not reported</tspan><tspan x="83" dy="21">Received intervention: Not reported</tspan></text><text x="657" y="1214" text-anchor="end" class="status-label">Incomplete</text></g></a><a href="#evidence-exp1-arm6-follow-up" aria-label="Follow-up · Arm 6; view evidence"><g class="node complete"><rect x="765" y="1185" width="610" height="148" rx="12"/><text x="783" y="1216" class="node-title"><tspan x="783" dy="0">Follow-up · Arm 6</tspan></text><text x="783" y="1246" class="label"><tspan x="783" dy="0">Minority alias · Female · Control (no vote cue)</tspan><tspan x="783" dy="21">Lost for primary outcome: 0</tspan><tspan x="783" dy="21">Reason: not applicable</tspan></text><text x="1357" y="1214" text-anchor="end" class="status-label">Complete</text></g></a><a href="#evidence-exp1-arm6-analysis" aria-label="Analysis · Arm 6; view evidence"><g class="node incomplete"><rect x="1465" y="1185" width="610" height="148" rx="12"/><text x="1483" y="1216" class="node-title"><tspan x="1483" dy="0">Analysis · Arm 6</tspan></text><text x="1483" y="1246" class="label"><tspan x="1483" dy="0">Minority alias · Female · Control (no vote cue)</tspan><tspan x="1483" dy="21">Analyzed: Not reported</tspan><tspan x="1483" dy="21">Excluded: 0</tspan></text><text x="2057" y="1214" text-anchor="end" class="status-label">Incomplete</text></g></a><a href="#evidence-exp1-arm7-allocation" aria-label="Allocation · Arm 7; view evidence"><g class="node incomplete"><rect x="65" y="1359" width="610" height="148" rx="12"/><text x="83" y="1390" class="node-title"><tspan x="83" dy="0">Allocation · Arm 7</tspan></text><text x="83" y="1420" class="label"><tspan x="83" dy="0">Minority alias · Male · Vote cue</tspan><tspan x="83" dy="21">Allocated: Not reported</tspan><tspan x="83" dy="21">Received intervention: Not reported</tspan></text><text x="657" y="1388" text-anchor="end" class="status-label">Incomplete</text></g></a><a href="#evidence-exp1-arm7-follow-up" aria-label="Follow-up · Arm 7; view evidence"><g class="node complete"><rect x="765" y="1359" width="610" height="148" rx="12"/><text x="783" y="1390" class="node-title"><tspan x="783" dy="0">Follow-up · Arm 7</tspan></text><text x="783" y="1420" class="label"><tspan x="783" dy="0">Minority alias · Male · Vote cue</tspan><tspan x="783" dy="21">Lost for primary outcome: 0</tspan><tspan x="783" dy="21">Reason: not applicable</tspan></text><text x="1357" y="1388" text-anchor="end" class="status-label">Complete</text></g></a><a href="#evidence-exp1-arm7-analysis" aria-label="Analysis · Arm 7; view evidence"><g class="node incomplete"><rect x="1465" y="1359" width="610" height="148" rx="12"/><text x="1483" y="1390" class="node-title"><tspan x="1483" dy="0">Analysis · Arm 7</tspan></text><text x="1483" y="1420" class="label"><tspan x="1483" dy="0">Minority alias · Male · Vote cue</tspan><tspan x="1483" dy="21">Analyzed: Not reported</tspan><tspan x="1483" dy="21">Excluded: 0</tspan></text><text x="2057" y="1388" text-anchor="end" class="status-label">Incomplete</text></g></a><a href="#evidence-exp1-arm8-allocation" aria-label="Allocation · Arm 8; view evidence"><g class="node incomplete"><rect x="65" y="1533" width="610" height="148" rx="12"/><text x="83" y="1564" class="node-title"><tspan x="83" dy="0">Allocation · Arm 8</tspan></text><text x="83" y="1594" class="label"><tspan x="83" dy="0">Minority alias · Male · Control (no vote cue)</tspan><tspan x="83" dy="21">Allocated: Not reported</tspan><tspan x="83" dy="21">Received intervention: Not reported</tspan></text><text x="657" y="1562" text-anchor="end" class="status-label">Incomplete</text></g></a><a href="#evidence-exp1-arm8-follow-up" aria-label="Follow-up · Arm 8; view evidence"><g class="node complete"><rect x="765" y="1533" width="610" height="148" rx="12"/><text x="783" y="1564" class="node-title"><tspan x="783" dy="0">Follow-up · Arm 8</tspan></text><text x="783" y="1594" class="label"><tspan x="783" dy="0">Minority alias · Male · Control (no vote cue)</tspan><tspan x="783" dy="21">Lost for primary outcome: 0</tspan><tspan x="783" dy="21">Reason: not applicable</tspan></text><text x="1357" y="1562" text-anchor="end" class="status-label">Complete</text></g></a><a href="#evidence-exp1-arm8-analysis" aria-label="Analysis · Arm 8; view evidence"><g class="node incomplete"><rect x="1465" y="1533" width="610" height="148" rx="12"/><text x="1483" y="1564" class="node-title"><tspan x="1483" dy="0">Analysis · Arm 8</tspan></text><text x="1483" y="1594" class="label"><tspan x="1483" dy="0">Minority alias · Male · Control (no vote cue)</tspan><tspan x="1483" dy="21">Analyzed: Not reported</tspan><tspan x="1483" dy="21">Excluded: 0</tspan></text><text x="2057" y="1562" text-anchor="end" class="status-label">Incomplete</text></g></a></svg></div><div class="legend"><span class="key complete">Complete required block</span><span class="key incomplete">Incomplete required block</span></div></div>
+<details><summary>Mermaid source (reproducibility)</summary><pre>flowchart TB
+  exp1_eligibility[&quot;Eligibility&lt;br/&gt;Incumbent municipal politicians with public email&quot;]
+  exp1_randomized[&quot;Randomized&lt;br/&gt;N = 2,395 politicians&quot;]
+  exp1_eligibility --&gt; exp1_randomized
+  exp1_arm1_allocation[&quot;Allocation · Majority alias · Female · Vote cue&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  exp1_arm1_follow_up[&quot;Follow-up · Majority alias · Female · Vote cue&lt;br/&gt;Lost: 0&quot;]
+  exp1_arm1_analysis[&quot;Analysis · Majority alias · Female · Vote cue&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: 0&quot;]
+  exp1_randomized --&gt; exp1_arm1_allocation --&gt; exp1_arm1_follow_up --&gt; exp1_arm1_analysis
+  exp1_arm2_allocation[&quot;Allocation · Majority alias · Female · Control (no vote cue)&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  exp1_arm2_follow_up[&quot;Follow-up · Majority alias · Female · Control (no vote cue)&lt;br/&gt;Lost: 0&quot;]
+  exp1_arm2_analysis[&quot;Analysis · Majority alias · Female · Control (no vote cue)&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: 0&quot;]
+  exp1_randomized --&gt; exp1_arm2_allocation --&gt; exp1_arm2_follow_up --&gt; exp1_arm2_analysis
+  exp1_arm3_allocation[&quot;Allocation · Majority alias · Male · Vote cue&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  exp1_arm3_follow_up[&quot;Follow-up · Majority alias · Male · Vote cue&lt;br/&gt;Lost: 0&quot;]
+  exp1_arm3_analysis[&quot;Analysis · Majority alias · Male · Vote cue&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: 0&quot;]
+  exp1_randomized --&gt; exp1_arm3_allocation --&gt; exp1_arm3_follow_up --&gt; exp1_arm3_analysis
+  exp1_arm4_allocation[&quot;Allocation · Majority alias · Male · Control (no vote cue)&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  exp1_arm4_follow_up[&quot;Follow-up · Majority alias · Male · Control (no vote cue)&lt;br/&gt;Lost: 0&quot;]
+  exp1_arm4_analysis[&quot;Analysis · Majority alias · Male · Control (no vote cue)&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: 0&quot;]
+  exp1_randomized --&gt; exp1_arm4_allocation --&gt; exp1_arm4_follow_up --&gt; exp1_arm4_analysis
+  exp1_arm5_allocation[&quot;Allocation · Minority alias · Female · Vote cue&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  exp1_arm5_follow_up[&quot;Follow-up · Minority alias · Female · Vote cue&lt;br/&gt;Lost: 0&quot;]
+  exp1_arm5_analysis[&quot;Analysis · Minority alias · Female · Vote cue&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: 0&quot;]
+  exp1_randomized --&gt; exp1_arm5_allocation --&gt; exp1_arm5_follow_up --&gt; exp1_arm5_analysis
+  exp1_arm6_allocation[&quot;Allocation · Minority alias · Female · Control (no vote cue)&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  exp1_arm6_follow_up[&quot;Follow-up · Minority alias · Female · Control (no vote cue)&lt;br/&gt;Lost: 0&quot;]
+  exp1_arm6_analysis[&quot;Analysis · Minority alias · Female · Control (no vote cue)&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: 0&quot;]
+  exp1_randomized --&gt; exp1_arm6_allocation --&gt; exp1_arm6_follow_up --&gt; exp1_arm6_analysis
+  exp1_arm7_allocation[&quot;Allocation · Minority alias · Male · Vote cue&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  exp1_arm7_follow_up[&quot;Follow-up · Minority alias · Male · Vote cue&lt;br/&gt;Lost: 0&quot;]
+  exp1_arm7_analysis[&quot;Analysis · Minority alias · Male · Vote cue&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: 0&quot;]
+  exp1_randomized --&gt; exp1_arm7_allocation --&gt; exp1_arm7_follow_up --&gt; exp1_arm7_analysis
+  exp1_arm8_allocation[&quot;Allocation · Minority alias · Male · Control (no vote cue)&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  exp1_arm8_follow_up[&quot;Follow-up · Minority alias · Male · Control (no vote cue)&lt;br/&gt;Lost: 0&quot;]
+  exp1_arm8_analysis[&quot;Analysis · Minority alias · Male · Control (no vote cue)&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: 0&quot;]
+  exp1_randomized --&gt; exp1_arm8_allocation --&gt; exp1_arm8_follow_up --&gt; exp1_arm8_analysis
+  click exp1_eligibility href &quot;#evidence-exp1-eligibility&quot; &quot;View evidence&quot;
+  click exp1_randomized href &quot;#evidence-exp1-randomized&quot; &quot;View evidence&quot;
+  click exp1_arm1_allocation href &quot;#evidence-exp1-arm1-allocation&quot; &quot;View evidence&quot;
+  click exp1_arm1_follow_up href &quot;#evidence-exp1-arm1-follow-up&quot; &quot;View evidence&quot;
+  click exp1_arm1_analysis href &quot;#evidence-exp1-arm1-analysis&quot; &quot;View evidence&quot;
+  click exp1_arm2_allocation href &quot;#evidence-exp1-arm2-allocation&quot; &quot;View evidence&quot;
+  click exp1_arm2_follow_up href &quot;#evidence-exp1-arm2-follow-up&quot; &quot;View evidence&quot;
+  click exp1_arm2_analysis href &quot;#evidence-exp1-arm2-analysis&quot; &quot;View evidence&quot;
+  click exp1_arm3_allocation href &quot;#evidence-exp1-arm3-allocation&quot; &quot;View evidence&quot;
+  click exp1_arm3_follow_up href &quot;#evidence-exp1-arm3-follow-up&quot; &quot;View evidence&quot;
+  click exp1_arm3_analysis href &quot;#evidence-exp1-arm3-analysis&quot; &quot;View evidence&quot;
+  click exp1_arm4_allocation href &quot;#evidence-exp1-arm4-allocation&quot; &quot;View evidence&quot;
+  click exp1_arm4_follow_up href &quot;#evidence-exp1-arm4-follow-up&quot; &quot;View evidence&quot;
+  click exp1_arm4_analysis href &quot;#evidence-exp1-arm4-analysis&quot; &quot;View evidence&quot;
+  click exp1_arm5_allocation href &quot;#evidence-exp1-arm5-allocation&quot; &quot;View evidence&quot;
+  click exp1_arm5_follow_up href &quot;#evidence-exp1-arm5-follow-up&quot; &quot;View evidence&quot;
+  click exp1_arm5_analysis href &quot;#evidence-exp1-arm5-analysis&quot; &quot;View evidence&quot;
+  click exp1_arm6_allocation href &quot;#evidence-exp1-arm6-allocation&quot; &quot;View evidence&quot;
+  click exp1_arm6_follow_up href &quot;#evidence-exp1-arm6-follow-up&quot; &quot;View evidence&quot;
+  click exp1_arm6_analysis href &quot;#evidence-exp1-arm6-analysis&quot; &quot;View evidence&quot;
+  click exp1_arm7_allocation href &quot;#evidence-exp1-arm7-allocation&quot; &quot;View evidence&quot;
+  click exp1_arm7_follow_up href &quot;#evidence-exp1-arm7-follow-up&quot; &quot;View evidence&quot;
+  click exp1_arm7_analysis href &quot;#evidence-exp1-arm7-analysis&quot; &quot;View evidence&quot;
+  click exp1_arm8_allocation href &quot;#evidence-exp1-arm8-allocation&quot; &quot;View evidence&quot;
+  click exp1_arm8_follow_up href &quot;#evidence-exp1-arm8-follow-up&quot; &quot;View evidence&quot;
+  click exp1_arm8_analysis href &quot;#evidence-exp1-arm8-analysis&quot; &quot;View evidence&quot;</pre></details>
+<div id="evidence-exp1"><h3>Block-level evidence</h3><div class="table-scroll"><table><thead><tr><th scope="col">Block / arm</th><th scope="col">Status</th><th scope="col">Fields</th><th scope="col">Exact evidence and locator</th></tr></thead><tbody><tr id="evidence-exp1-eligibility"><th scope="row"><a href="#diagram-exp1">Eligibility</a><br><span class="arm">Shared</span></th><td><span class="pill ok">Complete</span></td><td><dl><dt>Eligibility criteria</dt><dd>Incumbent politicians in Denmark’s 2017 municipal-council elections with a publicly available email address.</dd></dl></td><td><ul class=quotes><li><q>The experiment involved sending a request to all incumbent politicians with a publicly available email address approximately six weeks prior to the elections.</q><br><span class="locator">PDF p. 5; printed p. 454; Research Design and Data</span></li></ul></td></tr><tr id="evidence-exp1-randomized"><th scope="row"><a href="#diagram-exp1">Randomized</a><br><span class="arm">Shared</span></th><td><span class="pill ok">Complete</span></td><td><dl><dt>Total randomized</dt><dd>2,395</dd></dl></td><td><ul class=quotes><li><q>We test these hypotheses through a field experiment on the responsiveness of incumbent local politicians in Denmark (N = 2,395), varying ethnicity, gender, and intention to vote for the candidate in the upcoming election</q><br><span class="locator">PDF p. 1; printed p. 450; abstract</span></li><li><q>To examine the effect of ethnic in- and out-group cues and electoral incentives, we randomly assigned incumbents to configurations of three treatments (2 × 2 × 2): the requesters’ ethnic affiliation and gender and whether the requests included an explicit vote preference.</q><br><span class="locator">PDF p. 5; printed p. 454; Treatments and Randomization</span></li></ul></td></tr><tr id="evidence-exp1-arm1-allocation"><th scope="row"><a href="#diagram-exp1">Allocation</a><br><span class="arm">Majority alias · Female · Vote cue</span></th><td><span class="pill bad">Incomplete</span></td><td><dl><dt>Number allocated</dt><dd><span class="missing">Not reported</span><br><span class="detail">No number allocated is reported for the Majority alias · Female · Vote cue combination.</span></dd><dt>Number received allocated intervention</dt><dd><span class="missing">Not reported</span><br><span class="detail">No number receiving the allocated intervention is reported for the Majority alias · Female · Vote cue combination.</span></dd></dl></td><td><ul class=quotes><li><q>To examine the effect of ethnic in- and out-group cues and electoral incentives, we randomly assigned incumbents to configurations of three treatments (2 × 2 × 2): the requesters’ ethnic affiliation and gender and whether the requests included an explicit vote preference.</q><br><span class="locator">PDF p. 5; printed p. 454; Treatments and Randomization (supports the 2 × 2 × 2 arm structure, but gives no cell counts)</span></li><li><q>Ethnicity and gender are manipulated through names (‘aliases’) holding distinct Danish (majority) or Middle Eastern/North African (minority) as well as male or female connotations.</q><br><span class="locator">PDF p. 5; printed p. 454; Treatments and Randomization (supports ethnicity and gender level names, but gives no cell counts)</span></li><li><q>our manipulation of a personal voting preference for the politicians was included in half of the requests by the statement ‘I expect to vote for you once again in the municipal election’ (in the control condition, the voter just noted ‘I am looking for information regarding where my polling station for the municipal election is located’).</q><br><span class="locator">PDF p. 6; printed p. 455; Treatments and Randomization continuation (supports vote-cue/control level names, but gives no cell counts)</span></li></ul><p class="review-note"><strong>Main-article search:</strong> No supporting arm-level count was found on PDF pp. 1–17 (printed pp. 450–466), including all tables, figures, notes, and footnotes.</p></td></tr><tr id="evidence-exp1-arm1-follow-up"><th scope="row"><a href="#diagram-exp1">Follow Up</a><br><span class="arm">Majority alias · Female · Vote cue</span></th><td><span class="pill ok">Complete</span></td><td><dl><dt>Number lost to follow up for primary outcome</dt><dd>0</dd><dt>Reasons for losses</dt><dd>Not applicable; no losses.</dd></dl></td><td><ul class=quotes><li><q>Our main outcome is a dichotomous variable measuring legislators’ response (response to request vs. nonresponse).</q><br><span class="locator">PDF p. 7; printed p. 456; Measures—Outcome Variables</span></li><li><q>In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.</q><br><span class="locator">PDF p. 8; printed p. 457; Results</span></li><li><q>Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’</q><br><span class="locator">PDF p. 8; printed p. 457; Table 1 and table note</span></li></ul></td></tr><tr id="evidence-exp1-arm1-analysis"><th scope="row"><a href="#diagram-exp1">Analysis</a><br><span class="arm">Majority alias · Female · Vote cue</span></th><td><span class="pill bad">Incomplete</span></td><td><dl><dt>Number analyzed for primary outcome</dt><dd><span class="missing">Not reported</span><br><span class="detail">The article reports 2,395 observations overall, but not the number analyzed in the Majority alias · Female · Vote cue combination.</span></dd><dt>Number excluded from analysis</dt><dd>0</dd><dt>Reasons for exclusions</dt><dd>Not applicable; no exclusions.</dd></dl></td><td><ul class=quotes><li><q>We test these hypotheses through a field experiment on the responsiveness of incumbent local politicians in Denmark (N = 2,395), varying ethnicity, gender, and intention to vote for the candidate in the upcoming election</q><br><span class="locator">PDF p. 1; printed p. 450; abstract (full experimental sample)</span></li><li><q>In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.</q><br><span class="locator">PDF p. 8; printed p. 457; Results (all 2,395 requests accounted for)</span></li><li><q>Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’</q><br><span class="locator">PDF p. 8; printed p. 457; Table 1 and table note (2,395 analysis observations overall; no arm-specific counts)</span></li></ul><p class="review-note"><strong>Main-article search:</strong> No supporting arm-level count was found on PDF pp. 1–17 (printed pp. 450–466), including all tables, figures, notes, and footnotes.</p></td></tr><tr id="evidence-exp1-arm2-allocation"><th scope="row"><a href="#diagram-exp1">Allocation</a><br><span class="arm">Majority alias · Female · Control (no vote cue)</span></th><td><span class="pill bad">Incomplete</span></td><td><dl><dt>Number allocated</dt><dd><span class="missing">Not reported</span><br><span class="detail">No number allocated is reported for the Majority alias · Female · Control (no vote cue) combination.</span></dd><dt>Number received allocated intervention</dt><dd><span class="missing">Not reported</span><br><span class="detail">No number receiving the allocated intervention is reported for the Majority alias · Female · Control (no vote cue) combination.</span></dd></dl></td><td><ul class=quotes><li><q>To examine the effect of ethnic in- and out-group cues and electoral incentives, we randomly assigned incumbents to configurations of three treatments (2 × 2 × 2): the requesters’ ethnic affiliation and gender and whether the requests included an explicit vote preference.</q><br><span class="locator">PDF p. 5; printed p. 454; Treatments and Randomization (supports the 2 × 2 × 2 arm structure, but gives no cell counts)</span></li><li><q>Ethnicity and gender are manipulated through names (‘aliases’) holding distinct Danish (majority) or Middle Eastern/North African (minority) as well as male or female connotations.</q><br><span class="locator">PDF p. 5; printed p. 454; Treatments and Randomization (supports ethnicity and gender level names, but gives no cell counts)</span></li><li><q>our manipulation of a personal voting preference for the politicians was included in half of the requests by the statement ‘I expect to vote for you once again in the municipal election’ (in the control condition, the voter just noted ‘I am looking for information regarding where my polling station for the municipal election is located’).</q><br><span class="locator">PDF p. 6; printed p. 455; Treatments and Randomization continuation (supports vote-cue/control level names, but gives no cell counts)</span></li></ul><p class="review-note"><strong>Main-article search:</strong> No supporting arm-level count was found on PDF pp. 1–17 (printed pp. 450–466), including all tables, figures, notes, and footnotes.</p></td></tr><tr id="evidence-exp1-arm2-follow-up"><th scope="row"><a href="#diagram-exp1">Follow Up</a><br><span class="arm">Majority alias · Female · Control (no vote cue)</span></th><td><span class="pill ok">Complete</span></td><td><dl><dt>Number lost to follow up for primary outcome</dt><dd>0</dd><dt>Reasons for losses</dt><dd>Not applicable; no losses.</dd></dl></td><td><ul class=quotes><li><q>Our main outcome is a dichotomous variable measuring legislators’ response (response to request vs. nonresponse).</q><br><span class="locator">PDF p. 7; printed p. 456; Measures—Outcome Variables</span></li><li><q>In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.</q><br><span class="locator">PDF p. 8; printed p. 457; Results</span></li><li><q>Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’</q><br><span class="locator">PDF p. 8; printed p. 457; Table 1 and table note</span></li></ul></td></tr><tr id="evidence-exp1-arm2-analysis"><th scope="row"><a href="#diagram-exp1">Analysis</a><br><span class="arm">Majority alias · Female · Control (no vote cue)</span></th><td><span class="pill bad">Incomplete</span></td><td><dl><dt>Number analyzed for primary outcome</dt><dd><span class="missing">Not reported</span><br><span class="detail">The article reports 2,395 observations overall, but not the number analyzed in the Majority alias · Female · Control (no vote cue) combination.</span></dd><dt>Number excluded from analysis</dt><dd>0</dd><dt>Reasons for exclusions</dt><dd>Not applicable; no exclusions.</dd></dl></td><td><ul class=quotes><li><q>We test these hypotheses through a field experiment on the responsiveness of incumbent local politicians in Denmark (N = 2,395), varying ethnicity, gender, and intention to vote for the candidate in the upcoming election</q><br><span class="locator">PDF p. 1; printed p. 450; abstract (full experimental sample)</span></li><li><q>In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.</q><br><span class="locator">PDF p. 8; printed p. 457; Results (all 2,395 requests accounted for)</span></li><li><q>Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’</q><br><span class="locator">PDF p. 8; printed p. 457; Table 1 and table note (2,395 analysis observations overall; no arm-specific counts)</span></li></ul><p class="review-note"><strong>Main-article search:</strong> No supporting arm-level count was found on PDF pp. 1–17 (printed pp. 450–466), including all tables, figures, notes, and footnotes.</p></td></tr><tr id="evidence-exp1-arm3-allocation"><th scope="row"><a href="#diagram-exp1">Allocation</a><br><span class="arm">Majority alias · Male · Vote cue</span></th><td><span class="pill bad">Incomplete</span></td><td><dl><dt>Number allocated</dt><dd><span class="missing">Not reported</span><br><span class="detail">No number allocated is reported for the Majority alias · Male · Vote cue combination.</span></dd><dt>Number received allocated intervention</dt><dd><span class="missing">Not reported</span><br><span class="detail">No number receiving the allocated intervention is reported for the Majority alias · Male · Vote cue combination.</span></dd></dl></td><td><ul class=quotes><li><q>To examine the effect of ethnic in- and out-group cues and electoral incentives, we randomly assigned incumbents to configurations of three treatments (2 × 2 × 2): the requesters’ ethnic affiliation and gender and whether the requests included an explicit vote preference.</q><br><span class="locator">PDF p. 5; printed p. 454; Treatments and Randomization (supports the 2 × 2 × 2 arm structure, but gives no cell counts)</span></li><li><q>Ethnicity and gender are manipulated through names (‘aliases’) holding distinct Danish (majority) or Middle Eastern/North African (minority) as well as male or female connotations.</q><br><span class="locator">PDF p. 5; printed p. 454; Treatments and Randomization (supports ethnicity and gender level names, but gives no cell counts)</span></li><li><q>our manipulation of a personal voting preference for the politicians was included in half of the requests by the statement ‘I expect to vote for you once again in the municipal election’ (in the control condition, the voter just noted ‘I am looking for information regarding where my polling station for the municipal election is located’).</q><br><span class="locator">PDF p. 6; printed p. 455; Treatments and Randomization continuation (supports vote-cue/control level names, but gives no cell counts)</span></li></ul><p class="review-note"><strong>Main-article search:</strong> No supporting arm-level count was found on PDF pp. 1–17 (printed pp. 450–466), including all tables, figures, notes, and footnotes.</p></td></tr><tr id="evidence-exp1-arm3-follow-up"><th scope="row"><a href="#diagram-exp1">Follow Up</a><br><span class="arm">Majority alias · Male · Vote cue</span></th><td><span class="pill ok">Complete</span></td><td><dl><dt>Number lost to follow up for primary outcome</dt><dd>0</dd><dt>Reasons for losses</dt><dd>Not applicable; no losses.</dd></dl></td><td><ul class=quotes><li><q>Our main outcome is a dichotomous variable measuring legislators’ response (response to request vs. nonresponse).</q><br><span class="locator">PDF p. 7; printed p. 456; Measures—Outcome Variables</span></li><li><q>In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.</q><br><span class="locator">PDF p. 8; printed p. 457; Results</span></li><li><q>Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’</q><br><span class="locator">PDF p. 8; printed p. 457; Table 1 and table note</span></li></ul></td></tr><tr id="evidence-exp1-arm3-analysis"><th scope="row"><a href="#diagram-exp1">Analysis</a><br><span class="arm">Majority alias · Male · Vote cue</span></th><td><span class="pill bad">Incomplete</span></td><td><dl><dt>Number analyzed for primary outcome</dt><dd><span class="missing">Not reported</span><br><span class="detail">The article reports 2,395 observations overall, but not the number analyzed in the Majority alias · Male · Vote cue combination.</span></dd><dt>Number excluded from analysis</dt><dd>0</dd><dt>Reasons for exclusions</dt><dd>Not applicable; no exclusions.</dd></dl></td><td><ul class=quotes><li><q>We test these hypotheses through a field experiment on the responsiveness of incumbent local politicians in Denmark (N = 2,395), varying ethnicity, gender, and intention to vote for the candidate in the upcoming election</q><br><span class="locator">PDF p. 1; printed p. 450; abstract (full experimental sample)</span></li><li><q>In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.</q><br><span class="locator">PDF p. 8; printed p. 457; Results (all 2,395 requests accounted for)</span></li><li><q>Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’</q><br><span class="locator">PDF p. 8; printed p. 457; Table 1 and table note (2,395 analysis observations overall; no arm-specific counts)</span></li></ul><p class="review-note"><strong>Main-article search:</strong> No supporting arm-level count was found on PDF pp. 1–17 (printed pp. 450–466), including all tables, figures, notes, and footnotes.</p></td></tr><tr id="evidence-exp1-arm4-allocation"><th scope="row"><a href="#diagram-exp1">Allocation</a><br><span class="arm">Majority alias · Male · Control (no vote cue)</span></th><td><span class="pill bad">Incomplete</span></td><td><dl><dt>Number allocated</dt><dd><span class="missing">Not reported</span><br><span class="detail">No number allocated is reported for the Majority alias · Male · Control (no vote cue) combination.</span></dd><dt>Number received allocated intervention</dt><dd><span class="missing">Not reported</span><br><span class="detail">No number receiving the allocated intervention is reported for the Majority alias · Male · Control (no vote cue) combination.</span></dd></dl></td><td><ul class=quotes><li><q>To examine the effect of ethnic in- and out-group cues and electoral incentives, we randomly assigned incumbents to configurations of three treatments (2 × 2 × 2): the requesters’ ethnic affiliation and gender and whether the requests included an explicit vote preference.</q><br><span class="locator">PDF p. 5; printed p. 454; Treatments and Randomization (supports the 2 × 2 × 2 arm structure, but gives no cell counts)</span></li><li><q>Ethnicity and gender are manipulated through names (‘aliases’) holding distinct Danish (majority) or Middle Eastern/North African (minority) as well as male or female connotations.</q><br><span class="locator">PDF p. 5; printed p. 454; Treatments and Randomization (supports ethnicity and gender level names, but gives no cell counts)</span></li><li><q>our manipulation of a personal voting preference for the politicians was included in half of the requests by the statement ‘I expect to vote for you once again in the municipal election’ (in the control condition, the voter just noted ‘I am looking for information regarding where my polling station for the municipal election is located’).</q><br><span class="locator">PDF p. 6; printed p. 455; Treatments and Randomization continuation (supports vote-cue/control level names, but gives no cell counts)</span></li></ul><p class="review-note"><strong>Main-article search:</strong> No supporting arm-level count was found on PDF pp. 1–17 (printed pp. 450–466), including all tables, figures, notes, and footnotes.</p></td></tr><tr id="evidence-exp1-arm4-follow-up"><th scope="row"><a href="#diagram-exp1">Follow Up</a><br><span class="arm">Majority alias · Male · Control (no vote cue)</span></th><td><span class="pill ok">Complete</span></td><td><dl><dt>Number lost to follow up for primary outcome</dt><dd>0</dd><dt>Reasons for losses</dt><dd>Not applicable; no losses.</dd></dl></td><td><ul class=quotes><li><q>Our main outcome is a dichotomous variable measuring legislators’ response (response to request vs. nonresponse).</q><br><span class="locator">PDF p. 7; printed p. 456; Measures—Outcome Variables</span></li><li><q>In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.</q><br><span class="locator">PDF p. 8; printed p. 457; Results</span></li><li><q>Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’</q><br><span class="locator">PDF p. 8; printed p. 457; Table 1 and table note</span></li></ul></td></tr><tr id="evidence-exp1-arm4-analysis"><th scope="row"><a href="#diagram-exp1">Analysis</a><br><span class="arm">Majority alias · Male · Control (no vote cue)</span></th><td><span class="pill bad">Incomplete</span></td><td><dl><dt>Number analyzed for primary outcome</dt><dd><span class="missing">Not reported</span><br><span class="detail">The article reports 2,395 observations overall, but not the number analyzed in the Majority alias · Male · Control (no vote cue) combination.</span></dd><dt>Number excluded from analysis</dt><dd>0</dd><dt>Reasons for exclusions</dt><dd>Not applicable; no exclusions.</dd></dl></td><td><ul class=quotes><li><q>We test these hypotheses through a field experiment on the responsiveness of incumbent local politicians in Denmark (N = 2,395), varying ethnicity, gender, and intention to vote for the candidate in the upcoming election</q><br><span class="locator">PDF p. 1; printed p. 450; abstract (full experimental sample)</span></li><li><q>In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.</q><br><span class="locator">PDF p. 8; printed p. 457; Results (all 2,395 requests accounted for)</span></li><li><q>Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’</q><br><span class="locator">PDF p. 8; printed p. 457; Table 1 and table note (2,395 analysis observations overall; no arm-specific counts)</span></li></ul><p class="review-note"><strong>Main-article search:</strong> No supporting arm-level count was found on PDF pp. 1–17 (printed pp. 450–466), including all tables, figures, notes, and footnotes.</p></td></tr><tr id="evidence-exp1-arm5-allocation"><th scope="row"><a href="#diagram-exp1">Allocation</a><br><span class="arm">Minority alias · Female · Vote cue</span></th><td><span class="pill bad">Incomplete</span></td><td><dl><dt>Number allocated</dt><dd><span class="missing">Not reported</span><br><span class="detail">No number allocated is reported for the Minority alias · Female · Vote cue combination.</span></dd><dt>Number received allocated intervention</dt><dd><span class="missing">Not reported</span><br><span class="detail">No number receiving the allocated intervention is reported for the Minority alias · Female · Vote cue combination.</span></dd></dl></td><td><ul class=quotes><li><q>To examine the effect of ethnic in- and out-group cues and electoral incentives, we randomly assigned incumbents to configurations of three treatments (2 × 2 × 2): the requesters’ ethnic affiliation and gender and whether the requests included an explicit vote preference.</q><br><span class="locator">PDF p. 5; printed p. 454; Treatments and Randomization (supports the 2 × 2 × 2 arm structure, but gives no cell counts)</span></li><li><q>Ethnicity and gender are manipulated through names (‘aliases’) holding distinct Danish (majority) or Middle Eastern/North African (minority) as well as male or female connotations.</q><br><span class="locator">PDF p. 5; printed p. 454; Treatments and Randomization (supports ethnicity and gender level names, but gives no cell counts)</span></li><li><q>our manipulation of a personal voting preference for the politicians was included in half of the requests by the statement ‘I expect to vote for you once again in the municipal election’ (in the control condition, the voter just noted ‘I am looking for information regarding where my polling station for the municipal election is located’).</q><br><span class="locator">PDF p. 6; printed p. 455; Treatments and Randomization continuation (supports vote-cue/control level names, but gives no cell counts)</span></li></ul><p class="review-note"><strong>Main-article search:</strong> No supporting arm-level count was found on PDF pp. 1–17 (printed pp. 450–466), including all tables, figures, notes, and footnotes.</p></td></tr><tr id="evidence-exp1-arm5-follow-up"><th scope="row"><a href="#diagram-exp1">Follow Up</a><br><span class="arm">Minority alias · Female · Vote cue</span></th><td><span class="pill ok">Complete</span></td><td><dl><dt>Number lost to follow up for primary outcome</dt><dd>0</dd><dt>Reasons for losses</dt><dd>Not applicable; no losses.</dd></dl></td><td><ul class=quotes><li><q>Our main outcome is a dichotomous variable measuring legislators’ response (response to request vs. nonresponse).</q><br><span class="locator">PDF p. 7; printed p. 456; Measures—Outcome Variables</span></li><li><q>In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.</q><br><span class="locator">PDF p. 8; printed p. 457; Results</span></li><li><q>Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’</q><br><span class="locator">PDF p. 8; printed p. 457; Table 1 and table note</span></li></ul></td></tr><tr id="evidence-exp1-arm5-analysis"><th scope="row"><a href="#diagram-exp1">Analysis</a><br><span class="arm">Minority alias · Female · Vote cue</span></th><td><span class="pill bad">Incomplete</span></td><td><dl><dt>Number analyzed for primary outcome</dt><dd><span class="missing">Not reported</span><br><span class="detail">The article reports 2,395 observations overall, but not the number analyzed in the Minority alias · Female · Vote cue combination.</span></dd><dt>Number excluded from analysis</dt><dd>0</dd><dt>Reasons for exclusions</dt><dd>Not applicable; no exclusions.</dd></dl></td><td><ul class=quotes><li><q>We test these hypotheses through a field experiment on the responsiveness of incumbent local politicians in Denmark (N = 2,395), varying ethnicity, gender, and intention to vote for the candidate in the upcoming election</q><br><span class="locator">PDF p. 1; printed p. 450; abstract (full experimental sample)</span></li><li><q>In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.</q><br><span class="locator">PDF p. 8; printed p. 457; Results (all 2,395 requests accounted for)</span></li><li><q>Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’</q><br><span class="locator">PDF p. 8; printed p. 457; Table 1 and table note (2,395 analysis observations overall; no arm-specific counts)</span></li></ul><p class="review-note"><strong>Main-article search:</strong> No supporting arm-level count was found on PDF pp. 1–17 (printed pp. 450–466), including all tables, figures, notes, and footnotes.</p></td></tr><tr id="evidence-exp1-arm6-allocation"><th scope="row"><a href="#diagram-exp1">Allocation</a><br><span class="arm">Minority alias · Female · Control (no vote cue)</span></th><td><span class="pill bad">Incomplete</span></td><td><dl><dt>Number allocated</dt><dd><span class="missing">Not reported</span><br><span class="detail">No number allocated is reported for the Minority alias · Female · Control (no vote cue) combination.</span></dd><dt>Number received allocated intervention</dt><dd><span class="missing">Not reported</span><br><span class="detail">No number receiving the allocated intervention is reported for the Minority alias · Female · Control (no vote cue) combination.</span></dd></dl></td><td><ul class=quotes><li><q>To examine the effect of ethnic in- and out-group cues and electoral incentives, we randomly assigned incumbents to configurations of three treatments (2 × 2 × 2): the requesters’ ethnic affiliation and gender and whether the requests included an explicit vote preference.</q><br><span class="locator">PDF p. 5; printed p. 454; Treatments and Randomization (supports the 2 × 2 × 2 arm structure, but gives no cell counts)</span></li><li><q>Ethnicity and gender are manipulated through names (‘aliases’) holding distinct Danish (majority) or Middle Eastern/North African (minority) as well as male or female connotations.</q><br><span class="locator">PDF p. 5; printed p. 454; Treatments and Randomization (supports ethnicity and gender level names, but gives no cell counts)</span></li><li><q>our manipulation of a personal voting preference for the politicians was included in half of the requests by the statement ‘I expect to vote for you once again in the municipal election’ (in the control condition, the voter just noted ‘I am looking for information regarding where my polling station for the municipal election is located’).</q><br><span class="locator">PDF p. 6; printed p. 455; Treatments and Randomization continuation (supports vote-cue/control level names, but gives no cell counts)</span></li></ul><p class="review-note"><strong>Main-article search:</strong> No supporting arm-level count was found on PDF pp. 1–17 (printed pp. 450–466), including all tables, figures, notes, and footnotes.</p></td></tr><tr id="evidence-exp1-arm6-follow-up"><th scope="row"><a href="#diagram-exp1">Follow Up</a><br><span class="arm">Minority alias · Female · Control (no vote cue)</span></th><td><span class="pill ok">Complete</span></td><td><dl><dt>Number lost to follow up for primary outcome</dt><dd>0</dd><dt>Reasons for losses</dt><dd>Not applicable; no losses.</dd></dl></td><td><ul class=quotes><li><q>Our main outcome is a dichotomous variable measuring legislators’ response (response to request vs. nonresponse).</q><br><span class="locator">PDF p. 7; printed p. 456; Measures—Outcome Variables</span></li><li><q>In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.</q><br><span class="locator">PDF p. 8; printed p. 457; Results</span></li><li><q>Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’</q><br><span class="locator">PDF p. 8; printed p. 457; Table 1 and table note</span></li></ul></td></tr><tr id="evidence-exp1-arm6-analysis"><th scope="row"><a href="#diagram-exp1">Analysis</a><br><span class="arm">Minority alias · Female · Control (no vote cue)</span></th><td><span class="pill bad">Incomplete</span></td><td><dl><dt>Number analyzed for primary outcome</dt><dd><span class="missing">Not reported</span><br><span class="detail">The article reports 2,395 observations overall, but not the number analyzed in the Minority alias · Female · Control (no vote cue) combination.</span></dd><dt>Number excluded from analysis</dt><dd>0</dd><dt>Reasons for exclusions</dt><dd>Not applicable; no exclusions.</dd></dl></td><td><ul class=quotes><li><q>We test these hypotheses through a field experiment on the responsiveness of incumbent local politicians in Denmark (N = 2,395), varying ethnicity, gender, and intention to vote for the candidate in the upcoming election</q><br><span class="locator">PDF p. 1; printed p. 450; abstract (full experimental sample)</span></li><li><q>In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.</q><br><span class="locator">PDF p. 8; printed p. 457; Results (all 2,395 requests accounted for)</span></li><li><q>Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’</q><br><span class="locator">PDF p. 8; printed p. 457; Table 1 and table note (2,395 analysis observations overall; no arm-specific counts)</span></li></ul><p class="review-note"><strong>Main-article search:</strong> No supporting arm-level count was found on PDF pp. 1–17 (printed pp. 450–466), including all tables, figures, notes, and footnotes.</p></td></tr><tr id="evidence-exp1-arm7-allocation"><th scope="row"><a href="#diagram-exp1">Allocation</a><br><span class="arm">Minority alias · Male · Vote cue</span></th><td><span class="pill bad">Incomplete</span></td><td><dl><dt>Number allocated</dt><dd><span class="missing">Not reported</span><br><span class="detail">No number allocated is reported for the Minority alias · Male · Vote cue combination.</span></dd><dt>Number received allocated intervention</dt><dd><span class="missing">Not reported</span><br><span class="detail">No number receiving the allocated intervention is reported for the Minority alias · Male · Vote cue combination.</span></dd></dl></td><td><ul class=quotes><li><q>To examine the effect of ethnic in- and out-group cues and electoral incentives, we randomly assigned incumbents to configurations of three treatments (2 × 2 × 2): the requesters’ ethnic affiliation and gender and whether the requests included an explicit vote preference.</q><br><span class="locator">PDF p. 5; printed p. 454; Treatments and Randomization (supports the 2 × 2 × 2 arm structure, but gives no cell counts)</span></li><li><q>Ethnicity and gender are manipulated through names (‘aliases’) holding distinct Danish (majority) or Middle Eastern/North African (minority) as well as male or female connotations.</q><br><span class="locator">PDF p. 5; printed p. 454; Treatments and Randomization (supports ethnicity and gender level names, but gives no cell counts)</span></li><li><q>our manipulation of a personal voting preference for the politicians was included in half of the requests by the statement ‘I expect to vote for you once again in the municipal election’ (in the control condition, the voter just noted ‘I am looking for information regarding where my polling station for the municipal election is located’).</q><br><span class="locator">PDF p. 6; printed p. 455; Treatments and Randomization continuation (supports vote-cue/control level names, but gives no cell counts)</span></li></ul><p class="review-note"><strong>Main-article search:</strong> No supporting arm-level count was found on PDF pp. 1–17 (printed pp. 450–466), including all tables, figures, notes, and footnotes.</p></td></tr><tr id="evidence-exp1-arm7-follow-up"><th scope="row"><a href="#diagram-exp1">Follow Up</a><br><span class="arm">Minority alias · Male · Vote cue</span></th><td><span class="pill ok">Complete</span></td><td><dl><dt>Number lost to follow up for primary outcome</dt><dd>0</dd><dt>Reasons for losses</dt><dd>Not applicable; no losses.</dd></dl></td><td><ul class=quotes><li><q>Our main outcome is a dichotomous variable measuring legislators’ response (response to request vs. nonresponse).</q><br><span class="locator">PDF p. 7; printed p. 456; Measures—Outcome Variables</span></li><li><q>In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.</q><br><span class="locator">PDF p. 8; printed p. 457; Results</span></li><li><q>Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’</q><br><span class="locator">PDF p. 8; printed p. 457; Table 1 and table note</span></li></ul></td></tr><tr id="evidence-exp1-arm7-analysis"><th scope="row"><a href="#diagram-exp1">Analysis</a><br><span class="arm">Minority alias · Male · Vote cue</span></th><td><span class="pill bad">Incomplete</span></td><td><dl><dt>Number analyzed for primary outcome</dt><dd><span class="missing">Not reported</span><br><span class="detail">The article reports 2,395 observations overall, but not the number analyzed in the Minority alias · Male · Vote cue combination.</span></dd><dt>Number excluded from analysis</dt><dd>0</dd><dt>Reasons for exclusions</dt><dd>Not applicable; no exclusions.</dd></dl></td><td><ul class=quotes><li><q>We test these hypotheses through a field experiment on the responsiveness of incumbent local politicians in Denmark (N = 2,395), varying ethnicity, gender, and intention to vote for the candidate in the upcoming election</q><br><span class="locator">PDF p. 1; printed p. 450; abstract (full experimental sample)</span></li><li><q>In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.</q><br><span class="locator">PDF p. 8; printed p. 457; Results (all 2,395 requests accounted for)</span></li><li><q>Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’</q><br><span class="locator">PDF p. 8; printed p. 457; Table 1 and table note (2,395 analysis observations overall; no arm-specific counts)</span></li></ul><p class="review-note"><strong>Main-article search:</strong> No supporting arm-level count was found on PDF pp. 1–17 (printed pp. 450–466), including all tables, figures, notes, and footnotes.</p></td></tr><tr id="evidence-exp1-arm8-allocation"><th scope="row"><a href="#diagram-exp1">Allocation</a><br><span class="arm">Minority alias · Male · Control (no vote cue)</span></th><td><span class="pill bad">Incomplete</span></td><td><dl><dt>Number allocated</dt><dd><span class="missing">Not reported</span><br><span class="detail">No number allocated is reported for the Minority alias · Male · Control (no vote cue) combination.</span></dd><dt>Number received allocated intervention</dt><dd><span class="missing">Not reported</span><br><span class="detail">No number receiving the allocated intervention is reported for the Minority alias · Male · Control (no vote cue) combination.</span></dd></dl></td><td><ul class=quotes><li><q>To examine the effect of ethnic in- and out-group cues and electoral incentives, we randomly assigned incumbents to configurations of three treatments (2 × 2 × 2): the requesters’ ethnic affiliation and gender and whether the requests included an explicit vote preference.</q><br><span class="locator">PDF p. 5; printed p. 454; Treatments and Randomization (supports the 2 × 2 × 2 arm structure, but gives no cell counts)</span></li><li><q>Ethnicity and gender are manipulated through names (‘aliases’) holding distinct Danish (majority) or Middle Eastern/North African (minority) as well as male or female connotations.</q><br><span class="locator">PDF p. 5; printed p. 454; Treatments and Randomization (supports ethnicity and gender level names, but gives no cell counts)</span></li><li><q>our manipulation of a personal voting preference for the politicians was included in half of the requests by the statement ‘I expect to vote for you once again in the municipal election’ (in the control condition, the voter just noted ‘I am looking for information regarding where my polling station for the municipal election is located’).</q><br><span class="locator">PDF p. 6; printed p. 455; Treatments and Randomization continuation (supports vote-cue/control level names, but gives no cell counts)</span></li></ul><p class="review-note"><strong>Main-article search:</strong> No supporting arm-level count was found on PDF pp. 1–17 (printed pp. 450–466), including all tables, figures, notes, and footnotes.</p></td></tr><tr id="evidence-exp1-arm8-follow-up"><th scope="row"><a href="#diagram-exp1">Follow Up</a><br><span class="arm">Minority alias · Male · Control (no vote cue)</span></th><td><span class="pill ok">Complete</span></td><td><dl><dt>Number lost to follow up for primary outcome</dt><dd>0</dd><dt>Reasons for losses</dt><dd>Not applicable; no losses.</dd></dl></td><td><ul class=quotes><li><q>Our main outcome is a dichotomous variable measuring legislators’ response (response to request vs. nonresponse).</q><br><span class="locator">PDF p. 7; printed p. 456; Measures—Outcome Variables</span></li><li><q>In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.</q><br><span class="locator">PDF p. 8; printed p. 457; Results</span></li><li><q>Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’</q><br><span class="locator">PDF p. 8; printed p. 457; Table 1 and table note</span></li></ul></td></tr><tr id="evidence-exp1-arm8-analysis"><th scope="row"><a href="#diagram-exp1">Analysis</a><br><span class="arm">Minority alias · Male · Control (no vote cue)</span></th><td><span class="pill bad">Incomplete</span></td><td><dl><dt>Number analyzed for primary outcome</dt><dd><span class="missing">Not reported</span><br><span class="detail">The article reports 2,395 observations overall, but not the number analyzed in the Minority alias · Male · Control (no vote cue) combination.</span></dd><dt>Number excluded from analysis</dt><dd>0</dd><dt>Reasons for exclusions</dt><dd>Not applicable; no exclusions.</dd></dl></td><td><ul class=quotes><li><q>We test these hypotheses through a field experiment on the responsiveness of incumbent local politicians in Denmark (N = 2,395), varying ethnicity, gender, and intention to vote for the candidate in the upcoming election</q><br><span class="locator">PDF p. 1; printed p. 450; abstract (full experimental sample)</span></li><li><q>In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.</q><br><span class="locator">PDF p. 8; printed p. 457; Results (all 2,395 requests accounted for)</span></li><li><q>Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’</q><br><span class="locator">PDF p. 8; printed p. 457; Table 1 and table note (2,395 analysis observations overall; no arm-specific counts)</span></li></ul><p class="review-note"><strong>Main-article search:</strong> No supporting arm-level count was found on PDF pp. 1–17 (printed pp. 450–466), including all tables, figures, notes, and footnotes.</p></td></tr></tbody></table></div></div>
+<div id="completion-exp1"><h3>Completion summary</h3><p><strong>10 of 26 required blocks complete (38.5%).</strong> Denominator: 2 shared blocks + 3 × 8 randomized arms. Optional pre-randomization exclusions were not displayed and do not affect the score.</p><p>Fields preventing full completion:</p><ul class="missing-list"><li>Majority alias · Female · Vote cue: allocation—number allocated</li><li>Majority alias · Female · Vote cue: allocation—number receiving allocated intervention</li><li>Majority alias · Female · Vote cue: analysis—number analyzed for the primary outcome</li><li>Majority alias · Female · Control (no vote cue): allocation—number allocated</li><li>Majority alias · Female · Control (no vote cue): allocation—number receiving allocated intervention</li><li>Majority alias · Female · Control (no vote cue): analysis—number analyzed for the primary outcome</li><li>Majority alias · Male · Vote cue: allocation—number allocated</li><li>Majority alias · Male · Vote cue: allocation—number receiving allocated intervention</li><li>Majority alias · Male · Vote cue: analysis—number analyzed for the primary outcome</li><li>Majority alias · Male · Control (no vote cue): allocation—number allocated</li><li>Majority alias · Male · Control (no vote cue): allocation—number receiving allocated intervention</li><li>Majority alias · Male · Control (no vote cue): analysis—number analyzed for the primary outcome</li><li>Minority alias · Female · Vote cue: allocation—number allocated</li><li>Minority alias · Female · Vote cue: allocation—number receiving allocated intervention</li><li>Minority alias · Female · Vote cue: analysis—number analyzed for the primary outcome</li><li>Minority alias · Female · Control (no vote cue): allocation—number allocated</li><li>Minority alias · Female · Control (no vote cue): allocation—number receiving allocated intervention</li><li>Minority alias · Female · Control (no vote cue): analysis—number analyzed for the primary outcome</li><li>Minority alias · Male · Vote cue: allocation—number allocated</li><li>Minority alias · Male · Vote cue: allocation—number receiving allocated intervention</li><li>Minority alias · Male · Vote cue: analysis—number analyzed for the primary outcome</li><li>Minority alias · Male · Control (no vote cue): allocation—number allocated</li><li>Minority alias · Male · Control (no vote cue): allocation—number receiving allocated intervention</li><li>Minority alias · Male · Control (no vote cue): analysis—number analyzed for the primary outcome</li></ul></div>
+</section>
+</main>
+<footer>Reviewed source: article.pdf, PDF pp. 1–17 / printed pp. 450–466. Generated from the same embedded records as report.json.</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "P084",
+  "source_scope": "Published main article only: PDF pages 1–17 (printed pages 450–466), including its tables, figures, notes, and footnotes. Appendices, online appendices, preregistration, Dataverse/replication materials, code, registries, external references, and linked correction notice were not consulted. Pointers to those materials were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "P084-main",
+      "description": "When Are Legislators Responsive to Ethnic Minorities? Testing the Role of Electoral Incentives and Candidate Selection for Mitigating Ethnocentric Responsiveness, published main article in article.pdf",
+      "pdf_pages": "1–17",
+      "printed_pages": "450–466",
+      "reviewed_page_paragraph_ranges": "Entire main article; all prose, Tables 1–2, Figures 1–5, table/figure notes, and footnotes on PDF pages 1–17."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "Field experimental audit study in the 2017 Danish municipal elections",
+      "mermaid": "flowchart TB\n  exp1_eligibility[\"Eligibility<br/>Incumbent municipal politicians with public email\"]\n  exp1_randomized[\"Randomized<br/>N = 2,395 politicians\"]\n  exp1_eligibility --> exp1_randomized\n  exp1_arm1_allocation[\"Allocation · Majority alias · Female · Vote cue<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  exp1_arm1_follow_up[\"Follow-up · Majority alias · Female · Vote cue<br/>Lost: 0\"]\n  exp1_arm1_analysis[\"Analysis · Majority alias · Female · Vote cue<br/>Analyzed: Not reported<br/>Excluded: 0\"]\n  exp1_randomized --> exp1_arm1_allocation --> exp1_arm1_follow_up --> exp1_arm1_analysis\n  exp1_arm2_allocation[\"Allocation · Majority alias · Female · Control (no vote cue)<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  exp1_arm2_follow_up[\"Follow-up · Majority alias · Female · Control (no vote cue)<br/>Lost: 0\"]\n  exp1_arm2_analysis[\"Analysis · Majority alias · Female · Control (no vote cue)<br/>Analyzed: Not reported<br/>Excluded: 0\"]\n  exp1_randomized --> exp1_arm2_allocation --> exp1_arm2_follow_up --> exp1_arm2_analysis\n  exp1_arm3_allocation[\"Allocation · Majority alias · Male · Vote cue<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  exp1_arm3_follow_up[\"Follow-up · Majority alias · Male · Vote cue<br/>Lost: 0\"]\n  exp1_arm3_analysis[\"Analysis · Majority alias · Male · Vote cue<br/>Analyzed: Not reported<br/>Excluded: 0\"]\n  exp1_randomized --> exp1_arm3_allocation --> exp1_arm3_follow_up --> exp1_arm3_analysis\n  exp1_arm4_allocation[\"Allocation · Majority alias · Male · Control (no vote cue)<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  exp1_arm4_follow_up[\"Follow-up · Majority alias · Male · Control (no vote cue)<br/>Lost: 0\"]\n  exp1_arm4_analysis[\"Analysis · Majority alias · Male · Control (no vote cue)<br/>Analyzed: Not reported<br/>Excluded: 0\"]\n  exp1_randomized --> exp1_arm4_allocation --> exp1_arm4_follow_up --> exp1_arm4_analysis\n  exp1_arm5_allocation[\"Allocation · Minority alias · Female · Vote cue<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  exp1_arm5_follow_up[\"Follow-up · Minority alias · Female · Vote cue<br/>Lost: 0\"]\n  exp1_arm5_analysis[\"Analysis · Minority alias · Female · Vote cue<br/>Analyzed: Not reported<br/>Excluded: 0\"]\n  exp1_randomized --> exp1_arm5_allocation --> exp1_arm5_follow_up --> exp1_arm5_analysis\n  exp1_arm6_allocation[\"Allocation · Minority alias · Female · Control (no vote cue)<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  exp1_arm6_follow_up[\"Follow-up · Minority alias · Female · Control (no vote cue)<br/>Lost: 0\"]\n  exp1_arm6_analysis[\"Analysis · Minority alias · Female · Control (no vote cue)<br/>Analyzed: Not reported<br/>Excluded: 0\"]\n  exp1_randomized --> exp1_arm6_allocation --> exp1_arm6_follow_up --> exp1_arm6_analysis\n  exp1_arm7_allocation[\"Allocation · Minority alias · Male · Vote cue<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  exp1_arm7_follow_up[\"Follow-up · Minority alias · Male · Vote cue<br/>Lost: 0\"]\n  exp1_arm7_analysis[\"Analysis · Minority alias · Male · Vote cue<br/>Analyzed: Not reported<br/>Excluded: 0\"]\n  exp1_randomized --> exp1_arm7_allocation --> exp1_arm7_follow_up --> exp1_arm7_analysis\n  exp1_arm8_allocation[\"Allocation · Minority alias · Male · Control (no vote cue)<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  exp1_arm8_follow_up[\"Follow-up · Minority alias · Male · Control (no vote cue)<br/>Lost: 0\"]\n  exp1_arm8_analysis[\"Analysis · Minority alias · Male · Control (no vote cue)<br/>Analyzed: Not reported<br/>Excluded: 0\"]\n  exp1_randomized --> exp1_arm8_allocation --> exp1_arm8_follow_up --> exp1_arm8_analysis\n  click exp1_eligibility href \"#evidence-exp1-eligibility\" \"View evidence\"\n  click exp1_randomized href \"#evidence-exp1-randomized\" \"View evidence\"\n  click exp1_arm1_allocation href \"#evidence-exp1-arm1-allocation\" \"View evidence\"\n  click exp1_arm1_follow_up href \"#evidence-exp1-arm1-follow-up\" \"View evidence\"\n  click exp1_arm1_analysis href \"#evidence-exp1-arm1-analysis\" \"View evidence\"\n  click exp1_arm2_allocation href \"#evidence-exp1-arm2-allocation\" \"View evidence\"\n  click exp1_arm2_follow_up href \"#evidence-exp1-arm2-follow-up\" \"View evidence\"\n  click exp1_arm2_analysis href \"#evidence-exp1-arm2-analysis\" \"View evidence\"\n  click exp1_arm3_allocation href \"#evidence-exp1-arm3-allocation\" \"View evidence\"\n  click exp1_arm3_follow_up href \"#evidence-exp1-arm3-follow-up\" \"View evidence\"\n  click exp1_arm3_analysis href \"#evidence-exp1-arm3-analysis\" \"View evidence\"\n  click exp1_arm4_allocation href \"#evidence-exp1-arm4-allocation\" \"View evidence\"\n  click exp1_arm4_follow_up href \"#evidence-exp1-arm4-follow-up\" \"View evidence\"\n  click exp1_arm4_analysis href \"#evidence-exp1-arm4-analysis\" \"View evidence\"\n  click exp1_arm5_allocation href \"#evidence-exp1-arm5-allocation\" \"View evidence\"\n  click exp1_arm5_follow_up href \"#evidence-exp1-arm5-follow-up\" \"View evidence\"\n  click exp1_arm5_analysis href \"#evidence-exp1-arm5-analysis\" \"View evidence\"\n  click exp1_arm6_allocation href \"#evidence-exp1-arm6-allocation\" \"View evidence\"\n  click exp1_arm6_follow_up href \"#evidence-exp1-arm6-follow-up\" \"View evidence\"\n  click exp1_arm6_analysis href \"#evidence-exp1-arm6-analysis\" \"View evidence\"\n  click exp1_arm7_allocation href \"#evidence-exp1-arm7-allocation\" \"View evidence\"\n  click exp1_arm7_follow_up href \"#evidence-exp1-arm7-follow-up\" \"View evidence\"\n  click exp1_arm7_analysis href \"#evidence-exp1-arm7-analysis\" \"View evidence\"\n  click exp1_arm8_allocation href \"#evidence-exp1-arm8-allocation\" \"View evidence\"\n  click exp1_arm8_follow_up href \"#evidence-exp1-arm8-follow-up\" \"View evidence\"\n  click exp1_arm8_analysis href \"#evidence-exp1-arm8-analysis\" \"View evidence\"",
+      "arms": [
+        "Majority alias · Female · Vote cue",
+        "Majority alias · Female · Control (no vote cue)",
+        "Majority alias · Male · Vote cue",
+        "Majority alias · Male · Control (no vote cue)",
+        "Minority alias · Female · Vote cue",
+        "Minority alias · Female · Control (no vote cue)",
+        "Minority alias · Male · Vote cue",
+        "Minority alias · Male · Control (no vote cue)"
+      ],
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Incumbent politicians in Denmark’s 2017 municipal-council elections with a publicly available email address.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P084-main",
+              "quote": "The experiment involved sending a request to all incumbent politicians with a publicly available email address approximately six weeks prior to the elections.",
+              "locator": "PDF p. 5; printed p. 454; Research Design and Data"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 2395,
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P084-main",
+              "quote": "We test these hypotheses through a field experiment on the responsiveness of incumbent local politicians in Denmark (N = 2,395), varying ethnicity, gender, and intention to vote for the candidate in the upcoming election",
+              "locator": "PDF p. 1; printed p. 450; abstract"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "To examine the effect of ethnic in- and out-group cues and electoral incentives, we randomly assigned incumbents to configurations of three treatments (2 × 2 × 2): the requesters’ ethnic affiliation and gender and whether the requests included an explicit vote preference.",
+              "locator": "PDF p. 5; printed p. 454; Treatments and Randomization"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm1-allocation",
+          "type": "allocation",
+          "arm": "Majority alias · Female · Vote cue",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No number allocated is reported for the Majority alias · Female · Vote cue combination."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No number receiving the allocated intervention is reported for the Majority alias · Female · Vote cue combination."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P084-main",
+              "quote": "To examine the effect of ethnic in- and out-group cues and electoral incentives, we randomly assigned incumbents to configurations of three treatments (2 × 2 × 2): the requesters’ ethnic affiliation and gender and whether the requests included an explicit vote preference.",
+              "locator": "PDF p. 5; printed p. 454; Treatments and Randomization (supports the 2 × 2 × 2 arm structure, but gives no cell counts)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "Ethnicity and gender are manipulated through names (‘aliases’) holding distinct Danish (majority) or Middle Eastern/North African (minority) as well as male or female connotations.",
+              "locator": "PDF p. 5; printed p. 454; Treatments and Randomization (supports ethnicity and gender level names, but gives no cell counts)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "our manipulation of a personal voting preference for the politicians was included in half of the requests by the statement ‘I expect to vote for you once again in the municipal election’ (in the control condition, the voter just noted ‘I am looking for information regarding where my polling station for the municipal election is located’).",
+              "locator": "PDF p. 6; printed p. 455; Treatments and Randomization continuation (supports vote-cue/control level names, but gives no cell counts)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm1-follow-up",
+          "type": "follow_up",
+          "arm": "Majority alias · Female · Vote cue",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": 0,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "Not applicable; no losses.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P084-main",
+              "quote": "Our main outcome is a dichotomous variable measuring legislators’ response (response to request vs. nonresponse).",
+              "locator": "PDF p. 7; printed p. 456; Measures—Outcome Variables"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.",
+              "locator": "PDF p. 8; printed p. 457; Results"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’",
+              "locator": "PDF p. 8; printed p. 457; Table 1 and table note"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm1-analysis",
+          "type": "analysis",
+          "arm": "Majority alias · Female · Vote cue",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article reports 2,395 observations overall, but not the number analyzed in the Majority alias · Female · Vote cue combination."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 0,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": "Not applicable; no exclusions.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P084-main",
+              "quote": "We test these hypotheses through a field experiment on the responsiveness of incumbent local politicians in Denmark (N = 2,395), varying ethnicity, gender, and intention to vote for the candidate in the upcoming election",
+              "locator": "PDF p. 1; printed p. 450; abstract (full experimental sample)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.",
+              "locator": "PDF p. 8; printed p. 457; Results (all 2,395 requests accounted for)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’",
+              "locator": "PDF p. 8; printed p. 457; Table 1 and table note (2,395 analysis observations overall; no arm-specific counts)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm2-allocation",
+          "type": "allocation",
+          "arm": "Majority alias · Female · Control (no vote cue)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No number allocated is reported for the Majority alias · Female · Control (no vote cue) combination."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No number receiving the allocated intervention is reported for the Majority alias · Female · Control (no vote cue) combination."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P084-main",
+              "quote": "To examine the effect of ethnic in- and out-group cues and electoral incentives, we randomly assigned incumbents to configurations of three treatments (2 × 2 × 2): the requesters’ ethnic affiliation and gender and whether the requests included an explicit vote preference.",
+              "locator": "PDF p. 5; printed p. 454; Treatments and Randomization (supports the 2 × 2 × 2 arm structure, but gives no cell counts)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "Ethnicity and gender are manipulated through names (‘aliases’) holding distinct Danish (majority) or Middle Eastern/North African (minority) as well as male or female connotations.",
+              "locator": "PDF p. 5; printed p. 454; Treatments and Randomization (supports ethnicity and gender level names, but gives no cell counts)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "our manipulation of a personal voting preference for the politicians was included in half of the requests by the statement ‘I expect to vote for you once again in the municipal election’ (in the control condition, the voter just noted ‘I am looking for information regarding where my polling station for the municipal election is located’).",
+              "locator": "PDF p. 6; printed p. 455; Treatments and Randomization continuation (supports vote-cue/control level names, but gives no cell counts)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm2-follow-up",
+          "type": "follow_up",
+          "arm": "Majority alias · Female · Control (no vote cue)",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": 0,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "Not applicable; no losses.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P084-main",
+              "quote": "Our main outcome is a dichotomous variable measuring legislators’ response (response to request vs. nonresponse).",
+              "locator": "PDF p. 7; printed p. 456; Measures—Outcome Variables"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.",
+              "locator": "PDF p. 8; printed p. 457; Results"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’",
+              "locator": "PDF p. 8; printed p. 457; Table 1 and table note"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm2-analysis",
+          "type": "analysis",
+          "arm": "Majority alias · Female · Control (no vote cue)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article reports 2,395 observations overall, but not the number analyzed in the Majority alias · Female · Control (no vote cue) combination."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 0,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": "Not applicable; no exclusions.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P084-main",
+              "quote": "We test these hypotheses through a field experiment on the responsiveness of incumbent local politicians in Denmark (N = 2,395), varying ethnicity, gender, and intention to vote for the candidate in the upcoming election",
+              "locator": "PDF p. 1; printed p. 450; abstract (full experimental sample)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.",
+              "locator": "PDF p. 8; printed p. 457; Results (all 2,395 requests accounted for)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’",
+              "locator": "PDF p. 8; printed p. 457; Table 1 and table note (2,395 analysis observations overall; no arm-specific counts)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm3-allocation",
+          "type": "allocation",
+          "arm": "Majority alias · Male · Vote cue",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No number allocated is reported for the Majority alias · Male · Vote cue combination."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No number receiving the allocated intervention is reported for the Majority alias · Male · Vote cue combination."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P084-main",
+              "quote": "To examine the effect of ethnic in- and out-group cues and electoral incentives, we randomly assigned incumbents to configurations of three treatments (2 × 2 × 2): the requesters’ ethnic affiliation and gender and whether the requests included an explicit vote preference.",
+              "locator": "PDF p. 5; printed p. 454; Treatments and Randomization (supports the 2 × 2 × 2 arm structure, but gives no cell counts)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "Ethnicity and gender are manipulated through names (‘aliases’) holding distinct Danish (majority) or Middle Eastern/North African (minority) as well as male or female connotations.",
+              "locator": "PDF p. 5; printed p. 454; Treatments and Randomization (supports ethnicity and gender level names, but gives no cell counts)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "our manipulation of a personal voting preference for the politicians was included in half of the requests by the statement ‘I expect to vote for you once again in the municipal election’ (in the control condition, the voter just noted ‘I am looking for information regarding where my polling station for the municipal election is located’).",
+              "locator": "PDF p. 6; printed p. 455; Treatments and Randomization continuation (supports vote-cue/control level names, but gives no cell counts)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm3-follow-up",
+          "type": "follow_up",
+          "arm": "Majority alias · Male · Vote cue",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": 0,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "Not applicable; no losses.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P084-main",
+              "quote": "Our main outcome is a dichotomous variable measuring legislators’ response (response to request vs. nonresponse).",
+              "locator": "PDF p. 7; printed p. 456; Measures—Outcome Variables"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.",
+              "locator": "PDF p. 8; printed p. 457; Results"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’",
+              "locator": "PDF p. 8; printed p. 457; Table 1 and table note"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm3-analysis",
+          "type": "analysis",
+          "arm": "Majority alias · Male · Vote cue",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article reports 2,395 observations overall, but not the number analyzed in the Majority alias · Male · Vote cue combination."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 0,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": "Not applicable; no exclusions.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P084-main",
+              "quote": "We test these hypotheses through a field experiment on the responsiveness of incumbent local politicians in Denmark (N = 2,395), varying ethnicity, gender, and intention to vote for the candidate in the upcoming election",
+              "locator": "PDF p. 1; printed p. 450; abstract (full experimental sample)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.",
+              "locator": "PDF p. 8; printed p. 457; Results (all 2,395 requests accounted for)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’",
+              "locator": "PDF p. 8; printed p. 457; Table 1 and table note (2,395 analysis observations overall; no arm-specific counts)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm4-allocation",
+          "type": "allocation",
+          "arm": "Majority alias · Male · Control (no vote cue)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No number allocated is reported for the Majority alias · Male · Control (no vote cue) combination."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No number receiving the allocated intervention is reported for the Majority alias · Male · Control (no vote cue) combination."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P084-main",
+              "quote": "To examine the effect of ethnic in- and out-group cues and electoral incentives, we randomly assigned incumbents to configurations of three treatments (2 × 2 × 2): the requesters’ ethnic affiliation and gender and whether the requests included an explicit vote preference.",
+              "locator": "PDF p. 5; printed p. 454; Treatments and Randomization (supports the 2 × 2 × 2 arm structure, but gives no cell counts)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "Ethnicity and gender are manipulated through names (‘aliases’) holding distinct Danish (majority) or Middle Eastern/North African (minority) as well as male or female connotations.",
+              "locator": "PDF p. 5; printed p. 454; Treatments and Randomization (supports ethnicity and gender level names, but gives no cell counts)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "our manipulation of a personal voting preference for the politicians was included in half of the requests by the statement ‘I expect to vote for you once again in the municipal election’ (in the control condition, the voter just noted ‘I am looking for information regarding where my polling station for the municipal election is located’).",
+              "locator": "PDF p. 6; printed p. 455; Treatments and Randomization continuation (supports vote-cue/control level names, but gives no cell counts)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm4-follow-up",
+          "type": "follow_up",
+          "arm": "Majority alias · Male · Control (no vote cue)",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": 0,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "Not applicable; no losses.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P084-main",
+              "quote": "Our main outcome is a dichotomous variable measuring legislators’ response (response to request vs. nonresponse).",
+              "locator": "PDF p. 7; printed p. 456; Measures—Outcome Variables"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.",
+              "locator": "PDF p. 8; printed p. 457; Results"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’",
+              "locator": "PDF p. 8; printed p. 457; Table 1 and table note"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm4-analysis",
+          "type": "analysis",
+          "arm": "Majority alias · Male · Control (no vote cue)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article reports 2,395 observations overall, but not the number analyzed in the Majority alias · Male · Control (no vote cue) combination."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 0,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": "Not applicable; no exclusions.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P084-main",
+              "quote": "We test these hypotheses through a field experiment on the responsiveness of incumbent local politicians in Denmark (N = 2,395), varying ethnicity, gender, and intention to vote for the candidate in the upcoming election",
+              "locator": "PDF p. 1; printed p. 450; abstract (full experimental sample)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.",
+              "locator": "PDF p. 8; printed p. 457; Results (all 2,395 requests accounted for)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’",
+              "locator": "PDF p. 8; printed p. 457; Table 1 and table note (2,395 analysis observations overall; no arm-specific counts)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm5-allocation",
+          "type": "allocation",
+          "arm": "Minority alias · Female · Vote cue",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No number allocated is reported for the Minority alias · Female · Vote cue combination."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No number receiving the allocated intervention is reported for the Minority alias · Female · Vote cue combination."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P084-main",
+              "quote": "To examine the effect of ethnic in- and out-group cues and electoral incentives, we randomly assigned incumbents to configurations of three treatments (2 × 2 × 2): the requesters’ ethnic affiliation and gender and whether the requests included an explicit vote preference.",
+              "locator": "PDF p. 5; printed p. 454; Treatments and Randomization (supports the 2 × 2 × 2 arm structure, but gives no cell counts)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "Ethnicity and gender are manipulated through names (‘aliases’) holding distinct Danish (majority) or Middle Eastern/North African (minority) as well as male or female connotations.",
+              "locator": "PDF p. 5; printed p. 454; Treatments and Randomization (supports ethnicity and gender level names, but gives no cell counts)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "our manipulation of a personal voting preference for the politicians was included in half of the requests by the statement ‘I expect to vote for you once again in the municipal election’ (in the control condition, the voter just noted ‘I am looking for information regarding where my polling station for the municipal election is located’).",
+              "locator": "PDF p. 6; printed p. 455; Treatments and Randomization continuation (supports vote-cue/control level names, but gives no cell counts)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm5-follow-up",
+          "type": "follow_up",
+          "arm": "Minority alias · Female · Vote cue",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": 0,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "Not applicable; no losses.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P084-main",
+              "quote": "Our main outcome is a dichotomous variable measuring legislators’ response (response to request vs. nonresponse).",
+              "locator": "PDF p. 7; printed p. 456; Measures—Outcome Variables"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.",
+              "locator": "PDF p. 8; printed p. 457; Results"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’",
+              "locator": "PDF p. 8; printed p. 457; Table 1 and table note"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm5-analysis",
+          "type": "analysis",
+          "arm": "Minority alias · Female · Vote cue",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article reports 2,395 observations overall, but not the number analyzed in the Minority alias · Female · Vote cue combination."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 0,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": "Not applicable; no exclusions.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P084-main",
+              "quote": "We test these hypotheses through a field experiment on the responsiveness of incumbent local politicians in Denmark (N = 2,395), varying ethnicity, gender, and intention to vote for the candidate in the upcoming election",
+              "locator": "PDF p. 1; printed p. 450; abstract (full experimental sample)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.",
+              "locator": "PDF p. 8; printed p. 457; Results (all 2,395 requests accounted for)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’",
+              "locator": "PDF p. 8; printed p. 457; Table 1 and table note (2,395 analysis observations overall; no arm-specific counts)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm6-allocation",
+          "type": "allocation",
+          "arm": "Minority alias · Female · Control (no vote cue)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No number allocated is reported for the Minority alias · Female · Control (no vote cue) combination."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No number receiving the allocated intervention is reported for the Minority alias · Female · Control (no vote cue) combination."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P084-main",
+              "quote": "To examine the effect of ethnic in- and out-group cues and electoral incentives, we randomly assigned incumbents to configurations of three treatments (2 × 2 × 2): the requesters’ ethnic affiliation and gender and whether the requests included an explicit vote preference.",
+              "locator": "PDF p. 5; printed p. 454; Treatments and Randomization (supports the 2 × 2 × 2 arm structure, but gives no cell counts)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "Ethnicity and gender are manipulated through names (‘aliases’) holding distinct Danish (majority) or Middle Eastern/North African (minority) as well as male or female connotations.",
+              "locator": "PDF p. 5; printed p. 454; Treatments and Randomization (supports ethnicity and gender level names, but gives no cell counts)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "our manipulation of a personal voting preference for the politicians was included in half of the requests by the statement ‘I expect to vote for you once again in the municipal election’ (in the control condition, the voter just noted ‘I am looking for information regarding where my polling station for the municipal election is located’).",
+              "locator": "PDF p. 6; printed p. 455; Treatments and Randomization continuation (supports vote-cue/control level names, but gives no cell counts)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm6-follow-up",
+          "type": "follow_up",
+          "arm": "Minority alias · Female · Control (no vote cue)",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": 0,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "Not applicable; no losses.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P084-main",
+              "quote": "Our main outcome is a dichotomous variable measuring legislators’ response (response to request vs. nonresponse).",
+              "locator": "PDF p. 7; printed p. 456; Measures—Outcome Variables"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.",
+              "locator": "PDF p. 8; printed p. 457; Results"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’",
+              "locator": "PDF p. 8; printed p. 457; Table 1 and table note"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm6-analysis",
+          "type": "analysis",
+          "arm": "Minority alias · Female · Control (no vote cue)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article reports 2,395 observations overall, but not the number analyzed in the Minority alias · Female · Control (no vote cue) combination."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 0,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": "Not applicable; no exclusions.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P084-main",
+              "quote": "We test these hypotheses through a field experiment on the responsiveness of incumbent local politicians in Denmark (N = 2,395), varying ethnicity, gender, and intention to vote for the candidate in the upcoming election",
+              "locator": "PDF p. 1; printed p. 450; abstract (full experimental sample)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.",
+              "locator": "PDF p. 8; printed p. 457; Results (all 2,395 requests accounted for)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’",
+              "locator": "PDF p. 8; printed p. 457; Table 1 and table note (2,395 analysis observations overall; no arm-specific counts)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm7-allocation",
+          "type": "allocation",
+          "arm": "Minority alias · Male · Vote cue",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No number allocated is reported for the Minority alias · Male · Vote cue combination."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No number receiving the allocated intervention is reported for the Minority alias · Male · Vote cue combination."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P084-main",
+              "quote": "To examine the effect of ethnic in- and out-group cues and electoral incentives, we randomly assigned incumbents to configurations of three treatments (2 × 2 × 2): the requesters’ ethnic affiliation and gender and whether the requests included an explicit vote preference.",
+              "locator": "PDF p. 5; printed p. 454; Treatments and Randomization (supports the 2 × 2 × 2 arm structure, but gives no cell counts)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "Ethnicity and gender are manipulated through names (‘aliases’) holding distinct Danish (majority) or Middle Eastern/North African (minority) as well as male or female connotations.",
+              "locator": "PDF p. 5; printed p. 454; Treatments and Randomization (supports ethnicity and gender level names, but gives no cell counts)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "our manipulation of a personal voting preference for the politicians was included in half of the requests by the statement ‘I expect to vote for you once again in the municipal election’ (in the control condition, the voter just noted ‘I am looking for information regarding where my polling station for the municipal election is located’).",
+              "locator": "PDF p. 6; printed p. 455; Treatments and Randomization continuation (supports vote-cue/control level names, but gives no cell counts)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm7-follow-up",
+          "type": "follow_up",
+          "arm": "Minority alias · Male · Vote cue",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": 0,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "Not applicable; no losses.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P084-main",
+              "quote": "Our main outcome is a dichotomous variable measuring legislators’ response (response to request vs. nonresponse).",
+              "locator": "PDF p. 7; printed p. 456; Measures—Outcome Variables"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.",
+              "locator": "PDF p. 8; printed p. 457; Results"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’",
+              "locator": "PDF p. 8; printed p. 457; Table 1 and table note"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm7-analysis",
+          "type": "analysis",
+          "arm": "Minority alias · Male · Vote cue",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article reports 2,395 observations overall, but not the number analyzed in the Minority alias · Male · Vote cue combination."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 0,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": "Not applicable; no exclusions.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P084-main",
+              "quote": "We test these hypotheses through a field experiment on the responsiveness of incumbent local politicians in Denmark (N = 2,395), varying ethnicity, gender, and intention to vote for the candidate in the upcoming election",
+              "locator": "PDF p. 1; printed p. 450; abstract (full experimental sample)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.",
+              "locator": "PDF p. 8; printed p. 457; Results (all 2,395 requests accounted for)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’",
+              "locator": "PDF p. 8; printed p. 457; Table 1 and table note (2,395 analysis observations overall; no arm-specific counts)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm8-allocation",
+          "type": "allocation",
+          "arm": "Minority alias · Male · Control (no vote cue)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No number allocated is reported for the Minority alias · Male · Control (no vote cue) combination."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No number receiving the allocated intervention is reported for the Minority alias · Male · Control (no vote cue) combination."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P084-main",
+              "quote": "To examine the effect of ethnic in- and out-group cues and electoral incentives, we randomly assigned incumbents to configurations of three treatments (2 × 2 × 2): the requesters’ ethnic affiliation and gender and whether the requests included an explicit vote preference.",
+              "locator": "PDF p. 5; printed p. 454; Treatments and Randomization (supports the 2 × 2 × 2 arm structure, but gives no cell counts)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "Ethnicity and gender are manipulated through names (‘aliases’) holding distinct Danish (majority) or Middle Eastern/North African (minority) as well as male or female connotations.",
+              "locator": "PDF p. 5; printed p. 454; Treatments and Randomization (supports ethnicity and gender level names, but gives no cell counts)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "our manipulation of a personal voting preference for the politicians was included in half of the requests by the statement ‘I expect to vote for you once again in the municipal election’ (in the control condition, the voter just noted ‘I am looking for information regarding where my polling station for the municipal election is located’).",
+              "locator": "PDF p. 6; printed p. 455; Treatments and Randomization continuation (supports vote-cue/control level names, but gives no cell counts)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm8-follow-up",
+          "type": "follow_up",
+          "arm": "Minority alias · Male · Control (no vote cue)",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": 0,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "Not applicable; no losses.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P084-main",
+              "quote": "Our main outcome is a dichotomous variable measuring legislators’ response (response to request vs. nonresponse).",
+              "locator": "PDF p. 7; printed p. 456; Measures—Outcome Variables"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.",
+              "locator": "PDF p. 8; printed p. 457; Results"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’",
+              "locator": "PDF p. 8; printed p. 457; Table 1 and table note"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm8-analysis",
+          "type": "analysis",
+          "arm": "Minority alias · Male · Control (no vote cue)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article reports 2,395 observations overall, but not the number analyzed in the Minority alias · Male · Control (no vote cue) combination."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 0,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": "Not applicable; no exclusions.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P084-main",
+              "quote": "We test these hypotheses through a field experiment on the responsiveness of incumbent local politicians in Denmark (N = 2,395), varying ethnicity, gender, and intention to vote for the candidate in the upcoming election",
+              "locator": "PDF p. 1; printed p. 450; abstract (full experimental sample)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "In total, we received 1,504 replies to the 2,395 requests sent by email, corresponding to an overall response rate of 62.8%.",
+              "locator": "PDF p. 8; printed p. 457; Results (all 2,395 requests accounted for)"
+            },
+            {
+              "source_id": "P084-main",
+              "quote": "Table 1, row ‘Observations’: 2,395 in column ‘(0)’ and 2,395 in column ‘(2)’; table note: ‘The dependent variable is receiving a reply or not (coded as 0/1).’",
+              "locator": "PDF p. 8; printed p. 457; Table 1 and table note (2,395 analysis observations overall; no arm-specific counts)"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 10,
+        "denominator": 26,
+        "percentage": 38.5,
+        "missing_fields": [
+          "Majority alias · Female · Vote cue: allocation—number allocated",
+          "Majority alias · Female · Vote cue: allocation—number receiving allocated intervention",
+          "Majority alias · Female · Vote cue: analysis—number analyzed for the primary outcome",
+          "Majority alias · Female · Control (no vote cue): allocation—number allocated",
+          "Majority alias · Female · Control (no vote cue): allocation—number receiving allocated intervention",
+          "Majority alias · Female · Control (no vote cue): analysis—number analyzed for the primary outcome",
+          "Majority alias · Male · Vote cue: allocation—number allocated",
+          "Majority alias · Male · Vote cue: allocation—number receiving allocated intervention",
+          "Majority alias · Male · Vote cue: analysis—number analyzed for the primary outcome",
+          "Majority alias · Male · Control (no vote cue): allocation—number allocated",
+          "Majority alias · Male · Control (no vote cue): allocation—number receiving allocated intervention",
+          "Majority alias · Male · Control (no vote cue): analysis—number analyzed for the primary outcome",
+          "Minority alias · Female · Vote cue: allocation—number allocated",
+          "Minority alias · Female · Vote cue: allocation—number receiving allocated intervention",
+          "Minority alias · Female · Vote cue: analysis—number analyzed for the primary outcome",
+          "Minority alias · Female · Control (no vote cue): allocation—number allocated",
+          "Minority alias · Female · Control (no vote cue): allocation—number receiving allocated intervention",
+          "Minority alias · Female · Control (no vote cue): analysis—number analyzed for the primary outcome",
+          "Minority alias · Male · Vote cue: allocation—number allocated",
+          "Minority alias · Male · Vote cue: allocation—number receiving allocated intervention",
+          "Minority alias · Male · Vote cue: analysis—number analyzed for the primary outcome",
+          "Minority alias · Male · Control (no vote cue): allocation—number allocated",
+          "Minority alias · Male · Control (no vote cue): allocation—number receiving allocated intervention",
+          "Minority alias · Male · Control (no vote cue): analysis—number analyzed for the primary outcome"
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function() {
+  const button = document.getElementById('download-json');
+  button.addEventListener('click', function() {
+    const text = document.getElementById('report-data').textContent;
+    const blob = new Blob([text], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'P084.json'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function() { URL.revokeObjectURL(url); }, 0);
+  });
+})();
+</script>
+</body></html>

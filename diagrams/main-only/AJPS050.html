@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AJPS050 participant-flow review</title>
+<style>
+:root{--ink:#17212b;--muted:#5d6975;--line:#cbd3da;--paper:#fff;--wash:#f3f6f8;--accent:#075985;--warn:#9a3412;--warn-bg:#fff7ed;--ok:#166534}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;color:var(--ink);background:#e9eef2;font:16px/1.48 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:var(--accent)} .page{max-width:1440px;margin:auto;background:var(--paper);min-height:100vh;box-shadow:0 0 30px #1f293733}
+header{padding:3rem clamp(1rem,5vw,5rem) 2rem;background:linear-gradient(135deg,#0c4a6e,#172554);color:white}
+.kicker,.eyebrow{font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase} h1{font:700 clamp(2rem,5vw,4rem)/1.05 Georgia,serif;max-width:1050px;margin:.5rem 0 1rem} .subtitle{max-width:900px;font-size:1.08rem;color:#dbeafe}
+.verification{margin-top:1.6rem;padding:1rem 1.2rem;border:2px solid #fdba74;background:#7c2d12;color:#fff7ed;font-weight:800;font-size:1.05rem}
+nav{display:flex;gap:.75rem;flex-wrap:wrap;padding:1rem clamp(1rem,5vw,5rem);border-bottom:1px solid var(--line);position:sticky;top:0;background:#ffffffef;backdrop-filter:blur(8px);z-index:3} nav a{padding:.55rem .8rem;border:1px solid #a8c3d3;border-radius:999px;text-decoration:none;font-weight:700;font-size:.9rem}
+main{padding:0 clamp(1rem,5vw,5rem) 4rem} .scope{margin:2rem 0;padding:1.25rem 1.5rem;background:var(--wash);border-left:5px solid var(--accent)} .scope h2{margin-top:0}
+.experiment{padding:2rem 0 3rem;border-top:2px solid var(--ink)} .section-heading h2{font:700 clamp(1.6rem,3vw,2.5rem)/1.15 Georgia,serif;margin:.15rem 0 1.25rem} .eyebrow{color:var(--accent);margin:0}
+.summary-card{display:grid;gap:.35rem;padding:1rem 1.2rem;background:var(--warn-bg);border:1px solid #fdba74;border-radius:10px;margin:1rem 0 2rem} .summary-card strong{color:var(--warn);font-size:1.1rem} .summary-card span{color:var(--muted)}
+h3{margin:2rem 0 .8rem} .diagram{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#f8fafc;padding:.5rem} .flow-svg{display:block;width:100%;min-width:850px;height:auto;font-family:system-ui,sans-serif} .flow-svg.compact{min-width:520px;max-height:560px} .flow-svg .box{fill:white;stroke:#334155;stroke-width:2} .flow-svg .note{fill:#fff7ed;stroke:#c2410c;stroke-dasharray:6 4} .flow-svg a:hover .box,.flow-svg a:focus .box{fill:#e0f2fe;stroke:#0369a1;stroke-width:3} .flow-svg .edges path{fill:none;stroke:#475569;stroke-width:2;marker-end:url(#arrow1)} .flow-svg.compact .edges path{marker-end:url(#arrow2)}
+details{margin-top:.8rem} summary{cursor:pointer;font-weight:700} pre{overflow:auto;padding:1rem;background:#111827;color:#e5e7eb;border-radius:8px;font-size:.82rem}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px} table{border-collapse:collapse;width:100%;min-width:920px} th,td{padding:1rem;vertical-align:top;text-align:left;border-bottom:1px solid var(--line)} thead th{background:#e8eef3;font-size:.85rem;text-transform:uppercase;letter-spacing:.04em} tbody th{width:18%;background:#f8fafc} .block-type,.complete{display:block} .block-type{font-weight:800} .complete{margin-top:.6rem;font-size:.76rem;text-transform:uppercase;letter-spacing:.05em} .complete.no{color:#b91c1c} .complete.yes{color:var(--ok)}
+.field{display:grid;gap:.22rem;margin-bottom:.8rem} .field-name{font-weight:750;text-transform:capitalize} .status{display:inline-block;width:max-content;padding:.1rem .42rem;border-radius:4px;font-size:.82rem;font-weight:800} .status.missing,.status.unclear{background:#fee2e2;color:#991b1b} .why{color:var(--muted);font-size:.88rem} blockquote{margin:0 0 .85rem;padding:.75rem 1rem;background:#f8fafc;border-left:4px solid #94a3b8} cite{display:block;margin-top:.5rem;color:var(--muted);font-size:.82rem;font-style:normal} .no-evidence{color:#991b1b;font-weight:700}
+.missing-list{padding:1rem 1.3rem;background:var(--wash);margin-top:1.5rem} .missing-list h3{margin:.2rem 0} .back{text-align:right} footer{padding:2rem clamp(1rem,5vw,5rem);background:#111827;color:#cbd5e1} .download{display:inline-block;padding:.7rem 1rem;background:#0ea5e9;color:#082f49;border-radius:7px;font-weight:800;text-decoration:none}
+@media(max-width:700px){header{padding-top:2rem} nav{position:static} .flow-svg{min-width:780px} th,td{padding:.75rem}}
+@media print{body{background:white;font-size:10pt} .page{box-shadow:none;max-width:none} nav,.back,.download{display:none} header{background:white;color:black;padding:0 0 1rem} .subtitle{color:#333} .verification{color:#7c2d12;background:#fff;border-color:#7c2d12} main{padding:0} .experiment{break-before:page} .diagram{break-inside:avoid} .flow-svg{min-width:0} details{display:none} .table-wrap{overflow:visible;border:none} table{min-width:0;font-size:8pt} th,td{padding:.35rem} tr{break-inside:avoid} footer{background:white;color:black;padding:1rem 0}}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div><div class="page" id="top">
+<header><p class="kicker">Independent experimental-reporting review · AJPS050</p><h1>Money Can’t Buy You Love: Partisan Responses to Vote-Buying Offers</h1><p class="subtitle">Participant-flow diagrams and block-completion assessment based solely on the published main article.</p><div class="verification" role="alert">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION</div></header>
+<nav aria-label="Experiment navigation"><a href="#exp-1">Monetary candidate-choice conjoint experiment (2018 EQD pre-election wave)</a><a href="#exp-2">Nonmonetary candidate-choice experiment (2018 EQD post-election wave)</a><a href="#source-scope">Source scope</a></nav>
+<main>
+<section class="scope" id="source-scope"><h2>Source scope and method</h2><p>Published main article only. Tables, figures, notes, and footnotes in the main article were eligible. Supporting appendices, supplements, verification materials, external references, and all pointer-only material were excluded.</p><p><strong>Reviewed:</strong> PDF pages 1–17; printed pages 644–660; complete main article, including Tables 1–2, Figures 1–5, their notes, footnotes 1–15, and the Supporting Information list. The listed appendices were not consulted.</p><p>The observational panel analyses were not treated as experiments. The later mediation analysis reuses the monetary candidate-choice conjoint and was not counted as a separate experiment. Exact quotations retain the article’s wording. “Not reported” means no direct supporting evidence was found; “Unclear” marks evidence that cannot safely be mapped to the required flow field.</p></section>
+
+    <section id="exp-1" class="experiment">
+      <div class="section-heading"><p class="eyebrow">Experiment 1</p><h2>Monetary candidate-choice conjoint experiment (2018 EQD pre-election wave)</h2></div>
+      <div class="summary-card"><strong>0 of 11 required blocks complete (0%)</strong><span>Denominator = 2 shared blocks + 3 × 3 arms = 11.</span></div>
+      <p class="arm-definition"><strong>Arm interpretation:</strong> The three focal randomized benefit levels shown in Figure 4 Panel B are used as flow arms. Gender, party affiliation, honesty, and experience are additional randomized conjoint attributes, not separate participant-flow branches in this report.</p>
+      <h3>Participant-flow diagram</h3>
+      <div class="diagram"><svg class="flow-svg" viewBox="0 0 1100 780" role="img" aria-labelledby="svg-title-1 svg-desc-1" xmlns="http://www.w3.org/2000/svg"><title id="svg-title-1">Participant flow for the monetary conjoint experiment</title><desc id="svg-desc-1">Eligibility and randomization lead to three monetary-offer conditions, each followed by follow-up and analysis blocks. Most counts are unreported.</desc><defs><marker id="arrow1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><g class="edges"><path d="M550 90 L550 135"/><path d="M550 215 L550 250 L190 250 L190 285"/><path d="M550 215 L550 285"/><path d="M550 215 L550 250 L910 250 L910 285"/><path d="M190 385 L190 430"/><path d="M550 385 L550 430"/><path d="M910 385 L910 430"/><path d="M190 530 L190 575"/><path d="M550 530 L550 575"/><path d="M910 530 L910 575"/></g><a href="#ev-m-eligibility" aria-label="Open evidence for Eligibility"><rect class="box" x="390" y="20" width="320" height="70" rx="10"/><text x="550.0" y="47" text-anchor="middle" font-size="13" font-weight="normal"><tspan x="550.0" dy="0">Eligibility</tspan><tspan x="550.0" dy="1.25em">Criteria: Not reported</tspan></text></a><a href="#ev-m-randomized" aria-label="Open evidence for Randomized"><rect class="box" x="390" y="135" width="320" height="80" rx="10"/><text x="550.0" y="162" text-anchor="middle" font-size="13" font-weight="normal"><tspan x="550.0" dy="0">Randomized</tspan><tspan x="550.0" dy="1.25em">Total: Unclear</tspan><tspan x="550.0" dy="1.25em">Unit: Unclear</tspan></text></a><a href="#ev-m-allocation-no-offer" aria-label="Open evidence for Allocation — No material offer"><rect class="box" x="40" y="285" width="300" height="100" rx="10"/><text x="190.0" y="312" text-anchor="middle" font-size="13" font-weight="normal"><tspan x="190.0" dy="0">Allocation — No material offer</tspan><tspan x="190.0" dy="1.25em">Allocated: Not reported</tspan><tspan x="190.0" dy="1.25em">Received: Not reported</tspan></text></a><a href="#ev-m-follow-no-offer" aria-label="Open evidence for Follow-up — No material offer"><rect class="box" x="40" y="430" width="300" height="100" rx="10"/><text x="190.0" y="457" text-anchor="middle" font-size="13" font-weight="normal"><tspan x="190.0" dy="0">Follow-up — No material offer</tspan><tspan x="190.0" dy="1.25em">Lost: Not reported</tspan><tspan x="190.0" dy="1.25em">Reasons: Not reported</tspan></text></a><a href="#ev-m-analysis-no-offer" aria-label="Open evidence for Analysis — No material offer"><rect class="box" x="40" y="575" width="300" height="125" rx="10"/><text x="190.0" y="602" text-anchor="middle" font-size="13" font-weight="normal"><tspan x="190.0" dy="0">Analysis — No material offer</tspan><tspan x="190.0" dy="1.25em">Analyzed: Not reported</tspan><tspan x="190.0" dy="1.25em">Excluded: Not reported</tspan><tspan x="190.0" dy="1.25em">Reasons: Not reported</tspan></text></a><a href="#ev-m-allocation-500" aria-label="Open evidence for Allocation — 500 pesos"><rect class="box" x="400" y="285" width="300" height="100" rx="10"/><text x="550.0" y="312" text-anchor="middle" font-size="13" font-weight="normal"><tspan x="550.0" dy="0">Allocation — 500 pesos</tspan><tspan x="550.0" dy="1.25em">Allocated: Not reported</tspan><tspan x="550.0" dy="1.25em">Received: Not reported</tspan></text></a><a href="#ev-m-follow-500" aria-label="Open evidence for Follow-up — 500 pesos"><rect class="box" x="400" y="430" width="300" height="100" rx="10"/><text x="550.0" y="457" text-anchor="middle" font-size="13" font-weight="normal"><tspan x="550.0" dy="0">Follow-up — 500 pesos</tspan><tspan x="550.0" dy="1.25em">Lost: Not reported</tspan><tspan x="550.0" dy="1.25em">Reasons: Not reported</tspan></text></a><a href="#ev-m-analysis-500" aria-label="Open evidence for Analysis — 500 pesos"><rect class="box" x="400" y="575" width="300" height="125" rx="10"/><text x="550.0" y="602" text-anchor="middle" font-size="13" font-weight="normal"><tspan x="550.0" dy="0">Analysis — 500 pesos</tspan><tspan x="550.0" dy="1.25em">Analyzed: Not reported</tspan><tspan x="550.0" dy="1.25em">Excluded: Not reported</tspan><tspan x="550.0" dy="1.25em">Reasons: Not reported</tspan></text></a><a href="#ev-m-allocation-1000" aria-label="Open evidence for Allocation — 1,000 pesos"><rect class="box" x="760" y="285" width="300" height="100" rx="10"/><text x="910.0" y="312" text-anchor="middle" font-size="13" font-weight="normal"><tspan x="910.0" dy="0">Allocation — 1,000 pesos</tspan><tspan x="910.0" dy="1.25em">Allocated: Not reported</tspan><tspan x="910.0" dy="1.25em">Received: Not reported</tspan></text></a><a href="#ev-m-follow-1000" aria-label="Open evidence for Follow-up — 1,000 pesos"><rect class="box" x="760" y="430" width="300" height="100" rx="10"/><text x="910.0" y="457" text-anchor="middle" font-size="13" font-weight="normal"><tspan x="910.0" dy="0">Follow-up — 1,000 pesos</tspan><tspan x="910.0" dy="1.25em">Lost: Not reported</tspan><tspan x="910.0" dy="1.25em">Reasons: Not reported</tspan></text></a><a href="#ev-m-analysis-1000" aria-label="Open evidence for Analysis — 1,000 pesos"><rect class="box" x="760" y="575" width="300" height="125" rx="10"/><text x="910.0" y="602" text-anchor="middle" font-size="13" font-weight="normal"><tspan x="910.0" dy="0">Analysis — 1,000 pesos</tspan><tspan x="910.0" dy="1.25em">Analyzed: Not reported</tspan><tspan x="910.0" dy="1.25em">Excluded: Not reported</tspan><tspan x="910.0" dy="1.25em">Reasons: Not reported</tspan></text></a><text x="550" y="750" text-anchor="middle" font-size="13" font-weight="normal"><tspan x="550" dy="0">Select any block to jump to its evidence row.</tspan></text></svg></div>
+      <details><summary>Mermaid source</summary><pre><code>flowchart TB
+E[&quot;Eligibility&lt;br/&gt;Criteria: Not reported&quot;]
+R[&quot;Randomized&lt;br/&gt;Total: Unclear&quot;]
+E --&gt; R
+R --&gt; AN[&quot;Allocation — No material offer&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+AN --&gt; FN[&quot;Follow-up — No material offer&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+FN --&gt; XN[&quot;Analysis — No material offer&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+click AN href &quot;#ev-m-allocation-no-offer&quot;
+click FN href &quot;#ev-m-follow-no-offer&quot;
+click XN href &quot;#ev-m-analysis-no-offer&quot;
+R --&gt; AP5[&quot;Allocation — 500 pesos&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+AP5 --&gt; FP5[&quot;Follow-up — 500 pesos&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+FP5 --&gt; XP5[&quot;Analysis — 500 pesos&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+click AP5 href &quot;#ev-m-allocation-500&quot;
+click FP5 href &quot;#ev-m-follow-500&quot;
+click XP5 href &quot;#ev-m-analysis-500&quot;
+R --&gt; AP10[&quot;Allocation — 1,000 pesos&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+AP10 --&gt; FP10[&quot;Follow-up — 1,000 pesos&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+FP10 --&gt; XP10[&quot;Analysis — 1,000 pesos&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+click AP10 href &quot;#ev-m-allocation-1000&quot;
+click FP10 href &quot;#ev-m-follow-1000&quot;
+click XP10 href &quot;#ev-m-analysis-1000&quot;
+click E href &quot;#ev-m-eligibility&quot;
+click R href &quot;#ev-m-randomized&quot;</code></pre></details>
+      <h3>Evidence by displayed block</h3>
+      <div class="table-wrap"><table><thead><tr><th>Block / arm</th><th>Fields</th><th>Main-article evidence</th></tr></thead><tbody><tr id="ev-m-eligibility"><th scope="row"><span class="block-type">Eligibility</span><span>Shared</span><span class="complete no">Incomplete</span></th><td><div class="field"><span class="field-name">eligibility criteria</span><span class="status missing">Not reported</span><span class="why">The article describes the survey population and wave but gives no inclusion or exclusion criteria for entry into the experiment.</span></div></td><td><blockquote>“I also test Hypothesis 1 using responses to a conjoint experiment embedded in the nationally representative pre-election wave of the Mexico 2018 EQD Survey.”<cite>PDF p. 8; printed p. 651; Testing for Voter Responses to Vote-Buying Offers · source: AJPS050-main</cite></blockquote></td></tr><tr id="ev-m-randomized"><th scope="row"><span class="block-type">Randomized</span><span>Shared</span><span class="complete no">Incomplete</span></th><td><div class="field"><span class="field-name">total randomized</span><span class="status unclear">Unclear</span><span class="why">The profiles are said to be randomized and Figure 4 reports N = 2,204, but the article does not say that 2,204 respondents were randomized, identify the unit of N, or connect N to all randomized cases.</span></div></td><td><blockquote>“The candidates’ profiles were fully randomized on key explanatory variables, thus allowing the estimation of each trait’s influence on respondents’ choices”<cite>PDF p. 9; printed p. 652; text following Table 1 · source: AJPS050-main</cite></blockquote><blockquote>“Notes: Panel A estimates relative symbolic value for voter types with AMIEs of monetary offer versus no offer. Plots show estimates with 95% CIs. Mexico 2018 EQD Survey. N = 2,204.”<cite>PDF p. 10; printed p. 653; Figure 4 note · source: AJPS050-main</cite></blockquote><blockquote>“Respondents were asked to choose between two hypothetical candidates running for municipal president.”<cite>PDF p. 8; printed p. 651; Testing for Voter Responses to Vote-Buying Offers · source: AJPS050-main</cite></blockquote></td></tr><tr id="ev-m-allocation-no-offer"><th scope="row"><span class="block-type">Allocation</span><span>No material offer</span><span class="complete no">Incomplete</span></th><td><div class="field"><span class="field-name">number allocated</span><span class="status missing">Not reported</span><span class="why">No allocation count is reported for the No material offer condition.</span></div><div class="field"><span class="field-name">number received allocated intervention</span><span class="status missing">Not reported</span><span class="why">No count receiving the No material offer profile condition is reported.</span></div></td><td><blockquote>“In the experiment, the candidates randomly offered no benefit, 500 pesos, or 1,000 pesos in exchange for the vote.”<cite>PDF p. 9; printed p. 652; text following Table 1 · source: AJPS050-main</cite></blockquote><blockquote>“No material offer”<cite>PDF p. 10; printed p. 653; Figure 4, Panel B treatment label ‘No material offer’ · source: AJPS050-main</cite></blockquote></td></tr><tr id="ev-m-follow-no-offer"><th scope="row"><span class="block-type">Follow Up</span><span>No material offer</span><span class="complete no">Incomplete</span></th><td><div class="field"><span class="field-name">number lost to follow up primary outcome</span><span class="status missing">Not reported</span><span class="why">No follow-up loss count is reported for No material offer.</span></div><div class="field"><span class="field-name">reasons for losses</span><span class="status missing">Not reported</span><span class="why">Reasons cannot be assessed because the loss count is not reported.</span></div></td><td><p class="no-evidence">No supporting passage found in the complete main article (PDF pp. 1–17; printed pp. 644–660), including Tables 1–2, Figures 1–5, notes, and footnotes.</p></td></tr><tr id="ev-m-analysis-no-offer"><th scope="row"><span class="block-type">Analysis</span><span>No material offer</span><span class="complete no">Incomplete</span></th><td><div class="field"><span class="field-name">number analyzed primary outcome</span><span class="status missing">Not reported</span><span class="why">Figure 4 gives only an overall N, not an analyzed count for No material offer.</span></div><div class="field"><span class="field-name">number excluded from analysis</span><span class="status missing">Not reported</span><span class="why">No analysis-exclusion count is reported for No material offer.</span></div><div class="field"><span class="field-name">reasons for analysis exclusions</span><span class="status missing">Not reported</span><span class="why">Reasons cannot be assessed because exclusions are not reported.</span></div></td><td><blockquote>“Notes: Panel A estimates relative symbolic value for voter types with AMIEs of monetary offer versus no offer. Plots show estimates with 95% CIs. Mexico 2018 EQD Survey. N = 2,204.”<cite>PDF p. 10; printed p. 653; Figure 4 note; overall N only, not arm-specific · source: AJPS050-main</cite></blockquote></td></tr><tr id="ev-m-allocation-500"><th scope="row"><span class="block-type">Allocation</span><span>500 pesos</span><span class="complete no">Incomplete</span></th><td><div class="field"><span class="field-name">number allocated</span><span class="status missing">Not reported</span><span class="why">No allocation count is reported for the 500 pesos condition.</span></div><div class="field"><span class="field-name">number received allocated intervention</span><span class="status missing">Not reported</span><span class="why">No count receiving the 500 pesos profile condition is reported.</span></div></td><td><blockquote>“In the experiment, the candidates randomly offered no benefit, 500 pesos, or 1,000 pesos in exchange for the vote.”<cite>PDF p. 9; printed p. 652; text following Table 1 · source: AJPS050-main</cite></blockquote><blockquote>“500 pesos”<cite>PDF p. 10; printed p. 653; Figure 4, Panel B treatment label ‘500 pesos’ · source: AJPS050-main</cite></blockquote></td></tr><tr id="ev-m-follow-500"><th scope="row"><span class="block-type">Follow Up</span><span>500 pesos</span><span class="complete no">Incomplete</span></th><td><div class="field"><span class="field-name">number lost to follow up primary outcome</span><span class="status missing">Not reported</span><span class="why">No follow-up loss count is reported for 500 pesos.</span></div><div class="field"><span class="field-name">reasons for losses</span><span class="status missing">Not reported</span><span class="why">Reasons cannot be assessed because the loss count is not reported.</span></div></td><td><p class="no-evidence">No supporting passage found in the complete main article (PDF pp. 1–17; printed pp. 644–660), including Tables 1–2, Figures 1–5, notes, and footnotes.</p></td></tr><tr id="ev-m-analysis-500"><th scope="row"><span class="block-type">Analysis</span><span>500 pesos</span><span class="complete no">Incomplete</span></th><td><div class="field"><span class="field-name">number analyzed primary outcome</span><span class="status missing">Not reported</span><span class="why">Figure 4 gives only an overall N, not an analyzed count for 500 pesos.</span></div><div class="field"><span class="field-name">number excluded from analysis</span><span class="status missing">Not reported</span><span class="why">No analysis-exclusion count is reported for 500 pesos.</span></div><div class="field"><span class="field-name">reasons for analysis exclusions</span><span class="status missing">Not reported</span><span class="why">Reasons cannot be assessed because exclusions are not reported.</span></div></td><td><blockquote>“Notes: Panel A estimates relative symbolic value for voter types with AMIEs of monetary offer versus no offer. Plots show estimates with 95% CIs. Mexico 2018 EQD Survey. N = 2,204.”<cite>PDF p. 10; printed p. 653; Figure 4 note; overall N only, not arm-specific · source: AJPS050-main</cite></blockquote></td></tr><tr id="ev-m-allocation-1000"><th scope="row"><span class="block-type">Allocation</span><span>1,000 pesos</span><span class="complete no">Incomplete</span></th><td><div class="field"><span class="field-name">number allocated</span><span class="status missing">Not reported</span><span class="why">No allocation count is reported for the 1,000 pesos condition.</span></div><div class="field"><span class="field-name">number received allocated intervention</span><span class="status missing">Not reported</span><span class="why">No count receiving the 1,000 pesos profile condition is reported.</span></div></td><td><blockquote>“In the experiment, the candidates randomly offered no benefit, 500 pesos, or 1,000 pesos in exchange for the vote.”<cite>PDF p. 9; printed p. 652; text following Table 1 · source: AJPS050-main</cite></blockquote><blockquote>“1,000 pesos”<cite>PDF p. 10; printed p. 653; Figure 4, Panel B treatment label ‘1,000 pesos’ · source: AJPS050-main</cite></blockquote></td></tr><tr id="ev-m-follow-1000"><th scope="row"><span class="block-type">Follow Up</span><span>1,000 pesos</span><span class="complete no">Incomplete</span></th><td><div class="field"><span class="field-name">number lost to follow up primary outcome</span><span class="status missing">Not reported</span><span class="why">No follow-up loss count is reported for 1,000 pesos.</span></div><div class="field"><span class="field-name">reasons for losses</span><span class="status missing">Not reported</span><span class="why">Reasons cannot be assessed because the loss count is not reported.</span></div></td><td><p class="no-evidence">No supporting passage found in the complete main article (PDF pp. 1–17; printed pp. 644–660), including Tables 1–2, Figures 1–5, notes, and footnotes.</p></td></tr><tr id="ev-m-analysis-1000"><th scope="row"><span class="block-type">Analysis</span><span>1,000 pesos</span><span class="complete no">Incomplete</span></th><td><div class="field"><span class="field-name">number analyzed primary outcome</span><span class="status missing">Not reported</span><span class="why">Figure 4 gives only an overall N, not an analyzed count for 1,000 pesos.</span></div><div class="field"><span class="field-name">number excluded from analysis</span><span class="status missing">Not reported</span><span class="why">No analysis-exclusion count is reported for 1,000 pesos.</span></div><div class="field"><span class="field-name">reasons for analysis exclusions</span><span class="status missing">Not reported</span><span class="why">Reasons cannot be assessed because exclusions are not reported.</span></div></td><td><blockquote>“Notes: Panel A estimates relative symbolic value for voter types with AMIEs of monetary offer versus no offer. Plots show estimates with 95% CIs. Mexico 2018 EQD Survey. N = 2,204.”<cite>PDF p. 10; printed p. 653; Figure 4 note; overall N only, not arm-specific · source: AJPS050-main</cite></blockquote></td></tr></tbody></table></div>
+      <div class="missing-list"><h3>Fields preventing full completion</h3><ul><li>Eligibility criteria</li><li>Total randomized (overall N = 2,204 is not identified as the randomized total and its unit is unstated)</li><li>Per-arm numbers allocated</li><li>Per-arm numbers receiving the allocated condition</li><li>Per-arm primary-outcome follow-up losses (and reasons if any)</li><li>Per-arm primary-outcome numbers analyzed</li><li>Per-arm analysis exclusions (and reasons if any)</li></ul></div>
+      <p class="back"><a href="#top">Back to top ↑</a></p>
+    </section>
+    <section id="exp-2" class="experiment">
+      <div class="section-heading"><p class="eyebrow">Experiment 2</p><h2>Nonmonetary candidate-choice experiment (2018 EQD post-election wave)</h2></div>
+      <div class="summary-card"><strong>Completion percentage cannot be calculated because the randomized arms are not fully enumerated in the main article.</strong><span>Numerator: null · Denominator: null · Percentage: null</span></div>
+      <p class="arm-definition"><strong>Arm interpretation:</strong> Unclear: the main article names a free doctor’s visit but does not enumerate all randomized conditions.</p>
+      <h3>Participant-flow diagram</h3>
+      <div class="diagram"><svg class="flow-svg compact" viewBox="0 0 760 500" role="img" aria-labelledby="svg-title-2 svg-desc-2" xmlns="http://www.w3.org/2000/svg"><title id="svg-title-2">Supported participant flow for the nonmonetary conjoint experiment</title><desc id="svg-desc-2">Eligibility and randomized total are unreported, and the article does not enumerate every randomized arm.</desc><defs><marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><g class="edges"><path d="M380 105 L380 160"/><path d="M380 245 L380 300"/></g><a href="#ev-nm-eligibility" aria-label="Open evidence for Eligibility"><rect class="box" x="200" y="25" width="360" height="80" rx="10"/><text x="380.0" y="52" text-anchor="middle" font-size="13" font-weight="normal"><tspan x="380.0" dy="0">Eligibility</tspan><tspan x="380.0" dy="1.25em">Criteria: Not reported</tspan></text></a><a href="#ev-nm-randomized" aria-label="Open evidence for Randomized"><rect class="box" x="200" y="160" width="360" height="85" rx="10"/><text x="380.0" y="187" text-anchor="middle" font-size="13" font-weight="normal"><tspan x="380.0" dy="0">Randomized</tspan><tspan x="380.0" dy="1.25em">Total: Not reported</tspan></text></a><a href="#ev-nm-randomized" aria-label="Open evidence for Arm enumeration unclear"><rect class="box note" x="145" y="300" width="470" height="115" rx="10"/><text x="380.0" y="327" text-anchor="middle" font-size="13" font-weight="normal"><tspan x="380.0" dy="0">Arm enumeration unclear</tspan><tspan x="380.0" dy="1.25em">A free doctor’s visit is named,</tspan><tspan x="380.0" dy="1.25em">but all randomized conditions</tspan><tspan x="380.0" dy="1.25em">are not enumerated in the main article.</tspan></text></a><text x="380" y="465" text-anchor="middle" font-size="13" font-weight="normal"><tspan x="380" dy="0">Select any block to jump to its evidence row.</tspan></text></svg></div>
+      <details><summary>Mermaid source</summary><pre><code>flowchart TB
+E[&quot;Eligibility&lt;br/&gt;Criteria: Not reported&quot;]
+R[&quot;Randomized&lt;br/&gt;Total: Not reported&quot;]
+U[&quot;Randomized-arm enumeration unclear&lt;br/&gt;Main article names a free doctor’s visit but does not enumerate all conditions&quot;]
+E --&gt; R --&gt; U
+click E href &quot;#ev-nm-eligibility&quot;
+click R href &quot;#ev-nm-randomized&quot;
+click U href &quot;#ev-nm-randomized&quot;</code></pre></details>
+      <h3>Evidence by displayed block</h3>
+      <div class="table-wrap"><table><thead><tr><th>Block / arm</th><th>Fields</th><th>Main-article evidence</th></tr></thead><tbody><tr id="ev-nm-eligibility"><th scope="row"><span class="block-type">Eligibility</span><span>Shared</span><span class="complete no">Incomplete</span></th><td><div class="field"><span class="field-name">eligibility criteria</span><span class="status missing">Not reported</span><span class="why">The main article identifies only the survey wave; it gives no experiment eligibility criteria.</span></div></td><td><blockquote>“Similar results emerge from a candidate-choice experiment using nonmonetary gifts in the post-election wave of the Mexico 2018 EQD survey.”<cite>PDF pp. 10–11; printed pp. 653–654; end of Testing for Voter Responses to Vote-Buying Offers · source: AJPS050-main</cite></blockquote></td></tr><tr id="ev-nm-randomized"><th scope="row"><span class="block-type">Randomized</span><span>Shared</span><span class="complete no">Incomplete</span></th><td><div class="field"><span class="field-name">total randomized</span><span class="status missing">Not reported</span><span class="why">The main article reports neither the randomized total nor an analysis N for this experiment.</span></div></td><td><blockquote>“Partisan responses to the provision of a free doctor’s visit are evident, though the smaller sample yields statistical significance just below the 95% level. Details appear in Appendix F (8–9).”<cite>PDF pp. 10–11; printed pp. 653–654; end of Testing for Voter Responses to Vote-Buying Offers; appendix pointer excluded from review · source: AJPS050-main</cite></blockquote></td></tr></tbody></table></div>
+      <div class="missing-list"><h3>Fields preventing full completion</h3><ul><li>Randomized-arm enumeration</li><li>Eligibility criteria</li><li>Total randomized</li><li>All per-arm allocation, follow-up, and analysis fields</li></ul></div>
+      <p class="back"><a href="#top">Back to top ↑</a></p>
+    </section>
+</main>
+<footer><p><strong>Data export</strong></p><p>The JSON below is the same record used to generate the diagrams, evidence tables, and completion summaries.</p><a class="download" id="download-json" download="report.json" href="#">Download report.json</a></footer>
+<script id="report-data" type="application/json">{
+  "paper_id": "AJPS050",
+  "paper_title": "Money Can’t Buy You Love: Partisan Responses to Vote-Buying Offers",
+  "source_scope": "Published main article only. Tables, figures, notes, and footnotes in the main article were eligible. Supporting appendices, supplements, verification materials, external references, and all pointer-only material were excluded.",
+  "reviewed_sources": [
+    {
+      "source_id": "AJPS050-main",
+      "file": "article.pdf",
+      "reviewed_ranges": "PDF pages 1–17; printed pages 644–660; complete main article, including Tables 1–2, Figures 1–5, their notes, footnotes 1–15, and the Supporting Information list. The listed appendices were not consulted."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp-1",
+      "name": "Monetary candidate-choice conjoint experiment (2018 EQD pre-election wave)",
+      "arm_definition": "The three focal randomized benefit levels shown in Figure 4 Panel B are used as flow arms. Gender, party affiliation, honesty, and experience are additional randomized conjoint attributes, not separate participant-flow branches in this report.",
+      "mermaid": "flowchart TB\nE[\"Eligibility<br/>Criteria: Not reported\"]\nR[\"Randomized<br/>Total: Unclear\"]\nE --> R\nR --> AN[\"Allocation — No material offer<br/>Allocated: Not reported<br/>Received: Not reported\"]\nAN --> FN[\"Follow-up — No material offer<br/>Lost: Not reported<br/>Reasons: Not reported\"]\nFN --> XN[\"Analysis — No material offer<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\nclick AN href \"#ev-m-allocation-no-offer\"\nclick FN href \"#ev-m-follow-no-offer\"\nclick XN href \"#ev-m-analysis-no-offer\"\nR --> AP5[\"Allocation — 500 pesos<br/>Allocated: Not reported<br/>Received: Not reported\"]\nAP5 --> FP5[\"Follow-up — 500 pesos<br/>Lost: Not reported<br/>Reasons: Not reported\"]\nFP5 --> XP5[\"Analysis — 500 pesos<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\nclick AP5 href \"#ev-m-allocation-500\"\nclick FP5 href \"#ev-m-follow-500\"\nclick XP5 href \"#ev-m-analysis-500\"\nR --> AP10[\"Allocation — 1,000 pesos<br/>Allocated: Not reported<br/>Received: Not reported\"]\nAP10 --> FP10[\"Follow-up — 1,000 pesos<br/>Lost: Not reported<br/>Reasons: Not reported\"]\nFP10 --> XP10[\"Analysis — 1,000 pesos<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\nclick AP10 href \"#ev-m-allocation-1000\"\nclick FP10 href \"#ev-m-follow-1000\"\nclick XP10 href \"#ev-m-analysis-1000\"\nclick E href \"#ev-m-eligibility\"\nclick R href \"#ev-m-randomized\"",
+      "arms": [
+        "No material offer",
+        "500 pesos",
+        "1,000 pesos"
+      ],
+      "blocks": [
+        {
+          "block_id": "m-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article describes the survey population and wave but gives no inclusion or exclusion criteria for entry into the experiment."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS050-main",
+              "exact_quote": "I also test Hypothesis 1 using responses to a conjoint experiment embedded in the nationally representative pre-election wave of the Mexico 2018 EQD Survey.",
+              "quote": "I also test Hypothesis 1 using responses to a conjoint experiment embedded in the nationally representative pre-election wave of the Mexico 2018 EQD Survey.",
+              "locator": "PDF p. 8; printed p. 651; Testing for Voter Responses to Vote-Buying Offers"
+            }
+          ]
+        },
+        {
+          "block_id": "m-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": "Unclear",
+              "status": "Unclear",
+              "missing_information": "The profiles are said to be randomized and Figure 4 reports N = 2,204, but the article does not say that 2,204 respondents were randomized, identify the unit of N, or connect N to all randomized cases."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS050-main",
+              "exact_quote": "The candidates’ profiles were fully randomized on key explanatory variables, thus allowing the estimation of each trait’s influence on respondents’ choices",
+              "quote": "The candidates’ profiles were fully randomized on key explanatory variables, thus allowing the estimation of each trait’s influence on respondents’ choices",
+              "locator": "PDF p. 9; printed p. 652; text following Table 1"
+            },
+            {
+              "source_id": "AJPS050-main",
+              "exact_quote": "Notes: Panel A estimates relative symbolic value for voter types with AMIEs of monetary offer versus no offer. Plots show estimates with 95% CIs. Mexico 2018 EQD Survey. N = 2,204.",
+              "quote": "Notes: Panel A estimates relative symbolic value for voter types with AMIEs of monetary offer versus no offer. Plots show estimates with 95% CIs. Mexico 2018 EQD Survey. N = 2,204.",
+              "locator": "PDF p. 10; printed p. 653; Figure 4 note"
+            },
+            {
+              "source_id": "AJPS050-main",
+              "exact_quote": "Respondents were asked to choose between two hypothetical candidates running for municipal president.",
+              "quote": "Respondents were asked to choose between two hypothetical candidates running for municipal president.",
+              "locator": "PDF p. 8; printed p. 651; Testing for Voter Responses to Vote-Buying Offers"
+            }
+          ]
+        },
+        {
+          "block_id": "m-allocation-no-offer",
+          "type": "allocation",
+          "arm": "No material offer",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No allocation count is reported for the No material offer condition."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No count receiving the No material offer profile condition is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS050-main",
+              "exact_quote": "In the experiment, the candidates randomly offered no benefit, 500 pesos, or 1,000 pesos in exchange for the vote.",
+              "quote": "In the experiment, the candidates randomly offered no benefit, 500 pesos, or 1,000 pesos in exchange for the vote.",
+              "locator": "PDF p. 9; printed p. 652; text following Table 1"
+            },
+            {
+              "source_id": "AJPS050-main",
+              "exact_quote": "No material offer",
+              "quote": "No material offer",
+              "locator": "PDF p. 10; printed p. 653; Figure 4, Panel B treatment label ‘No material offer’"
+            }
+          ]
+        },
+        {
+          "block_id": "m-follow-no-offer",
+          "type": "follow_up",
+          "arm": "No material offer",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No follow-up loss count is reported for No material offer."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Reasons cannot be assessed because the loss count is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "m-analysis-no-offer",
+          "type": "analysis",
+          "arm": "No material offer",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Figure 4 gives only an overall N, not an analyzed count for No material offer."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No analysis-exclusion count is reported for No material offer."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Reasons cannot be assessed because exclusions are not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS050-main",
+              "exact_quote": "Notes: Panel A estimates relative symbolic value for voter types with AMIEs of monetary offer versus no offer. Plots show estimates with 95% CIs. Mexico 2018 EQD Survey. N = 2,204.",
+              "quote": "Notes: Panel A estimates relative symbolic value for voter types with AMIEs of monetary offer versus no offer. Plots show estimates with 95% CIs. Mexico 2018 EQD Survey. N = 2,204.",
+              "locator": "PDF p. 10; printed p. 653; Figure 4 note; overall N only, not arm-specific"
+            }
+          ]
+        },
+        {
+          "block_id": "m-allocation-500",
+          "type": "allocation",
+          "arm": "500 pesos",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No allocation count is reported for the 500 pesos condition."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No count receiving the 500 pesos profile condition is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS050-main",
+              "exact_quote": "In the experiment, the candidates randomly offered no benefit, 500 pesos, or 1,000 pesos in exchange for the vote.",
+              "quote": "In the experiment, the candidates randomly offered no benefit, 500 pesos, or 1,000 pesos in exchange for the vote.",
+              "locator": "PDF p. 9; printed p. 652; text following Table 1"
+            },
+            {
+              "source_id": "AJPS050-main",
+              "exact_quote": "500 pesos",
+              "quote": "500 pesos",
+              "locator": "PDF p. 10; printed p. 653; Figure 4, Panel B treatment label ‘500 pesos’"
+            }
+          ]
+        },
+        {
+          "block_id": "m-follow-500",
+          "type": "follow_up",
+          "arm": "500 pesos",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No follow-up loss count is reported for 500 pesos."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Reasons cannot be assessed because the loss count is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "m-analysis-500",
+          "type": "analysis",
+          "arm": "500 pesos",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Figure 4 gives only an overall N, not an analyzed count for 500 pesos."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No analysis-exclusion count is reported for 500 pesos."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Reasons cannot be assessed because exclusions are not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS050-main",
+              "exact_quote": "Notes: Panel A estimates relative symbolic value for voter types with AMIEs of monetary offer versus no offer. Plots show estimates with 95% CIs. Mexico 2018 EQD Survey. N = 2,204.",
+              "quote": "Notes: Panel A estimates relative symbolic value for voter types with AMIEs of monetary offer versus no offer. Plots show estimates with 95% CIs. Mexico 2018 EQD Survey. N = 2,204.",
+              "locator": "PDF p. 10; printed p. 653; Figure 4 note; overall N only, not arm-specific"
+            }
+          ]
+        },
+        {
+          "block_id": "m-allocation-1000",
+          "type": "allocation",
+          "arm": "1,000 pesos",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No allocation count is reported for the 1,000 pesos condition."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No count receiving the 1,000 pesos profile condition is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS050-main",
+              "exact_quote": "In the experiment, the candidates randomly offered no benefit, 500 pesos, or 1,000 pesos in exchange for the vote.",
+              "quote": "In the experiment, the candidates randomly offered no benefit, 500 pesos, or 1,000 pesos in exchange for the vote.",
+              "locator": "PDF p. 9; printed p. 652; text following Table 1"
+            },
+            {
+              "source_id": "AJPS050-main",
+              "exact_quote": "1,000 pesos",
+              "quote": "1,000 pesos",
+              "locator": "PDF p. 10; printed p. 653; Figure 4, Panel B treatment label ‘1,000 pesos’"
+            }
+          ]
+        },
+        {
+          "block_id": "m-follow-1000",
+          "type": "follow_up",
+          "arm": "1,000 pesos",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No follow-up loss count is reported for 1,000 pesos."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Reasons cannot be assessed because the loss count is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "m-analysis-1000",
+          "type": "analysis",
+          "arm": "1,000 pesos",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Figure 4 gives only an overall N, not an analyzed count for 1,000 pesos."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No analysis-exclusion count is reported for 1,000 pesos."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Reasons cannot be assessed because exclusions are not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS050-main",
+              "exact_quote": "Notes: Panel A estimates relative symbolic value for voter types with AMIEs of monetary offer versus no offer. Plots show estimates with 95% CIs. Mexico 2018 EQD Survey. N = 2,204.",
+              "quote": "Notes: Panel A estimates relative symbolic value for voter types with AMIEs of monetary offer versus no offer. Plots show estimates with 95% CIs. Mexico 2018 EQD Survey. N = 2,204.",
+              "locator": "PDF p. 10; printed p. 653; Figure 4 note; overall N only, not arm-specific"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 0,
+        "denominator": 11,
+        "percentage": 0.0,
+        "missing_fields": [
+          "Eligibility criteria",
+          "Total randomized (overall N = 2,204 is not identified as the randomized total and its unit is unstated)",
+          "Per-arm numbers allocated",
+          "Per-arm numbers receiving the allocated condition",
+          "Per-arm primary-outcome follow-up losses (and reasons if any)",
+          "Per-arm primary-outcome numbers analyzed",
+          "Per-arm analysis exclusions (and reasons if any)"
+        ]
+      }
+    },
+    {
+      "experiment_id": "exp-2",
+      "name": "Nonmonetary candidate-choice experiment (2018 EQD post-election wave)",
+      "arm_definition": "Unclear: the main article names a free doctor’s visit but does not enumerate all randomized conditions.",
+      "mermaid": "flowchart TB\nE[\"Eligibility<br/>Criteria: Not reported\"]\nR[\"Randomized<br/>Total: Not reported\"]\nU[\"Randomized-arm enumeration unclear<br/>Main article names a free doctor’s visit but does not enumerate all conditions\"]\nE --> R --> U\nclick E href \"#ev-nm-eligibility\"\nclick R href \"#ev-nm-randomized\"\nclick U href \"#ev-nm-randomized\"",
+      "arms": null,
+      "blocks": [
+        {
+          "block_id": "nm-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The main article identifies only the survey wave; it gives no experiment eligibility criteria."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS050-main",
+              "exact_quote": "Similar results emerge from a candidate-choice experiment using nonmonetary gifts in the post-election wave of the Mexico 2018 EQD survey.",
+              "quote": "Similar results emerge from a candidate-choice experiment using nonmonetary gifts in the post-election wave of the Mexico 2018 EQD survey.",
+              "locator": "PDF pp. 10–11; printed pp. 653–654; end of Testing for Voter Responses to Vote-Buying Offers"
+            }
+          ]
+        },
+        {
+          "block_id": "nm-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The main article reports neither the randomized total nor an analysis N for this experiment."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS050-main",
+              "exact_quote": "Partisan responses to the provision of a free doctor’s visit are evident, though the smaller sample yields statistical significance just below the 95% level. Details appear in Appendix F (8–9).",
+              "quote": "Partisan responses to the provision of a free doctor’s visit are evident, though the smaller sample yields statistical significance just below the 95% level. Details appear in Appendix F (8–9).",
+              "locator": "PDF pp. 10–11; printed pp. 653–654; end of Testing for Voter Responses to Vote-Buying Offers; appendix pointer excluded from review"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": null,
+        "denominator": null,
+        "percentage": null,
+        "missing_fields": [
+          "Randomized-arm enumeration",
+          "Eligibility criteria",
+          "Total randomized",
+          "All per-arm allocation, follow-up, and analysis fields"
+        ]
+      }
+    }
+  ]
+}</script>
+<script>(function(){const el=document.getElementById('report-data');const blob=new Blob([el.textContent+'\n'],{type:'application/json'});document.getElementById('download-json').href=URL.createObjectURL(blob);})();</script>
+</div></body></html>

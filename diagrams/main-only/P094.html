@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P094 participant-flow review</title>
+<style>
+:root { --ink:#16212a; --muted:#52616d; --paper:#fbfcfd; --panel:#ffffff; --line:#cbd5dc; --navy:#173f5f; --blue:#dceefb; --green:#e1f4e8; --green-line:#33845a; --amber:#fff1cf; --amber-line:#b27700; --red:#a33b2f; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+a { color:#0b5e91; }
+.wrap { width:min(1180px, calc(100% - 32px)); margin:0 auto; }
+header { background:var(--navy); color:white; padding:38px 0 30px; }
+.eyebrow { letter-spacing:.08em; text-transform:uppercase; font-weight:700; font-size:.78rem; opacity:.86; }
+h1 { max-width:980px; font-size:clamp(1.7rem, 4vw, 2.65rem); line-height:1.15; margin:.35rem 0 .8rem; }
+header p { max-width:900px; margin:0; color:#e7f0f5; }
+.notice { margin:22px auto; padding:16px 18px; background:#fff4d8; border-left:7px solid #c58400; font-weight:700; }
+nav { display:flex; gap:12px; flex-wrap:wrap; margin:0 0 26px; padding:13px 0; border-bottom:1px solid var(--line); }
+nav a { text-decoration:none; font-weight:650; }
+main section { scroll-margin-top:16px; }
+.scope,.experiment,.summary { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:clamp(18px,3vw,30px); margin:0 0 24px; box-shadow:0 4px 18px rgba(20,40,55,.06); }
+h2 { margin:0 0 12px; font-size:1.55rem; line-height:1.25; }
+h3 { margin:26px 0 10px; font-size:1.14rem; }
+p { margin:.45rem 0 1rem; }
+.meta { color:var(--muted); }
+.diagram-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:#f7fafc; padding:10px; }
+.flow-svg { display:block; width:100%; min-width:880px; height:auto; }
+.flow-svg .edges path { fill:none; stroke:#607786; stroke-width:2.2; marker-end:url(#arrow); }
+.flow-svg marker path { fill:#607786; }
+.flow-svg .node rect { stroke-width:2; }
+.flow-svg .node.complete rect { fill:var(--green); stroke:var(--green-line); }
+.flow-svg .node.incomplete rect { fill:var(--amber); stroke:var(--amber-line); stroke-dasharray:7 4; }
+.flow-svg .node text { fill:var(--ink); font:16px system-ui,sans-serif; }
+.flow-svg .node-title { font-weight:750; font-size:17px; }
+.flow-svg a:hover rect,.flow-svg a:focus rect { stroke-width:4; }
+.flow-svg .legend text { fill:var(--muted); font:14px system-ui,sans-serif; }
+.flow-svg .legend-complete { fill:var(--green); stroke:var(--green-line); }
+.flow-svg .legend-incomplete { fill:var(--amber); stroke:var(--amber-line); stroke-dasharray:4 2; }
+.summary { display:grid; grid-template-columns:minmax(180px,.38fr) 1fr; gap:24px; align-items:start; }
+.score { font-size:2rem; font-weight:800; line-height:1.15; color:var(--navy); }
+.score small { display:block; font-size:.9rem; color:var(--muted); font-weight:550; margin-top:8px; }
+ul { margin:.35rem 0; padding-left:1.25rem; }
+.table-scroll { overflow-x:auto; border:1px solid var(--line); border-radius:10px; }
+table { width:100%; min-width:900px; border-collapse:collapse; background:white; }
+th,td { padding:14px 13px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+thead th { background:#eaf1f5; color:#203746; font-size:.86rem; letter-spacing:.02em; }
+tbody th { width:160px; background:#f8fafb; }
+td:nth-child(2) { width:31%; }
+td:nth-child(3) { width:105px; }
+.assessment { display:inline-block; border-radius:999px; padding:3px 9px; font-size:.83rem; font-weight:750; }
+.assessment.complete { background:var(--green); color:#185c3b; }
+.assessment.incomplete { background:var(--amber); color:#765000; }
+.missing { color:var(--red); font-weight:750; }
+.quotes { margin:0; padding-left:1.3rem; }
+.quotes li+li { margin-top:12px; }
+q { display:block; }
+.locator { display:block; color:var(--muted); font-size:.86rem; margin-top:4px; }
+.no-evidence { margin:0; color:#654813; }
+details { margin-top:18px; }
+summary { font-weight:700; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#12212b; color:#e9f1f5; border-radius:9px; padding:15px; font-size:.82rem; }
+.download { display:inline-block; padding:10px 14px; border-radius:8px; background:var(--navy); color:white; text-decoration:none; font-weight:700; }
+footer { color:var(--muted); font-size:.9rem; padding:2px 0 36px; }
+@media (max-width:700px) { .wrap { width:min(100% - 20px,1180px); } header { padding:26px 0; } .summary { grid-template-columns:1fr; } .scope,.experiment,.summary { border-radius:10px; padding:16px; } }
+@media print { body { background:white; font-size:10pt; } header { background:white; color:black; padding:0 0 12pt; } header p { color:black; } .wrap { width:100%; } nav,.download { display:none; } .notice,.scope,.experiment,.summary { box-shadow:none; break-inside:avoid; } .experiment { border:0; padding:0; } .diagram-wrap { overflow:visible; } .flow-svg { min-width:0; } table { min-width:0; font-size:8.2pt; } th,td { padding:6pt; } tr { break-inside:avoid; } a { color:inherit; text-decoration:none; } details { display:block; } details pre { display:none; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<header><div class="wrap"><div class="eyebrow">Independent experimental-reporting review · P094</div><h1>Participation, Development, and Accountability: A Survey Experiment on Democratic Decision-Making in Kenya</h1><p>Participant-flow reporting assessment based only on the published main article.</p></div></header>
+<div class="wrap">
+<aside class="notice" role="note">AI-generated review — awaits human verification before use in research, publication, or evidence synthesis.</aside>
+<nav aria-label="Report navigation"><a href="#scope">Source scope</a><a href="#survey_experiment">Survey experiment</a><a href="#evidence">Evidence table</a><a href="#data">Data download</a></nav>
+<main>
+<section id="scope" class="scope"><h2>Source scope</h2><p>Published main article only, including its tables, figures, notes, and footnotes. Supplementary material, appendices, preregistrations, registries, replication files, code, and external references were excluded; pointers to excluded material were not treated as evidence.</p><p class="meta"><strong>Reviewed:</strong> article.pdf, PDF pages 1–16 (printed pages 1379–1394), including all main-text paragraphs, Tables 1–5, Figure 1, notes, and footnotes. The Supplementary Material pointer was not followed.</p></section>
+<section id="survey_experiment" class="experiment"><h2>Survey experiment on development-budget preferences</h2><p class="meta">Randomized arms as named in the article: Control, Ta, and Tb. Select any diagram block to jump to its evidence row.</p><h3>Participant-flow diagram</h3><div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1200 690" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant flow for the survey experiment</title><desc id="flow-desc">Nine thousand nine hundred twenty-eight respondents were randomized to Control, Ta, or Tb. Allocation counts are reported; follow-up and analysis counts are not reported.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><g class="edges"><path d="M600 104 L600 132"/><path d="M600 224 C600 245 200 232 200 270"/><path d="M600 224 L600 270"/><path d="M600 224 C600 245 1000 232 1000 270"/><path d="M200 370 L200 405"/><path d="M200 495 L200 530"/><path d="M600 370 L600 405"/><path d="M600 495 L600 530"/><path d="M1000 370 L1000 405"/><path d="M1000 495 L1000 530"/></g><a href="#evidence-eligibility" aria-label="Eligibility: view evidence"><g class="node complete"><rect x="400" y="20" width="400" height="84" rx="12"/><text x="600.0" y="48" text-anchor="middle"><tspan x="600.0" dy="0" class="node-title">Eligibility</tspan><tspan x="600.0" dy="22">Residents in four study counties</tspan><tspan x="600.0" dy="22">PB participants/nonparticipants; Nairobi residents</tspan></text></g></a><a href="#evidence-randomized" aria-label="Randomized: view evidence"><g class="node complete"><rect x="435" y="132" width="330" height="92" rx="12"/><text x="600.0" y="160" text-anchor="middle"><tspan x="600.0" dy="0" class="node-title">Randomized</tspan><tspan x="600.0" dy="22">9,928 respondents</tspan></text></g></a><a href="#evidence-allocation_control" aria-label="Allocation — Control: view evidence"><g class="node complete"><rect x="35" y="270" width="330" height="100" rx="12"/><text x="200.0" y="298" text-anchor="middle"><tspan x="200.0" dy="0" class="node-title">Allocation — Control</tspan><tspan x="200.0" dy="22">Allocated: 3,312</tspan><tspan x="200.0" dy="22">Received: 3,312</tspan></text></g></a><a href="#evidence-follow_up_control" aria-label="Follow-up — Control: view evidence"><g class="node incomplete"><rect x="35" y="405" width="330" height="90" rx="12"/><text x="200.0" y="433" text-anchor="middle"><tspan x="200.0" dy="0" class="node-title">Follow-up — Control</tspan><tspan x="200.0" dy="22">Lost: Not reported</tspan></text></g></a><a href="#evidence-analysis_control" aria-label="Analysis — Control: view evidence"><g class="node incomplete"><rect x="35" y="530" width="330" height="112" rx="12"/><text x="200.0" y="558" text-anchor="middle"><tspan x="200.0" dy="0" class="node-title">Analysis — Control</tspan><tspan x="200.0" dy="22">Analyzed: Not reported</tspan><tspan x="200.0" dy="22">Excluded: Not reported</tspan></text></g></a><a href="#evidence-allocation_ta" aria-label="Allocation — Ta: view evidence"><g class="node complete"><rect x="435" y="270" width="330" height="100" rx="12"/><text x="600.0" y="298" text-anchor="middle"><tspan x="600.0" dy="0" class="node-title">Allocation — Ta</tspan><tspan x="600.0" dy="22">Allocated: 3,309</tspan><tspan x="600.0" dy="22">Received: 3,309</tspan></text></g></a><a href="#evidence-follow_up_ta" aria-label="Follow-up — Ta: view evidence"><g class="node incomplete"><rect x="435" y="405" width="330" height="90" rx="12"/><text x="600.0" y="433" text-anchor="middle"><tspan x="600.0" dy="0" class="node-title">Follow-up — Ta</tspan><tspan x="600.0" dy="22">Lost: Not reported</tspan></text></g></a><a href="#evidence-analysis_ta" aria-label="Analysis — Ta: view evidence"><g class="node incomplete"><rect x="435" y="530" width="330" height="112" rx="12"/><text x="600.0" y="558" text-anchor="middle"><tspan x="600.0" dy="0" class="node-title">Analysis — Ta</tspan><tspan x="600.0" dy="22">Analyzed: Not reported</tspan><tspan x="600.0" dy="22">Excluded: Not reported</tspan></text></g></a><a href="#evidence-allocation_tb" aria-label="Allocation — Tb: view evidence"><g class="node complete"><rect x="835" y="270" width="330" height="100" rx="12"/><text x="1000.0" y="298" text-anchor="middle"><tspan x="1000.0" dy="0" class="node-title">Allocation — Tb</tspan><tspan x="1000.0" dy="22">Allocated: 3,307</tspan><tspan x="1000.0" dy="22">Received: 3,307</tspan></text></g></a><a href="#evidence-follow_up_tb" aria-label="Follow-up — Tb: view evidence"><g class="node incomplete"><rect x="835" y="405" width="330" height="90" rx="12"/><text x="1000.0" y="433" text-anchor="middle"><tspan x="1000.0" dy="0" class="node-title">Follow-up — Tb</tspan><tspan x="1000.0" dy="22">Lost: Not reported</tspan></text></g></a><a href="#evidence-analysis_tb" aria-label="Analysis — Tb: view evidence"><g class="node incomplete"><rect x="835" y="530" width="330" height="112" rx="12"/><text x="1000.0" y="558" text-anchor="middle"><tspan x="1000.0" dy="0" class="node-title">Analysis — Tb</tspan><tspan x="1000.0" dy="22">Analyzed: Not reported</tspan><tspan x="1000.0" dy="22">Excluded: Not reported</tspan></text></g></a><g class="legend" aria-hidden="true"><rect x="35" y="664" width="16" height="16" rx="3" class="legend-complete"/><text x="59" y="677">Complete block</text><rect x="185" y="664" width="16" height="16" rx="3" class="legend-incomplete"/><text x="209" y="677">Incomplete block</text></g></svg></div>
+<details><summary>Mermaid source for reproducibility</summary><pre>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;Residents in four study counties; sampled PB participants/nonparticipants and Nairobi residents&quot;]
+  R[&quot;Randomized&lt;br/&gt;9,928 respondents&quot;]
+  E --&gt; R
+  R --&gt; A_control[&quot;Allocation — Control&lt;br/&gt;Allocated: 3,312&lt;br/&gt;Received: 3,312&quot;]
+  A_control --&gt; F_control[&quot;Follow-up — Control&lt;br/&gt;Lost: Not reported&quot;]
+  F_control --&gt; N_control[&quot;Analysis — Control&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; A_ta[&quot;Allocation — Ta&lt;br/&gt;Allocated: 3,309&lt;br/&gt;Received: 3,309&quot;]
+  A_ta --&gt; F_ta[&quot;Follow-up — Ta&lt;br/&gt;Lost: Not reported&quot;]
+  F_ta --&gt; N_ta[&quot;Analysis — Ta&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; A_tb[&quot;Allocation — Tb&lt;br/&gt;Allocated: 3,307&lt;br/&gt;Received: 3,307&quot;]
+  A_tb --&gt; F_tb[&quot;Follow-up — Tb&lt;br/&gt;Lost: Not reported&quot;]
+  F_tb --&gt; N_tb[&quot;Analysis — Tb&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  click E &quot;#evidence-eligibility&quot; &quot;View evidence&quot;
+  click R &quot;#evidence-randomized&quot; &quot;View evidence&quot;
+  click A_control &quot;#evidence-allocation_control&quot; &quot;View evidence&quot;
+  click F_control &quot;#evidence-follow_up_control&quot; &quot;View evidence&quot;
+  click N_control &quot;#evidence-analysis_control&quot; &quot;View evidence&quot;
+  click A_ta &quot;#evidence-allocation_ta&quot; &quot;View evidence&quot;
+  click F_ta &quot;#evidence-follow_up_ta&quot; &quot;View evidence&quot;
+  click N_ta &quot;#evidence-analysis_ta&quot; &quot;View evidence&quot;
+  click A_tb &quot;#evidence-allocation_tb&quot; &quot;View evidence&quot;
+  click F_tb &quot;#evidence-follow_up_tb&quot; &quot;View evidence&quot;
+  click N_tb &quot;#evidence-analysis_tb&quot; &quot;View evidence&quot;</pre></details>
+</section>
+<section class="summary" aria-labelledby="completion-title"><div><h2 id="completion-title">Completion</h2><div class="score">5 of 11<small>required blocks complete (45.5%)</small></div></div><div><p>Eligibility, total randomized, and all three allocation blocks are complete. Full completion is prevented by the following unreported arm-level fields:</p><ul><li>Control: number lost to follow-up for the primary outcome</li><li>Control: number analyzed for the primary outcome</li><li>Control: number excluded from primary-outcome analysis</li><li>Ta: number lost to follow-up for the primary outcome</li><li>Ta: number analyzed for the primary outcome</li><li>Ta: number excluded from primary-outcome analysis</li><li>Tb: number lost to follow-up for the primary outcome</li><li>Tb: number analyzed for the primary outcome</li><li>Tb: number excluded from primary-outcome analysis</li></ul><p class="meta">Reasons for losses or exclusions would become required if a positive count were reported; the article does not establish whether any occurred.</p></div></section>
+<section id="evidence" class="experiment"><h2>Block-by-block evidence</h2><p>Quoted text is exact. Ellipsis in brackets marks omitted intervening text; it does not add evidence. “Not reported” means no supporting passage was found within the stated main-article scope.</p><div class="table-scroll"><table><thead><tr><th>Displayed block</th><th>Fields</th><th>Assessment</th><th>Exact evidence and locator</th></tr></thead><tbody><tr id="evidence-eligibility"><th scope="row">Eligibility</th><td><ul><li><strong>Eligibility criteria:</strong> Residents in the four study counties; Baringo, Elgeyo-Marakwet, and Makueni samples included PB meeting participants and nonparticipants, while Nairobi City used randomly selected residents.</li></ul></td><td><span class="assessment complete">Complete</span></td><td><ol class='quotes'><li><q>We administered two waves of surveys in each county on residents’ attitudes and behaviors with both quantitative and qualitative data collected between 2018 and 2022. We randomly selected wards, PB meetings within wards, and then randomly sampled individuals to generate representative samples of participants and nonparticipants.</q><span class='locator'>PDF p. 8; printed p. 1386; SURVEY EXPERIMENT, first paragraph</span></li><li><q>In Makueni County, we surveyed participants at PB meetings (2,034 respondents) and then 1,226 nonparticipants in the same wards. In Baringo, we surveyed 1,005 meeting participants and 1,438 nonparticipants. In Elgeyo-Marakwet, we surveyed 1,234 meeting participants and 1,132 nonparticipants. In Nairobi City County, we surveyed 1,859 randomly selected residents, divided roughly evenly between co-partisans of the governor and supporters of opposition parties.</q><span class='locator'>PDF p. 8; printed p. 1386; SURVEY EXPERIMENT, first paragraph</span></li></ol></td></tr><tr id="evidence-randomized"><th scope="row">Randomized</th><td><ul><li><strong>Total randomized:</strong> 9,928</li></ul></td><td><span class="assessment complete">Complete</span></td><td><ol class='quotes'><li><q>We first administered a survey experiment surrounding citizens’ development policy preferences to 9,928 respondents in four Kenyan counties.</q><span class='locator'>PDF p. 1; printed p. 1379; abstract</span></li><li><q>We randomly assigned respondents to a control group or one of two treatment groups as part of the experiment.</q><span class='locator'>PDF p. 9; printed p. 1387; Treatment</span></li></ol></td></tr><tr id="evidence-allocation_control"><th scope="row">Allocation — Control</th><td><ul><li><strong>Number allocated:</strong> 3,312</li><li><strong>Number received allocated intervention:</strong> 3,312</li></ul></td><td><span class="assessment complete">Complete</span></td><td><ol class='quotes'><li><q>We randomly assigned respondents to a control group or one of two treatment groups as part of the experiment.</q><span class='locator'>PDF p. 9; printed p. 1387; Treatment</span></li><li><q>Control (3,312 respondents): No information about government spending, followed by a question on how respondents would distribute resources to create a mock budget.</q><span class='locator'>PDF p. 9; printed p. 1387; Treatment, arm description</span></li></ol></td></tr><tr id="evidence-follow_up_control"><th scope="row">Follow Up — Control</th><td><ul><li><strong>Number lost to follow up for primary outcome:</strong> <span class='missing'>Not reported</span> — The arm-specific number lost to follow-up for the primary outcome is not reported.</li><li><strong>Reasons for losses:</strong> <span class='missing'>Not assessable</span> — Reasons cannot be assessed because the article does not report whether any losses occurred.</li></ul></td><td><span class="assessment incomplete">Incomplete</span></td><td><p class='no-evidence'>No supporting passage was found. All main-article pages (PDF pp. 1–16; printed pp. 1379–1394) were reviewed, with particular attention to the Survey Experiment, Treatment, and Results and Discussion sections (PDF pp. 8–13), Tables 2–5, notes, and footnotes.</p></td></tr><tr id="evidence-analysis_control"><th scope="row">Analysis — Control</th><td><ul><li><strong>Number analyzed for primary outcome:</strong> <span class='missing'>Not reported</span> — The article does not report an analysis count for this randomized arm for a designated primary outcome.</li><li><strong>Number excluded from analysis:</strong> <span class='missing'>Not reported</span> — The article does not report how many participants in this randomized arm were excluded from the primary analysis.</li><li><strong>Reasons for analysis exclusions:</strong> <span class='missing'>Not assessable</span> — Reasons cannot be assessed because the article does not report whether any analysis exclusions occurred.</li></ul></td><td><span class="assessment incomplete">Incomplete</span></td><td><p class='no-evidence'>No arm-specific primary-outcome analysis count or exclusion count was found. All main-article pages (PDF pp. 1–16; printed pp. 1379–1394) were reviewed, including the Survey Experiment, Treatment, and Results and Discussion sections (PDF pp. 8–13), Tables 2–5 and their notes. Table 4 gives treatment-condition results without arm-specific analysis Ns; Table 5 gives model-specific observation counts, not counts for each randomized arm.</p></td></tr><tr id="evidence-allocation_ta"><th scope="row">Allocation — Ta</th><td><ul><li><strong>Number allocated:</strong> 3,309</li><li><strong>Number received allocated intervention:</strong> 3,309</li></ul></td><td><span class="assessment complete">Complete</span></td><td><ol class='quotes'><li><q>We randomly assigned respondents to a control group or one of two treatment groups as part of the experiment.</q><span class='locator'>PDF p. 9; printed p. 1387; Treatment</span></li><li><q>Ta (3,309 respondents): We provided information about government spending from the previous year, which was then followed by a question on how respondents would distribute resources to create a mock budget.</q><span class='locator'>PDF p. 9; printed p. 1387; Treatment, arm description</span></li></ol></td></tr><tr id="evidence-follow_up_ta"><th scope="row">Follow Up — Ta</th><td><ul><li><strong>Number lost to follow up for primary outcome:</strong> <span class='missing'>Not reported</span> — The arm-specific number lost to follow-up for the primary outcome is not reported.</li><li><strong>Reasons for losses:</strong> <span class='missing'>Not assessable</span> — Reasons cannot be assessed because the article does not report whether any losses occurred.</li></ul></td><td><span class="assessment incomplete">Incomplete</span></td><td><p class='no-evidence'>No supporting passage was found. All main-article pages (PDF pp. 1–16; printed pp. 1379–1394) were reviewed, with particular attention to the Survey Experiment, Treatment, and Results and Discussion sections (PDF pp. 8–13), Tables 2–5, notes, and footnotes.</p></td></tr><tr id="evidence-analysis_ta"><th scope="row">Analysis — Ta</th><td><ul><li><strong>Number analyzed for primary outcome:</strong> <span class='missing'>Not reported</span> — The article does not report an analysis count for this randomized arm for a designated primary outcome.</li><li><strong>Number excluded from analysis:</strong> <span class='missing'>Not reported</span> — The article does not report how many participants in this randomized arm were excluded from the primary analysis.</li><li><strong>Reasons for analysis exclusions:</strong> <span class='missing'>Not assessable</span> — Reasons cannot be assessed because the article does not report whether any analysis exclusions occurred.</li></ul></td><td><span class="assessment incomplete">Incomplete</span></td><td><p class='no-evidence'>No arm-specific primary-outcome analysis count or exclusion count was found. All main-article pages (PDF pp. 1–16; printed pp. 1379–1394) were reviewed, including the Survey Experiment, Treatment, and Results and Discussion sections (PDF pp. 8–13), Tables 2–5 and their notes. Table 4 gives treatment-condition results without arm-specific analysis Ns; Table 5 gives model-specific observation counts, not counts for each randomized arm.</p></td></tr><tr id="evidence-allocation_tb"><th scope="row">Allocation — Tb</th><td><ul><li><strong>Number allocated:</strong> 3,307</li><li><strong>Number received allocated intervention:</strong> 3,307</li></ul></td><td><span class="assessment complete">Complete</span></td><td><ol class='quotes'><li><q>We randomly assigned respondents to a control group or one of two treatment groups as part of the experiment.</q><span class='locator'>PDF p. 9; printed p. 1387; Treatment</span></li><li><q>Tb (3,307 respondents): No information about government spending, followed by a question on how respondents would distribute resources to create a mock budget. This is followed by government spending data from the previous year and a second, identical question on how respondents would create a mock budget.</q><span class='locator'>PDF pp. 9–10; printed pp. 1387–1388; Treatment, arm description continued across pages</span></li></ol></td></tr><tr id="evidence-follow_up_tb"><th scope="row">Follow Up — Tb</th><td><ul><li><strong>Number lost to follow up for primary outcome:</strong> <span class='missing'>Not reported</span> — The arm-specific number lost to follow-up for the primary outcome is not reported.</li><li><strong>Reasons for losses:</strong> <span class='missing'>Not assessable</span> — Reasons cannot be assessed because the article does not report whether any losses occurred.</li></ul></td><td><span class="assessment incomplete">Incomplete</span></td><td><p class='no-evidence'>No supporting passage was found. All main-article pages (PDF pp. 1–16; printed pp. 1379–1394) were reviewed, with particular attention to the Survey Experiment, Treatment, and Results and Discussion sections (PDF pp. 8–13), Tables 2–5, notes, and footnotes.</p></td></tr><tr id="evidence-analysis_tb"><th scope="row">Analysis — Tb</th><td><ul><li><strong>Number analyzed for primary outcome:</strong> <span class='missing'>Not reported</span> — The article does not report an analysis count for this randomized arm for a designated primary outcome.</li><li><strong>Number excluded from analysis:</strong> <span class='missing'>Not reported</span> — The article does not report how many participants in this randomized arm were excluded from the primary analysis.</li><li><strong>Reasons for analysis exclusions:</strong> <span class='missing'>Not assessable</span> — Reasons cannot be assessed because the article does not report whether any analysis exclusions occurred.</li></ul></td><td><span class="assessment incomplete">Incomplete</span></td><td><p class='no-evidence'>No arm-specific primary-outcome analysis count or exclusion count was found. All main-article pages (PDF pp. 1–16; printed pp. 1379–1394) were reviewed, including the Survey Experiment, Treatment, and Results and Discussion sections (PDF pp. 8–13), Tables 2–5 and their notes. Table 4 gives treatment-condition results without arm-specific analysis Ns; Table 5 gives model-specific observation counts, not counts for each randomized arm.</p></td></tr></tbody></table></div></section>
+<section id="data" class="scope"><h2>Structured data</h2><p>The JSON below is the same underlying record used to generate the diagram, evidence table, and completion summary.</p><a class="download" download="report.json" href="data:application/json;base64,ewogICJwYXBlcl9pZCI6ICJQMDk0IiwKICAicGFwZXJfdGl0bGUiOiAiUGFydGljaXBhdGlvbiwgRGV2ZWxvcG1lbnQsIGFuZCBBY2NvdW50YWJpbGl0eTogQSBTdXJ2ZXkgRXhwZXJpbWVudCBvbiBEZW1vY3JhdGljIERlY2lzaW9uLU1ha2luZyBpbiBLZW55YSIsCiAgInNvdXJjZV9zY29wZSI6ICJQdWJsaXNoZWQgbWFpbiBhcnRpY2xlIG9ubHksIGluY2x1ZGluZyBpdHMgdGFibGVzLCBmaWd1cmVzLCBub3RlcywgYW5kIGZvb3Rub3Rlcy4gU3VwcGxlbWVudGFyeSBtYXRlcmlhbCwgYXBwZW5kaWNlcywgcHJlcmVnaXN0cmF0aW9ucywgcmVnaXN0cmllcywgcmVwbGljYXRpb24gZmlsZXMsIGNvZGUsIGFuZCBleHRlcm5hbCByZWZlcmVuY2VzIHdlcmUgZXhjbHVkZWQ7IHBvaW50ZXJzIHRvIGV4Y2x1ZGVkIG1hdGVyaWFsIHdlcmUgbm90IHRyZWF0ZWQgYXMgZXZpZGVuY2UuIiwKICAicmV2aWV3ZWRfc291cmNlcyI6IFsKICAgIHsKICAgICAgInNvdXJjZV9pZCI6ICJtYWluX2FydGljbGUiLAogICAgICAiZGVzY3JpcHRpb24iOiAiYXJ0aWNsZS5wZGYg4oCUIHB1Ymxpc2hlZCBtYWluIGFydGljbGUiLAogICAgICAicGRmX3BhZ2VfcmFuZ2UiOiAiMeKAkzE2IiwKICAgICAgInByaW50ZWRfcGFnZV9yYW5nZSI6ICIxMzc54oCTMTM5NCIsCiAgICAgICJyZXZpZXdlZF9jb250ZW50IjogIkFsbCBtYWluLWFydGljbGUgcGFyYWdyYXBocywgVGFibGVzIDHigJM1LCBGaWd1cmUgMSwgdGFibGUvZmlndXJlIG5vdGVzLCBhbmQgZm9vdG5vdGVzIDHigJMyLiBEZXRhaWxlZCBwYXJ0aWNpcGFudC1mbG93IGV2aWRlbmNlIGFwcGVhcnMgb24gUERGIHBwLiAxLCA44oCTMTA7IGFuYWx5c2lzIGRpc3BsYXlzIHdlcmUgY2hlY2tlZCBvbiBQREYgcHAuIDEw4oCTMTMuIFRoZSBTdXBwbGVtZW50YXJ5IE1hdGVyaWFsIHBvaW50ZXIgb24gUERGIHAuIDE1IHdhcyByZXZpZXdlZCBvbmx5IGFzIGEgcG9pbnRlciBhbmQgd2FzIG5vdCBmb2xsb3dlZC4iCiAgICB9CiAgXSwKICAiZXhwZXJpbWVudHMiOiBbCiAgICB7CiAgICAgICJleHBlcmltZW50X2lkIjogInN1cnZleV9leHBlcmltZW50IiwKICAgICAgIm5hbWUiOiAiU3VydmV5IGV4cGVyaW1lbnQgb24gZGV2ZWxvcG1lbnQtYnVkZ2V0IHByZWZlcmVuY2VzIiwKICAgICAgIm1lcm1haWQiOiAiZmxvd2NoYXJ0IFRCXG4gIEVbXCJFbGlnaWJpbGl0eTxici8+UmVzaWRlbnRzIGluIGZvdXIgc3R1ZHkgY291bnRpZXM7IHNhbXBsZWQgUEIgcGFydGljaXBhbnRzL25vbnBhcnRpY2lwYW50cyBhbmQgTmFpcm9iaSByZXNpZGVudHNcIl1cbiAgUltcIlJhbmRvbWl6ZWQ8YnIvPjksOTI4IHJlc3BvbmRlbnRzXCJdXG4gIEUgLS0+IFJcbiAgUiAtLT4gQV9jb250cm9sW1wiQWxsb2NhdGlvbiDigJQgQ29udHJvbDxici8+QWxsb2NhdGVkOiAzLDMxMjxici8+UmVjZWl2ZWQ6IDMsMzEyXCJdXG4gIEFfY29udHJvbCAtLT4gRl9jb250cm9sW1wiRm9sbG93LXVwIOKAlCBDb250cm9sPGJyLz5Mb3N0OiBOb3QgcmVwb3J0ZWRcIl1cbiAgRl9jb250cm9sIC0tPiBOX2NvbnRyb2xbXCJBbmFseXNpcyDigJQgQ29udHJvbDxici8+QW5hbHl6ZWQ6IE5vdCByZXBvcnRlZDxici8+RXhjbHVkZWQ6IE5vdCByZXBvcnRlZFwiXVxuICBSIC0tPiBBX3RhW1wiQWxsb2NhdGlvbiDigJQgVGE8YnIvPkFsbG9jYXRlZDogMywzMDk8YnIvPlJlY2VpdmVkOiAzLDMwOVwiXVxuICBBX3RhIC0tPiBGX3RhW1wiRm9sbG93LXVwIOKAlCBUYTxici8+TG9zdDogTm90IHJlcG9ydGVkXCJdXG4gIEZfdGEgLS0+IE5fdGFbXCJBbmFseXNpcyDigJQgVGE8YnIvPkFuYWx5emVkOiBOb3QgcmVwb3J0ZWQ8YnIvPkV4Y2x1ZGVkOiBOb3QgcmVwb3J0ZWRcIl1cbiAgUiAtLT4gQV90YltcIkFsbG9jYXRpb24g4oCUIFRiPGJyLz5BbGxvY2F0ZWQ6IDMsMzA3PGJyLz5SZWNlaXZlZDogMywzMDdcIl1cbiAgQV90YiAtLT4gRl90YltcIkZvbGxvdy11cCDigJQgVGI8YnIvPkxvc3Q6IE5vdCByZXBvcnRlZFwiXVxuICBGX3RiIC0tPiBOX3RiW1wiQW5hbHlzaXMg4oCUIFRiPGJyLz5BbmFseXplZDogTm90IHJlcG9ydGVkPGJyLz5FeGNsdWRlZDogTm90IHJlcG9ydGVkXCJdXG4gIGNsaWNrIEUgXCIjZXZpZGVuY2UtZWxpZ2liaWxpdHlcIiBcIlZpZXcgZXZpZGVuY2VcIlxuICBjbGljayBSIFwiI2V2aWRlbmNlLXJhbmRvbWl6ZWRcIiBcIlZpZXcgZXZpZGVuY2VcIlxuICBjbGljayBBX2NvbnRyb2wgXCIjZXZpZGVuY2UtYWxsb2NhdGlvbl9jb250cm9sXCIgXCJWaWV3IGV2aWRlbmNlXCJcbiAgY2xpY2sgRl9jb250cm9sIFwiI2V2aWRlbmNlLWZvbGxvd191cF9jb250cm9sXCIgXCJWaWV3IGV2aWRlbmNlXCJcbiAgY2xpY2sgTl9jb250cm9sIFwiI2V2aWRlbmNlLWFuYWx5c2lzX2NvbnRyb2xcIiBcIlZpZXcgZXZpZGVuY2VcIlxuICBjbGljayBBX3RhIFwiI2V2aWRlbmNlLWFsbG9jYXRpb25fdGFcIiBcIlZpZXcgZXZpZGVuY2VcIlxuICBjbGljayBGX3RhIFwiI2V2aWRlbmNlLWZvbGxvd191cF90YVwiIFwiVmlldyBldmlkZW5jZVwiXG4gIGNsaWNrIE5fdGEgXCIjZXZpZGVuY2UtYW5hbHlzaXNfdGFcIiBcIlZpZXcgZXZpZGVuY2VcIlxuICBjbGljayBBX3RiIFwiI2V2aWRlbmNlLWFsbG9jYXRpb25fdGJcIiBcIlZpZXcgZXZpZGVuY2VcIlxuICBjbGljayBGX3RiIFwiI2V2aWRlbmNlLWZvbGxvd191cF90YlwiIFwiVmlldyBldmlkZW5jZVwiXG4gIGNsaWNrIE5fdGIgXCIjZXZpZGVuY2UtYW5hbHlzaXNfdGJcIiBcIlZpZXcgZXZpZGVuY2VcIiIsCiAgICAgICJhcm1zIjogWwogICAgICAgICJDb250cm9sIiwKICAgICAgICAiVGEiLAogICAgICAgICJUYiIKICAgICAgXSwKICAgICAgImJsb2NrcyI6IFsKICAgICAgICB7CiAgICAgICAgICAiYmxvY2tfaWQiOiAiZWxpZ2liaWxpdHkiLAogICAgICAgICAgInR5cGUiOiAiZWxpZ2liaWxpdHkiLAogICAgICAgICAgImFybSI6IG51bGwsCiAgICAgICAgICAiY29tcGxldGUiOiB0cnVlLAogICAgICAgICAgImZpZWxkcyI6IFsKICAgICAgICAgICAgewogICAgICAgICAgICAgICJuYW1lIjogImVsaWdpYmlsaXR5X2NyaXRlcmlhIiwKICAgICAgICAgICAgICAidmFsdWUiOiAiUmVzaWRlbnRzIGluIHRoZSBmb3VyIHN0dWR5IGNvdW50aWVzOyBCYXJpbmdvLCBFbGdleW8tTWFyYWt3ZXQsIGFuZCBNYWt1ZW5pIHNhbXBsZXMgaW5jbHVkZWQgUEIgbWVldGluZyBwYXJ0aWNpcGFudHMgYW5kIG5vbnBhcnRpY2lwYW50cywgd2hpbGUgTmFpcm9iaSBDaXR5IHVzZWQgcmFuZG9tbHkgc2VsZWN0ZWQgcmVzaWRlbnRzLiIsCiAgICAgICAgICAgICAgInN0YXR1cyI6ICJyZXBvcnRlZCIsCiAgICAgICAgICAgICAgIm1pc3NpbmdfaW5mb3JtYXRpb24iOiBudWxsCiAgICAgICAgICAgIH0KICAgICAgICAgIF0sCiAgICAgICAgICAiZXZpZGVuY2UiOiBbCiAgICAgICAgICAgIHsKICAgICAgICAgICAgICAic291cmNlX2lkIjogIm1haW5fYXJ0aWNsZSIsCiAgICAgICAgICAgICAgInF1b3RlIjogIldlIGFkbWluaXN0ZXJlZCB0d28gd2F2ZXMgb2Ygc3VydmV5cyBpbiBlYWNoIGNvdW50eSBvbiByZXNpZGVudHPigJkgYXR0aXR1ZGVzIGFuZCBiZWhhdmlvcnMgd2l0aCBib3RoIHF1YW50aXRhdGl2ZSBhbmQgcXVhbGl0YXRpdmUgZGF0YSBjb2xsZWN0ZWQgYmV0d2VlbiAyMDE4IGFuZCAyMDIyLiBXZSByYW5kb21seSBzZWxlY3RlZCB3YXJkcywgUEIgbWVldGluZ3Mgd2l0aGluIHdhcmRzLCBhbmQgdGhlbiByYW5kb21seSBzYW1wbGVkIGluZGl2aWR1YWxzIHRvIGdlbmVyYXRlIHJlcHJlc2VudGF0aXZlIHNhbXBsZXMgb2YgcGFydGljaXBhbnRzIGFuZCBub25wYXJ0aWNpcGFudHMuIiwKICAgICAgICAgICAgICAibG9jYXRvciI6ICJQREYgcC4gODsgcHJpbnRlZCBwLiAxMzg2OyBTVVJWRVkgRVhQRVJJTUVOVCwgZmlyc3QgcGFyYWdyYXBoIgogICAgICAgICAgICB9LAogICAgICAgICAgICB7CiAgICAgICAgICAgICAgInNvdXJjZV9pZCI6ICJtYWluX2FydGljbGUiLAogICAgICAgICAgICAgICJxdW90ZSI6ICJJbiBNYWt1ZW5pIENvdW50eSwgd2Ugc3VydmV5ZWQgcGFydGljaXBhbnRzIGF0IFBCIG1lZXRpbmdzICgyLDAzNCByZXNwb25kZW50cykgYW5kIHRoZW4gMSwyMjYgbm9ucGFydGljaXBhbnRzIGluIHRoZSBzYW1lIHdhcmRzLiBJbiBCYXJpbmdvLCB3ZSBzdXJ2ZXllZCAxLDAwNSBtZWV0aW5nIHBhcnRpY2lwYW50cyBhbmQgMSw0Mzggbm9ucGFydGljaXBhbnRzLiBJbiBFbGdleW8tTWFyYWt3ZXQsIHdlIHN1cnZleWVkIDEsMjM0IG1lZXRpbmcgcGFydGljaXBhbnRzIGFuZCAxLDEzMiBub25wYXJ0aWNpcGFudHMuIEluIE5haXJvYmkgQ2l0eSBDb3VudHksIHdlIHN1cnZleWVkIDEsODU5IHJhbmRvbWx5IHNlbGVjdGVkIHJlc2lkZW50cywgZGl2aWRlZCByb3VnaGx5IGV2ZW5seSBiZXR3ZWVuIGNvLXBhcnRpc2FucyBvZiB0aGUgZ292ZXJub3IgYW5kIHN1cHBvcnRlcnMgb2Ygb3Bwb3NpdGlvbiBwYXJ0aWVzLiIsCiAgICAgICAgICAgICAgImxvY2F0b3IiOiAiUERGIHAuIDg7IHByaW50ZWQgcC4gMTM4NjsgU1VSVkVZIEVYUEVSSU1FTlQsIGZpcnN0IHBhcmFncmFwaCIKICAgICAgICAgICAgfQogICAgICAgICAgXQogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgImJsb2NrX2lkIjogInJhbmRvbWl6ZWQiLAogICAgICAgICAgInR5cGUiOiAicmFuZG9taXplZCIsCiAgICAgICAgICAiYXJtIjogbnVsbCwKICAgICAgICAgICJjb21wbGV0ZSI6IHRydWUsCiAgICAgICAgICAiZmllbGRzIjogWwogICAgICAgICAgICB7CiAgICAgICAgICAgICAgIm5hbWUiOiAidG90YWxfcmFuZG9taXplZCIsCiAgICAgICAgICAgICAgInZhbHVlIjogOTkyOCwKICAgICAgICAgICAgICAic3RhdHVzIjogInJlcG9ydGVkIiwKICAgICAgICAgICAgICAibWlzc2luZ19pbmZvcm1hdGlvbiI6IG51bGwKICAgICAgICAgICAgfQogICAgICAgICAgXSwKICAgICAgICAgICJldmlkZW5jZSI6IFsKICAgICAgICAgICAgewogICAgICAgICAgICAgICJzb3VyY2VfaWQiOiAibWFpbl9hcnRpY2xlIiwKICAgICAgICAgICAgICAicXVvdGUiOiAiV2UgZmlyc3QgYWRtaW5pc3RlcmVkIGEgc3VydmV5IGV4cGVyaW1lbnQgc3Vycm91bmRpbmcgY2l0aXplbnPigJkgZGV2ZWxvcG1lbnQgcG9saWN5IHByZWZlcmVuY2VzIHRvIDksOTI4IHJlc3BvbmRlbnRzIGluIGZvdXIgS2VueWFuIGNvdW50aWVzLiIsCiAgICAgICAgICAgICAgImxvY2F0b3IiOiAiUERGIHAuIDE7IHByaW50ZWQgcC4gMTM3OTsgYWJzdHJhY3QiCiAgICAgICAgICAgIH0sCiAgICAgICAgICAgIHsKICAgICAgICAgICAgICAic291cmNlX2lkIjogIm1haW5fYXJ0aWNsZSIsCiAgICAgICAgICAgICAgInF1b3RlIjogIldlIHJhbmRvbWx5IGFzc2lnbmVkIHJlc3BvbmRlbnRzIHRvIGEgY29udHJvbCBncm91cCBvciBvbmUgb2YgdHdvIHRyZWF0bWVudCBncm91cHMgYXMgcGFydCBvZiB0aGUgZXhwZXJpbWVudC4iLAogICAgICAgICAgICAgICJsb2NhdG9yIjogIlBERiBwLiA5OyBwcmludGVkIHAuIDEzODc7IFRyZWF0bWVudCIKICAgICAgICAgICAgfQogICAgICAgICAgXQogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgImJsb2NrX2lkIjogImFsbG9jYXRpb25fY29udHJvbCIsCiAgICAgICAgICAidHlwZSI6ICJhbGxvY2F0aW9uIiwKICAgICAgICAgICJhcm0iOiAiQ29udHJvbCIsCiAgICAgICAgICAiY29tcGxldGUiOiB0cnVlLAogICAgICAgICAgImZpZWxkcyI6IFsKICAgICAgICAgICAgewogICAgICAgICAgICAgICJuYW1lIjogIm51bWJlcl9hbGxvY2F0ZWQiLAogICAgICAgICAgICAgICJ2YWx1ZSI6IDMzMTIsCiAgICAgICAgICAgICAgInN0YXR1cyI6ICJyZXBvcnRlZCIsCiAgICAgICAgICAgICAgIm1pc3NpbmdfaW5mb3JtYXRpb24iOiBudWxsCiAgICAgICAgICAgIH0sCiAgICAgICAgICAgIHsKICAgICAgICAgICAgICAibmFtZSI6ICJudW1iZXJfcmVjZWl2ZWRfYWxsb2NhdGVkX2ludGVydmVudGlvbiIsCiAgICAgICAgICAgICAgInZhbHVlIjogMzMxMiwKICAgICAgICAgICAgICAic3RhdHVzIjogInJlcG9ydGVkIiwKICAgICAgICAgICAgICAibWlzc2luZ19pbmZvcm1hdGlvbiI6IG51bGwKICAgICAgICAgICAgfQogICAgICAgICAgXSwKICAgICAgICAgICJldmlkZW5jZSI6IFsKICAgICAgICAgICAgewogICAgICAgICAgICAgICJzb3VyY2VfaWQiOiAibWFpbl9hcnRpY2xlIiwKICAgICAgICAgICAgICAicXVvdGUiOiAiV2UgcmFuZG9tbHkgYXNzaWduZWQgcmVzcG9uZGVudHMgdG8gYSBjb250cm9sIGdyb3VwIG9yIG9uZSBvZiB0d28gdHJlYXRtZW50IGdyb3VwcyBhcyBwYXJ0IG9mIHRoZSBleHBlcmltZW50LiIsCiAgICAgICAgICAgICAgImxvY2F0b3IiOiAiUERGIHAuIDk7IHByaW50ZWQgcC4gMTM4NzsgVHJlYXRtZW50IgogICAgICAgICAgICB9LAogICAgICAgICAgICB7CiAgICAgICAgICAgICAgInNvdXJjZV9pZCI6ICJtYWluX2FydGljbGUiLAogICAgICAgICAgICAgICJxdW90ZSI6ICJDb250cm9sICgzLDMxMiByZXNwb25kZW50cyk6IE5vIGluZm9ybWF0aW9uIGFib3V0IGdvdmVybm1lbnQgc3BlbmRpbmcsIGZvbGxvd2VkIGJ5IGEgcXVlc3Rpb24gb24gaG93IHJlc3BvbmRlbnRzIHdvdWxkIGRpc3RyaWJ1dGUgcmVzb3VyY2VzIHRvIGNyZWF0ZSBhIG1vY2sgYnVkZ2V0LiIsCiAgICAgICAgICAgICAgImxvY2F0b3IiOiAiUERGIHAuIDk7IHByaW50ZWQgcC4gMTM4NzsgVHJlYXRtZW50LCBhcm0gZGVzY3JpcHRpb24iCiAgICAgICAgICAgIH0KICAgICAgICAgIF0KICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJibG9ja19pZCI6ICJmb2xsb3dfdXBfY29udHJvbCIsCiAgICAgICAgICAidHlwZSI6ICJmb2xsb3dfdXAiLAogICAgICAgICAgImFybSI6ICJDb250cm9sIiwKICAgICAgICAgICJjb21wbGV0ZSI6IGZhbHNlLAogICAgICAgICAgImZpZWxkcyI6IFsKICAgICAgICAgICAgewogICAgICAgICAgICAgICJuYW1lIjogIm51bWJlcl9sb3N0X3RvX2ZvbGxvd191cF9mb3JfcHJpbWFyeV9vdXRjb21lIiwKICAgICAgICAgICAgICAidmFsdWUiOiBudWxsLAogICAgICAgICAgICAgICJzdGF0dXMiOiAibm90X3JlcG9ydGVkIiwKICAgICAgICAgICAgICAibWlzc2luZ19pbmZvcm1hdGlvbiI6ICJUaGUgYXJtLXNwZWNpZmljIG51bWJlciBsb3N0IHRvIGZvbGxvdy11cCBmb3IgdGhlIHByaW1hcnkgb3V0Y29tZSBpcyBub3QgcmVwb3J0ZWQuIgogICAgICAgICAgICB9LAogICAgICAgICAgICB7CiAgICAgICAgICAgICAgIm5hbWUiOiAicmVhc29uc19mb3JfbG9zc2VzIiwKICAgICAgICAgICAgICAidmFsdWUiOiBudWxsLAogICAgICAgICAgICAgICJzdGF0dXMiOiAibm90X2Fzc2Vzc2FibGUiLAogICAgICAgICAgICAgICJtaXNzaW5nX2luZm9ybWF0aW9uIjogIlJlYXNvbnMgY2Fubm90IGJlIGFzc2Vzc2VkIGJlY2F1c2UgdGhlIGFydGljbGUgZG9lcyBub3QgcmVwb3J0IHdoZXRoZXIgYW55IGxvc3NlcyBvY2N1cnJlZC4iCiAgICAgICAgICAgIH0KICAgICAgICAgIF0sCiAgICAgICAgICAiZXZpZGVuY2UiOiBbXQogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgImJsb2NrX2lkIjogImFuYWx5c2lzX2NvbnRyb2wiLAogICAgICAgICAgInR5cGUiOiAiYW5hbHlzaXMiLAogICAgICAgICAgImFybSI6ICJDb250cm9sIiwKICAgICAgICAgICJjb21wbGV0ZSI6IGZhbHNlLAogICAgICAgICAgImZpZWxkcyI6IFsKICAgICAgICAgICAgewogICAgICAgICAgICAgICJuYW1lIjogIm51bWJlcl9hbmFseXplZF9mb3JfcHJpbWFyeV9vdXRjb21lIiwKICAgICAgICAgICAgICAidmFsdWUiOiBudWxsLAogICAgICAgICAgICAgICJzdGF0dXMiOiAibm90X3JlcG9ydGVkIiwKICAgICAgICAgICAgICAibWlzc2luZ19pbmZvcm1hdGlvbiI6ICJUaGUgYXJ0aWNsZSBkb2VzIG5vdCByZXBvcnQgYW4gYW5hbHlzaXMgY291bnQgZm9yIHRoaXMgcmFuZG9taXplZCBhcm0gZm9yIGEgZGVzaWduYXRlZCBwcmltYXJ5IG91dGNvbWUuIgogICAgICAgICAgICB9LAogICAgICAgICAgICB7CiAgICAgICAgICAgICAgIm5hbWUiOiAibnVtYmVyX2V4Y2x1ZGVkX2Zyb21fYW5hbHlzaXMiLAogICAgICAgICAgICAgICJ2YWx1ZSI6IG51bGwsCiAgICAgICAgICAgICAgInN0YXR1cyI6ICJub3RfcmVwb3J0ZWQiLAogICAgICAgICAgICAgICJtaXNzaW5nX2luZm9ybWF0aW9uIjogIlRoZSBhcnRpY2xlIGRvZXMgbm90IHJlcG9ydCBob3cgbWFueSBwYXJ0aWNpcGFudHMgaW4gdGhpcyByYW5kb21pemVkIGFybSB3ZXJlIGV4Y2x1ZGVkIGZyb20gdGhlIHByaW1hcnkgYW5hbHlzaXMuIgogICAgICAgICAgICB9LAogICAgICAgICAgICB7CiAgICAgICAgICAgICAgIm5hbWUiOiAicmVhc29uc19mb3JfYW5hbHlzaXNfZXhjbHVzaW9ucyIsCiAgICAgICAgICAgICAgInZhbHVlIjogbnVsbCwKICAgICAgICAgICAgICAic3RhdHVzIjogIm5vdF9hc3Nlc3NhYmxlIiwKICAgICAgICAgICAgICAibWlzc2luZ19pbmZvcm1hdGlvbiI6ICJSZWFzb25zIGNhbm5vdCBiZSBhc3Nlc3NlZCBiZWNhdXNlIHRoZSBhcnRpY2xlIGRvZXMgbm90IHJlcG9ydCB3aGV0aGVyIGFueSBhbmFseXNpcyBleGNsdXNpb25zIG9jY3VycmVkLiIKICAgICAgICAgICAgfQogICAgICAgICAgXSwKICAgICAgICAgICJldmlkZW5jZSI6IFtdCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAiYmxvY2tfaWQiOiAiYWxsb2NhdGlvbl90YSIsCiAgICAgICAgICAidHlwZSI6ICJhbGxvY2F0aW9uIiwKICAgICAgICAgICJhcm0iOiAiVGEiLAogICAgICAgICAgImNvbXBsZXRlIjogdHJ1ZSwKICAgICAgICAgICJmaWVsZHMiOiBbCiAgICAgICAgICAgIHsKICAgICAgICAgICAgICAibmFtZSI6ICJudW1iZXJfYWxsb2NhdGVkIiwKICAgICAgICAgICAgICAidmFsdWUiOiAzMzA5LAogICAgICAgICAgICAgICJzdGF0dXMiOiAicmVwb3J0ZWQiLAogICAgICAgICAgICAgICJtaXNzaW5nX2luZm9ybWF0aW9uIjogbnVsbAogICAgICAgICAgICB9LAogICAgICAgICAgICB7CiAgICAgICAgICAgICAgIm5hbWUiOiAibnVtYmVyX3JlY2VpdmVkX2FsbG9jYXRlZF9pbnRlcnZlbnRpb24iLAogICAgICAgICAgICAgICJ2YWx1ZSI6IDMzMDksCiAgICAgICAgICAgICAgInN0YXR1cyI6ICJyZXBvcnRlZCIsCiAgICAgICAgICAgICAgIm1pc3NpbmdfaW5mb3JtYXRpb24iOiBudWxsCiAgICAgICAgICAgIH0KICAgICAgICAgIF0sCiAgICAgICAgICAiZXZpZGVuY2UiOiBbCiAgICAgICAgICAgIHsKICAgICAgICAgICAgICAic291cmNlX2lkIjogIm1haW5fYXJ0aWNsZSIsCiAgICAgICAgICAgICAgInF1b3RlIjogIldlIHJhbmRvbWx5IGFzc2lnbmVkIHJlc3BvbmRlbnRzIHRvIGEgY29udHJvbCBncm91cCBvciBvbmUgb2YgdHdvIHRyZWF0bWVudCBncm91cHMgYXMgcGFydCBvZiB0aGUgZXhwZXJpbWVudC4iLAogICAgICAgICAgICAgICJsb2NhdG9yIjogIlBERiBwLiA5OyBwcmludGVkIHAuIDEzODc7IFRyZWF0bWVudCIKICAgICAgICAgICAgfSwKICAgICAgICAgICAgewogICAgICAgICAgICAgICJzb3VyY2VfaWQiOiAibWFpbl9hcnRpY2xlIiwKICAgICAgICAgICAgICAicXVvdGUiOiAiVGEgKDMsMzA5IHJlc3BvbmRlbnRzKTogV2UgcHJvdmlkZWQgaW5mb3JtYXRpb24gYWJvdXQgZ292ZXJubWVudCBzcGVuZGluZyBmcm9tIHRoZSBwcmV2aW91cyB5ZWFyLCB3aGljaCB3YXMgdGhlbiBmb2xsb3dlZCBieSBhIHF1ZXN0aW9uIG9uIGhvdyByZXNwb25kZW50cyB3b3VsZCBkaXN0cmlidXRlIHJlc291cmNlcyB0byBjcmVhdGUgYSBtb2NrIGJ1ZGdldC4iLAogICAgICAgICAgICAgICJsb2NhdG9yIjogIlBERiBwLiA5OyBwcmludGVkIHAuIDEzODc7IFRyZWF0bWVudCwgYXJtIGRlc2NyaXB0aW9uIgogICAgICAgICAgICB9CiAgICAgICAgICBdCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAiYmxvY2tfaWQiOiAiZm9sbG93X3VwX3RhIiwKICAgICAgICAgICJ0eXBlIjogImZvbGxvd191cCIsCiAgICAgICAgICAiYXJtIjogIlRhIiwKICAgICAgICAgICJjb21wbGV0ZSI6IGZhbHNlLAogICAgICAgICAgImZpZWxkcyI6IFsKICAgICAgICAgICAgewogICAgICAgICAgICAgICJuYW1lIjogIm51bWJlcl9sb3N0X3RvX2ZvbGxvd191cF9mb3JfcHJpbWFyeV9vdXRjb21lIiwKICAgICAgICAgICAgICAidmFsdWUiOiBudWxsLAogICAgICAgICAgICAgICJzdGF0dXMiOiAibm90X3JlcG9ydGVkIiwKICAgICAgICAgICAgICAibWlzc2luZ19pbmZvcm1hdGlvbiI6ICJUaGUgYXJtLXNwZWNpZmljIG51bWJlciBsb3N0IHRvIGZvbGxvdy11cCBmb3IgdGhlIHByaW1hcnkgb3V0Y29tZSBpcyBub3QgcmVwb3J0ZWQuIgogICAgICAgICAgICB9LAogICAgICAgICAgICB7CiAgICAgICAgICAgICAgIm5hbWUiOiAicmVhc29uc19mb3JfbG9zc2VzIiwKICAgICAgICAgICAgICAidmFsdWUiOiBudWxsLAogICAgICAgICAgICAgICJzdGF0dXMiOiAibm90X2Fzc2Vzc2FibGUiLAogICAgICAgICAgICAgICJtaXNzaW5nX2luZm9ybWF0aW9uIjogIlJlYXNvbnMgY2Fubm90IGJlIGFzc2Vzc2VkIGJlY2F1c2UgdGhlIGFydGljbGUgZG9lcyBub3QgcmVwb3J0IHdoZXRoZXIgYW55IGxvc3NlcyBvY2N1cnJlZC4iCiAgICAgICAgICAgIH0KICAgICAgICAgIF0sCiAgICAgICAgICAiZXZpZGVuY2UiOiBbXQogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgImJsb2NrX2lkIjogImFuYWx5c2lzX3RhIiwKICAgICAgICAgICJ0eXBlIjogImFuYWx5c2lzIiwKICAgICAgICAgICJhcm0iOiAiVGEiLAogICAgICAgICAgImNvbXBsZXRlIjogZmFsc2UsCiAgICAgICAgICAiZmllbGRzIjogWwogICAgICAgICAgICB7CiAgICAgICAgICAgICAgIm5hbWUiOiAibnVtYmVyX2FuYWx5emVkX2Zvcl9wcmltYXJ5X291dGNvbWUiLAogICAgICAgICAgICAgICJ2YWx1ZSI6IG51bGwsCiAgICAgICAgICAgICAgInN0YXR1cyI6ICJub3RfcmVwb3J0ZWQiLAogICAgICAgICAgICAgICJtaXNzaW5nX2luZm9ybWF0aW9uIjogIlRoZSBhcnRpY2xlIGRvZXMgbm90IHJlcG9ydCBhbiBhbmFseXNpcyBjb3VudCBmb3IgdGhpcyByYW5kb21pemVkIGFybSBmb3IgYSBkZXNpZ25hdGVkIHByaW1hcnkgb3V0Y29tZS4iCiAgICAgICAgICAgIH0sCiAgICAgICAgICAgIHsKICAgICAgICAgICAgICAibmFtZSI6ICJudW1iZXJfZXhjbHVkZWRfZnJvbV9hbmFseXNpcyIsCiAgICAgICAgICAgICAgInZhbHVlIjogbnVsbCwKICAgICAgICAgICAgICAic3RhdHVzIjogIm5vdF9yZXBvcnRlZCIsCiAgICAgICAgICAgICAgIm1pc3NpbmdfaW5mb3JtYXRpb24iOiAiVGhlIGFydGljbGUgZG9lcyBub3QgcmVwb3J0IGhvdyBtYW55IHBhcnRpY2lwYW50cyBpbiB0aGlzIHJhbmRvbWl6ZWQgYXJtIHdlcmUgZXhjbHVkZWQgZnJvbSB0aGUgcHJpbWFyeSBhbmFseXNpcy4iCiAgICAgICAgICAgIH0sCiAgICAgICAgICAgIHsKICAgICAgICAgICAgICAibmFtZSI6ICJyZWFzb25zX2Zvcl9hbmFseXNpc19leGNsdXNpb25zIiwKICAgICAgICAgICAgICAidmFsdWUiOiBudWxsLAogICAgICAgICAgICAgICJzdGF0dXMiOiAibm90X2Fzc2Vzc2FibGUiLAogICAgICAgICAgICAgICJtaXNzaW5nX2luZm9ybWF0aW9uIjogIlJlYXNvbnMgY2Fubm90IGJlIGFzc2Vzc2VkIGJlY2F1c2UgdGhlIGFydGljbGUgZG9lcyBub3QgcmVwb3J0IHdoZXRoZXIgYW55IGFuYWx5c2lzIGV4Y2x1c2lvbnMgb2NjdXJyZWQuIgogICAgICAgICAgICB9CiAgICAgICAgICBdLAogICAgICAgICAgImV2aWRlbmNlIjogW10KICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJibG9ja19pZCI6ICJhbGxvY2F0aW9uX3RiIiwKICAgICAgICAgICJ0eXBlIjogImFsbG9jYXRpb24iLAogICAgICAgICAgImFybSI6ICJUYiIsCiAgICAgICAgICAiY29tcGxldGUiOiB0cnVlLAogICAgICAgICAgImZpZWxkcyI6IFsKICAgICAgICAgICAgewogICAgICAgICAgICAgICJuYW1lIjogIm51bWJlcl9hbGxvY2F0ZWQiLAogICAgICAgICAgICAgICJ2YWx1ZSI6IDMzMDcsCiAgICAgICAgICAgICAgInN0YXR1cyI6ICJyZXBvcnRlZCIsCiAgICAgICAgICAgICAgIm1pc3NpbmdfaW5mb3JtYXRpb24iOiBudWxsCiAgICAgICAgICAgIH0sCiAgICAgICAgICAgIHsKICAgICAgICAgICAgICAibmFtZSI6ICJudW1iZXJfcmVjZWl2ZWRfYWxsb2NhdGVkX2ludGVydmVudGlvbiIsCiAgICAgICAgICAgICAgInZhbHVlIjogMzMwNywKICAgICAgICAgICAgICAic3RhdHVzIjogInJlcG9ydGVkIiwKICAgICAgICAgICAgICAibWlzc2luZ19pbmZvcm1hdGlvbiI6IG51bGwKICAgICAgICAgICAgfQogICAgICAgICAgXSwKICAgICAgICAgICJldmlkZW5jZSI6IFsKICAgICAgICAgICAgewogICAgICAgICAgICAgICJzb3VyY2VfaWQiOiAibWFpbl9hcnRpY2xlIiwKICAgICAgICAgICAgICAicXVvdGUiOiAiV2UgcmFuZG9tbHkgYXNzaWduZWQgcmVzcG9uZGVudHMgdG8gYSBjb250cm9sIGdyb3VwIG9yIG9uZSBvZiB0d28gdHJlYXRtZW50IGdyb3VwcyBhcyBwYXJ0IG9mIHRoZSBleHBlcmltZW50LiIsCiAgICAgICAgICAgICAgImxvY2F0b3IiOiAiUERGIHAuIDk7IHByaW50ZWQgcC4gMTM4NzsgVHJlYXRtZW50IgogICAgICAgICAgICB9LAogICAgICAgICAgICB7CiAgICAgICAgICAgICAgInNvdXJjZV9pZCI6ICJtYWluX2FydGljbGUiLAogICAgICAgICAgICAgICJxdW90ZSI6ICJUYiAoMywzMDcgcmVzcG9uZGVudHMpOiBObyBpbmZvcm1hdGlvbiBhYm91dCBnb3Zlcm5tZW50IHNwZW5kaW5nLCBmb2xsb3dlZCBieSBhIHF1ZXN0aW9uIG9uIGhvdyByZXNwb25kZW50cyB3b3VsZCBkaXN0cmlidXRlIHJlc291cmNlcyB0byBjcmVhdGUgYSBtb2NrIGJ1ZGdldC4gVGhpcyBpcyBmb2xsb3dlZCBieSBnb3Zlcm5tZW50IHNwZW5kaW5nIGRhdGEgZnJvbSB0aGUgcHJldmlvdXMgeWVhciBhbmQgYSBzZWNvbmQsIGlkZW50aWNhbCBxdWVzdGlvbiBvbiBob3cgcmVzcG9uZGVudHMgd291bGQgY3JlYXRlIGEgbW9jayBidWRnZXQuIiwKICAgICAgICAgICAgICAibG9jYXRvciI6ICJQREYgcHAuIDnigJMxMDsgcHJpbnRlZCBwcC4gMTM4N+KAkzEzODg7IFRyZWF0bWVudCwgYXJtIGRlc2NyaXB0aW9uIGNvbnRpbnVlZCBhY3Jvc3MgcGFnZXMiCiAgICAgICAgICAgIH0KICAgICAgICAgIF0KICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJibG9ja19pZCI6ICJmb2xsb3dfdXBfdGIiLAogICAgICAgICAgInR5cGUiOiAiZm9sbG93X3VwIiwKICAgICAgICAgICJhcm0iOiAiVGIiLAogICAgICAgICAgImNvbXBsZXRlIjogZmFsc2UsCiAgICAgICAgICAiZmllbGRzIjogWwogICAgICAgICAgICB7CiAgICAgICAgICAgICAgIm5hbWUiOiAibnVtYmVyX2xvc3RfdG9fZm9sbG93X3VwX2Zvcl9wcmltYXJ5X291dGNvbWUiLAogICAgICAgICAgICAgICJ2YWx1ZSI6IG51bGwsCiAgICAgICAgICAgICAgInN0YXR1cyI6ICJub3RfcmVwb3J0ZWQiLAogICAgICAgICAgICAgICJtaXNzaW5nX2luZm9ybWF0aW9uIjogIlRoZSBhcm0tc3BlY2lmaWMgbnVtYmVyIGxvc3QgdG8gZm9sbG93LXVwIGZvciB0aGUgcHJpbWFyeSBvdXRjb21lIGlzIG5vdCByZXBvcnRlZC4iCiAgICAgICAgICAgIH0sCiAgICAgICAgICAgIHsKICAgICAgICAgICAgICAibmFtZSI6ICJyZWFzb25zX2Zvcl9sb3NzZXMiLAogICAgICAgICAgICAgICJ2YWx1ZSI6IG51bGwsCiAgICAgICAgICAgICAgInN0YXR1cyI6ICJub3RfYXNzZXNzYWJsZSIsCiAgICAgICAgICAgICAgIm1pc3NpbmdfaW5mb3JtYXRpb24iOiAiUmVhc29ucyBjYW5ub3QgYmUgYXNzZXNzZWQgYmVjYXVzZSB0aGUgYXJ0aWNsZSBkb2VzIG5vdCByZXBvcnQgd2hldGhlciBhbnkgbG9zc2VzIG9jY3VycmVkLiIKICAgICAgICAgICAgfQogICAgICAgICAgXSwKICAgICAgICAgICJldmlkZW5jZSI6IFtdCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAiYmxvY2tfaWQiOiAiYW5hbHlzaXNfdGIiLAogICAgICAgICAgInR5cGUiOiAiYW5hbHlzaXMiLAogICAgICAgICAgImFybSI6ICJUYiIsCiAgICAgICAgICAiY29tcGxldGUiOiBmYWxzZSwKICAgICAgICAgICJmaWVsZHMiOiBbCiAgICAgICAgICAgIHsKICAgICAgICAgICAgICAibmFtZSI6ICJudW1iZXJfYW5hbHl6ZWRfZm9yX3ByaW1hcnlfb3V0Y29tZSIsCiAgICAgICAgICAgICAgInZhbHVlIjogbnVsbCwKICAgICAgICAgICAgICAic3RhdHVzIjogIm5vdF9yZXBvcnRlZCIsCiAgICAgICAgICAgICAgIm1pc3NpbmdfaW5mb3JtYXRpb24iOiAiVGhlIGFydGljbGUgZG9lcyBub3QgcmVwb3J0IGFuIGFuYWx5c2lzIGNvdW50IGZvciB0aGlzIHJhbmRvbWl6ZWQgYXJtIGZvciBhIGRlc2lnbmF0ZWQgcHJpbWFyeSBvdXRjb21lLiIKICAgICAgICAgICAgfSwKICAgICAgICAgICAgewogICAgICAgICAgICAgICJuYW1lIjogIm51bWJlcl9leGNsdWRlZF9mcm9tX2FuYWx5c2lzIiwKICAgICAgICAgICAgICAidmFsdWUiOiBudWxsLAogICAgICAgICAgICAgICJzdGF0dXMiOiAibm90X3JlcG9ydGVkIiwKICAgICAgICAgICAgICAibWlzc2luZ19pbmZvcm1hdGlvbiI6ICJUaGUgYXJ0aWNsZSBkb2VzIG5vdCByZXBvcnQgaG93IG1hbnkgcGFydGljaXBhbnRzIGluIHRoaXMgcmFuZG9taXplZCBhcm0gd2VyZSBleGNsdWRlZCBmcm9tIHRoZSBwcmltYXJ5IGFuYWx5c2lzLiIKICAgICAgICAgICAgfSwKICAgICAgICAgICAgewogICAgICAgICAgICAgICJuYW1lIjogInJlYXNvbnNfZm9yX2FuYWx5c2lzX2V4Y2x1c2lvbnMiLAogICAgICAgICAgICAgICJ2YWx1ZSI6IG51bGwsCiAgICAgICAgICAgICAgInN0YXR1cyI6ICJub3RfYXNzZXNzYWJsZSIsCiAgICAgICAgICAgICAgIm1pc3NpbmdfaW5mb3JtYXRpb24iOiAiUmVhc29ucyBjYW5ub3QgYmUgYXNzZXNzZWQgYmVjYXVzZSB0aGUgYXJ0aWNsZSBkb2VzIG5vdCByZXBvcnQgd2hldGhlciBhbnkgYW5hbHlzaXMgZXhjbHVzaW9ucyBvY2N1cnJlZC4iCiAgICAgICAgICAgIH0KICAgICAgICAgIF0sCiAgICAgICAgICAiZXZpZGVuY2UiOiBbXQogICAgICAgIH0KICAgICAgXSwKICAgICAgImNvbXBsZXRpb24iOiB7CiAgICAgICAgIm51bWVyYXRvciI6IDUsCiAgICAgICAgImRlbm9taW5hdG9yIjogMTEsCiAgICAgICAgInBlcmNlbnRhZ2UiOiA0NS41LAogICAgICAgICJtaXNzaW5nX2ZpZWxkcyI6IFsKICAgICAgICAgICJDb250cm9sOiBudW1iZXIgbG9zdCB0byBmb2xsb3ctdXAgZm9yIHRoZSBwcmltYXJ5IG91dGNvbWUiLAogICAgICAgICAgIkNvbnRyb2w6IG51bWJlciBhbmFseXplZCBmb3IgdGhlIHByaW1hcnkgb3V0Y29tZSIsCiAgICAgICAgICAiQ29udHJvbDogbnVtYmVyIGV4Y2x1ZGVkIGZyb20gcHJpbWFyeS1vdXRjb21lIGFuYWx5c2lzIiwKICAgICAgICAgICJUYTogbnVtYmVyIGxvc3QgdG8gZm9sbG93LXVwIGZvciB0aGUgcHJpbWFyeSBvdXRjb21lIiwKICAgICAgICAgICJUYTogbnVtYmVyIGFuYWx5emVkIGZvciB0aGUgcHJpbWFyeSBvdXRjb21lIiwKICAgICAgICAgICJUYTogbnVtYmVyIGV4Y2x1ZGVkIGZyb20gcHJpbWFyeS1vdXRjb21lIGFuYWx5c2lzIiwKICAgICAgICAgICJUYjogbnVtYmVyIGxvc3QgdG8gZm9sbG93LXVwIGZvciB0aGUgcHJpbWFyeSBvdXRjb21lIiwKICAgICAgICAgICJUYjogbnVtYmVyIGFuYWx5emVkIGZvciB0aGUgcHJpbWFyeSBvdXRjb21lIiwKICAgICAgICAgICJUYjogbnVtYmVyIGV4Y2x1ZGVkIGZyb20gcHJpbWFyeS1vdXRjb21lIGFuYWx5c2lzIgogICAgICAgIF0KICAgICAgfQogICAgfQogIF0KfQ==">Download report.json</a></section>
+</main>
+<footer>Prepared from the published main article only. Human verification pending.</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "P094",
+  "paper_title": "Participation, Development, and Accountability: A Survey Experiment on Democratic Decision-Making in Kenya",
+  "source_scope": "Published main article only, including its tables, figures, notes, and footnotes. Supplementary material, appendices, preregistrations, registries, replication files, code, and external references were excluded; pointers to excluded material were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "main_article",
+      "description": "article.pdf — published main article",
+      "pdf_page_range": "1–16",
+      "printed_page_range": "1379–1394",
+      "reviewed_content": "All main-article paragraphs, Tables 1–5, Figure 1, table/figure notes, and footnotes 1–2. Detailed participant-flow evidence appears on PDF pp. 1, 8–10; analysis displays were checked on PDF pp. 10–13. The Supplementary Material pointer on PDF p. 15 was reviewed only as a pointer and was not followed."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "survey_experiment",
+      "name": "Survey experiment on development-budget preferences",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>Residents in four study counties; sampled PB participants/nonparticipants and Nairobi residents\"]\n  R[\"Randomized<br/>9,928 respondents\"]\n  E --> R\n  R --> A_control[\"Allocation — Control<br/>Allocated: 3,312<br/>Received: 3,312\"]\n  A_control --> F_control[\"Follow-up — Control<br/>Lost: Not reported\"]\n  F_control --> N_control[\"Analysis — Control<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  R --> A_ta[\"Allocation — Ta<br/>Allocated: 3,309<br/>Received: 3,309\"]\n  A_ta --> F_ta[\"Follow-up — Ta<br/>Lost: Not reported\"]\n  F_ta --> N_ta[\"Analysis — Ta<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  R --> A_tb[\"Allocation — Tb<br/>Allocated: 3,307<br/>Received: 3,307\"]\n  A_tb --> F_tb[\"Follow-up — Tb<br/>Lost: Not reported\"]\n  F_tb --> N_tb[\"Analysis — Tb<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  click E \"#evidence-eligibility\" \"View evidence\"\n  click R \"#evidence-randomized\" \"View evidence\"\n  click A_control \"#evidence-allocation_control\" \"View evidence\"\n  click F_control \"#evidence-follow_up_control\" \"View evidence\"\n  click N_control \"#evidence-analysis_control\" \"View evidence\"\n  click A_ta \"#evidence-allocation_ta\" \"View evidence\"\n  click F_ta \"#evidence-follow_up_ta\" \"View evidence\"\n  click N_ta \"#evidence-analysis_ta\" \"View evidence\"\n  click A_tb \"#evidence-allocation_tb\" \"View evidence\"\n  click F_tb \"#evidence-follow_up_tb\" \"View evidence\"\n  click N_tb \"#evidence-analysis_tb\" \"View evidence\"",
+      "arms": [
+        "Control",
+        "Ta",
+        "Tb"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Residents in the four study counties; Baringo, Elgeyo-Marakwet, and Makueni samples included PB meeting participants and nonparticipants, while Nairobi City used randomly selected residents.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "We administered two waves of surveys in each county on residents’ attitudes and behaviors with both quantitative and qualitative data collected between 2018 and 2022. We randomly selected wards, PB meetings within wards, and then randomly sampled individuals to generate representative samples of participants and nonparticipants.",
+              "locator": "PDF p. 8; printed p. 1386; SURVEY EXPERIMENT, first paragraph"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "In Makueni County, we surveyed participants at PB meetings (2,034 respondents) and then 1,226 nonparticipants in the same wards. In Baringo, we surveyed 1,005 meeting participants and 1,438 nonparticipants. In Elgeyo-Marakwet, we surveyed 1,234 meeting participants and 1,132 nonparticipants. In Nairobi City County, we surveyed 1,859 randomly selected residents, divided roughly evenly between co-partisans of the governor and supporters of opposition parties.",
+              "locator": "PDF p. 8; printed p. 1386; SURVEY EXPERIMENT, first paragraph"
+            }
+          ]
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 9928,
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "We first administered a survey experiment surrounding citizens’ development policy preferences to 9,928 respondents in four Kenyan counties.",
+              "locator": "PDF p. 1; printed p. 1379; abstract"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "We randomly assigned respondents to a control group or one of two treatment groups as part of the experiment.",
+              "locator": "PDF p. 9; printed p. 1387; Treatment"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation_control",
+          "type": "allocation",
+          "arm": "Control",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 3312,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 3312,
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "We randomly assigned respondents to a control group or one of two treatment groups as part of the experiment.",
+              "locator": "PDF p. 9; printed p. 1387; Treatment"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Control (3,312 respondents): No information about government spending, followed by a question on how respondents would distribute resources to create a mock budget.",
+              "locator": "PDF p. 9; printed p. 1387; Treatment, arm description"
+            }
+          ]
+        },
+        {
+          "block_id": "follow_up_control",
+          "type": "follow_up",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The arm-specific number lost to follow-up for the primary outcome is not reported."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_assessable",
+              "missing_information": "Reasons cannot be assessed because the article does not report whether any losses occurred."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "analysis_control",
+          "type": "analysis",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The article does not report an analysis count for this randomized arm for a designated primary outcome."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The article does not report how many participants in this randomized arm were excluded from the primary analysis."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_assessable",
+              "missing_information": "Reasons cannot be assessed because the article does not report whether any analysis exclusions occurred."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "allocation_ta",
+          "type": "allocation",
+          "arm": "Ta",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 3309,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 3309,
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "We randomly assigned respondents to a control group or one of two treatment groups as part of the experiment.",
+              "locator": "PDF p. 9; printed p. 1387; Treatment"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Ta (3,309 respondents): We provided information about government spending from the previous year, which was then followed by a question on how respondents would distribute resources to create a mock budget.",
+              "locator": "PDF p. 9; printed p. 1387; Treatment, arm description"
+            }
+          ]
+        },
+        {
+          "block_id": "follow_up_ta",
+          "type": "follow_up",
+          "arm": "Ta",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The arm-specific number lost to follow-up for the primary outcome is not reported."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_assessable",
+              "missing_information": "Reasons cannot be assessed because the article does not report whether any losses occurred."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "analysis_ta",
+          "type": "analysis",
+          "arm": "Ta",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The article does not report an analysis count for this randomized arm for a designated primary outcome."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The article does not report how many participants in this randomized arm were excluded from the primary analysis."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_assessable",
+              "missing_information": "Reasons cannot be assessed because the article does not report whether any analysis exclusions occurred."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "allocation_tb",
+          "type": "allocation",
+          "arm": "Tb",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 3307,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 3307,
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main_article",
+              "quote": "We randomly assigned respondents to a control group or one of two treatment groups as part of the experiment.",
+              "locator": "PDF p. 9; printed p. 1387; Treatment"
+            },
+            {
+              "source_id": "main_article",
+              "quote": "Tb (3,307 respondents): No information about government spending, followed by a question on how respondents would distribute resources to create a mock budget. This is followed by government spending data from the previous year and a second, identical question on how respondents would create a mock budget.",
+              "locator": "PDF pp. 9–10; printed pp. 1387–1388; Treatment, arm description continued across pages"
+            }
+          ]
+        },
+        {
+          "block_id": "follow_up_tb",
+          "type": "follow_up",
+          "arm": "Tb",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The arm-specific number lost to follow-up for the primary outcome is not reported."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_assessable",
+              "missing_information": "Reasons cannot be assessed because the article does not report whether any losses occurred."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "analysis_tb",
+          "type": "analysis",
+          "arm": "Tb",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The article does not report an analysis count for this randomized arm for a designated primary outcome."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The article does not report how many participants in this randomized arm were excluded from the primary analysis."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_assessable",
+              "missing_information": "Reasons cannot be assessed because the article does not report whether any analysis exclusions occurred."
+            }
+          ],
+          "evidence": []
+        }
+      ],
+      "completion": {
+        "numerator": 5,
+        "denominator": 11,
+        "percentage": 45.5,
+        "missing_fields": [
+          "Control: number lost to follow-up for the primary outcome",
+          "Control: number analyzed for the primary outcome",
+          "Control: number excluded from primary-outcome analysis",
+          "Ta: number lost to follow-up for the primary outcome",
+          "Ta: number analyzed for the primary outcome",
+          "Ta: number excluded from primary-outcome analysis",
+          "Tb: number lost to follow-up for the primary outcome",
+          "Tb: number analyzed for the primary outcome",
+          "Tb: number excluded from primary-outcome analysis"
+        ]
+      }
+    }
+  ]
+}</script>
+</body>
+</html>

@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P082 participant-flow review</title>
+<style>
+:root{--ink:#17212b;--muted:#52606d;--line:#cbd5df;--paper:#fff;--wash:#f4f7fa;--nav:#153a56;--accent:#0b6e75;--warn:#9a5800;--danger:#9c2f2f;--ok:#176b45}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:#075f75} a:focus-visible{outline:3px solid #e09b25;outline-offset:3px} .wrap{max-width:1240px;margin:auto;background:var(--paper);min-height:100vh;box-shadow:0 0 30px #24374620}
+header{padding:2rem clamp(1rem,4vw,3.5rem) 1.5rem;background:linear-gradient(135deg,#153a56,#0b6e75);color:#fff} header h1{font:700 clamp(1.55rem,3vw,2.35rem)/1.2 Georgia,serif;margin:.35rem 0 .75rem} .kicker{letter-spacing:.12em;text-transform:uppercase;font-weight:700;font-size:.78rem} .scope{max-width:90ch;margin:.7rem 0 0;color:#eef8fa}
+.notice{margin:0;padding:1rem clamp(1rem,4vw,3.5rem);background:#fff2cf;border-block:3px solid #d48700;font-weight:750;color:#633800}
+nav{position:sticky;top:0;z-index:5;background:var(--nav);padding:.55rem clamp(1rem,4vw,3.5rem);display:flex;gap:.7rem;flex-wrap:wrap} nav a{color:#fff;text-decoration:none;padding:.35rem .65rem;border-radius:.3rem} nav a:hover{background:#ffffff20}
+main{padding:1.6rem clamp(1rem,4vw,3.5rem) 3rem} section{scroll-margin-top:4rem;margin:0 0 2.3rem} h2{font:700 1.55rem/1.25 Georgia,serif;color:#153a56;border-bottom:2px solid var(--line);padding-bottom:.4rem} h3{color:#153a56;margin-top:1.5rem} .lead{max-width:92ch} .callout{border-left:5px solid var(--warn);background:#fff8e6;padding:1rem 1.2rem;margin:1rem 0}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1rem 0} .summary-card{background:var(--wash);border:1px solid var(--line);border-radius:.6rem;padding:1rem} .summary-card strong{display:block;font-size:1.2rem;color:#153a56} .null-score{font-size:1.25rem;color:var(--danger)}
+.diagram-frame{border:1px solid var(--line);border-radius:.7rem;padding:.75rem;background:#fbfdff;overflow:auto} .flow-svg{width:100%;min-width:720px;height:auto;display:block} .flow-node rect{fill:#eef7f8;stroke:#0b6e75;stroke-width:3} .flow-node:hover rect,.flow-node:focus rect{fill:#d9eff1;stroke-width:5} .flow-node text{pointer-events:none;fill:#17212b} .node-title{font-weight:750;font-size:19px} .node-status{font-weight:700;font-size:16px;fill:#8b2d2d!important} .node-detail{font-size:15px;fill:#3e4c59!important}
+details{margin-top:.8rem;border:1px solid var(--line);border-radius:.5rem;padding:.7rem 1rem} summary{font-weight:700;color:#075f75} pre{white-space:pre-wrap;word-break:break-word;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;background:#f2f5f7;padding:1rem;border-radius:.35rem}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:.6rem} table{border-collapse:collapse;width:100%;min-width:900px} th,td{text-align:left;vertical-align:top;padding:.85rem;border-bottom:1px solid var(--line)} thead th{background:#153a56;color:#fff} tbody th{width:18%;background:#f4f7fa;color:#153a56} tbody td:nth-child(2){width:36%} .arm{display:block;font-weight:500;font-size:.86rem;color:var(--muted);margin-top:.3rem} .field{margin-bottom:.8rem} .missing-info{font-size:.9rem;color:var(--muted);margin-top:.2rem} .badge{display:inline-block;padding:.08rem .38rem;border-radius:999px;font-size:.76rem;font-weight:750;white-space:nowrap} .badge.missing{background:#fde7e7;color:#842424} .badge.unclear{background:#fff0cb;color:#794500} .badge.ok{background:#dff3e8;color:#145a3b} blockquote{margin:.2rem 0 .8rem;padding:.55rem .75rem;border-left:3px solid #0b6e75;background:#f7fafb} cite{display:block;font-style:normal;color:var(--muted);font-size:.82rem;margin-top:.35rem} .assessment{border-top:1px dashed var(--line);padding-top:.55rem;font-size:.9rem} .back{float:right;text-decoration:none;font-size:1.2rem}
+.download{display:inline-block;background:#0b6e75;color:#fff;text-decoration:none;font-weight:700;padding:.65rem 1rem;border-radius:.35rem} footer{padding:1.4rem clamp(1rem,4vw,3.5rem);border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+@media(max-width:700px){header{padding-top:1.3rem} nav{position:static} main{padding-top:1rem} .diagram-frame{margin-inline:-.5rem}}
+@media print{body{background:#fff;font-size:10pt} .wrap{max-width:none;box-shadow:none} nav,.download,.back{display:none!important} header{background:#fff;color:#000;padding:0 0 1rem} header h1{color:#000} .scope{color:#222} .notice{break-inside:avoid} main{padding:0} section{break-before:page} section:first-of-type{break-before:auto} .diagram-frame{overflow:visible} .flow-svg{min-width:0} .table-wrap{overflow:visible;border:0} table{min-width:0;font-size:8.5pt} th,td{padding:.35rem} tr,blockquote{break-inside:avoid} details{display:block} details>summary{display:none} details>pre{display:block} a{color:inherit;text-decoration:none}}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="wrap">
+<header>
+  <div class="kicker">Independent experimental-reporting review · P082</div>
+  <h1>How Experiments Help Campaigns Persuade Voters: Evidence from a Large Archive of Campaigns’ Own Experiments</h1>
+  <p class="scope"><strong>Source scope:</strong> Published main article only (article.pdf, PDF pages 1–19; printed pages 2021–2039). Appendices, Supplementary Material, Dataverse appendices/data, preregistrations, code, external references, and all web sources were excluded. Pointers to those sources were treated only as evidence that the main article omits the referenced details.</p>
+</header>
+<div class="notice" role="alert">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION. Counts, interpretations, quotations, links, and page locators should be checked against the published article before use.</div>
+<nav aria-label="Report navigation"><a href="#overview">Overview</a><a href="#experiment">Reported experiment archive</a><a href="#diagram">Flow diagram</a><a href="#evidence">Evidence table</a><a href="#data">Data</a></nav>
+<main>
+<section id="overview">
+  <h2>Review outcome</h2>
+  <p class="lead">The main article states that the archive contains <strong>146 randomized survey experiments</strong>, but it does not enumerate those experiments, state how many randomized arms each contained, or provide study-level participant-flow counts. Because the article’s three rows (2018, 2020 downballot, and 2020 presidential) are explicitly <em>sets of experiments</em>, they were not relabeled as three experiments. Arbitrary “Experiment 1–146” records were also not created.</p>
+  <div class="callout"><strong>Scoring consequence:</strong> The percentage cannot be calculated. The contract requires a denominator of 2 + 3 × number of arms, and directs all completion numbers to be null when arm enumeration is unclear.</div>
+  <div class="summary-grid">
+    <div class="summary-card"><span>Experiment-level records recoverable</span><strong>0 of 146</strong><small>Individual studies are not enumerated in the main article.</small></div>
+    <div class="summary-card"><span>Completion score</span><strong class="null-score">Not calculable</strong><small>Numerator, denominator, and percentage are null.</small></div>
+    <div class="summary-card"><span>Main article reviewed</span><strong>PDF pp. 1–19</strong><small>Printed pp. 2021–2039, including all displays and notes.</small></div>
+  </div>
+</section>
+
+<section id="experiment">
+  <h2>Archive of 146 randomized survey experiments</h2>
+  <p class="lead">This archive-level record displays only the flow structure shared or generically described in the main article. “Treatment condition(s)” and “placebo” are supported arm <em>categories</em>, not a complete enumeration of the randomized arms in any experiment.</p>
+  <h3>Why separate experiment diagrams cannot be reconstructed</h3>
+  <blockquote>“For each of the three sets of experiments (2018, 2020 downballot, and 2020 presidential), Table 1 shows the date ranges, total number of subjects, total number of treatments tested, and what fractions of them measure vote choice and favorability.”<cite>PDF p. 7; printed p. 2027; Research Design—Experimental Design</cite></blockquote><blockquote>“Detailed summary tables for each separate study are available in Dataverse Appendix Table DA1.”<cite>PDF p. 7; printed p. 2027; Research Design—Experimental Design</cite></blockquote><blockquote>“Note: Full study-level tables are available in Dataverse Appendix DA1.”<cite>PDF p. 7; printed p. 2027; Table 1 note</cite></blockquote>
+</section>
+
+<section id="diagram">
+  <h2>Supported participant-flow diagram</h2>
+  <p>Each block is a link to its evidence-table row. “Not reported” means the main article supplies no direct count; “Unclear” means the article gives only aggregate, incomplete, or non-mappable information.</p>
+  <div class="diagram-frame"><svg class="flow-svg" viewBox="0 0 1200 800" role="img" aria-labelledby="flow-title flow-desc"><title id="flow-title">Participant flow supported by the main article</title><desc id="flow-desc">Eligibility and randomization lead to generic treatment and placebo categories. All numerical flow fields are not reported or unclear because individual experiments and arms are not enumerated.</desc><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#52606d"/></marker></defs><g class="edges" fill="none" stroke="#52606d" stroke-width="3" marker-end="url(#arrow)"><path d="M600 130 L600 170"/><path d="M600 270 L600 300 L285 300 L285 325"/><path d="M600 270 L600 300 L915 300 L915 325"/><path d="M285 440 L285 490"/><path d="M285 600 L285 650"/><path d="M915 440 L915 490"/><path d="M915 600 L915 650"/></g><a href="#evidence-eligibility" aria-label="View evidence for Eligibility"><g class="flow-node"><rect x="390" y="30" width="420" height="100" rx="12"/><text class="node-title" x="600.0" y="60" text-anchor="middle">Eligibility</text><text class="node-detail" x="600.0" y="88" text-anchor="middle">Campaign-defined relevant population</text><text class="node-status" x="600.0" y="116" text-anchor="middle">Study-specific criteria: Unclear</text></g></a><a href="#evidence-randomized" aria-label="View evidence for Randomized"><g class="flow-node"><rect x="390" y="175" width="420" height="95" rx="12"/><text class="node-title" x="600.0" y="205" text-anchor="middle">Randomized</text><text class="node-status" x="600.0" y="233" text-anchor="middle">Total: Not reported</text><text class="node-detail" x="600.0" y="261" text-anchor="middle">146 experiments in archive</text></g></a><a href="#evidence-allocation-treatment" aria-label="View evidence for Allocation — Treatment condition(s)"><g class="flow-node"><rect x="50" y="330" width="470" height="110" rx="12"/><text class="node-title" x="285.0" y="360" text-anchor="middle">Allocation — Treatment condition(s)</text><text class="node-status" x="285.0" y="388" text-anchor="middle">Allocated: Not reported · Received: Not reported</text><text class="node-detail" x="285.0" y="416" text-anchor="middle">Number/names of arms unclear</text></g></a><a href="#evidence-follow-treatment" aria-label="View evidence for Follow-up — Treatment condition(s)"><g class="flow-node"><rect x="50" y="495" width="470" height="105" rx="12"/><text class="node-title" x="285.0" y="525" text-anchor="middle">Follow-up — Treatment condition(s)</text><text class="node-status" x="285.0" y="553" text-anchor="middle">Lost: Unclear</text><text class="node-detail" x="285.0" y="581" text-anchor="middle">Most surveys lack complete records</text></g></a><a href="#evidence-analysis-treatment" aria-label="View evidence for Analysis — Treatment condition(s)"><g class="flow-node"><rect x="50" y="655" width="470" height="105" rx="12"/><text class="node-title" x="285.0" y="685" text-anchor="middle">Analysis — Treatment condition(s)</text><text class="node-status" x="285.0" y="713" text-anchor="middle">Analyzed: Not reported · Excluded: Not reported</text></g></a><a href="#evidence-allocation-placebo" aria-label="View evidence for Allocation — Placebo"><g class="flow-node"><rect x="680" y="330" width="470" height="110" rx="12"/><text class="node-title" x="915.0" y="360" text-anchor="middle">Allocation — Placebo</text><text class="node-status" x="915.0" y="388" text-anchor="middle">Allocated: Not reported · Received: Not reported</text><text class="node-detail" x="915.0" y="416" text-anchor="middle">PSA content varied by study</text></g></a><a href="#evidence-follow-placebo" aria-label="View evidence for Follow-up — Placebo"><g class="flow-node"><rect x="680" y="495" width="470" height="105" rx="12"/><text class="node-title" x="915.0" y="525" text-anchor="middle">Follow-up — Placebo</text><text class="node-status" x="915.0" y="553" text-anchor="middle">Lost: Unclear</text><text class="node-detail" x="915.0" y="581" text-anchor="middle">Skipping/exit reported; no count</text></g></a><a href="#evidence-analysis-placebo" aria-label="View evidence for Analysis — Placebo"><g class="flow-node"><rect x="680" y="655" width="470" height="105" rx="12"/><text class="node-title" x="915.0" y="685" text-anchor="middle">Analysis — Placebo</text><text class="node-status" x="915.0" y="713" text-anchor="middle">Analyzed: Not reported · Excluded: Not reported</text></g></a></svg></div>
+  <details><summary>Mermaid source (reproducibility)</summary><pre>flowchart TD
+  E[&quot;Eligibility&lt;br/&gt;Campaign-defined relevant population: entire US or selected states&lt;br/&gt;&lt;b&gt;Study-specific criteria: Unclear&lt;/b&gt;&quot;]
+  R[&quot;Randomized&lt;br/&gt;&lt;b&gt;Total: Not reported&lt;/b&gt;&lt;br/&gt;146 experiments in archive&quot;]
+  AT[&quot;Allocation — Treatment condition(s)&lt;br/&gt;&lt;b&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&lt;/b&gt;&lt;br/&gt;Number/names of arms unclear&quot;]
+  FT[&quot;Follow-up — Treatment condition(s)&lt;br/&gt;&lt;b&gt;Lost: Unclear&lt;/b&gt;&lt;br/&gt;Most surveys lack complete records&quot;]
+  XT[&quot;Analysis — Treatment condition(s)&lt;br/&gt;&lt;b&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;/b&gt;&quot;]
+  AP[&quot;Allocation — Placebo&lt;br/&gt;&lt;b&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&lt;/b&gt;&lt;br/&gt;PSA content varied by study&quot;]
+  FP[&quot;Follow-up — Placebo&lt;br/&gt;&lt;b&gt;Lost: Unclear&lt;/b&gt;&lt;br/&gt;Skipping/exit reported; no count&quot;]
+  XP[&quot;Analysis — Placebo&lt;br/&gt;&lt;b&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;/b&gt;&quot;]
+  E --&gt; R
+  R --&gt; AT --&gt; FT --&gt; XT
+  R --&gt; AP --&gt; FP --&gt; XP
+  click E &quot;#evidence-eligibility&quot; &quot;View evidence&quot;
+  click R &quot;#evidence-randomized&quot; &quot;View evidence&quot;
+  click AT &quot;#evidence-allocation-treatment&quot; &quot;View evidence&quot;
+  click FT &quot;#evidence-follow-treatment&quot; &quot;View evidence&quot;
+  click XT &quot;#evidence-analysis-treatment&quot; &quot;View evidence&quot;
+  click AP &quot;#evidence-allocation-placebo&quot; &quot;View evidence&quot;
+  click FP &quot;#evidence-follow-placebo&quot; &quot;View evidence&quot;
+  click XP &quot;#evidence-analysis-placebo&quot; &quot;View evidence&quot;</pre></details>
+</section>
+
+<section id="evidence">
+  <h2>Block-level evidence</h2>
+  <p>Every quotation below is from the published main article. No excluded source was opened or used. Where the main article merely points to excluded material, that pointer establishes only that the needed study-level detail is absent here.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Displayed block</th><th>Required fields and assessment</th><th>Direct evidence</th></tr></thead>
+    <tbody><tr id="evidence-eligibility">
+          <th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Eligibility<span class="arm">Shared</span></th>
+          <td><div class="field"><strong>eligibility criteria</strong>: Campaign-defined relevant population (entire US or selected states); subjects recruited online through Swayable’s proprietary acquisition channels. <span class="badge unclear">Unclear</span><div class="missing-info">The experiment-specific population, inclusion criteria, and any screening rules are not reported in the main article.</div></div><p class="assessment"><strong>Assessment:</strong> The article describes a recruitment frame shared across the archive, but not complete eligibility criteria for any individual experiment.</p></td>
+          <td><blockquote>“Campaigns informed Swayable of the relevant populations of subjects (the entire US or just select states) and uploaded multiple video advertisements they wished to test.”<cite>PDF p. 5; printed p. 2025; Research Design—Experimental Design</cite></blockquote><blockquote>“Swayable recruited subjects online through their proprietary acquisition channels.”<cite>PDF p. 6; printed p. 2026; Research Design—Experimental Design</cite></blockquote></td>
+        </tr><tr id="evidence-randomized">
+          <th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Randomized<span class="arm">Shared</span></th>
+          <td><div class="field"><strong>total number randomized</strong>: — <span class="badge missing">Not reported</span><div class="missing-info">No experiment-specific randomized total is reported, and the aggregate Total N values are not explicitly linked to the randomization stage.</div></div><p class="assessment"><strong>Assessment:</strong> Table 1 is aggregate across experiment sets and does not state that Total N is the number randomized; it cannot supply any experiment’s randomized count.</p></td>
+          <td><blockquote>“We analyze data from 146 randomized survey experiments conducted by the technology platform Swayable during the 2018 and 2020 elections.”<cite>PDF p. 5; printed p. 2025; Research Design—Experimental Design</cite></blockquote><blockquote>“2018 | 2018-04-09 | 2019-03-15 | 93,969 | 137 | 479 | 3% | 33% | 63%”<cite>PDF p. 7; printed p. 2027; Table 1, row ‘2018’; columns First study, Last study, Total N, # Treatments, N per treatment, Vote choice only, Favorability only, Both outcomes</cite></blockquote><blockquote>“2020 downballot | 2019-12-07 | 2020-12-22 | 101,782 | 189 | 348 | 27% | 5% | 67%”<cite>PDF p. 7; printed p. 2027; Table 1, row ‘2020 downballot’; same columns</cite></blockquote><blockquote>“2020 presidential | 2020-02-13 | 2020-10-24 | 302,589 | 292 | 717 | 39% | 0% | 60%”<cite>PDF p. 7; printed p. 2027; Table 1, row ‘2020 presidential’; same columns</cite></blockquote></td>
+        </tr><tr id="evidence-allocation-treatment">
+          <th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Allocation<span class="arm">Treatment condition(s)—individual arm names and number not reported</span></th>
+          <td><div class="field"><strong>number allocated</strong>: — <span class="badge missing">Not reported</span><div class="missing-info">No per-experiment, per-treatment-arm allocation count is reported.</div></div><div class="field"><strong>number who received allocated intervention</strong>: — <span class="badge missing">Not reported</span><div class="missing-info">Receipt of assigned videos is not quantified by arm.</div></div><p class="assessment"><strong>Assessment:</strong> The treatment category is supported, but the number, names, allocation counts, and receipt counts of the individual treatment arms are absent.</p></td>
+          <td><blockquote>“Subjects were then randomized into treatment conditions or a placebo.”<cite>PDF p. 6; printed p. 2026; Research Design—Experimental Design</cite></blockquote><blockquote>“Campaigns informed Swayable of the relevant populations of subjects (the entire US or just select states) and uploaded multiple video advertisements they wished to test.”<cite>PDF p. 5; printed p. 2025; Research Design—Experimental Design</cite></blockquote></td>
+        </tr><tr id="evidence-follow-treatment">
+          <th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Follow Up<span class="arm">Treatment condition(s)—individual arm names and number not reported</span></th>
+          <td><div class="field"><strong>number lost to follow-up for the primary outcome</strong>: — <span class="badge unclear">Unclear</span><div class="missing-info">The article reports incomplete records and an aggregate attrition rate for only 22 studies, not losses for each experiment and treatment arm.</div></div><div class="field"><strong>reasons for losses</strong>: Respondents could skip questions or leave the survey. <span class="badge unclear">Unclear</span><div class="missing-info">Reasons are generic and are not assigned to individual experiments or treatment arms.</div></div><p class="assessment"><strong>Assessment:</strong> The positive aggregate attrition information cannot be converted to an arm-specific loss count.</p></td>
+          <td><blockquote>“A third complication and limitation of the data arises from the fact that, in most of the surveys, Swayable did not keep records of data for people who were assigned a treatment but did not provide outcome data, so we cannot directly verify whether the treatments induce differential attrition, which would be a threat to inference.”<cite>PDF p. 6; printed p. 2026; Research Design—Experimental Design</cite></blockquote><blockquote>“There are two versions of this problem: in 2018, individuals could skip questions (on which we do have records) or leave the survey (on which we do not); in 2020, individuals could not skip questions but some still left the survey (on which we have records for some studies).”<cite>PDF p. 6; printed p. 2026; Research Design—Experimental Design</cite></blockquote><blockquote>“The average rate of post-treatment attrition was approximately 4%, and in only one of these 22 studies, do we find a statistically significant effect of treatment on survey completion.”<cite>PDF p. 7; printed p. 2027; Research Design—Experimental Design; refers to subset of 22 surveys introduced on PDF p. 6</cite></blockquote></td>
+        </tr><tr id="evidence-analysis-treatment">
+          <th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Analysis<span class="arm">Treatment condition(s)—individual arm names and number not reported</span></th>
+          <td><div class="field"><strong>number analyzed for the primary outcome</strong>: — <span class="badge missing">Not reported</span><div class="missing-info">No per-experiment, per-treatment-arm primary-outcome analysis count is reported.</div></div><div class="field"><strong>number excluded from analysis</strong>: — <span class="badge missing">Not reported</span><div class="missing-info">Exclusion categories are described without per-experiment or per-arm counts.</div></div><div class="field"><strong>reasons for analysis exclusions</strong>: Responses flagged as spam or duplicates; mistargeted or inattentive subjects; certain ‘no opinion’ outcomes; and, in affected studies, data after a treatment was added or subtracted. <span class="badge unclear">Unclear</span><div class="missing-info">The main article does not report which reasons or counts applied to each treatment arm in each experiment.</div></div><p class="assessment"><strong>Assessment:</strong> Reasons are reported at archive/subset level, but the required per-arm counts and mapping are absent.</p></td>
+          <td><blockquote>“In line with our pre-analysis plans (described below), we exclude responses flagged as spammers and as duplicate responses.”<cite>PDF p. 6; printed p. 2026; Research Design—Experimental Design</cite></blockquote><blockquote>“In a deviation from the PAPs, we also exclude two further sets of subjects: ‘mistargeted’ respondents (e.g., the client sought respondents from a specific state only, but some out-of-state respondents slipped through) and ‘inattentive’ subjects as identified by a pre-treatment attention check.”<cite>PDF p. 6; printed p. 2026; Research Design—Experimental Design</cite></blockquote><blockquote>“Our solution is to simply discard any data collected after the moment of addition or subtraction of the new treatment (detected as a treatment with no responses collected in the initial or final 10% of the study).”<cite>PDF p. 6; printed p. 2026; Research Design—Experimental Design</cite></blockquote><blockquote>“Following our pre-analysis plan, these missing outcomes are simply excluded from analysis”<cite>PDF p. 7; printed p. 2027; Research Design—Experimental Design; sentence refers to ‘no opinion’ response options in a subset of 2018 studies</cite></blockquote></td>
+        </tr><tr id="evidence-allocation-placebo">
+          <th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Allocation<span class="arm">Placebo—public service announcement video; content varied by study</span></th>
+          <td><div class="field"><strong>number allocated</strong>: — <span class="badge missing">Not reported</span><div class="missing-info">No per-experiment placebo allocation count is reported.</div></div><div class="field"><strong>number who received allocated intervention</strong>: — <span class="badge missing">Not reported</span><div class="missing-info">Receipt of the placebo video is not quantified.</div></div><p class="assessment"><strong>Assessment:</strong> The placebo category is supported, but its content varied and allocation/receipt counts are absent.</p></td>
+          <td><blockquote>“Subjects were then randomized into treatment conditions or a placebo.”<cite>PDF p. 6; printed p. 2026; Research Design—Experimental Design</cite></blockquote><blockquote>“The placebo was a public service announcement video on a non-electoral issue that differed between studies—for example, smoking or texting while driving.”<cite>PDF p. 6; printed p. 2026; Research Design—Experimental Design</cite></blockquote></td>
+        </tr><tr id="evidence-follow-placebo">
+          <th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Follow Up<span class="arm">Placebo—public service announcement video; content varied by study</span></th>
+          <td><div class="field"><strong>number lost to follow-up for the primary outcome</strong>: — <span class="badge unclear">Unclear</span><div class="missing-info">No experiment-specific placebo loss count is reported; some 2018 attrition was described as largely driven by placebo.</div></div><div class="field"><strong>reasons for losses</strong>: Respondents could skip questions or leave the survey. <span class="badge unclear">Unclear</span><div class="missing-info">Reasons and counts are not mapped to each experiment’s placebo arm.</div></div><p class="assessment"><strong>Assessment:</strong> The article indicates placebo-related attrition but supplies no placebo loss count for an individual experiment.</p></td>
+          <td><blockquote>“In short, we find evidence of differential attrition driven by skipping survey questions in the 2018 data, largely driven by the placebo group.”<cite>PDF p. 6; printed p. 2026; Research Design—Experimental Design</cite></blockquote><blockquote>“There are two versions of this problem: in 2018, individuals could skip questions (on which we do have records) or leave the survey (on which we do not); in 2020, individuals could not skip questions but some still left the survey (on which we have records for some studies).”<cite>PDF p. 6; printed p. 2026; Research Design—Experimental Design</cite></blockquote></td>
+        </tr><tr id="evidence-analysis-placebo">
+          <th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a>Analysis<span class="arm">Placebo—public service announcement video; content varied by study</span></th>
+          <td><div class="field"><strong>number analyzed for the primary outcome</strong>: — <span class="badge missing">Not reported</span><div class="missing-info">No per-experiment placebo primary-outcome analysis count is reported.</div></div><div class="field"><strong>number excluded from analysis</strong>: — <span class="badge missing">Not reported</span><div class="missing-info">No per-experiment placebo exclusion count is reported.</div></div><div class="field"><strong>reasons for analysis exclusions</strong>: Responses flagged as spam or duplicates; mistargeted or inattentive subjects; certain ‘no opinion’ outcomes; and, in affected studies, data after a treatment was added or subtracted. <span class="badge unclear">Unclear</span><div class="missing-info">The main article does not map exclusions to each experiment’s placebo arm.</div></div><p class="assessment"><strong>Assessment:</strong> The exclusion mechanism is partly described, but required placebo-arm counts are absent.</p></td>
+          <td><blockquote>“respondents were significantly more likely to select ‘no opinion’ when in the placebo group than the treatment group.”<cite>PDF p. 7; printed p. 2027; Research Design—Experimental Design</cite></blockquote><blockquote>“Following our pre-analysis plan, these missing outcomes are simply excluded from analysis”<cite>PDF p. 7; printed p. 2027; Research Design—Experimental Design; sentence refers to ‘no opinion’ response options in a subset of 2018 studies</cite></blockquote><blockquote>“In line with our pre-analysis plans (described below), we exclude responses flagged as spammers and as duplicate responses.”<cite>PDF p. 6; printed p. 2026; Research Design—Experimental Design</cite></blockquote></td>
+        </tr></tbody>
+  </table></div>
+</section>
+
+<section id="completion">
+  <h2>Completion summary</h2>
+  <p class="null-score"><strong>Required blocks complete: not calculable (numerator null; denominator null; percentage null).</strong></p>
+  <p>The number of randomized arms in each experiment is unclear. Under the specified scoring rule, all three completion numbers must therefore be null.</p>
+  <h3>Fields preventing full completion</h3>
+  <ul><li>Individual experiment identities and mapping to the three reported experiment sets</li><li>Experiment-specific eligibility criteria</li><li>Total randomized in each experiment</li><li>Number and names of randomized arms in each experiment</li><li>Per-arm numbers allocated and receiving the assigned intervention</li><li>Per-arm primary-outcome losses and reasons</li><li>Per-arm primary-outcome analysis counts, exclusion counts, and experiment-specific reasons</li></ul>
+  <p><strong>Optional blocks:</strong> No exclusions-before-randomization block is scored or displayed. The article describes exclusions from the researchers’ analysis but does not establish that they occurred before randomization.</p>
+</section>
+
+<section id="data">
+  <h2>Downloadable structured data</h2>
+  <p>The JSON below is the same underlying record used to generate the diagram, evidence rows, and completion summary.</p>
+  <a class="download" id="download-json" download="report.json" href="#">Download report.json</a>
+  <noscript><p>JavaScript is disabled. The separate <code>report.json</code> file remains available beside this report.</p></noscript>
+</section>
+</main>
+<footer>Prepared from article.pdf only · Paper ID P082 · Independent AI review awaiting human verification.</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "P082",
+  "paper_title": "How Experiments Help Campaigns Persuade Voters: Evidence from a Large Archive of Campaigns’ Own Experiments",
+  "source_scope": "Published main article only (article.pdf, PDF pages 1–19; printed pages 2021–2039). Appendices, Supplementary Material, Dataverse appendices/data, preregistrations, code, external references, and all web sources were excluded. Pointers to those sources were treated only as evidence that the main article omits the referenced details.",
+  "reviewed_sources": [
+    {
+      "source_id": "P082-main-article",
+      "description": "Published main article in article.pdf",
+      "reviewed_ranges": [
+        "PDF pp. 1–19 (entire file); printed pp. 2021–2039",
+        "Detailed participant-flow review: PDF pp. 1–2 and 5–7; printed pp. 2021–2022 and 2025–2027",
+        "All main-article tables, figures, notes, and footnotes reviewed; Table 1 is the only study-count display relevant to participant flow"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "archive-146-unenumerated",
+      "name": "Archive of 146 randomized survey experiments (individual experiments not enumerated in the main article)",
+      "unit_of_review": "Shared design and aggregate reporting across 146 experiments; no invented per-study identifiers",
+      "mermaid": "flowchart TD\n  E[\"Eligibility<br/>Campaign-defined relevant population: entire US or selected states<br/><b>Study-specific criteria: Unclear</b>\"]\n  R[\"Randomized<br/><b>Total: Not reported</b><br/>146 experiments in archive\"]\n  AT[\"Allocation — Treatment condition(s)<br/><b>Allocated: Not reported<br/>Received: Not reported</b><br/>Number/names of arms unclear\"]\n  FT[\"Follow-up — Treatment condition(s)<br/><b>Lost: Unclear</b><br/>Most surveys lack complete records\"]\n  XT[\"Analysis — Treatment condition(s)<br/><b>Analyzed: Not reported<br/>Excluded: Not reported</b>\"]\n  AP[\"Allocation — Placebo<br/><b>Allocated: Not reported<br/>Received: Not reported</b><br/>PSA content varied by study\"]\n  FP[\"Follow-up — Placebo<br/><b>Lost: Unclear</b><br/>Skipping/exit reported; no count\"]\n  XP[\"Analysis — Placebo<br/><b>Analyzed: Not reported<br/>Excluded: Not reported</b>\"]\n  E --> R\n  R --> AT --> FT --> XT\n  R --> AP --> FP --> XP\n  click E \"#evidence-eligibility\" \"View evidence\"\n  click R \"#evidence-randomized\" \"View evidence\"\n  click AT \"#evidence-allocation-treatment\" \"View evidence\"\n  click FT \"#evidence-follow-treatment\" \"View evidence\"\n  click XT \"#evidence-analysis-treatment\" \"View evidence\"\n  click AP \"#evidence-allocation-placebo\" \"View evidence\"\n  click FP \"#evidence-follow-placebo\" \"View evidence\"\n  click XP \"#evidence-analysis-placebo\" \"View evidence\"",
+      "arms": null,
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility criteria",
+              "value": "Campaign-defined relevant population (entire US or selected states); subjects recruited online through Swayable’s proprietary acquisition channels.",
+              "status": "Unclear",
+              "missing_information": "The experiment-specific population, inclusion criteria, and any screening rules are not reported in the main article."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P082-main-article",
+              "quote": "Campaigns informed Swayable of the relevant populations of subjects (the entire US or just select states) and uploaded multiple video advertisements they wished to test.",
+              "locator": "PDF p. 5; printed p. 2025; Research Design—Experimental Design"
+            },
+            {
+              "source_id": "P082-main-article",
+              "quote": "Swayable recruited subjects online through their proprietary acquisition channels.",
+              "locator": "PDF p. 6; printed p. 2026; Research Design—Experimental Design"
+            }
+          ],
+          "assessment_note": "The article describes a recruitment frame shared across the archive, but not complete eligibility criteria for any individual experiment."
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total number randomized",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No experiment-specific randomized total is reported, and the aggregate Total N values are not explicitly linked to the randomization stage."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P082-main-article",
+              "quote": "We analyze data from 146 randomized survey experiments conducted by the technology platform Swayable during the 2018 and 2020 elections.",
+              "locator": "PDF p. 5; printed p. 2025; Research Design—Experimental Design"
+            },
+            {
+              "source_id": "P082-main-article",
+              "quote": "2018 | 2018-04-09 | 2019-03-15 | 93,969 | 137 | 479 | 3% | 33% | 63%",
+              "locator": "PDF p. 7; printed p. 2027; Table 1, row ‘2018’; columns First study, Last study, Total N, # Treatments, N per treatment, Vote choice only, Favorability only, Both outcomes"
+            },
+            {
+              "source_id": "P082-main-article",
+              "quote": "2020 downballot | 2019-12-07 | 2020-12-22 | 101,782 | 189 | 348 | 27% | 5% | 67%",
+              "locator": "PDF p. 7; printed p. 2027; Table 1, row ‘2020 downballot’; same columns"
+            },
+            {
+              "source_id": "P082-main-article",
+              "quote": "2020 presidential | 2020-02-13 | 2020-10-24 | 302,589 | 292 | 717 | 39% | 0% | 60%",
+              "locator": "PDF p. 7; printed p. 2027; Table 1, row ‘2020 presidential’; same columns"
+            }
+          ],
+          "assessment_note": "Table 1 is aggregate across experiment sets and does not state that Total N is the number randomized; it cannot supply any experiment’s randomized count."
+        },
+        {
+          "block_id": "allocation-treatment",
+          "type": "allocation",
+          "arm": "Treatment condition(s)—individual arm names and number not reported",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No per-experiment, per-treatment-arm allocation count is reported."
+            },
+            {
+              "name": "number who received allocated intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Receipt of assigned videos is not quantified by arm."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P082-main-article",
+              "quote": "Subjects were then randomized into treatment conditions or a placebo.",
+              "locator": "PDF p. 6; printed p. 2026; Research Design—Experimental Design"
+            },
+            {
+              "source_id": "P082-main-article",
+              "quote": "Campaigns informed Swayable of the relevant populations of subjects (the entire US or just select states) and uploaded multiple video advertisements they wished to test.",
+              "locator": "PDF p. 5; printed p. 2025; Research Design—Experimental Design"
+            }
+          ],
+          "assessment_note": "The treatment category is supported, but the number, names, allocation counts, and receipt counts of the individual treatment arms are absent."
+        },
+        {
+          "block_id": "follow-treatment",
+          "type": "follow_up",
+          "arm": "Treatment condition(s)—individual arm names and number not reported",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number lost to follow-up for the primary outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article reports incomplete records and an aggregate attrition rate for only 22 studies, not losses for each experiment and treatment arm."
+            },
+            {
+              "name": "reasons for losses",
+              "value": "Respondents could skip questions or leave the survey.",
+              "status": "Unclear",
+              "missing_information": "Reasons are generic and are not assigned to individual experiments or treatment arms."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P082-main-article",
+              "quote": "A third complication and limitation of the data arises from the fact that, in most of the surveys, Swayable did not keep records of data for people who were assigned a treatment but did not provide outcome data, so we cannot directly verify whether the treatments induce differential attrition, which would be a threat to inference.",
+              "locator": "PDF p. 6; printed p. 2026; Research Design—Experimental Design"
+            },
+            {
+              "source_id": "P082-main-article",
+              "quote": "There are two versions of this problem: in 2018, individuals could skip questions (on which we do have records) or leave the survey (on which we do not); in 2020, individuals could not skip questions but some still left the survey (on which we have records for some studies).",
+              "locator": "PDF p. 6; printed p. 2026; Research Design—Experimental Design"
+            },
+            {
+              "source_id": "P082-main-article",
+              "quote": "The average rate of post-treatment attrition was approximately 4%, and in only one of these 22 studies, do we find a statistically significant effect of treatment on survey completion.",
+              "locator": "PDF p. 7; printed p. 2027; Research Design—Experimental Design; refers to subset of 22 surveys introduced on PDF p. 6"
+            }
+          ],
+          "assessment_note": "The positive aggregate attrition information cannot be converted to an arm-specific loss count."
+        },
+        {
+          "block_id": "analysis-treatment",
+          "type": "analysis",
+          "arm": "Treatment condition(s)—individual arm names and number not reported",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number analyzed for the primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No per-experiment, per-treatment-arm primary-outcome analysis count is reported."
+            },
+            {
+              "name": "number excluded from analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Exclusion categories are described without per-experiment or per-arm counts."
+            },
+            {
+              "name": "reasons for analysis exclusions",
+              "value": "Responses flagged as spam or duplicates; mistargeted or inattentive subjects; certain ‘no opinion’ outcomes; and, in affected studies, data after a treatment was added or subtracted.",
+              "status": "Unclear",
+              "missing_information": "The main article does not report which reasons or counts applied to each treatment arm in each experiment."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P082-main-article",
+              "quote": "In line with our pre-analysis plans (described below), we exclude responses flagged as spammers and as duplicate responses.",
+              "locator": "PDF p. 6; printed p. 2026; Research Design—Experimental Design"
+            },
+            {
+              "source_id": "P082-main-article",
+              "quote": "In a deviation from the PAPs, we also exclude two further sets of subjects: ‘mistargeted’ respondents (e.g., the client sought respondents from a specific state only, but some out-of-state respondents slipped through) and ‘inattentive’ subjects as identified by a pre-treatment attention check.",
+              "locator": "PDF p. 6; printed p. 2026; Research Design—Experimental Design"
+            },
+            {
+              "source_id": "P082-main-article",
+              "quote": "Our solution is to simply discard any data collected after the moment of addition or subtraction of the new treatment (detected as a treatment with no responses collected in the initial or final 10% of the study).",
+              "locator": "PDF p. 6; printed p. 2026; Research Design—Experimental Design"
+            },
+            {
+              "source_id": "P082-main-article",
+              "quote": "Following our pre-analysis plan, these missing outcomes are simply excluded from analysis",
+              "locator": "PDF p. 7; printed p. 2027; Research Design—Experimental Design; sentence refers to ‘no opinion’ response options in a subset of 2018 studies"
+            }
+          ],
+          "assessment_note": "Reasons are reported at archive/subset level, but the required per-arm counts and mapping are absent."
+        },
+        {
+          "block_id": "allocation-placebo",
+          "type": "allocation",
+          "arm": "Placebo—public service announcement video; content varied by study",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No per-experiment placebo allocation count is reported."
+            },
+            {
+              "name": "number who received allocated intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Receipt of the placebo video is not quantified."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P082-main-article",
+              "quote": "Subjects were then randomized into treatment conditions or a placebo.",
+              "locator": "PDF p. 6; printed p. 2026; Research Design—Experimental Design"
+            },
+            {
+              "source_id": "P082-main-article",
+              "quote": "The placebo was a public service announcement video on a non-electoral issue that differed between studies—for example, smoking or texting while driving.",
+              "locator": "PDF p. 6; printed p. 2026; Research Design—Experimental Design"
+            }
+          ],
+          "assessment_note": "The placebo category is supported, but its content varied and allocation/receipt counts are absent."
+        },
+        {
+          "block_id": "follow-placebo",
+          "type": "follow_up",
+          "arm": "Placebo—public service announcement video; content varied by study",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number lost to follow-up for the primary outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "No experiment-specific placebo loss count is reported; some 2018 attrition was described as largely driven by placebo."
+            },
+            {
+              "name": "reasons for losses",
+              "value": "Respondents could skip questions or leave the survey.",
+              "status": "Unclear",
+              "missing_information": "Reasons and counts are not mapped to each experiment’s placebo arm."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P082-main-article",
+              "quote": "In short, we find evidence of differential attrition driven by skipping survey questions in the 2018 data, largely driven by the placebo group.",
+              "locator": "PDF p. 6; printed p. 2026; Research Design—Experimental Design"
+            },
+            {
+              "source_id": "P082-main-article",
+              "quote": "There are two versions of this problem: in 2018, individuals could skip questions (on which we do have records) or leave the survey (on which we do not); in 2020, individuals could not skip questions but some still left the survey (on which we have records for some studies).",
+              "locator": "PDF p. 6; printed p. 2026; Research Design—Experimental Design"
+            }
+          ],
+          "assessment_note": "The article indicates placebo-related attrition but supplies no placebo loss count for an individual experiment."
+        },
+        {
+          "block_id": "analysis-placebo",
+          "type": "analysis",
+          "arm": "Placebo—public service announcement video; content varied by study",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number analyzed for the primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No per-experiment placebo primary-outcome analysis count is reported."
+            },
+            {
+              "name": "number excluded from analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No per-experiment placebo exclusion count is reported."
+            },
+            {
+              "name": "reasons for analysis exclusions",
+              "value": "Responses flagged as spam or duplicates; mistargeted or inattentive subjects; certain ‘no opinion’ outcomes; and, in affected studies, data after a treatment was added or subtracted.",
+              "status": "Unclear",
+              "missing_information": "The main article does not map exclusions to each experiment’s placebo arm."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P082-main-article",
+              "quote": "respondents were significantly more likely to select ‘no opinion’ when in the placebo group than the treatment group.",
+              "locator": "PDF p. 7; printed p. 2027; Research Design—Experimental Design"
+            },
+            {
+              "source_id": "P082-main-article",
+              "quote": "Following our pre-analysis plan, these missing outcomes are simply excluded from analysis",
+              "locator": "PDF p. 7; printed p. 2027; Research Design—Experimental Design; sentence refers to ‘no opinion’ response options in a subset of 2018 studies"
+            },
+            {
+              "source_id": "P082-main-article",
+              "quote": "In line with our pre-analysis plans (described below), we exclude responses flagged as spammers and as duplicate responses.",
+              "locator": "PDF p. 6; printed p. 2026; Research Design—Experimental Design"
+            }
+          ],
+          "assessment_note": "The exclusion mechanism is partly described, but required placebo-arm counts are absent."
+        }
+      ],
+      "completion": {
+        "numerator": null,
+        "denominator": null,
+        "percentage": null,
+        "missing_fields": [
+          "Individual experiment identities and mapping to the three reported experiment sets",
+          "Experiment-specific eligibility criteria",
+          "Total randomized in each experiment",
+          "Number and names of randomized arms in each experiment",
+          "Per-arm numbers allocated and receiving the assigned intervention",
+          "Per-arm primary-outcome losses and reasons",
+          "Per-arm primary-outcome analysis counts, exclusion counts, and experiment-specific reasons"
+        ],
+        "reason_not_calculable": "The number of randomized arms in each experiment is unclear. Under the specified scoring rule, all three completion numbers must therefore be null."
+      },
+      "reporting_limitation_evidence": [
+        {
+          "source_id": "P082-main-article",
+          "quote": "For each of the three sets of experiments (2018, 2020 downballot, and 2020 presidential), Table 1 shows the date ranges, total number of subjects, total number of treatments tested, and what fractions of them measure vote choice and favorability.",
+          "locator": "PDF p. 7; printed p. 2027; Research Design—Experimental Design"
+        },
+        {
+          "source_id": "P082-main-article",
+          "quote": "Detailed summary tables for each separate study are available in Dataverse Appendix Table DA1.",
+          "locator": "PDF p. 7; printed p. 2027; Research Design—Experimental Design"
+        },
+        {
+          "source_id": "P082-main-article",
+          "quote": "Note: Full study-level tables are available in Dataverse Appendix DA1.",
+          "locator": "PDF p. 7; printed p. 2027; Table 1 note"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script>
+(function(){
+  const el=document.getElementById('report-data');
+  const link=document.getElementById('download-json');
+  const blob=new Blob([el.textContent],{type:'application/json;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  link.href=url;
+  window.addEventListener('unload',()=>URL.revokeObjectURL(url));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP047 participant-flow review</title>
+<style>
+:root { --ink:#172033; --muted:#526176; --paper:#fff; --surface:#f5f7fa; --line:#cbd5e1; --blue:#155e75; --blue-soft:#ecfeff; --amber:#a16207; --amber-soft:#fffbeb; --notice:#7f1d1d; --notice-soft:#fef2f2; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:var(--surface); font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+a { color:var(--blue); }
+.page { max-width:1180px; margin:0 auto; background:var(--paper); min-height:100vh; box-shadow:0 0 30px rgba(15,23,42,.08); }
+.hero { padding:46px 6vw 30px; background:linear-gradient(135deg,#ecfeff 0%,#fff 60%); border-bottom:1px solid var(--line); }
+.kicker,.eyebrow { margin:0 0 7px; color:var(--blue); text-transform:uppercase; letter-spacing:.1em; font-size:.78rem; font-weight:800; }
+h1 { max-width:900px; margin:0; font:700 clamp(2rem,5vw,3.5rem)/1.08 Georgia,serif; }
+.subtitle { max-width:850px; margin:18px 0 0; color:var(--muted); font-size:1.08rem; }
+.notice { margin:24px 0 0; padding:16px 18px; border:2px solid var(--notice); background:var(--notice-soft); color:var(--notice); font-weight:800; border-radius:10px; }
+.top-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+.button,.experiment-nav a { display:inline-block; padding:10px 14px; border:1px solid var(--blue); border-radius:8px; text-decoration:none; font-weight:700; background:#fff; }
+.button.primary { background:var(--blue); color:#fff; }
+.overview { padding:26px 6vw; border-bottom:1px solid var(--line); }
+.overview h2,.experiment h2 { margin:0; font:700 2rem/1.2 Georgia,serif; }
+.overview-grid { display:grid; grid-template-columns:2fr 1fr; gap:30px; }
+.overview h3,.experiment h3 { margin:28px 0 10px; font-size:1.2rem; }
+.experiment-nav { display:flex; flex-wrap:wrap; gap:8px; align-content:start; }
+.experiment { padding:38px 6vw 55px; border-bottom:8px solid var(--surface); scroll-margin-top:8px; }
+.experiment-header { display:flex; align-items:end; justify-content:space-between; gap:20px; }
+.back-link { font-size:.9rem; }
+.interpretation { margin:20px 0; padding:14px 16px; background:var(--blue-soft); border-left:5px solid var(--blue); }
+.diagram-card { border:1px solid var(--line); border-radius:12px; padding:16px; background:#fff; }
+.flow-svg { display:block; width:100%; max-width:760px; height:auto; margin:auto; }
+.node { fill:var(--amber-soft); stroke:var(--amber); stroke-width:3; }
+.node.missing { stroke-dasharray:9 6; }
+.node-title { font:700 20px system-ui,sans-serif; fill:var(--ink); }
+.node-text { font:16px system-ui,sans-serif; fill:var(--ink); }
+.edge { fill:none; stroke:#475569; stroke-width:3; }
+.diagram-caption { text-align:center; color:var(--muted); margin:6px 0 0; font-size:.9rem; }
+.mermaid-source { margin-top:12px; }
+.mermaid-source summary { color:var(--blue); font-weight:700; cursor:pointer; }
+pre { overflow:auto; padding:16px; background:#0f172a; color:#e2e8f0; border-radius:8px; font-size:.84rem; }
+.table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:10px; }
+table { width:100%; border-collapse:collapse; min-width:760px; }
+caption { text-align:left; padding:12px 14px; font-weight:700; background:var(--surface); }
+th,td { padding:14px; vertical-align:top; border-top:1px solid var(--line); text-align:left; }
+thead th { background:#eef2f7; border-top:0; }
+tbody th { width:16%; }
+tbody td:nth-child(2) { width:28%; }
+.arm-label { display:block; color:var(--muted); font-size:.82rem; font-weight:500; }
+.status { display:inline-block; padding:3px 8px; border-radius:999px; font-weight:800; font-size:.82rem; }
+.missing-status { color:#854d0e; background:#fef3c7; }
+td p { margin:8px 0 0; }
+.evidence-list { margin:0; padding-left:20px; }
+.evidence-list li+li { margin-top:12px; }
+q { display:block; font-family:Georgia,serif; }
+.locator { display:block; color:var(--muted); font-size:.85rem; margin-top:4px; }
+.reviewed-note { padding:10px; background:var(--surface); font-size:.9rem; }
+.completion { display:grid; grid-template-columns:240px 1fr; gap:26px; margin-top:24px; padding:22px; border:1px solid var(--line); border-radius:12px; background:var(--surface); }
+.completion h3 { margin-top:0; }
+.completion p { margin-bottom:0; }
+.score { display:flex; flex-direction:column; justify-content:center; border-right:1px solid var(--line); }
+.score-number { font:700 2.2rem/1 Georgia,serif; }
+.score-label { margin-top:8px; color:var(--muted); }
+footer { padding:28px 6vw 40px; color:var(--muted); font-size:.9rem; }
+@media (max-width:720px) { .overview-grid,.completion { grid-template-columns:1fr; } .score { border-right:0; border-bottom:1px solid var(--line); padding-bottom:18px; } .hero,.overview,.experiment,footer { padding-left:20px; padding-right:20px; } .experiment-header { align-items:start; } .flow-svg { min-width:0; } }
+@media print { body,.page { background:#fff; box-shadow:none; } .top-actions,.back-link,.experiment-nav { display:none; } .hero { padding-top:15px; } .experiment { break-before:page; border-bottom:0; padding-top:20px; } .table-wrap { overflow:visible; } table { min-width:0; font-size:10pt; } .mermaid-source { break-inside:avoid; } a { color:inherit; text-decoration:none; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a><p><strong>Review required.</strong> This output contains an empty arm inventory with a numeric completion score. Its scores are excluded from the downloadable summary pending review.</p></div>
+<main class="page" id="top">
+  <header class="hero">
+    <p class="kicker">Independent experimental-reporting review · EXP047</p>
+    <h1>Efficient team structures in an open-ended cooperative creativity experiment</h1>
+    <p class="subtitle">Participant-flow assessment of every experiment identifiable in the published main article.</p>
+    <div class="notice" role="alert">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION BEFORE USE OR CITATION</div>
+    <div class="top-actions"><a class="button primary" id="download-json" download="report.json" href="#">Download report.json</a><a class="button" href="https://doi.org/10.1073/pnas.1909827116">Open supplied article</a></div>
+  </header>
+  <section class="overview" aria-labelledby="scope-title">
+    <div class="overview-grid"><div><h2 id="scope-title">Scope and approach</h2><p>Published main article only (article.pdf, PDF pages 2–7; printed pages 22088–22093), including its prose, figures, figure notes, and footnotes. The JSTOR cover page (PDF page 1) is bibliographic front matter. All appendices, supporting information, datasets, external references, and linked materials were excluded; pointers to them were not treated as evidence.</p><p><strong>Uniform evidentiary standard:</strong> a required field is populated only when the main article directly supports it. Consent and open-event context are not treated as experiment-specific eligibility criteria, and free platform choice is not treated as random allocation. “Not reported” is not converted to zero.</p></div><nav aria-label="Experiments"><h3>Jump to experiment</h3><div class="experiment-nav"><a href="#e1">E1</a><a href="#e2">E2</a><a href="#e3">E3</a></div></nav></div>
+  </section>
+  <section class="experiment" id="e1" aria-labelledby="e1-title">
+  <header class="experiment-header">
+    <div><p class="eyebrow">E1</p><h2 id="e1-title">Experiment E1</h2></div>
+    <a class="back-link" href="#top">Back to top</a>
+  </header>
+  <div class="interpretation"><strong>Arm determination:</strong> no randomized arms were identified. The article describes three building platforms, but participants chose where to contribute; platforms are therefore not represented as randomized arms. The article does not provide experiment-specific flow counts for E1.</div>
+  <h3>Participant-flow diagram</h3>
+  <div class="diagram-card"><svg class="flow-svg" viewBox="0 0 760 330" role="img" aria-labelledby="e1-svg-title e1-svg-desc" xmlns="http://www.w3.org/2000/svg">
+  <title id="e1-svg-title">Participant flow for Experiment E1</title>
+  <desc id="e1-svg-desc">Eligibility criteria were not reported. Total randomized was not reported. No randomized arms were identified.</desc>
+  <defs>
+    <marker id="e1-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker>
+  </defs>
+  <a href="#e1-eligibility-evidence" aria-label="Go to eligibility evidence">
+    <rect x="155" y="28" width="450" height="96" rx="12" class="node missing"/>
+    <text x="380" y="62" text-anchor="middle" class="node-title">Eligibility</text>
+    <text x="380" y="91" text-anchor="middle" class="node-text">Eligibility criteria: Not reported</text>
+  </a>
+  <path d="M380 124 L380 195" class="edge" marker-end="url(#e1-arrow)"/>
+  <a href="#e1-randomized-evidence" aria-label="Go to randomization evidence">
+    <rect x="155" y="205" width="450" height="96" rx="12" class="node missing"/>
+    <text x="380" y="239" text-anchor="middle" class="node-title">Randomized</text>
+    <text x="380" y="268" text-anchor="middle" class="node-text">Total randomized: Not reported</text>
+  </a>
+</svg><p class="diagram-caption">Select either diagram block to jump to its evidence row. Dashed amber borders mark incomplete required blocks.</p></div>
+  <details class="mermaid-source"><summary>Mermaid source</summary><pre><code>flowchart TD
+    e1_elig[&quot;Eligibility&lt;br/&gt;Eligibility criteria: Not reported&quot;]
+    e1_rand[&quot;Randomized&lt;br/&gt;Total randomized: Not reported&quot;]
+    e1_elig --&gt; e1_rand
+    click e1_elig href &quot;#e1-eligibility-evidence&quot; &quot;Go to eligibility evidence&quot;
+    click e1_rand href &quot;#e1-randomized-evidence&quot; &quot;Go to randomization evidence&quot;
+</code></pre></details>
+  <h3>Evidence table</h3>
+  <div class="table-wrap"><table>
+    <caption>Evidence for every displayed block in E1</caption>
+    <thead><tr><th scope="col">Block</th><th scope="col">Required field and assessment</th><th scope="col">Main-article evidence and locator</th></tr></thead>
+    <tbody><tr id="e1-eligibility-evidence">
+  <th scope="row"><a class="row-anchor" href="#e1-eligibility-evidence">Eligibility</a><span class="arm-label">Shared block</span></th>
+  <td><span class="status missing-status">Not reported</span><p>Experiment-specific eligibility criteria are not stated. The article identifies an open event and consent procedures, but it does not state who was eligible for E1.</p></td>
+  <td><ul class="evidence-list"><li><q>All methods in experiments E1 to E3 were carried out in accordance with relevant guidelines and regulations.</q><span class="locator">PDF p. 6; printed p. 22092; Materials and Methods, ‘Experimental Protocols Approval and Participants’ Consent.’ Source: article.pdf.</span></li><li><q>The experiments took place in the framework of an open event dubbed KREYON Days that took place in Rome, Italy, from 2015 to 2017.</q><span class="locator">PDF p. 3; printed p. 22089; Results, first paragraph. Source: article.pdf.</span></li><li><q>participants were allowed to join and leave the experimental hall at any time freely.</q><span class="locator">PDF p. 3; printed p. 22089; Results, first paragraph. Source: article.pdf.</span></li><li><q>Informed consent was obtained from all subjects. For participants below 18 y old, informed consent was obtained from parents or legal tutors.</q><span class="locator">PDF p. 6; printed p. 22092; Materials and Methods, ‘Experimental Protocols Approval and Participants’ Consent.’ Source: article.pdf.</span></li></ul><p class="reviewed-note"><strong>No direct support for the required field.</strong> The complete main article was reviewed (PDF pp. 2–7; printed pp. 22088–22093), including all four figures and notes, the Results, Discussion, and Materials and Methods. No passage or display supplies the missing required field.</p></td>
+</tr>
+<tr id="e1-randomized-evidence">
+  <th scope="row"><a class="row-anchor" href="#e1-randomized-evidence">Randomized</a><span class="arm-label">Shared block</span></th>
+  <td><span class="status missing-status">Not reported</span><p>No total randomized count is reported for E1. The article describes free participant choice among platforms rather than random assignment.</p></td>
+  <td><ul class="evidence-list"><li><q>In the experimental hall, we installed three 1-m square large LEGO building platforms, and a large stash of LEGO bricks was available.</q><span class="locator">PDF p. 3; printed p. 22089; Results, first paragraph. Source: article.pdf.</span></li><li><q>each participant was free to decide to which building platforms to contribute, not necessarily following the topic.</q><span class="locator">PDF p. 3; printed p. 22089; Results, first paragraph. Source: article.pdf.</span></li><li><q>Each participant could freely join and leave the activity at any time.</q><span class="locator">PDF p. 3; printed p. 22089; Figure 1 note. Source: article.pdf.</span></li></ul><p class="reviewed-note"><strong>No direct support for the required field.</strong> The complete main article was reviewed (PDF pp. 2–7; printed pp. 22088–22093), including all four figures and notes, the Results, Discussion, and Materials and Methods. No passage or display supplies the missing required field.</p></td>
+</tr></tbody>
+  </table></div>
+  <div class="completion" aria-label="Completion summary for E1">
+    <div class="score"><span class="score-number">0 of 2</span><span class="score-label">required blocks complete (0%)</span></div>
+    <div><h3>Fields preventing full completion</h3><ul><li>Eligibility: experiment-specific eligibility criteria.</li><li>Randomized: total number randomized.</li></ul><p>The denominator is 2 + 3 × 0 randomized arms = 2. Optional eligibility counts and pre-randomization exclusions do not affect the score.</p></div>
+  </div>
+</section>
+<section class="experiment" id="e2" aria-labelledby="e2-title">
+  <header class="experiment-header">
+    <div><p class="eyebrow">E2</p><h2 id="e2-title">Experiment E2</h2></div>
+    <a class="back-link" href="#top">Back to top</a>
+  </header>
+  <div class="interpretation"><strong>Arm determination:</strong> no randomized arms were identified. The article describes three building platforms, but participants chose where to contribute; platforms are therefore not represented as randomized arms. The article does not provide experiment-specific flow counts for E2.</div>
+  <h3>Participant-flow diagram</h3>
+  <div class="diagram-card"><svg class="flow-svg" viewBox="0 0 760 330" role="img" aria-labelledby="e2-svg-title e2-svg-desc" xmlns="http://www.w3.org/2000/svg">
+  <title id="e2-svg-title">Participant flow for Experiment E2</title>
+  <desc id="e2-svg-desc">Eligibility criteria were not reported. Total randomized was not reported. No randomized arms were identified.</desc>
+  <defs>
+    <marker id="e2-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker>
+  </defs>
+  <a href="#e2-eligibility-evidence" aria-label="Go to eligibility evidence">
+    <rect x="155" y="28" width="450" height="96" rx="12" class="node missing"/>
+    <text x="380" y="62" text-anchor="middle" class="node-title">Eligibility</text>
+    <text x="380" y="91" text-anchor="middle" class="node-text">Eligibility criteria: Not reported</text>
+  </a>
+  <path d="M380 124 L380 195" class="edge" marker-end="url(#e2-arrow)"/>
+  <a href="#e2-randomized-evidence" aria-label="Go to randomization evidence">
+    <rect x="155" y="205" width="450" height="96" rx="12" class="node missing"/>
+    <text x="380" y="239" text-anchor="middle" class="node-title">Randomized</text>
+    <text x="380" y="268" text-anchor="middle" class="node-text">Total randomized: Not reported</text>
+  </a>
+</svg><p class="diagram-caption">Select either diagram block to jump to its evidence row. Dashed amber borders mark incomplete required blocks.</p></div>
+  <details class="mermaid-source"><summary>Mermaid source</summary><pre><code>flowchart TD
+    e2_elig[&quot;Eligibility&lt;br/&gt;Eligibility criteria: Not reported&quot;]
+    e2_rand[&quot;Randomized&lt;br/&gt;Total randomized: Not reported&quot;]
+    e2_elig --&gt; e2_rand
+    click e2_elig href &quot;#e2-eligibility-evidence&quot; &quot;Go to eligibility evidence&quot;
+    click e2_rand href &quot;#e2-randomized-evidence&quot; &quot;Go to randomization evidence&quot;
+</code></pre></details>
+  <h3>Evidence table</h3>
+  <div class="table-wrap"><table>
+    <caption>Evidence for every displayed block in E2</caption>
+    <thead><tr><th scope="col">Block</th><th scope="col">Required field and assessment</th><th scope="col">Main-article evidence and locator</th></tr></thead>
+    <tbody><tr id="e2-eligibility-evidence">
+  <th scope="row"><a class="row-anchor" href="#e2-eligibility-evidence">Eligibility</a><span class="arm-label">Shared block</span></th>
+  <td><span class="status missing-status">Not reported</span><p>Experiment-specific eligibility criteria are not stated. The article identifies an open event and consent procedures, but it does not state who was eligible for E2.</p></td>
+  <td><ul class="evidence-list"><li><q>All methods in experiments E1 to E3 were carried out in accordance with relevant guidelines and regulations.</q><span class="locator">PDF p. 6; printed p. 22092; Materials and Methods, ‘Experimental Protocols Approval and Participants’ Consent.’ Source: article.pdf.</span></li><li><q>The experiments took place in the framework of an open event dubbed KREYON Days that took place in Rome, Italy, from 2015 to 2017.</q><span class="locator">PDF p. 3; printed p. 22089; Results, first paragraph. Source: article.pdf.</span></li><li><q>participants were allowed to join and leave the experimental hall at any time freely.</q><span class="locator">PDF p. 3; printed p. 22089; Results, first paragraph. Source: article.pdf.</span></li><li><q>Informed consent was obtained from all subjects. For participants below 18 y old, informed consent was obtained from parents or legal tutors.</q><span class="locator">PDF p. 6; printed p. 22092; Materials and Methods, ‘Experimental Protocols Approval and Participants’ Consent.’ Source: article.pdf.</span></li></ul><p class="reviewed-note"><strong>No direct support for the required field.</strong> The complete main article was reviewed (PDF pp. 2–7; printed pp. 22088–22093), including all four figures and notes, the Results, Discussion, and Materials and Methods. No passage or display supplies the missing required field.</p></td>
+</tr>
+<tr id="e2-randomized-evidence">
+  <th scope="row"><a class="row-anchor" href="#e2-randomized-evidence">Randomized</a><span class="arm-label">Shared block</span></th>
+  <td><span class="status missing-status">Not reported</span><p>No total randomized count is reported for E2. The article describes free participant choice among platforms rather than random assignment.</p></td>
+  <td><ul class="evidence-list"><li><q>In the experimental hall, we installed three 1-m square large LEGO building platforms, and a large stash of LEGO bricks was available.</q><span class="locator">PDF p. 3; printed p. 22089; Results, first paragraph. Source: article.pdf.</span></li><li><q>each participant was free to decide to which building platforms to contribute, not necessarily following the topic.</q><span class="locator">PDF p. 3; printed p. 22089; Results, first paragraph. Source: article.pdf.</span></li><li><q>Each participant could freely join and leave the activity at any time.</q><span class="locator">PDF p. 3; printed p. 22089; Figure 1 note. Source: article.pdf.</span></li></ul><p class="reviewed-note"><strong>No direct support for the required field.</strong> The complete main article was reviewed (PDF pp. 2–7; printed pp. 22088–22093), including all four figures and notes, the Results, Discussion, and Materials and Methods. No passage or display supplies the missing required field.</p></td>
+</tr></tbody>
+  </table></div>
+  <div class="completion" aria-label="Completion summary for E2">
+    <div class="score"><span class="score-number">0 of 2</span><span class="score-label">required blocks complete (0%)</span></div>
+    <div><h3>Fields preventing full completion</h3><ul><li>Eligibility: experiment-specific eligibility criteria.</li><li>Randomized: total number randomized.</li></ul><p>The denominator is 2 + 3 × 0 randomized arms = 2. Optional eligibility counts and pre-randomization exclusions do not affect the score.</p></div>
+  </div>
+</section>
+<section class="experiment" id="e3" aria-labelledby="e3-title">
+  <header class="experiment-header">
+    <div><p class="eyebrow">E3</p><h2 id="e3-title">Experiment E3</h2></div>
+    <a class="back-link" href="#top">Back to top</a>
+  </header>
+  <div class="interpretation"><strong>Arm determination:</strong> no randomized arms were identified. The article describes three building platforms, but participants chose where to contribute; platforms are therefore not represented as randomized arms. The article does not provide experiment-specific flow counts for E3.</div>
+  <h3>Participant-flow diagram</h3>
+  <div class="diagram-card"><svg class="flow-svg" viewBox="0 0 760 330" role="img" aria-labelledby="e3-svg-title e3-svg-desc" xmlns="http://www.w3.org/2000/svg">
+  <title id="e3-svg-title">Participant flow for Experiment E3</title>
+  <desc id="e3-svg-desc">Eligibility criteria were not reported. Total randomized was not reported. No randomized arms were identified.</desc>
+  <defs>
+    <marker id="e3-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/></marker>
+  </defs>
+  <a href="#e3-eligibility-evidence" aria-label="Go to eligibility evidence">
+    <rect x="155" y="28" width="450" height="96" rx="12" class="node missing"/>
+    <text x="380" y="62" text-anchor="middle" class="node-title">Eligibility</text>
+    <text x="380" y="91" text-anchor="middle" class="node-text">Eligibility criteria: Not reported</text>
+  </a>
+  <path d="M380 124 L380 195" class="edge" marker-end="url(#e3-arrow)"/>
+  <a href="#e3-randomized-evidence" aria-label="Go to randomization evidence">
+    <rect x="155" y="205" width="450" height="96" rx="12" class="node missing"/>
+    <text x="380" y="239" text-anchor="middle" class="node-title">Randomized</text>
+    <text x="380" y="268" text-anchor="middle" class="node-text">Total randomized: Not reported</text>
+  </a>
+</svg><p class="diagram-caption">Select either diagram block to jump to its evidence row. Dashed amber borders mark incomplete required blocks.</p></div>
+  <details class="mermaid-source"><summary>Mermaid source</summary><pre><code>flowchart TD
+    e3_elig[&quot;Eligibility&lt;br/&gt;Eligibility criteria: Not reported&quot;]
+    e3_rand[&quot;Randomized&lt;br/&gt;Total randomized: Not reported&quot;]
+    e3_elig --&gt; e3_rand
+    click e3_elig href &quot;#e3-eligibility-evidence&quot; &quot;Go to eligibility evidence&quot;
+    click e3_rand href &quot;#e3-randomized-evidence&quot; &quot;Go to randomization evidence&quot;
+</code></pre></details>
+  <h3>Evidence table</h3>
+  <div class="table-wrap"><table>
+    <caption>Evidence for every displayed block in E3</caption>
+    <thead><tr><th scope="col">Block</th><th scope="col">Required field and assessment</th><th scope="col">Main-article evidence and locator</th></tr></thead>
+    <tbody><tr id="e3-eligibility-evidence">
+  <th scope="row"><a class="row-anchor" href="#e3-eligibility-evidence">Eligibility</a><span class="arm-label">Shared block</span></th>
+  <td><span class="status missing-status">Not reported</span><p>Experiment-specific eligibility criteria are not stated. The article identifies an open event and consent procedures, but it does not state who was eligible for E3.</p></td>
+  <td><ul class="evidence-list"><li><q>All methods in experiments E1 to E3 were carried out in accordance with relevant guidelines and regulations.</q><span class="locator">PDF p. 6; printed p. 22092; Materials and Methods, ‘Experimental Protocols Approval and Participants’ Consent.’ Source: article.pdf.</span></li><li><q>The experiments took place in the framework of an open event dubbed KREYON Days that took place in Rome, Italy, from 2015 to 2017.</q><span class="locator">PDF p. 3; printed p. 22089; Results, first paragraph. Source: article.pdf.</span></li><li><q>participants were allowed to join and leave the experimental hall at any time freely.</q><span class="locator">PDF p. 3; printed p. 22089; Results, first paragraph. Source: article.pdf.</span></li><li><q>Informed consent was obtained from all subjects. For participants below 18 y old, informed consent was obtained from parents or legal tutors.</q><span class="locator">PDF p. 6; printed p. 22092; Materials and Methods, ‘Experimental Protocols Approval and Participants’ Consent.’ Source: article.pdf.</span></li></ul><p class="reviewed-note"><strong>No direct support for the required field.</strong> The complete main article was reviewed (PDF pp. 2–7; printed pp. 22088–22093), including all four figures and notes, the Results, Discussion, and Materials and Methods. No passage or display supplies the missing required field.</p></td>
+</tr>
+<tr id="e3-randomized-evidence">
+  <th scope="row"><a class="row-anchor" href="#e3-randomized-evidence">Randomized</a><span class="arm-label">Shared block</span></th>
+  <td><span class="status missing-status">Not reported</span><p>No total randomized count is reported for E3. The article describes free participant choice among platforms rather than random assignment.</p></td>
+  <td><ul class="evidence-list"><li><q>In the experimental hall, we installed three 1-m square large LEGO building platforms, and a large stash of LEGO bricks was available.</q><span class="locator">PDF p. 3; printed p. 22089; Results, first paragraph. Source: article.pdf.</span></li><li><q>each participant was free to decide to which building platforms to contribute, not necessarily following the topic.</q><span class="locator">PDF p. 3; printed p. 22089; Results, first paragraph. Source: article.pdf.</span></li><li><q>Each participant could freely join and leave the activity at any time.</q><span class="locator">PDF p. 3; printed p. 22089; Figure 1 note. Source: article.pdf.</span></li></ul><p class="reviewed-note"><strong>No direct support for the required field.</strong> The complete main article was reviewed (PDF pp. 2–7; printed pp. 22088–22093), including all four figures and notes, the Results, Discussion, and Materials and Methods. No passage or display supplies the missing required field.</p></td>
+</tr></tbody>
+  </table></div>
+  <div class="completion" aria-label="Completion summary for E3">
+    <div class="score"><span class="score-number">0 of 2</span><span class="score-label">required blocks complete (0%)</span></div>
+    <div><h3>Fields preventing full completion</h3><ul><li>Eligibility: experiment-specific eligibility criteria.</li><li>Randomized: total number randomized.</li></ul><p>The denominator is 2 + 3 × 0 randomized arms = 2. Optional eligibility counts and pre-randomization exclusions do not affect the score.</p></div>
+  </div>
+</section>
+  <footer><p><strong>Review boundary:</strong> article.pdf, PDF pp. 2–7 (printed pp. 22088–22093). Generated from the same structured records as the accompanying JSON. Human verification remains required.</p></footer>
+</main>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP047",
+  "paper_title": "Efficient team structures in an open-ended cooperative creativity experiment",
+  "source_scope": "Published main article only (article.pdf, PDF pages 2–7; printed pages 22088–22093), including its prose, figures, figure notes, and footnotes. The JSTOR cover page (PDF page 1) is bibliographic front matter. All appendices, supporting information, datasets, external references, and linked materials were excluded; pointers to them were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "article.pdf",
+      "reviewed_ranges": [
+        {
+          "pdf_pages": "2–7",
+          "printed_pages": "22088–22093",
+          "content": "Complete published main article: abstract/significance, introduction, Results, Figures 1–4 and notes, Discussion, Materials and Methods, acknowledgments, references, and footnotes."
+        }
+      ],
+      "excluded_ranges": [
+        {
+          "pdf_pages": "1",
+          "content": "JSTOR bibliographic cover page; reviewed only to establish pagination, not used as substantive evidence."
+        }
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "E1",
+      "name": "Experiment E1",
+      "mermaid": "flowchart TD\n    e1_elig[\"Eligibility<br/>Eligibility criteria: Not reported\"]\n    e1_rand[\"Randomized<br/>Total randomized: Not reported\"]\n    e1_elig --> e1_rand\n    click e1_elig href \"#e1-eligibility-evidence\" \"Go to eligibility evidence\"\n    click e1_rand href \"#e1-randomized-evidence\" \"Go to randomization evidence\"\n",
+      "arms": [],
+      "blocks": [
+        {
+          "block_id": "e1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Experiment-specific eligibility criteria are not stated. The article identifies an open event and consent procedures, but it does not state who was eligible for E1."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "All methods in experiments E1 to E3 were carried out in accordance with relevant guidelines and regulations.",
+              "locator": "PDF p. 6; printed p. 22092; Materials and Methods, ‘Experimental Protocols Approval and Participants’ Consent.’"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "The experiments took place in the framework of an open event dubbed KREYON Days that took place in Rome, Italy, from 2015 to 2017.",
+              "locator": "PDF p. 3; printed p. 22089; Results, first paragraph."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "participants were allowed to join and leave the experimental hall at any time freely.",
+              "locator": "PDF p. 3; printed p. 22089; Results, first paragraph."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Informed consent was obtained from all subjects. For participants below 18 y old, informed consent was obtained from parents or legal tutors.",
+              "locator": "PDF p. 6; printed p. 22092; Materials and Methods, ‘Experimental Protocols Approval and Participants’ Consent.’"
+            }
+          ]
+        },
+        {
+          "block_id": "e1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No total randomized count is reported for E1. The article describes free participant choice among platforms rather than random assignment."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "In the experimental hall, we installed three 1-m square large LEGO building platforms, and a large stash of LEGO bricks was available.",
+              "locator": "PDF p. 3; printed p. 22089; Results, first paragraph."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "each participant was free to decide to which building platforms to contribute, not necessarily following the topic.",
+              "locator": "PDF p. 3; printed p. 22089; Results, first paragraph."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Each participant could freely join and leave the activity at any time.",
+              "locator": "PDF p. 3; printed p. 22089; Figure 1 note."
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 0,
+        "denominator": 2,
+        "percentage": 0.0,
+        "missing_fields": [
+          "Eligibility: experiment-specific eligibility criteria.",
+          "Randomized: total number randomized."
+        ]
+      }
+    },
+    {
+      "experiment_id": "E2",
+      "name": "Experiment E2",
+      "mermaid": "flowchart TD\n    e2_elig[\"Eligibility<br/>Eligibility criteria: Not reported\"]\n    e2_rand[\"Randomized<br/>Total randomized: Not reported\"]\n    e2_elig --> e2_rand\n    click e2_elig href \"#e2-eligibility-evidence\" \"Go to eligibility evidence\"\n    click e2_rand href \"#e2-randomized-evidence\" \"Go to randomization evidence\"\n",
+      "arms": [],
+      "blocks": [
+        {
+          "block_id": "e2-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Experiment-specific eligibility criteria are not stated. The article identifies an open event and consent procedures, but it does not state who was eligible for E2."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "All methods in experiments E1 to E3 were carried out in accordance with relevant guidelines and regulations.",
+              "locator": "PDF p. 6; printed p. 22092; Materials and Methods, ‘Experimental Protocols Approval and Participants’ Consent.’"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "The experiments took place in the framework of an open event dubbed KREYON Days that took place in Rome, Italy, from 2015 to 2017.",
+              "locator": "PDF p. 3; printed p. 22089; Results, first paragraph."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "participants were allowed to join and leave the experimental hall at any time freely.",
+              "locator": "PDF p. 3; printed p. 22089; Results, first paragraph."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Informed consent was obtained from all subjects. For participants below 18 y old, informed consent was obtained from parents or legal tutors.",
+              "locator": "PDF p. 6; printed p. 22092; Materials and Methods, ‘Experimental Protocols Approval and Participants’ Consent.’"
+            }
+          ]
+        },
+        {
+          "block_id": "e2-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No total randomized count is reported for E2. The article describes free participant choice among platforms rather than random assignment."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "In the experimental hall, we installed three 1-m square large LEGO building platforms, and a large stash of LEGO bricks was available.",
+              "locator": "PDF p. 3; printed p. 22089; Results, first paragraph."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "each participant was free to decide to which building platforms to contribute, not necessarily following the topic.",
+              "locator": "PDF p. 3; printed p. 22089; Results, first paragraph."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Each participant could freely join and leave the activity at any time.",
+              "locator": "PDF p. 3; printed p. 22089; Figure 1 note."
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 0,
+        "denominator": 2,
+        "percentage": 0.0,
+        "missing_fields": [
+          "Eligibility: experiment-specific eligibility criteria.",
+          "Randomized: total number randomized."
+        ]
+      }
+    },
+    {
+      "experiment_id": "E3",
+      "name": "Experiment E3",
+      "mermaid": "flowchart TD\n    e3_elig[\"Eligibility<br/>Eligibility criteria: Not reported\"]\n    e3_rand[\"Randomized<br/>Total randomized: Not reported\"]\n    e3_elig --> e3_rand\n    click e3_elig href \"#e3-eligibility-evidence\" \"Go to eligibility evidence\"\n    click e3_rand href \"#e3-randomized-evidence\" \"Go to randomization evidence\"\n",
+      "arms": [],
+      "blocks": [
+        {
+          "block_id": "e3-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Experiment-specific eligibility criteria are not stated. The article identifies an open event and consent procedures, but it does not state who was eligible for E3."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "All methods in experiments E1 to E3 were carried out in accordance with relevant guidelines and regulations.",
+              "locator": "PDF p. 6; printed p. 22092; Materials and Methods, ‘Experimental Protocols Approval and Participants’ Consent.’"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "The experiments took place in the framework of an open event dubbed KREYON Days that took place in Rome, Italy, from 2015 to 2017.",
+              "locator": "PDF p. 3; printed p. 22089; Results, first paragraph."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "participants were allowed to join and leave the experimental hall at any time freely.",
+              "locator": "PDF p. 3; printed p. 22089; Results, first paragraph."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Informed consent was obtained from all subjects. For participants below 18 y old, informed consent was obtained from parents or legal tutors.",
+              "locator": "PDF p. 6; printed p. 22092; Materials and Methods, ‘Experimental Protocols Approval and Participants’ Consent.’"
+            }
+          ]
+        },
+        {
+          "block_id": "e3-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No total randomized count is reported for E3. The article describes free participant choice among platforms rather than random assignment."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "In the experimental hall, we installed three 1-m square large LEGO building platforms, and a large stash of LEGO bricks was available.",
+              "locator": "PDF p. 3; printed p. 22089; Results, first paragraph."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "each participant was free to decide to which building platforms to contribute, not necessarily following the topic.",
+              "locator": "PDF p. 3; printed p. 22089; Results, first paragraph."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Each participant could freely join and leave the activity at any time.",
+              "locator": "PDF p. 3; printed p. 22089; Figure 1 note."
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 0,
+        "denominator": 2,
+        "percentage": 0.0,
+        "missing_fields": [
+          "Eligibility: experiment-specific eligibility criteria.",
+          "Randomized: total number randomized."
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function() {
+  const text = document.getElementById('report-data').textContent;
+  const blob = new Blob([text + '\n'], {type:'application/json;charset=utf-8'});
+  document.getElementById('download-json').href = URL.createObjectURL(blob);
+}());
+</script>
+</body>
+</html>

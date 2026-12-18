@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP036 participant-flow review</title>
+<style>
+:root { color-scheme: light; --ink:#18232d; --muted:#566674; --paper:#fff; --soft:#f4f7f9; --line:#cbd5dc; --navy:#173f5f; --green:#277a43; --green-bg:#e7f6ec; --amber:#8b4e00; --amber-bg:#fff4dd; --red:#9d2f2f; --red-bg:#fdecec; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; color:var(--ink); background:var(--soft); }
+a { color:#075c9b; text-underline-offset:2px; }
+.shell { max-width:1440px; margin:0 auto; background:var(--paper); min-height:100vh; }
+header { padding:2rem clamp(1rem,4vw,3rem); background:linear-gradient(135deg,#173f5f,#245f80); color:#fff; }
+header h1 { margin:.2rem 0 .5rem; max-width:1100px; font-size:clamp(1.65rem,3.5vw,2.55rem); line-height:1.16; }
+.eyebrow { margin:0; font-weight:700; letter-spacing:.08em; text-transform:uppercase; opacity:.88; }
+.notice { margin:1rem 0 0; padding:.75rem 1rem; max-width:900px; background:#fff3cd; color:#4a3700; border-left:6px solid #d59800; font-weight:800; }
+nav { position:sticky; top:0; z-index:5; display:flex; gap:.7rem; flex-wrap:wrap; align-items:center; padding:.65rem clamp(1rem,4vw,3rem); background:#eef4f7; border-bottom:1px solid var(--line); }
+nav a, nav button { font:inherit; font-weight:650; }
+nav button { border:1px solid #6d7d88; border-radius:5px; padding:.4rem .7rem; background:#fff; color:var(--ink); cursor:pointer; }
+main { padding:1.5rem clamp(1rem,4vw,3rem) 3rem; }
+section { scroll-margin-top:4.5rem; }
+h2 { margin:2rem 0 .5rem; color:var(--navy); font-size:1.6rem; }
+h3 { margin:1.4rem 0 .55rem; color:var(--navy); }
+.scope { max-width:1050px; }
+.summary { display:flex; gap:1rem; flex-wrap:wrap; align-items:stretch; margin:1rem 0; }
+.score { min-width:240px; padding:1rem; border-left:7px solid var(--amber); background:var(--amber-bg); }
+.score strong { display:block; font-size:1.35rem; }
+.summary-note { flex:1 1 520px; padding:1rem; background:var(--soft); }
+.diagram-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:8px; background:#fbfdfe; padding:.6rem; }
+.flow-svg { display:block; width:100%; min-width:980px; height:auto; }
+.flow-svg .node { stroke-width:2; }
+.flow-svg .complete { fill:var(--green-bg); stroke:var(--green); }
+.flow-svg .incomplete { fill:var(--amber-bg); stroke:var(--amber); }
+.flow-svg .edge { fill:none; stroke:#657887; stroke-width:2; marker-end:url(#arrow); }
+.flow-svg marker path { fill:#657887; }
+.flow-svg text { fill:var(--ink); font-size:14px; }
+.flow-svg .node-title { font-size:15px; font-weight:750; fill:var(--ink); }
+.flow-svg a:focus .node { stroke-width:5; }
+.mermaid-source { white-space:pre; overflow:auto; max-height:25rem; padding:1rem; background:#17212b; color:#eff6fa; border-radius:6px; font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace; }
+.table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:8px; }
+table { width:100%; border-collapse:collapse; min-width:980px; }
+thead th { position:sticky; top:3.2rem; background:#e8eff3; color:#19384f; text-align:left; }
+th,td { padding:.8rem; border-bottom:1px solid var(--line); vertical-align:top; }
+tbody th { width:18%; text-align:left; background:#f8fafb; }
+td:nth-child(2) { width:35%; }
+blockquote { margin:.25rem 0 .2rem; padding:.5rem .7rem; border-left:3px solid #7794a8; background:#f7fafb; }
+.locator { margin:0 0 .8rem; color:var(--muted); font-size:.9rem; }
+.field { margin-bottom:.65rem; }
+.field-detail { margin:.15rem 0 0; color:var(--muted); }
+.status,.complete-badge,.incomplete-badge { display:inline-block; border-radius:999px; padding:.08rem .48rem; font-size:.82rem; font-weight:800; }
+.status.unclear,.incomplete-badge { color:#704000; background:var(--amber-bg); border:1px solid #c68832; }
+.status.not-reported { color:var(--red); background:var(--red-bg); border:1px solid #d98989; }
+.complete-badge { color:var(--green); background:var(--green-bg); border:1px solid #70af83; }
+.backlink { font-weight:750; }
+.reviewed { padding:.8rem 1rem; border-left:4px solid #6f8797; background:var(--soft); }
+.missing li { margin:.25rem 0; }
+footer { padding:1rem clamp(1rem,4vw,3rem) 2rem; color:var(--muted); border-top:1px solid var(--line); }
+@media (max-width:640px) { header { padding-top:1.3rem; } nav { position:static; } main { padding-top:.75rem; } .score { width:100%; } h2 { font-size:1.35rem; } }
+@media print { @page { size:landscape; margin:10mm; } body,.shell { background:#fff; } nav { display:none; } header { background:#fff; color:#000; padding:0 0 8mm; } .notice { border:2px solid #7a5a00; } main { padding:0; } .diagram-wrap,.table-wrap { overflow:visible; border:0; } .flow-svg { min-width:0; } thead th { position:static; } table { min-width:0; font-size:9pt; } th,td { padding:4pt; } tr { break-inside:avoid; } section { break-before:page; } #scope { break-before:auto; } details { break-inside:avoid; } a { color:inherit; text-decoration:none; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="shell">
+<header>
+  <p class="eyebrow">Independent participant-flow review · EXP036</p>
+  <h1>Reducing socioeconomic disparities in the STEM pipeline through student emotion regulation</h1>
+  <p class="notice" role="alert">AI-generated review — awaits human verification before use.</p>
+</header>
+<nav aria-label="Report navigation">
+  <a href="#scope">Scope</a>
+  <a href="#experiment-1">Experiment 1</a>
+  <a href="#evidence">Evidence table</a>
+  <button id="download-json" type="button">Download report.json</button>
+</nav>
+<main>
+<section id="scope">
+  <h2>Source scope</h2>
+  <p class="scope">Published main article only. The JSTOR cover page and pointers to Supporting Information were not treated as evidence; no appendix, supplement, preregistration, registry, replication file, code, external reference, web source, prior review, prior conversation, or other project file was consulted.</p>
+  <div class="reviewed"><strong>Reviewed source:</strong> <code>article-main</code>, <code>article.pdf</code>, PDF pp. 2–7 (printed pp. 1553–1558), the entire published main article. PDF p. 1 is a JSTOR cover page, not article evidence. The main article’s pointer to Supporting Information was not followed.</div>
+</section>
+<section id="experiment-1">
+  <h2>Experiment 1: Large-scale ninth-grade biology field experiment</h2>
+  <p><strong>Main performance outcome used for flow assessment:</strong> average final-examination performance across both semesters, the outcome the article explicitly calls its “main performance outcome.” The article also analyzes course passing and a survey measure; those do not replace missing flow counts for the main outcome.</p>
+  <div class="summary">
+    <div class="score"><span>Completion</span><strong>1 of 14 required blocks complete (7.1%)</strong></div>
+    <div class="summary-note"><strong>Why completion is low:</strong> eligibility is directly supported. The exact randomized total is unclear after 17 data-sharing opt-outs. For every arm, full allocation and receipt counts are unclear; primary-outcome follow-up losses are not reported; and analyzed and excluded counts are not directly reported per arm. The four published condition sizes sum to the 1,175-person analytic sample, but are not treated as full pre-opt-out allocation counts.</div>
+  </div>
+  <h3>Participant-flow diagram</h3>
+  <div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1240 860" role="img" aria-labelledby="flow-title flow-desc"><title id="flow-title">Participant flow for the ninth-grade biology field experiment</title><desc id="flow-desc">Eligibility leads to an unclear randomized total, then four arms, each with allocation, follow-up, and analysis blocks. Only eligibility is complete.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><path class="edge" d="M620 100 L620 140"/><a href="#ev-eligibility" aria-label="View evidence for eligibility"><g id="diagram-eligibility"><rect class="node complete" x="440" y="20" width="360" height="80" rx="10"/><text x="620.0" y="47" text-anchor="middle" class="node-title">Eligibility</text><text x="620.0" y="67" text-anchor="middle" class="node-text">Ninth-grade freshman biology students</text><text x="620.0" y="87" text-anchor="middle" class="node-text">one public school; 2 years</text></g></a><a href="#ev-randomized" aria-label="View evidence for randomized"><g id="diagram-randomized"><rect class="node incomplete" x="460" y="140" width="320" height="80" rx="10"/><text x="620.0" y="167" text-anchor="middle" class="node-title">Randomized</text><text x="620.0" y="187" text-anchor="middle" class="node-text">Total: Unclear</text><text x="620.0" y="207" text-anchor="middle" class="node-text">analytic n=1,175; 17 opt-outs</text></g></a><path class="edge" d="M620 220 L620 255 L155 255 L155 290"/><path class="edge" d="M620 220 L620 255 L465 255 L465 290"/><path class="edge" d="M620 220 L620 255 L775 255 L775 290"/><path class="edge" d="M620 220 L620 255 L1085 255 L1085 290"/><a href="#ev-allocation-active_control" aria-label="View evidence for allocation-active_control"><g id="diagram-allocation-active_control"><rect class="node incomplete" x="15" y="290" width="280" height="120" rx="10"/><text x="155.0" y="317" text-anchor="middle" class="node-title">active control</text><text x="155.0" y="337" text-anchor="middle" class="node-text">Allocation</text><text x="155.0" y="357" text-anchor="middle" class="node-text">Condition size: 346 students (Unclear)</text><text x="155.0" y="377" text-anchor="middle" class="node-text">Received: Unclear</text></g></a><path class="edge" d="M155 410 L155 465"/><a href="#ev-follow-up-active_control" aria-label="View evidence for follow-up-active_control"><g id="diagram-follow-up-active_control"><rect class="node incomplete" x="15" y="465" width="280" height="90" rx="10"/><text x="155.0" y="492" text-anchor="middle" class="node-title">Follow-up</text><text x="155.0" y="512" text-anchor="middle" class="node-text">Lost for main exam outcome:</text><text x="155.0" y="532" text-anchor="middle" class="node-text">Not reported</text></g></a><path class="edge" d="M155 555 L155 610"/><a href="#ev-analysis-active_control" aria-label="View evidence for analysis-active_control"><g id="diagram-analysis-active_control"><rect class="node incomplete" x="15" y="610" width="280" height="105" rx="10"/><text x="155.0" y="637" text-anchor="middle" class="node-title">Analysis</text><text x="155.0" y="657" text-anchor="middle" class="node-text">Condition size: 346 students (Unclear)</text><text x="155.0" y="677" text-anchor="middle" class="node-text">Excluded: Not reported</text></g></a><a href="#ev-allocation-expressive_writing" aria-label="View evidence for allocation-expressive_writing"><g id="diagram-allocation-expressive_writing"><rect class="node incomplete" x="325" y="290" width="280" height="120" rx="10"/><text x="465.0" y="317" text-anchor="middle" class="node-title">expressive writing</text><text x="465.0" y="337" text-anchor="middle" class="node-text">Allocation</text><text x="465.0" y="357" text-anchor="middle" class="node-text">Condition size: 347 students (Unclear)</text><text x="465.0" y="377" text-anchor="middle" class="node-text">Received: Unclear</text></g></a><path class="edge" d="M465 410 L465 465"/><a href="#ev-follow-up-expressive_writing" aria-label="View evidence for follow-up-expressive_writing"><g id="diagram-follow-up-expressive_writing"><rect class="node incomplete" x="325" y="465" width="280" height="90" rx="10"/><text x="465.0" y="492" text-anchor="middle" class="node-title">Follow-up</text><text x="465.0" y="512" text-anchor="middle" class="node-text">Lost for main exam outcome:</text><text x="465.0" y="532" text-anchor="middle" class="node-text">Not reported</text></g></a><path class="edge" d="M465 555 L465 610"/><a href="#ev-analysis-expressive_writing" aria-label="View evidence for analysis-expressive_writing"><g id="diagram-analysis-expressive_writing"><rect class="node incomplete" x="325" y="610" width="280" height="105" rx="10"/><text x="465.0" y="637" text-anchor="middle" class="node-title">Analysis</text><text x="465.0" y="657" text-anchor="middle" class="node-text">Condition size: 347 students (Unclear)</text><text x="465.0" y="677" text-anchor="middle" class="node-text">Excluded: Not reported</text></g></a><a href="#ev-allocation-arousal_reappraisal" aria-label="View evidence for allocation-arousal_reappraisal"><g id="diagram-allocation-arousal_reappraisal"><rect class="node incomplete" x="635" y="290" width="280" height="120" rx="10"/><text x="775.0" y="317" text-anchor="middle" class="node-title">arousal reappraisal</text><text x="775.0" y="337" text-anchor="middle" class="node-text">Allocation</text><text x="775.0" y="357" text-anchor="middle" class="node-text">Condition size: 345 students (Unclear)</text><text x="775.0" y="377" text-anchor="middle" class="node-text">Received: Unclear</text></g></a><path class="edge" d="M775 410 L775 465"/><a href="#ev-follow-up-arousal_reappraisal" aria-label="View evidence for follow-up-arousal_reappraisal"><g id="diagram-follow-up-arousal_reappraisal"><rect class="node incomplete" x="635" y="465" width="280" height="90" rx="10"/><text x="775.0" y="492" text-anchor="middle" class="node-title">Follow-up</text><text x="775.0" y="512" text-anchor="middle" class="node-text">Lost for main exam outcome:</text><text x="775.0" y="532" text-anchor="middle" class="node-text">Not reported</text></g></a><path class="edge" d="M775 555 L775 610"/><a href="#ev-analysis-arousal_reappraisal" aria-label="View evidence for analysis-arousal_reappraisal"><g id="diagram-analysis-arousal_reappraisal"><rect class="node incomplete" x="635" y="610" width="280" height="105" rx="10"/><text x="775.0" y="637" text-anchor="middle" class="node-title">Analysis</text><text x="775.0" y="657" text-anchor="middle" class="node-text">Condition size: 345 students (Unclear)</text><text x="775.0" y="677" text-anchor="middle" class="node-text">Excluded: Not reported</text></g></a><a href="#ev-allocation-combined" aria-label="View evidence for allocation-combined"><g id="diagram-allocation-combined"><rect class="node incomplete" x="945" y="290" width="280" height="120" rx="10"/><text x="1085.0" y="317" text-anchor="middle" class="node-title">both expressive writing and</text><text x="1085.0" y="337" text-anchor="middle" class="node-text">arousal reappraisal</text><text x="1085.0" y="357" text-anchor="middle" class="node-text">Allocation</text><text x="1085.0" y="377" text-anchor="middle" class="node-text">Condition size: 137 students (Unclear)</text><text x="1085.0" y="397" text-anchor="middle" class="node-text">Received: Unclear</text></g></a><path class="edge" d="M1085 410 L1085 465"/><a href="#ev-follow-up-combined" aria-label="View evidence for follow-up-combined"><g id="diagram-follow-up-combined"><rect class="node incomplete" x="945" y="465" width="280" height="90" rx="10"/><text x="1085.0" y="492" text-anchor="middle" class="node-title">Follow-up</text><text x="1085.0" y="512" text-anchor="middle" class="node-text">Lost for main exam outcome:</text><text x="1085.0" y="532" text-anchor="middle" class="node-text">Not reported</text></g></a><path class="edge" d="M1085 555 L1085 610"/><a href="#ev-analysis-combined" aria-label="View evidence for analysis-combined"><g id="diagram-analysis-combined"><rect class="node incomplete" x="945" y="610" width="280" height="105" rx="10"/><text x="1085.0" y="637" text-anchor="middle" class="node-title">Analysis</text><text x="1085.0" y="657" text-anchor="middle" class="node-text">Condition size: 137 students (Unclear)</text><text x="1085.0" y="677" text-anchor="middle" class="node-text">Excluded: Not reported</text></g></a><g class="legend" transform="translate(20,795)"><rect class="node complete" x="0" y="0" width="22" height="18" rx="3"/><text x="30" y="14">Complete block</text><rect class="node incomplete" x="155" y="0" width="22" height="18" rx="3"/><text x="185" y="14">Incomplete, unclear, or not reported</text><text x="500" y="14">Select any block to jump to its evidence row.</text></g></svg></div>
+  <details><summary>Mermaid source for reproducibility</summary><pre class="mermaid-source">flowchart TB
+  ELIG[&quot;Eligibility&lt;br/&gt;Ninth-grade freshman biology students&lt;br/&gt;one public school; 2 years&quot;]
+  RAND[&quot;Randomized&lt;br/&gt;Total: Unclear&lt;br/&gt;analytic n=1,175; 17 opt-outs&quot;]
+  ELIG --&gt; RAND
+  A_active_control[&quot;active control&lt;br/&gt;Allocation&lt;br/&gt;Condition size: 346 students (Unclear)&lt;br/&gt;Received: Unclear&quot;]
+  F_active_control[&quot;Follow-up&lt;br/&gt;Lost for main exam outcome: Not reported&quot;]
+  N_active_control[&quot;Analysis&lt;br/&gt;Condition size: 346 students (Unclear)&lt;br/&gt;Excluded: Not reported&quot;]
+  RAND --&gt; A_active_control --&gt; F_active_control --&gt; N_active_control
+  A_expressive_writing[&quot;expressive writing&lt;br/&gt;Allocation&lt;br/&gt;Condition size: 347 students (Unclear)&lt;br/&gt;Received: Unclear&quot;]
+  F_expressive_writing[&quot;Follow-up&lt;br/&gt;Lost for main exam outcome: Not reported&quot;]
+  N_expressive_writing[&quot;Analysis&lt;br/&gt;Condition size: 347 students (Unclear)&lt;br/&gt;Excluded: Not reported&quot;]
+  RAND --&gt; A_expressive_writing --&gt; F_expressive_writing --&gt; N_expressive_writing
+  A_arousal_reappraisal[&quot;arousal reappraisal&lt;br/&gt;Allocation&lt;br/&gt;Condition size: 345 students (Unclear)&lt;br/&gt;Received: Unclear&quot;]
+  F_arousal_reappraisal[&quot;Follow-up&lt;br/&gt;Lost for main exam outcome: Not reported&quot;]
+  N_arousal_reappraisal[&quot;Analysis&lt;br/&gt;Condition size: 345 students (Unclear)&lt;br/&gt;Excluded: Not reported&quot;]
+  RAND --&gt; A_arousal_reappraisal --&gt; F_arousal_reappraisal --&gt; N_arousal_reappraisal
+  A_combined[&quot;both expressive writing and arousal reappraisal&lt;br/&gt;Allocation&lt;br/&gt;Condition size: 137 students (Unclear)&lt;br/&gt;Received: Unclear&quot;]
+  F_combined[&quot;Follow-up&lt;br/&gt;Lost for main exam outcome: Not reported&quot;]
+  N_combined[&quot;Analysis&lt;br/&gt;Condition size: 137 students (Unclear)&lt;br/&gt;Excluded: Not reported&quot;]
+  RAND --&gt; A_combined --&gt; F_combined --&gt; N_combined
+  classDef complete fill:#e7f6ec,stroke:#277a43,color:#14351f;
+  classDef incomplete fill:#fff4dd,stroke:#a35b00,color:#402a0d;
+  class ELIG complete;
+  class RAND incomplete;
+  class A_active_control,F_active_control,N_active_control incomplete;
+  class A_expressive_writing,F_expressive_writing,N_expressive_writing incomplete;
+  class A_arousal_reappraisal,F_arousal_reappraisal,N_arousal_reappraisal incomplete;
+  class A_combined,F_combined,N_combined incomplete;
+  click ELIG &quot;#ev-eligibility&quot; &quot;View evidence&quot;
+  click RAND &quot;#ev-randomized&quot; &quot;View evidence&quot;
+  click A_active_control &quot;#ev-allocation-active_control&quot; &quot;View evidence&quot;
+  click F_active_control &quot;#ev-follow-up-active_control&quot; &quot;View evidence&quot;
+  click N_active_control &quot;#ev-analysis-active_control&quot; &quot;View evidence&quot;
+  click A_expressive_writing &quot;#ev-allocation-expressive_writing&quot; &quot;View evidence&quot;
+  click F_expressive_writing &quot;#ev-follow-up-expressive_writing&quot; &quot;View evidence&quot;
+  click N_expressive_writing &quot;#ev-analysis-expressive_writing&quot; &quot;View evidence&quot;
+  click A_arousal_reappraisal &quot;#ev-allocation-arousal_reappraisal&quot; &quot;View evidence&quot;
+  click F_arousal_reappraisal &quot;#ev-follow-up-arousal_reappraisal&quot; &quot;View evidence&quot;
+  click N_arousal_reappraisal &quot;#ev-analysis-arousal_reappraisal&quot; &quot;View evidence&quot;
+  click A_combined &quot;#ev-allocation-combined&quot; &quot;View evidence&quot;
+  click F_combined &quot;#ev-follow-up-combined&quot; &quot;View evidence&quot;
+  click N_combined &quot;#ev-analysis-combined&quot; &quot;View evidence&quot;</pre></details>
+  <h3 id="evidence">Block-level evidence</h3>
+  <p>Each row corresponds to one displayed block. Select a block in the diagram to jump here; select a row label to return to the diagram.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Block</th><th scope="col">Fields and assessment</th><th scope="col">Exact main-article evidence and locator</th></tr></thead>
+      <tbody><tr id="ev-eligibility"><th scope="row"><a class="backlink" href="#diagram-eligibility">Eligibility</a><div><span class="complete-badge">Complete</span></div></th><td><div class="field"><strong>Eligibility criteria:</strong> Ninth-grade students taking the freshman biology course at one large, diverse public school across two years.</div></td><td><blockquote>“Participants were 1,175 ninth grade students taking the freshman biology course at a large, diverse public school across 2 y of data collection.”</blockquote><div class="locator">PDF p. 6; printed p. 1557; Materials and Methods—Participants · source: article-main</div></td></tr><tr id="ev-randomized"><th scope="row"><a class="backlink" href="#diagram-randomized">Randomized</a><div><span class="incomplete-badge">Incomplete</span></div></th><td><div class="field"><strong>Total randomized:</strong> <span class="status unclear">Unclear</span><div class="field-detail">The exact total randomized before data-sharing opt-outs is not stated. The article reports an analytic sample of 1,175, states that all ninth-grade students were randomized, and separately says 17 opt-outs were omitted from that analytic sample; it does not say whether 1,175 or a larger pre-opt-out cohort is the randomized denominator.</div></div></td><td><blockquote>“All ninth grade students in a large Midwestern high school were randomly assigned to engage in one of four writing exercises—active control, expressive writing, arousal reappraisal, or both expressive writing and arousal reappraisal—immediately before their first and second semester final examinations.”</blockquote><div class="locator">PDF p. 3; printed p. 1554; Current Study · source: article-main</div><blockquote>“We conducted a large-scale field experiment involving the above-mentioned emotion regulation interventions in ninth grade science classrooms in an economically diverse high school (total n = 1,175; lower-income n = 285).”</blockquote><div class="locator">PDF p. 3; printed p. 1554; Current Study · source: article-main</div><blockquote>“In total, 17 students opted out of sharing their data, leaving the study with a highly representative sample of the student population (more than 98% of the population participating). The reported analytic sample does not include the 17 students who opted out of the study.”</blockquote><div class="locator">PDF p. 6; printed p. 1557; Materials and Methods—Procedure · source: article-main</div></td></tr><tr id="ev-allocation-active_control"><th scope="row"><a class="backlink" href="#diagram-allocation-active_control">Allocation — active control</a><div><span class="incomplete-badge">Incomplete</span></div></th><td><div class="field"><strong>Number allocated:</strong> <span class="status unclear">Unclear</span> — observed article value: 346<div class="field-detail">The article labels this as the condition size within the reported analytic sample, not explicitly as the full number allocated before the 17 data-sharing opt-outs; the opt-outs’ arm assignments are not reported.</div></div><div class="field"><strong>Number received allocated intervention:</strong> <span class="status unclear">Unclear</span><div class="field-detail">The article states globally that all biology students completed two exercises, but it does not report a per-arm receipt count or connect the analytic condition size to receipt after accounting for the 17 opt-outs.</div></div></td><td><blockquote>“All ninth grade students in a large Midwestern high school were randomly assigned to engage in one of four writing exercises—active control, expressive writing, arousal reappraisal, or both expressive writing and arousal reappraisal—immediately before their first and second semester final examinations.”</blockquote><div class="locator">PDF p. 3; printed p. 1554; Current Study · source: article-main</div><blockquote>“All students in the biology courses completed two writing exercises and a survey at the end of the school year.”</blockquote><div class="locator">PDF p. 6; printed p. 1557; Materials and Methods—Procedure · source: article-main</div><blockquote>“Students received the same type of writing exercise before both finals.”</blockquote><div class="locator">PDF p. 6; printed p. 1557; Materials and Methods—Procedure · source: article-main</div><blockquote>“Data were collected over 2 y. The control condition had 346 students, the expressive writing condition had 347 students, the reappraisal condition had 345 students, and the combined expressive writing and reappraisal condition had 137 students (a smaller number in this group because this condition was only included in 1 y of the data collection).”</blockquote><div class="locator">PDF p. 6; printed p. 1557; Materials and Methods—Procedure · source: article-main</div><blockquote>“In total, 17 students opted out of sharing their data, leaving the study with a highly representative sample of the student population (more than 98% of the population participating). The reported analytic sample does not include the 17 students who opted out of the study.”</blockquote><div class="locator">PDF p. 6; printed p. 1557; Materials and Methods—Procedure · source: article-main</div></td></tr><tr id="ev-follow-up-active_control"><th scope="row"><a class="backlink" href="#diagram-follow-up-active_control">Follow Up — active control</a><div><span class="incomplete-badge">Incomplete</span></div></th><td><div class="field"><strong>Number lost to follow up for primary outcome:</strong> <span class="status not-reported">Not reported</span><div class="field-detail">No arm-specific count lost before measurement of average final-examination performance across both semesters.</div></div><div class="field"><strong>Reasons for losses:</strong> <span class="status not-reported">Not reported</span><div class="field-detail">No arm-specific follow-up-loss reasons are reported; whether any loss occurred cannot be determined.</div></div></td><td><p><strong>No supporting passage.</strong> The main article (PDF pp. 2–7; printed pp. 1553–1558), including its figure and figure note, was reviewed; it reports no arm-specific loss-to-follow-up count or reasons for the main performance outcome.</p></td></tr><tr id="ev-analysis-active_control"><th scope="row"><a class="backlink" href="#diagram-analysis-active_control">Analysis — active control</a><div><span class="incomplete-badge">Incomplete</span></div></th><td><div class="field"><strong>Number analyzed for primary outcome:</strong> <span class="status unclear">Unclear</span> — observed article value: 346<div class="field-detail">This is the reported analytic-sample condition size, but the article does not explicitly state that every member of this condition contributed both-semester final-examination data to the main performance-outcome analysis.</div></div><div class="field"><strong>Number excluded from primary outcome analysis:</strong> <span class="status not-reported">Not reported</span><div class="field-detail">The article gives 17 data-sharing opt-outs overall but no arm-specific exclusion count and no other arm-specific primary-outcome exclusions.</div></div><div class="field"><strong>Reasons for analysis exclusions:</strong> <span class="status unclear">Unclear</span><div class="field-detail">Opting out of data sharing is reported as the overall reason for 17 omitted students, but their arm assignments and any other per-arm exclusions are not reported.</div></div></td><td><blockquote>“Our main performance outcome consisted of students’ average final examination performance across both semesters.”</blockquote><div class="locator">PDF p. 3; printed p. 1554; Current Study · source: article-main</div><blockquote>“Data were collected over 2 y. The control condition had 346 students, the expressive writing condition had 347 students, the reappraisal condition had 345 students, and the combined expressive writing and reappraisal condition had 137 students (a smaller number in this group because this condition was only included in 1 y of the data collection).”</blockquote><div class="locator">PDF p. 6; printed p. 1557; Materials and Methods—Procedure · source: article-main</div><blockquote>“In total, 17 students opted out of sharing their data, leaving the study with a highly representative sample of the student population (more than 98% of the population participating). The reported analytic sample does not include the 17 students who opted out of the study.”</blockquote><div class="locator">PDF p. 6; printed p. 1557; Materials and Methods—Procedure · source: article-main</div></td></tr><tr id="ev-allocation-expressive_writing"><th scope="row"><a class="backlink" href="#diagram-allocation-expressive_writing">Allocation — expressive writing</a><div><span class="incomplete-badge">Incomplete</span></div></th><td><div class="field"><strong>Number allocated:</strong> <span class="status unclear">Unclear</span> — observed article value: 347<div class="field-detail">The article labels this as the condition size within the reported analytic sample, not explicitly as the full number allocated before the 17 data-sharing opt-outs; the opt-outs’ arm assignments are not reported.</div></div><div class="field"><strong>Number received allocated intervention:</strong> <span class="status unclear">Unclear</span><div class="field-detail">The article states globally that all biology students completed two exercises, but it does not report a per-arm receipt count or connect the analytic condition size to receipt after accounting for the 17 opt-outs.</div></div></td><td><blockquote>“All ninth grade students in a large Midwestern high school were randomly assigned to engage in one of four writing exercises—active control, expressive writing, arousal reappraisal, or both expressive writing and arousal reappraisal—immediately before their first and second semester final examinations.”</blockquote><div class="locator">PDF p. 3; printed p. 1554; Current Study · source: article-main</div><blockquote>“All students in the biology courses completed two writing exercises and a survey at the end of the school year.”</blockquote><div class="locator">PDF p. 6; printed p. 1557; Materials and Methods—Procedure · source: article-main</div><blockquote>“Students received the same type of writing exercise before both finals.”</blockquote><div class="locator">PDF p. 6; printed p. 1557; Materials and Methods—Procedure · source: article-main</div><blockquote>“Data were collected over 2 y. The control condition had 346 students, the expressive writing condition had 347 students, the reappraisal condition had 345 students, and the combined expressive writing and reappraisal condition had 137 students (a smaller number in this group because this condition was only included in 1 y of the data collection).”</blockquote><div class="locator">PDF p. 6; printed p. 1557; Materials and Methods—Procedure · source: article-main</div><blockquote>“In total, 17 students opted out of sharing their data, leaving the study with a highly representative sample of the student population (more than 98% of the population participating). The reported analytic sample does not include the 17 students who opted out of the study.”</blockquote><div class="locator">PDF p. 6; printed p. 1557; Materials and Methods—Procedure · source: article-main</div></td></tr><tr id="ev-follow-up-expressive_writing"><th scope="row"><a class="backlink" href="#diagram-follow-up-expressive_writing">Follow Up — expressive writing</a><div><span class="incomplete-badge">Incomplete</span></div></th><td><div class="field"><strong>Number lost to follow up for primary outcome:</strong> <span class="status not-reported">Not reported</span><div class="field-detail">No arm-specific count lost before measurement of average final-examination performance across both semesters.</div></div><div class="field"><strong>Reasons for losses:</strong> <span class="status not-reported">Not reported</span><div class="field-detail">No arm-specific follow-up-loss reasons are reported; whether any loss occurred cannot be determined.</div></div></td><td><p><strong>No supporting passage.</strong> The main article (PDF pp. 2–7; printed pp. 1553–1558), including its figure and figure note, was reviewed; it reports no arm-specific loss-to-follow-up count or reasons for the main performance outcome.</p></td></tr><tr id="ev-analysis-expressive_writing"><th scope="row"><a class="backlink" href="#diagram-analysis-expressive_writing">Analysis — expressive writing</a><div><span class="incomplete-badge">Incomplete</span></div></th><td><div class="field"><strong>Number analyzed for primary outcome:</strong> <span class="status unclear">Unclear</span> — observed article value: 347<div class="field-detail">This is the reported analytic-sample condition size, but the article does not explicitly state that every member of this condition contributed both-semester final-examination data to the main performance-outcome analysis.</div></div><div class="field"><strong>Number excluded from primary outcome analysis:</strong> <span class="status not-reported">Not reported</span><div class="field-detail">The article gives 17 data-sharing opt-outs overall but no arm-specific exclusion count and no other arm-specific primary-outcome exclusions.</div></div><div class="field"><strong>Reasons for analysis exclusions:</strong> <span class="status unclear">Unclear</span><div class="field-detail">Opting out of data sharing is reported as the overall reason for 17 omitted students, but their arm assignments and any other per-arm exclusions are not reported.</div></div></td><td><blockquote>“Our main performance outcome consisted of students’ average final examination performance across both semesters.”</blockquote><div class="locator">PDF p. 3; printed p. 1554; Current Study · source: article-main</div><blockquote>“Data were collected over 2 y. The control condition had 346 students, the expressive writing condition had 347 students, the reappraisal condition had 345 students, and the combined expressive writing and reappraisal condition had 137 students (a smaller number in this group because this condition was only included in 1 y of the data collection).”</blockquote><div class="locator">PDF p. 6; printed p. 1557; Materials and Methods—Procedure · source: article-main</div><blockquote>“In total, 17 students opted out of sharing their data, leaving the study with a highly representative sample of the student population (more than 98% of the population participating). The reported analytic sample does not include the 17 students who opted out of the study.”</blockquote><div class="locator">PDF p. 6; printed p. 1557; Materials and Methods—Procedure · source: article-main</div></td></tr><tr id="ev-allocation-arousal_reappraisal"><th scope="row"><a class="backlink" href="#diagram-allocation-arousal_reappraisal">Allocation — arousal reappraisal</a><div><span class="incomplete-badge">Incomplete</span></div></th><td><div class="field"><strong>Number allocated:</strong> <span class="status unclear">Unclear</span> — observed article value: 345<div class="field-detail">The article labels this as the condition size within the reported analytic sample, not explicitly as the full number allocated before the 17 data-sharing opt-outs; the opt-outs’ arm assignments are not reported.</div></div><div class="field"><strong>Number received allocated intervention:</strong> <span class="status unclear">Unclear</span><div class="field-detail">The article states globally that all biology students completed two exercises, but it does not report a per-arm receipt count or connect the analytic condition size to receipt after accounting for the 17 opt-outs.</div></div></td><td><blockquote>“All ninth grade students in a large Midwestern high school were randomly assigned to engage in one of four writing exercises—active control, expressive writing, arousal reappraisal, or both expressive writing and arousal reappraisal—immediately before their first and second semester final examinations.”</blockquote><div class="locator">PDF p. 3; printed p. 1554; Current Study · source: article-main</div><blockquote>“All students in the biology courses completed two writing exercises and a survey at the end of the school year.”</blockquote><div class="locator">PDF p. 6; printed p. 1557; Materials and Methods—Procedure · source: article-main</div><blockquote>“Students received the same type of writing exercise before both finals.”</blockquote><div class="locator">PDF p. 6; printed p. 1557; Materials and Methods—Procedure · source: article-main</div><blockquote>“Data were collected over 2 y. The control condition had 346 students, the expressive writing condition had 347 students, the reappraisal condition had 345 students, and the combined expressive writing and reappraisal condition had 137 students (a smaller number in this group because this condition was only included in 1 y of the data collection).”</blockquote><div class="locator">PDF p. 6; printed p. 1557; Materials and Methods—Procedure · source: article-main</div><blockquote>“In total, 17 students opted out of sharing their data, leaving the study with a highly representative sample of the student population (more than 98% of the population participating). The reported analytic sample does not include the 17 students who opted out of the study.”</blockquote><div class="locator">PDF p. 6; printed p. 1557; Materials and Methods—Procedure · source: article-main</div></td></tr><tr id="ev-follow-up-arousal_reappraisal"><th scope="row"><a class="backlink" href="#diagram-follow-up-arousal_reappraisal">Follow Up — arousal reappraisal</a><div><span class="incomplete-badge">Incomplete</span></div></th><td><div class="field"><strong>Number lost to follow up for primary outcome:</strong> <span class="status not-reported">Not reported</span><div class="field-detail">No arm-specific count lost before measurement of average final-examination performance across both semesters.</div></div><div class="field"><strong>Reasons for losses:</strong> <span class="status not-reported">Not reported</span><div class="field-detail">No arm-specific follow-up-loss reasons are reported; whether any loss occurred cannot be determined.</div></div></td><td><p><strong>No supporting passage.</strong> The main article (PDF pp. 2–7; printed pp. 1553–1558), including its figure and figure note, was reviewed; it reports no arm-specific loss-to-follow-up count or reasons for the main performance outcome.</p></td></tr><tr id="ev-analysis-arousal_reappraisal"><th scope="row"><a class="backlink" href="#diagram-analysis-arousal_reappraisal">Analysis — arousal reappraisal</a><div><span class="incomplete-badge">Incomplete</span></div></th><td><div class="field"><strong>Number analyzed for primary outcome:</strong> <span class="status unclear">Unclear</span> — observed article value: 345<div class="field-detail">This is the reported analytic-sample condition size, but the article does not explicitly state that every member of this condition contributed both-semester final-examination data to the main performance-outcome analysis.</div></div><div class="field"><strong>Number excluded from primary outcome analysis:</strong> <span class="status not-reported">Not reported</span><div class="field-detail">The article gives 17 data-sharing opt-outs overall but no arm-specific exclusion count and no other arm-specific primary-outcome exclusions.</div></div><div class="field"><strong>Reasons for analysis exclusions:</strong> <span class="status unclear">Unclear</span><div class="field-detail">Opting out of data sharing is reported as the overall reason for 17 omitted students, but their arm assignments and any other per-arm exclusions are not reported.</div></div></td><td><blockquote>“Our main performance outcome consisted of students’ average final examination performance across both semesters.”</blockquote><div class="locator">PDF p. 3; printed p. 1554; Current Study · source: article-main</div><blockquote>“Data were collected over 2 y. The control condition had 346 students, the expressive writing condition had 347 students, the reappraisal condition had 345 students, and the combined expressive writing and reappraisal condition had 137 students (a smaller number in this group because this condition was only included in 1 y of the data collection).”</blockquote><div class="locator">PDF p. 6; printed p. 1557; Materials and Methods—Procedure · source: article-main</div><blockquote>“In total, 17 students opted out of sharing their data, leaving the study with a highly representative sample of the student population (more than 98% of the population participating). The reported analytic sample does not include the 17 students who opted out of the study.”</blockquote><div class="locator">PDF p. 6; printed p. 1557; Materials and Methods—Procedure · source: article-main</div></td></tr><tr id="ev-allocation-combined"><th scope="row"><a class="backlink" href="#diagram-allocation-combined">Allocation — both expressive writing and arousal reappraisal</a><div><span class="incomplete-badge">Incomplete</span></div></th><td><div class="field"><strong>Number allocated:</strong> <span class="status unclear">Unclear</span> — observed article value: 137<div class="field-detail">The article labels this as the condition size within the reported analytic sample, not explicitly as the full number allocated before the 17 data-sharing opt-outs; the opt-outs’ arm assignments are not reported.</div></div><div class="field"><strong>Number received allocated intervention:</strong> <span class="status unclear">Unclear</span><div class="field-detail">The article states globally that all biology students completed two exercises, but it does not report a per-arm receipt count or connect the analytic condition size to receipt after accounting for the 17 opt-outs.</div></div></td><td><blockquote>“All ninth grade students in a large Midwestern high school were randomly assigned to engage in one of four writing exercises—active control, expressive writing, arousal reappraisal, or both expressive writing and arousal reappraisal—immediately before their first and second semester final examinations.”</blockquote><div class="locator">PDF p. 3; printed p. 1554; Current Study · source: article-main</div><blockquote>“All students in the biology courses completed two writing exercises and a survey at the end of the school year.”</blockquote><div class="locator">PDF p. 6; printed p. 1557; Materials and Methods—Procedure · source: article-main</div><blockquote>“Students received the same type of writing exercise before both finals.”</blockquote><div class="locator">PDF p. 6; printed p. 1557; Materials and Methods—Procedure · source: article-main</div><blockquote>“Data were collected over 2 y. The control condition had 346 students, the expressive writing condition had 347 students, the reappraisal condition had 345 students, and the combined expressive writing and reappraisal condition had 137 students (a smaller number in this group because this condition was only included in 1 y of the data collection).”</blockquote><div class="locator">PDF p. 6; printed p. 1557; Materials and Methods—Procedure · source: article-main</div><blockquote>“In total, 17 students opted out of sharing their data, leaving the study with a highly representative sample of the student population (more than 98% of the population participating). The reported analytic sample does not include the 17 students who opted out of the study.”</blockquote><div class="locator">PDF p. 6; printed p. 1557; Materials and Methods—Procedure · source: article-main</div></td></tr><tr id="ev-follow-up-combined"><th scope="row"><a class="backlink" href="#diagram-follow-up-combined">Follow Up — both expressive writing and arousal reappraisal</a><div><span class="incomplete-badge">Incomplete</span></div></th><td><div class="field"><strong>Number lost to follow up for primary outcome:</strong> <span class="status not-reported">Not reported</span><div class="field-detail">No arm-specific count lost before measurement of average final-examination performance across both semesters.</div></div><div class="field"><strong>Reasons for losses:</strong> <span class="status not-reported">Not reported</span><div class="field-detail">No arm-specific follow-up-loss reasons are reported; whether any loss occurred cannot be determined.</div></div></td><td><p><strong>No supporting passage.</strong> The main article (PDF pp. 2–7; printed pp. 1553–1558), including its figure and figure note, was reviewed; it reports no arm-specific loss-to-follow-up count or reasons for the main performance outcome.</p></td></tr><tr id="ev-analysis-combined"><th scope="row"><a class="backlink" href="#diagram-analysis-combined">Analysis — both expressive writing and arousal reappraisal</a><div><span class="incomplete-badge">Incomplete</span></div></th><td><div class="field"><strong>Number analyzed for primary outcome:</strong> <span class="status unclear">Unclear</span> — observed article value: 137<div class="field-detail">This is the reported analytic-sample condition size, but the article does not explicitly state that every member of this condition contributed both-semester final-examination data to the main performance-outcome analysis.</div></div><div class="field"><strong>Number excluded from primary outcome analysis:</strong> <span class="status not-reported">Not reported</span><div class="field-detail">The article gives 17 data-sharing opt-outs overall but no arm-specific exclusion count and no other arm-specific primary-outcome exclusions.</div></div><div class="field"><strong>Reasons for analysis exclusions:</strong> <span class="status unclear">Unclear</span><div class="field-detail">Opting out of data sharing is reported as the overall reason for 17 omitted students, but their arm assignments and any other per-arm exclusions are not reported.</div></div></td><td><blockquote>“Our main performance outcome consisted of students’ average final examination performance across both semesters.”</blockquote><div class="locator">PDF p. 3; printed p. 1554; Current Study · source: article-main</div><blockquote>“Data were collected over 2 y. The control condition had 346 students, the expressive writing condition had 347 students, the reappraisal condition had 345 students, and the combined expressive writing and reappraisal condition had 137 students (a smaller number in this group because this condition was only included in 1 y of the data collection).”</blockquote><div class="locator">PDF p. 6; printed p. 1557; Materials and Methods—Procedure · source: article-main</div><blockquote>“In total, 17 students opted out of sharing their data, leaving the study with a highly representative sample of the student population (more than 98% of the population participating). The reported analytic sample does not include the 17 students who opted out of the study.”</blockquote><div class="locator">PDF p. 6; printed p. 1557; Materials and Methods—Procedure · source: article-main</div></td></tr></tbody>
+    </table>
+  </div>
+  <h3>Fields preventing full completion</h3>
+  <ul class="missing"><li>Exact total randomized before the 17 data-sharing opt-outs</li><li>For every arm: full number allocated before opt-outs</li><li>For every arm: number receiving the allocated intervention</li><li>For every arm: number lost to follow-up for the main final-examination outcome and loss reasons if applicable</li><li>For every arm: number analyzed for the main final-examination outcome</li><li>For every arm: number excluded from that analysis and exclusion reasons if applicable</li></ul>
+</section>
+</main>
+<footer>Prepared from the published main article only. Human verification remains required.</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP036",
+  "source_scope": "Published main article only. The JSTOR cover page and pointers to Supporting Information were not treated as evidence; no appendix, supplement, preregistration, registry, replication file, code, external reference, web source, prior review, prior conversation, or other project file was consulted.",
+  "reviewed_sources": [
+    {
+      "source_id": "article-main",
+      "title": "Reducing socioeconomic disparities in the STEM pipeline through student emotion regulation",
+      "file": "article.pdf",
+      "reviewed_pdf_pages": "2–7",
+      "reviewed_printed_pages": "1553–1558",
+      "reviewed_page_or_paragraph_ranges": "Entire published article body, including abstract, Current Study, Results, figures and figure notes, Discussion, Materials and Methods, acknowledgments, and references; the article contains no participant-flow display."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "experiment-1",
+      "name": "Large-scale ninth-grade biology field experiment",
+      "mermaid": "flowchart TB\n  ELIG[\"Eligibility<br/>Ninth-grade freshman biology students<br/>one public school; 2 years\"]\n  RAND[\"Randomized<br/>Total: Unclear<br/>analytic n=1,175; 17 opt-outs\"]\n  ELIG --> RAND\n  A_active_control[\"active control<br/>Allocation<br/>Condition size: 346 students (Unclear)<br/>Received: Unclear\"]\n  F_active_control[\"Follow-up<br/>Lost for main exam outcome: Not reported\"]\n  N_active_control[\"Analysis<br/>Condition size: 346 students (Unclear)<br/>Excluded: Not reported\"]\n  RAND --> A_active_control --> F_active_control --> N_active_control\n  A_expressive_writing[\"expressive writing<br/>Allocation<br/>Condition size: 347 students (Unclear)<br/>Received: Unclear\"]\n  F_expressive_writing[\"Follow-up<br/>Lost for main exam outcome: Not reported\"]\n  N_expressive_writing[\"Analysis<br/>Condition size: 347 students (Unclear)<br/>Excluded: Not reported\"]\n  RAND --> A_expressive_writing --> F_expressive_writing --> N_expressive_writing\n  A_arousal_reappraisal[\"arousal reappraisal<br/>Allocation<br/>Condition size: 345 students (Unclear)<br/>Received: Unclear\"]\n  F_arousal_reappraisal[\"Follow-up<br/>Lost for main exam outcome: Not reported\"]\n  N_arousal_reappraisal[\"Analysis<br/>Condition size: 345 students (Unclear)<br/>Excluded: Not reported\"]\n  RAND --> A_arousal_reappraisal --> F_arousal_reappraisal --> N_arousal_reappraisal\n  A_combined[\"both expressive writing and arousal reappraisal<br/>Allocation<br/>Condition size: 137 students (Unclear)<br/>Received: Unclear\"]\n  F_combined[\"Follow-up<br/>Lost for main exam outcome: Not reported\"]\n  N_combined[\"Analysis<br/>Condition size: 137 students (Unclear)<br/>Excluded: Not reported\"]\n  RAND --> A_combined --> F_combined --> N_combined\n  classDef complete fill:#e7f6ec,stroke:#277a43,color:#14351f;\n  classDef incomplete fill:#fff4dd,stroke:#a35b00,color:#402a0d;\n  class ELIG complete;\n  class RAND incomplete;\n  class A_active_control,F_active_control,N_active_control incomplete;\n  class A_expressive_writing,F_expressive_writing,N_expressive_writing incomplete;\n  class A_arousal_reappraisal,F_arousal_reappraisal,N_arousal_reappraisal incomplete;\n  class A_combined,F_combined,N_combined incomplete;\n  click ELIG \"#ev-eligibility\" \"View evidence\"\n  click RAND \"#ev-randomized\" \"View evidence\"\n  click A_active_control \"#ev-allocation-active_control\" \"View evidence\"\n  click F_active_control \"#ev-follow-up-active_control\" \"View evidence\"\n  click N_active_control \"#ev-analysis-active_control\" \"View evidence\"\n  click A_expressive_writing \"#ev-allocation-expressive_writing\" \"View evidence\"\n  click F_expressive_writing \"#ev-follow-up-expressive_writing\" \"View evidence\"\n  click N_expressive_writing \"#ev-analysis-expressive_writing\" \"View evidence\"\n  click A_arousal_reappraisal \"#ev-allocation-arousal_reappraisal\" \"View evidence\"\n  click F_arousal_reappraisal \"#ev-follow-up-arousal_reappraisal\" \"View evidence\"\n  click N_arousal_reappraisal \"#ev-analysis-arousal_reappraisal\" \"View evidence\"\n  click A_combined \"#ev-allocation-combined\" \"View evidence\"\n  click F_combined \"#ev-follow-up-combined\" \"View evidence\"\n  click N_combined \"#ev-analysis-combined\" \"View evidence\"",
+      "arms": [
+        "active control",
+        "expressive writing",
+        "arousal reappraisal",
+        "both expressive writing and arousal reappraisal"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Ninth-grade students taking the freshman biology course at one large, diverse public school across two years.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Participants were 1,175 ninth grade students taking the freshman biology course at a large, diverse public school across 2 y of data collection.",
+              "locator": "PDF p. 6; printed p. 1557; Materials and Methods—Participants"
+            }
+          ]
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The exact total randomized before data-sharing opt-outs is not stated. The article reports an analytic sample of 1,175, states that all ninth-grade students were randomized, and separately says 17 opt-outs were omitted from that analytic sample; it does not say whether 1,175 or a larger pre-opt-out cohort is the randomized denominator."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "All ninth grade students in a large Midwestern high school were randomly assigned to engage in one of four writing exercises—active control, expressive writing, arousal reappraisal, or both expressive writing and arousal reappraisal—immediately before their first and second semester final examinations.",
+              "locator": "PDF p. 3; printed p. 1554; Current Study"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "We conducted a large-scale field experiment involving the above-mentioned emotion regulation interventions in ninth grade science classrooms in an economically diverse high school (total n = 1,175; lower-income n = 285).",
+              "locator": "PDF p. 3; printed p. 1554; Current Study"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "In total, 17 students opted out of sharing their data, leaving the study with a highly representative sample of the student population (more than 98% of the population participating). The reported analytic sample does not include the 17 students who opted out of the study.",
+              "locator": "PDF p. 6; printed p. 1557; Materials and Methods—Procedure"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-active_control",
+          "type": "allocation",
+          "arm": "active control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 346,
+              "status": "Unclear",
+              "missing_information": "The article labels this as the condition size within the reported analytic sample, not explicitly as the full number allocated before the 17 data-sharing opt-outs; the opt-outs’ arm assignments are not reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article states globally that all biology students completed two exercises, but it does not report a per-arm receipt count or connect the analytic condition size to receipt after accounting for the 17 opt-outs."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "All ninth grade students in a large Midwestern high school were randomly assigned to engage in one of four writing exercises—active control, expressive writing, arousal reappraisal, or both expressive writing and arousal reappraisal—immediately before their first and second semester final examinations.",
+              "locator": "PDF p. 3; printed p. 1554; Current Study"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "All students in the biology courses completed two writing exercises and a survey at the end of the school year.",
+              "locator": "PDF p. 6; printed p. 1557; Materials and Methods—Procedure"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Students received the same type of writing exercise before both finals.",
+              "locator": "PDF p. 6; printed p. 1557; Materials and Methods—Procedure"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Data were collected over 2 y. The control condition had 346 students, the expressive writing condition had 347 students, the reappraisal condition had 345 students, and the combined expressive writing and reappraisal condition had 137 students (a smaller number in this group because this condition was only included in 1 y of the data collection).",
+              "locator": "PDF p. 6; printed p. 1557; Materials and Methods—Procedure"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "In total, 17 students opted out of sharing their data, leaving the study with a highly representative sample of the student population (more than 98% of the population participating). The reported analytic sample does not include the 17 students who opted out of the study.",
+              "locator": "PDF p. 6; printed p. 1557; Materials and Methods—Procedure"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-active_control",
+          "type": "follow_up",
+          "arm": "active control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific count lost before measurement of average final-examination performance across both semesters."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific follow-up-loss reasons are reported; whether any loss occurred cannot be determined."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "analysis-active_control",
+          "type": "analysis",
+          "arm": "active control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": 346,
+              "status": "Unclear",
+              "missing_information": "This is the reported analytic-sample condition size, but the article does not explicitly state that every member of this condition contributed both-semester final-examination data to the main performance-outcome analysis."
+            },
+            {
+              "name": "number_excluded_from_primary_outcome_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article gives 17 data-sharing opt-outs overall but no arm-specific exclusion count and no other arm-specific primary-outcome exclusions."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Opting out of data sharing is reported as the overall reason for 17 omitted students, but their arm assignments and any other per-arm exclusions are not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Our main performance outcome consisted of students’ average final examination performance across both semesters.",
+              "locator": "PDF p. 3; printed p. 1554; Current Study"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Data were collected over 2 y. The control condition had 346 students, the expressive writing condition had 347 students, the reappraisal condition had 345 students, and the combined expressive writing and reappraisal condition had 137 students (a smaller number in this group because this condition was only included in 1 y of the data collection).",
+              "locator": "PDF p. 6; printed p. 1557; Materials and Methods—Procedure"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "In total, 17 students opted out of sharing their data, leaving the study with a highly representative sample of the student population (more than 98% of the population participating). The reported analytic sample does not include the 17 students who opted out of the study.",
+              "locator": "PDF p. 6; printed p. 1557; Materials and Methods—Procedure"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-expressive_writing",
+          "type": "allocation",
+          "arm": "expressive writing",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 347,
+              "status": "Unclear",
+              "missing_information": "The article labels this as the condition size within the reported analytic sample, not explicitly as the full number allocated before the 17 data-sharing opt-outs; the opt-outs’ arm assignments are not reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article states globally that all biology students completed two exercises, but it does not report a per-arm receipt count or connect the analytic condition size to receipt after accounting for the 17 opt-outs."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "All ninth grade students in a large Midwestern high school were randomly assigned to engage in one of four writing exercises—active control, expressive writing, arousal reappraisal, or both expressive writing and arousal reappraisal—immediately before their first and second semester final examinations.",
+              "locator": "PDF p. 3; printed p. 1554; Current Study"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "All students in the biology courses completed two writing exercises and a survey at the end of the school year.",
+              "locator": "PDF p. 6; printed p. 1557; Materials and Methods—Procedure"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Students received the same type of writing exercise before both finals.",
+              "locator": "PDF p. 6; printed p. 1557; Materials and Methods—Procedure"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Data were collected over 2 y. The control condition had 346 students, the expressive writing condition had 347 students, the reappraisal condition had 345 students, and the combined expressive writing and reappraisal condition had 137 students (a smaller number in this group because this condition was only included in 1 y of the data collection).",
+              "locator": "PDF p. 6; printed p. 1557; Materials and Methods—Procedure"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "In total, 17 students opted out of sharing their data, leaving the study with a highly representative sample of the student population (more than 98% of the population participating). The reported analytic sample does not include the 17 students who opted out of the study.",
+              "locator": "PDF p. 6; printed p. 1557; Materials and Methods—Procedure"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-expressive_writing",
+          "type": "follow_up",
+          "arm": "expressive writing",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific count lost before measurement of average final-examination performance across both semesters."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific follow-up-loss reasons are reported; whether any loss occurred cannot be determined."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "analysis-expressive_writing",
+          "type": "analysis",
+          "arm": "expressive writing",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": 347,
+              "status": "Unclear",
+              "missing_information": "This is the reported analytic-sample condition size, but the article does not explicitly state that every member of this condition contributed both-semester final-examination data to the main performance-outcome analysis."
+            },
+            {
+              "name": "number_excluded_from_primary_outcome_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article gives 17 data-sharing opt-outs overall but no arm-specific exclusion count and no other arm-specific primary-outcome exclusions."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Opting out of data sharing is reported as the overall reason for 17 omitted students, but their arm assignments and any other per-arm exclusions are not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Our main performance outcome consisted of students’ average final examination performance across both semesters.",
+              "locator": "PDF p. 3; printed p. 1554; Current Study"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Data were collected over 2 y. The control condition had 346 students, the expressive writing condition had 347 students, the reappraisal condition had 345 students, and the combined expressive writing and reappraisal condition had 137 students (a smaller number in this group because this condition was only included in 1 y of the data collection).",
+              "locator": "PDF p. 6; printed p. 1557; Materials and Methods—Procedure"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "In total, 17 students opted out of sharing their data, leaving the study with a highly representative sample of the student population (more than 98% of the population participating). The reported analytic sample does not include the 17 students who opted out of the study.",
+              "locator": "PDF p. 6; printed p. 1557; Materials and Methods—Procedure"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-arousal_reappraisal",
+          "type": "allocation",
+          "arm": "arousal reappraisal",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 345,
+              "status": "Unclear",
+              "missing_information": "The article labels this as the condition size within the reported analytic sample, not explicitly as the full number allocated before the 17 data-sharing opt-outs; the opt-outs’ arm assignments are not reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article states globally that all biology students completed two exercises, but it does not report a per-arm receipt count or connect the analytic condition size to receipt after accounting for the 17 opt-outs."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "All ninth grade students in a large Midwestern high school were randomly assigned to engage in one of four writing exercises—active control, expressive writing, arousal reappraisal, or both expressive writing and arousal reappraisal—immediately before their first and second semester final examinations.",
+              "locator": "PDF p. 3; printed p. 1554; Current Study"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "All students in the biology courses completed two writing exercises and a survey at the end of the school year.",
+              "locator": "PDF p. 6; printed p. 1557; Materials and Methods—Procedure"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Students received the same type of writing exercise before both finals.",
+              "locator": "PDF p. 6; printed p. 1557; Materials and Methods—Procedure"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Data were collected over 2 y. The control condition had 346 students, the expressive writing condition had 347 students, the reappraisal condition had 345 students, and the combined expressive writing and reappraisal condition had 137 students (a smaller number in this group because this condition was only included in 1 y of the data collection).",
+              "locator": "PDF p. 6; printed p. 1557; Materials and Methods—Procedure"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "In total, 17 students opted out of sharing their data, leaving the study with a highly representative sample of the student population (more than 98% of the population participating). The reported analytic sample does not include the 17 students who opted out of the study.",
+              "locator": "PDF p. 6; printed p. 1557; Materials and Methods—Procedure"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-arousal_reappraisal",
+          "type": "follow_up",
+          "arm": "arousal reappraisal",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific count lost before measurement of average final-examination performance across both semesters."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific follow-up-loss reasons are reported; whether any loss occurred cannot be determined."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "analysis-arousal_reappraisal",
+          "type": "analysis",
+          "arm": "arousal reappraisal",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": 345,
+              "status": "Unclear",
+              "missing_information": "This is the reported analytic-sample condition size, but the article does not explicitly state that every member of this condition contributed both-semester final-examination data to the main performance-outcome analysis."
+            },
+            {
+              "name": "number_excluded_from_primary_outcome_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article gives 17 data-sharing opt-outs overall but no arm-specific exclusion count and no other arm-specific primary-outcome exclusions."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Opting out of data sharing is reported as the overall reason for 17 omitted students, but their arm assignments and any other per-arm exclusions are not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Our main performance outcome consisted of students’ average final examination performance across both semesters.",
+              "locator": "PDF p. 3; printed p. 1554; Current Study"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Data were collected over 2 y. The control condition had 346 students, the expressive writing condition had 347 students, the reappraisal condition had 345 students, and the combined expressive writing and reappraisal condition had 137 students (a smaller number in this group because this condition was only included in 1 y of the data collection).",
+              "locator": "PDF p. 6; printed p. 1557; Materials and Methods—Procedure"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "In total, 17 students opted out of sharing their data, leaving the study with a highly representative sample of the student population (more than 98% of the population participating). The reported analytic sample does not include the 17 students who opted out of the study.",
+              "locator": "PDF p. 6; printed p. 1557; Materials and Methods—Procedure"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-combined",
+          "type": "allocation",
+          "arm": "both expressive writing and arousal reappraisal",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 137,
+              "status": "Unclear",
+              "missing_information": "The article labels this as the condition size within the reported analytic sample, not explicitly as the full number allocated before the 17 data-sharing opt-outs; the opt-outs’ arm assignments are not reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article states globally that all biology students completed two exercises, but it does not report a per-arm receipt count or connect the analytic condition size to receipt after accounting for the 17 opt-outs."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "All ninth grade students in a large Midwestern high school were randomly assigned to engage in one of four writing exercises—active control, expressive writing, arousal reappraisal, or both expressive writing and arousal reappraisal—immediately before their first and second semester final examinations.",
+              "locator": "PDF p. 3; printed p. 1554; Current Study"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "All students in the biology courses completed two writing exercises and a survey at the end of the school year.",
+              "locator": "PDF p. 6; printed p. 1557; Materials and Methods—Procedure"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Students received the same type of writing exercise before both finals.",
+              "locator": "PDF p. 6; printed p. 1557; Materials and Methods—Procedure"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Data were collected over 2 y. The control condition had 346 students, the expressive writing condition had 347 students, the reappraisal condition had 345 students, and the combined expressive writing and reappraisal condition had 137 students (a smaller number in this group because this condition was only included in 1 y of the data collection).",
+              "locator": "PDF p. 6; printed p. 1557; Materials and Methods—Procedure"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "In total, 17 students opted out of sharing their data, leaving the study with a highly representative sample of the student population (more than 98% of the population participating). The reported analytic sample does not include the 17 students who opted out of the study.",
+              "locator": "PDF p. 6; printed p. 1557; Materials and Methods—Procedure"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-combined",
+          "type": "follow_up",
+          "arm": "both expressive writing and arousal reappraisal",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific count lost before measurement of average final-examination performance across both semesters."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific follow-up-loss reasons are reported; whether any loss occurred cannot be determined."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "analysis-combined",
+          "type": "analysis",
+          "arm": "both expressive writing and arousal reappraisal",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": 137,
+              "status": "Unclear",
+              "missing_information": "This is the reported analytic-sample condition size, but the article does not explicitly state that every member of this condition contributed both-semester final-examination data to the main performance-outcome analysis."
+            },
+            {
+              "name": "number_excluded_from_primary_outcome_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article gives 17 data-sharing opt-outs overall but no arm-specific exclusion count and no other arm-specific primary-outcome exclusions."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Opting out of data sharing is reported as the overall reason for 17 omitted students, but their arm assignments and any other per-arm exclusions are not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Our main performance outcome consisted of students’ average final examination performance across both semesters.",
+              "locator": "PDF p. 3; printed p. 1554; Current Study"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Data were collected over 2 y. The control condition had 346 students, the expressive writing condition had 347 students, the reappraisal condition had 345 students, and the combined expressive writing and reappraisal condition had 137 students (a smaller number in this group because this condition was only included in 1 y of the data collection).",
+              "locator": "PDF p. 6; printed p. 1557; Materials and Methods—Procedure"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "In total, 17 students opted out of sharing their data, leaving the study with a highly representative sample of the student population (more than 98% of the population participating). The reported analytic sample does not include the 17 students who opted out of the study.",
+              "locator": "PDF p. 6; printed p. 1557; Materials and Methods—Procedure"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 1,
+        "denominator": 14,
+        "percentage": 7.1,
+        "missing_fields": [
+          "Exact total randomized before the 17 data-sharing opt-outs",
+          "For every arm: full number allocated before opt-outs",
+          "For every arm: number receiving the allocated intervention",
+          "For every arm: number lost to follow-up for the main final-examination outcome and loss reasons if applicable",
+          "For every arm: number analyzed for the main final-examination outcome",
+          "For every arm: number excluded from that analysis and exclusion reasons if applicable"
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function() {
+  const button = document.getElementById('download-json');
+  const data = document.getElementById('report-data').textContent;
+  button.addEventListener('click', function() {
+    const blob = new Blob([data], {type:'application/json;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url; link.download = 'EXP036.json'; document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+  });
+})();
+</script>
+</body>
+</html>

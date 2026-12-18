@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP017 participant-flow review</title>
+<style>
+:root { --ink:#172235; --muted:#556174; --paper:#fff; --wash:#f3f6fa; --line:#cbd5e1; --navy:#173b67; --blue:#dcecff; --blue-line:#2e6ca4; --amber:#fff2cc; --amber-line:#a66600; --red:#9b1c1c; --green:#155c3b; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:var(--wash); font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+a { color:#145da0; }
+.page { max-width:1180px; margin:auto; background:var(--paper); min-height:100vh; box-shadow:0 0 30px #20304018; }
+header { padding:2rem clamp(1rem,4vw,3.5rem) 1.5rem; background:linear-gradient(135deg,#102c4c,#245d91); color:#fff; }
+header h1 { max-width:900px; margin:.25rem 0 .6rem; font-size:clamp(1.8rem,4vw,3rem); line-height:1.15; }
+header p { max-width:900px; margin:.4rem 0; }
+.kicker { text-transform:uppercase; letter-spacing:.1em; font-weight:750; font-size:.8rem; }
+.notice { margin:1.25rem 0 0; padding:1rem 1.1rem; color:#321f00; background:#ffe8a3; border-left:6px solid #9a6100; font-weight:800; }
+nav { display:flex; gap:.7rem; flex-wrap:wrap; padding:.85rem clamp(1rem,4vw,3.5rem); background:#e8eef5; border-bottom:1px solid var(--line); }
+nav a { font-weight:700; text-decoration:none; }
+main { padding:1.5rem clamp(1rem,4vw,3.5rem) 3rem; }
+section { scroll-margin-top:1rem; }
+h2 { margin:2rem 0 .6rem; font-size:clamp(1.45rem,3vw,2rem); color:var(--navy); }
+h3 { margin:1.4rem 0 .5rem; color:var(--navy); }
+.scope,.method-note,.summary { padding:1rem 1.2rem; border-left:5px solid var(--blue-line); background:var(--wash); }
+.summary { border-left-color:var(--green); }
+.summary strong { font-size:1.2rem; }
+.diagram-frame { overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:#fbfdff; padding:.75rem; }
+.flow-svg { display:block; width:100%; min-width:760px; height:auto; }
+.edges path { fill:none; stroke:#64748b; stroke-width:3; marker-end:url(#arrow); }
+.node rect { fill:var(--blue); stroke:var(--blue-line); stroke-width:2.5; }
+.node.incomplete rect { fill:var(--amber); stroke:var(--amber-line); stroke-dasharray:8 5; }
+.node text { fill:var(--ink); font-size:17px; }
+.node-title { font-size:20px; font-weight:750; }
+.node:hover rect,.node:focus rect { stroke-width:5; }
+.legend { display:flex; gap:1.2rem; flex-wrap:wrap; margin:.75rem 0 0; color:var(--muted); font-size:.9rem; }
+.swatch { display:inline-block; width:1.1rem; height:.8rem; margin-right:.35rem; vertical-align:middle; background:var(--blue); border:2px solid var(--blue-line); }
+.swatch.incomplete { background:var(--amber); border-color:var(--amber-line); border-style:dashed; }
+details { margin-top:1rem; }
+pre { overflow:auto; padding:1rem; color:#e8eef8; background:#142235; border-radius:8px; font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace; white-space:pre; }
+.table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:10px; }
+table { border-collapse:collapse; width:100%; min-width:900px; }
+th,td { padding:1rem; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+thead th { color:#fff; background:var(--navy); }
+tbody th { width:22%; background:#f7f9fc; }
+tbody td:nth-child(2) { width:28%; }
+tr:target { outline:4px solid #e09a16; outline-offset:-4px; }
+.fields { margin:0; }
+.fields div { margin:0 0 .65rem; }
+.fields dt { font-size:.78rem; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+.fields dd { margin:.1rem 0 0; }
+blockquote { margin:0 0 .8rem; padding:.7rem .85rem; background:#f5f8fc; border-left:3px solid #7c93ad; }
+blockquote p { margin:0 0 .35rem; }
+cite { color:var(--muted); font-size:.86rem; font-style:normal; }
+.tag { display:inline-block; margin-top:.4rem; padding:.12rem .5rem; border-radius:999px; font-size:.78rem; font-weight:800; }
+.complete-tag { color:#0c4a2f; background:#d9f4e7; }
+.incomplete-tag,.missing { color:#742000; background:#ffebd5; font-weight:800; }
+.review-note { margin:.5rem 0 0; color:#3e4b5d; font-size:.9rem; }
+.download { display:inline-block; margin:.5rem 0; padding:.65rem .9rem; border-radius:7px; color:#fff; background:#185b91; font-weight:750; text-decoration:none; }
+.back-link { color:inherit; }
+footer { padding:1.25rem clamp(1rem,4vw,3.5rem); color:var(--muted); background:#e8eef5; }
+@media (max-width:640px) { body { font-size:15px; } header { padding-top:1.4rem; } main { padding-top:1rem; } .notice { font-size:.95rem; } }
+@media print { body,.page { background:#fff; box-shadow:none; } nav,.download { display:none; } header { color:#000; background:#fff; border-bottom:2px solid #000; } .notice { border:2px solid #000; background:#fff; } main { padding:0; } .diagram-frame,.table-wrap { overflow:visible; border:0; } .flow-svg { min-width:0; } table { min-width:0; font-size:9.5pt; } th,td { padding:.35rem; } blockquote { break-inside:avoid; background:#fff; } section { break-before:page; } #scope { break-before:auto; } a { color:#000; text-decoration:none; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="page">
+<header>
+  <div class="kicker">Independent experimental-reporting review · EXP017</div>
+  <h1>Changing climates of conflict: A social network experiment in 56 schools</h1>
+  <p>Participant-flow reconstruction from the published main article</p>
+  <div class="notice" role="alert">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION. Counts, interpretations, quotations, and completion judgments should be checked against the original article.</div>
+</header>
+<nav aria-label="Report navigation"><a href="#scope">Scope</a><a href="#exp1">Experiment</a><a href="#diagram-exp1">Diagram</a><a href="#evidence">Evidence</a><a href="#json">JSON</a></nav>
+<main>
+<section id="scope">
+  <h2>Source scope</h2>
+  <p class="scope">Published main article only (article.pdf), including its text, figures, figure captions, and footnotes. Supporting information, appendices, preregistration/registry material, replication files, code, external references, and web sources were excluded. The article points to SI Appendix material, but those pointers were not treated as evidence.</p>
+  <p><strong>Reviewed source:</strong> article.pdf — PDF pp. 1–6 in full; printed pp. 566–571; all main-article paragraphs, Figs. 1–3 and captions, author/data-deposition footnotes, and acknowledgments. The PDF contains six main-article pages and no bound appendix pages.</p>
+</section>
+<section id="exp1">
+  <h2>Multilevel school anticonflict experiment (school-level participant flow)</h2>
+  <div class="method-note"><p><strong>Outcome used for flow:</strong> Disciplinary reports of peer conflict. The article does not explicitly use the label “primary outcome”; this outcome is used because it is the behavioral outcome emphasized in the abstract, the first Results paragraph, and Fig. 1.</p><p><strong>Structure decision:</strong> The article calls this one multilevel experiment combining school randomization and nested seed-student randomization. The participant-flow arms use the school-level treatment/control randomization because the selected primary outcome is analyzed at school level. The four peer exposure conditions are not randomized arms; the article explicitly says exposure to a seed is not directly randomized.</p></div>
+  <h3 id="diagram-exp1">Participant-flow diagram</h3>
+  <p>Select any diagram block to jump to its evidence row. Counts are schools unless stated otherwise.</p>
+  <div class="diagram-frame"><svg class="flow-svg" viewBox="0 0 1200 880" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg">
+      <title id="flow-title">Participant flow for the school-level anticonflict experiment</title>
+      <desc id="flow-desc">Fifty-six schools were randomized equally to treatment and control. Administrative disciplinary data were available for 23 treatment and 26 control schools. Each block links to its evidence row.</desc>
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z"/></marker></defs>
+      <g class="edges"><path d="M600 132 V185"/><path d="M600 273 V305 H300 V340"/><path d="M600 305 H900 V340"/><path d="M300 452 V515"/><path d="M300 651 V715"/><path d="M900 452 V515"/><path d="M900 651 V715"/></g><a href="#evidence-exp1-eligibility" aria-label="Eligibility: view evidence">
+      <g class="node complete"><rect x="340" y="20" width="520" height="112" rx="12"/><text x="600.0" y="50" text-anchor="middle"><tspan x="600.0" dy="0" class="node-title">Eligibility</tspan><tspan x="600.0" dy="24">Consenting public middle schools in New Jersey</tspan><tspan x="600.0" dy="24">Students ages 11–15 years</tspan></text></g>
+    </a><a href="#evidence-exp1-randomized" aria-label="Randomized: view evidence">
+      <g class="node complete"><rect x="410" y="185" width="380" height="88" rx="12"/><text x="600.0" y="215" text-anchor="middle"><tspan x="600.0" dy="0" class="node-title">Randomized</tspan><tspan x="600.0" dy="24">56 schools</tspan></text></g>
+    </a><a href="#evidence-exp1-allocation-treatment" aria-label="Allocation — treatment schools: view evidence">
+      <g class="node complete"><rect x="50" y="340" width="500" height="112" rx="12"/><text x="300.0" y="370" text-anchor="middle"><tspan x="300.0" dy="0" class="node-title">Allocation — treatment schools</tspan><tspan x="300.0" dy="24">Allocated: 28 schools</tspan><tspan x="300.0" dy="24">Received intervention: 28 schools</tspan></text></g>
+    </a><a href="#evidence-exp1-followup-treatment" aria-label="Follow-up — treatment schools: view evidence">
+      <g class="node complete"><rect x="50" y="515" width="500" height="136" rx="12"/><text x="300.0" y="545" text-anchor="middle"><tspan x="300.0" dy="0" class="node-title">Follow-up — treatment schools</tspan><tspan x="300.0" dy="24">Lost: 5 schools</tspan><tspan x="300.0" dy="24">Reason: administrative data unavailable</tspan><tspan x="300.0" dy="24">With data: 23 schools</tspan></text></g>
+    </a><a href="#evidence-exp1-analysis-treatment" aria-label="Analysis — treatment schools: view evidence">
+      <g class="node complete"><rect x="50" y="715" width="500" height="136" rx="12"/><text x="300.0" y="745" text-anchor="middle"><tspan x="300.0" dy="0" class="node-title">Analysis — treatment schools</tspan><tspan x="300.0" dy="24">Analyzed: 23 schools</tspan><tspan x="300.0" dy="24">Excluded: 5 schools</tspan><tspan x="300.0" dy="24">Reason: administrative data unavailable</tspan></text></g>
+    </a><a href="#evidence-exp1-allocation-control" aria-label="Allocation — control schools: view evidence">
+      <g class="node incomplete"><rect x="650" y="340" width="500" height="112" rx="12"/><text x="900.0" y="370" text-anchor="middle"><tspan x="900.0" dy="0" class="node-title">Allocation — control schools</tspan><tspan x="900.0" dy="24">Allocated: 28 schools</tspan><tspan x="900.0" dy="24">Received allocated condition: Not reported</tspan></text></g>
+    </a><a href="#evidence-exp1-followup-control" aria-label="Follow-up — control schools: view evidence">
+      <g class="node complete"><rect x="650" y="515" width="500" height="136" rx="12"/><text x="900.0" y="545" text-anchor="middle"><tspan x="900.0" dy="0" class="node-title">Follow-up — control schools</tspan><tspan x="900.0" dy="24">Lost: 2 schools</tspan><tspan x="900.0" dy="24">Reason: administrative data unavailable</tspan><tspan x="900.0" dy="24">With data: 26 schools</tspan></text></g>
+    </a><a href="#evidence-exp1-analysis-control" aria-label="Analysis — control schools: view evidence">
+      <g class="node complete"><rect x="650" y="715" width="500" height="136" rx="12"/><text x="900.0" y="745" text-anchor="middle"><tspan x="900.0" dy="0" class="node-title">Analysis — control schools</tspan><tspan x="900.0" dy="24">Analyzed: 26 schools</tspan><tspan x="900.0" dy="24">Excluded: 2 schools</tspan><tspan x="900.0" dy="24">Reason: administrative data unavailable</tspan></text></g>
+    </a>
+    </svg></div>
+  <div class="legend"><span><span class="swatch"></span>complete required block</span><span><span class="swatch incomplete"></span>incomplete required block</span></div>
+  <details><summary>Mermaid source for reproducibility</summary><pre>flowchart TD
+  E[&quot;Eligibility&lt;br/&gt;Consenting public middle schools in New Jersey&lt;br/&gt;Students ages 11–15 years&quot;]
+  R[&quot;Randomized&lt;br/&gt;56 schools&quot;]
+  AT[&quot;Allocation — treatment schools&lt;br/&gt;Allocated: 28 schools&lt;br/&gt;Received intervention: 28 schools&quot;]
+  FT[&quot;Follow-up — treatment schools&lt;br/&gt;Lost: 5 schools&lt;br/&gt;Reason: administrative data unavailable&lt;br/&gt;With data: 23 schools&quot;]
+  NT[&quot;Analysis — treatment schools&lt;br/&gt;Analyzed: 23 schools&lt;br/&gt;Excluded: 5 schools&lt;br/&gt;Reason: administrative data unavailable&quot;]
+  AC[&quot;Allocation — control schools&lt;br/&gt;Allocated: 28 schools&lt;br/&gt;Received allocated condition: Not reported&quot;]
+  FC[&quot;Follow-up — control schools&lt;br/&gt;Lost: 2 schools&lt;br/&gt;Reason: administrative data unavailable&lt;br/&gt;With data: 26 schools&quot;]
+  NC[&quot;Analysis — control schools&lt;br/&gt;Analyzed: 26 schools&lt;br/&gt;Excluded: 2 schools&lt;br/&gt;Reason: administrative data unavailable&quot;]
+  E --&gt; R
+  R --&gt; AT --&gt; FT --&gt; NT
+  R --&gt; AC --&gt; FC --&gt; NC
+  click E &quot;#evidence-exp1-eligibility&quot; &quot;View evidence&quot;
+  click R &quot;#evidence-exp1-randomized&quot; &quot;View evidence&quot;
+  click AT &quot;#evidence-exp1-allocation-treatment&quot; &quot;View evidence&quot;
+  click FT &quot;#evidence-exp1-followup-treatment&quot; &quot;View evidence&quot;
+  click NT &quot;#evidence-exp1-analysis-treatment&quot; &quot;View evidence&quot;
+  click AC &quot;#evidence-exp1-allocation-control&quot; &quot;View evidence&quot;
+  click FC &quot;#evidence-exp1-followup-control&quot; &quot;View evidence&quot;
+  click NC &quot;#evidence-exp1-analysis-control&quot; &quot;View evidence&quot;</pre></details>
+  <h3>Completion summary</h3>
+  <div class="summary"><p><strong>7 of 8 required blocks complete (87.5%)</strong></p><p>Denominator: 2 shared blocks + 3 blocks × 2 arms = 8.</p><p>Field preventing full completion:</p><ul><li>Control schools — allocation: number that received or remained in the allocated control condition was not reported.</li></ul></div>
+</section>
+<section id="evidence">
+  <h2>Block-level evidence</h2>
+  <p>Exact quotations are reproduced from the main article. Derived loss/exclusion counts use the reported 28-per-arm allocation and the arm-specific 23/26 administrative-data counts.</p>
+  <div class="table-wrap"><table><thead><tr><th>Displayed block</th><th>Fields</th><th>Direct evidence and review judgment</th></tr></thead><tbody><tr id="evidence-exp1-eligibility">
+      <th scope="row"><a class="back-link" href="#diagram-exp1">Eligibility</a><br><span class="tag complete-tag">Complete</span></th>
+      <td><dl class="fields"><div><dt>eligibility criteria</dt><dd>Consenting public middle schools in New Jersey that included students ages 11–15 years</dd></div><div><dt>number assessed for eligibility</dt><dd><span class="missing">Not reported</span> — Optional field; the number assessed for eligibility was not reported.</dd></div></dl></td>
+      <td><blockquote><p>“we randomly assigned half of 56 public middle schools (which include students ages 11–15 y old) scattered throughout the state of New Jersey to receive the intervention.”</p><cite>article.pdf — PDF p. 2; printed p. 567; Methods and Materials, first paragraph</cite></blockquote><blockquote><p>“After schools consented to participate, all parents were informed of the survey at each school and provided opt-out consent”</p><cite>article.pdf — PDF p. 2; printed p. 567; Methods and Materials, first paragraph</cite></blockquote><p class="review-note">The article describes the sample frame and consent but does not label a formal eligibility checklist. Only the directly stated characteristics are entered.</p></td>
+    </tr><tr id="evidence-exp1-randomized">
+      <th scope="row"><a class="back-link" href="#diagram-exp1">Randomized</a><br><span class="tag complete-tag">Complete</span></th>
+      <td><dl class="fields"><div><dt>total randomized</dt><dd>56</dd></div><div><dt>unit</dt><dd>schools</dd></div></dl></td>
+      <td><blockquote><p>“An experiment tested these theories by randomizing an anticonflict intervention across 56 schools with 24,191 students.”</p><cite>article.pdf — PDF p. 1; printed p. 566; Abstract</cite></blockquote><blockquote><p>“we randomly assigned half of 56 public middle schools”</p><cite>article.pdf — PDF p. 2; printed p. 567; Methods and Materials, first paragraph</cite></blockquote></td>
+    </tr><tr id="evidence-exp1-allocation-treatment">
+      <th scope="row"><a class="back-link" href="#diagram-exp1">Allocation — treatment schools</a><br><span class="tag complete-tag">Complete</span></th>
+      <td><dl class="fields"><div><dt>number allocated</dt><dd>28</dd></div><div><dt>number received allocated intervention</dt><dd>28</dd></div><div><dt>unit</dt><dd>schools</dd></div></dl></td>
+      <td><blockquote><p>“In the 28 of 56 schools randomly assigned to receive the intervention”</p><cite>article.pdf — PDF p. 2; printed p. 567; Methods and Materials, third paragraph</cite></blockquote><blockquote><p>“Across all treatment schools, attendance at each intervention meeting was on average over 55% of the invited students”</p><cite>article.pdf — PDF p. 3; printed p. 568; Methods and Materials, intervention attendance paragraph</cite></blockquote><p class="review-note">The second quotation directly connects intervention meetings to all treatment schools; together with the reported allocation of 28 schools, it supports receipt by all 28 schools. Student attendance was incomplete, but the randomized unit was the school.</p></td>
+    </tr><tr id="evidence-exp1-followup-treatment">
+      <th scope="row"><a class="back-link" href="#diagram-exp1">Follow Up — treatment schools</a><br><span class="tag complete-tag">Complete</span></th>
+      <td><dl class="fields"><div><dt>number lost to follow up primary outcome</dt><dd>5</dd></div><div><dt>reason for loss</dt><dd>Administrative data were unavailable</dd></div><div><dt>number with primary outcome data</dt><dd>23</dd></div><div><dt>unit</dt><dd>schools</dd></div></dl></td>
+      <td><blockquote><p>“Administrative data were available for 49 of the 56 schools, and we restricted our attention to these schools for analyses of conflict-related events.”</p><cite>article.pdf — PDF p. 2; printed p. 567; Methods and Materials, outcome-measurement paragraph (parenthetical)</cite></blockquote><blockquote><p>“49 schools that provided administrative data (26 in control, 23 in treatment)”</p><cite>article.pdf — PDF p. 3; printed p. 568; Fig. 1 caption</cite></blockquote><p class="review-note">Five is the directly supported difference between 28 treatment schools allocated and 23 treatment schools with administrative outcome data. The article says the data were unavailable but gives no deeper reason.</p></td>
+    </tr><tr id="evidence-exp1-analysis-treatment">
+      <th scope="row"><a class="back-link" href="#diagram-exp1">Analysis — treatment schools</a><br><span class="tag complete-tag">Complete</span></th>
+      <td><dl class="fields"><div><dt>number analyzed primary outcome</dt><dd>23</dd></div><div><dt>number excluded from analysis</dt><dd>5</dd></div><div><dt>reason for exclusion</dt><dd>Administrative data were unavailable</dd></div><div><dt>unit</dt><dd>schools</dd></div></dl></td>
+      <td><blockquote><p>“Administrative data were available for 49 of the 56 schools, and we restricted our attention to these schools for analyses of conflict-related events.”</p><cite>article.pdf — PDF p. 2; printed p. 567; Methods and Materials, outcome-measurement paragraph (parenthetical)</cite></blockquote><blockquote><p>“Visualization of the effect of treatment on disciplinary reports of peer conflict among the 49 schools that provided administrative data (26 in control, 23 in treatment).”</p><cite>article.pdf — PDF p. 3; printed p. 568; Fig. 1 caption</cite></blockquote><p class="review-note">Five is the supported difference between 28 allocated and 23 analyzed. No more specific reason for unavailable administrative data is given.</p></td>
+    </tr><tr id="evidence-exp1-allocation-control">
+      <th scope="row"><a class="back-link" href="#diagram-exp1">Allocation — control schools</a><br><span class="tag incomplete-tag">Incomplete</span></th>
+      <td><dl class="fields"><div><dt>number allocated</dt><dd>28</dd></div><div><dt>number received allocated intervention</dt><dd><span class="missing">Not reported</span> — The main article does not state how many of the 28 control schools received or remained in the allocated control condition.</dd></div><div><dt>unit</dt><dd>schools</dd></div></dl></td>
+      <td><blockquote><p>“we randomly assigned half of 56 public middle schools (which include students ages 11–15 y old) scattered throughout the state of New Jersey to receive the intervention.”</p><cite>article.pdf — PDF p. 2; printed p. 567; Methods and Materials, first paragraph</cite></blockquote><blockquote><p>“Climate effects are based on the between-school randomization to treatment and control”</p><cite>article.pdf — PDF p. 3; printed p. 568; Methods and Materials, analysis paragraph</cite></blockquote><p class="review-note">Not reported: 28 control allocations follow directly from half of 56 and the named treatment/control randomization, but no main-article passage states that all 28 received or remained in the allocated control condition. Main-article PDF pp. 1–6, including Figs. 1–3 and their captions, were reviewed for this field.</p></td>
+    </tr><tr id="evidence-exp1-followup-control">
+      <th scope="row"><a class="back-link" href="#diagram-exp1">Follow Up — control schools</a><br><span class="tag complete-tag">Complete</span></th>
+      <td><dl class="fields"><div><dt>number lost to follow up primary outcome</dt><dd>2</dd></div><div><dt>reason for loss</dt><dd>Administrative data were unavailable</dd></div><div><dt>number with primary outcome data</dt><dd>26</dd></div><div><dt>unit</dt><dd>schools</dd></div></dl></td>
+      <td><blockquote><p>“Administrative data were available for 49 of the 56 schools, and we restricted our attention to these schools for analyses of conflict-related events.”</p><cite>article.pdf — PDF p. 2; printed p. 567; Methods and Materials, outcome-measurement paragraph (parenthetical)</cite></blockquote><blockquote><p>“49 schools that provided administrative data (26 in control, 23 in treatment)”</p><cite>article.pdf — PDF p. 3; printed p. 568; Fig. 1 caption</cite></blockquote><p class="review-note">Two is the directly supported difference between 28 control schools allocated and 26 control schools with administrative outcome data. The article says the data were unavailable but gives no deeper reason.</p></td>
+    </tr><tr id="evidence-exp1-analysis-control">
+      <th scope="row"><a class="back-link" href="#diagram-exp1">Analysis — control schools</a><br><span class="tag complete-tag">Complete</span></th>
+      <td><dl class="fields"><div><dt>number analyzed primary outcome</dt><dd>26</dd></div><div><dt>number excluded from analysis</dt><dd>2</dd></div><div><dt>reason for exclusion</dt><dd>Administrative data were unavailable</dd></div><div><dt>unit</dt><dd>schools</dd></div></dl></td>
+      <td><blockquote><p>“Administrative data were available for 49 of the 56 schools, and we restricted our attention to these schools for analyses of conflict-related events.”</p><cite>article.pdf — PDF p. 2; printed p. 567; Methods and Materials, outcome-measurement paragraph (parenthetical)</cite></blockquote><blockquote><p>“Visualization of the effect of treatment on disciplinary reports of peer conflict among the 49 schools that provided administrative data (26 in control, 23 in treatment).”</p><cite>article.pdf — PDF p. 3; printed p. 568; Fig. 1 caption</cite></blockquote><p class="review-note">Two is the supported difference between 28 allocated and 26 analyzed. No more specific reason for unavailable administrative data is given.</p></td>
+    </tr></tbody></table></div>
+</section>
+<section id="json">
+  <h2>Structured data</h2>
+  <p>The diagram, evidence table, completion calculation, and downloadable data above were generated from the same record embedded below.</p>
+  <a class="download" id="download-json" href="#">Download report.json</a>
+</section>
+</main>
+<footer>Prepared from article.pdf only. Human verification is required before reuse.</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP017",
+  "paper_title": "Changing climates of conflict: A social network experiment in 56 schools",
+  "source_scope": "Published main article only (article.pdf), including its text, figures, figure captions, and footnotes. Supporting information, appendices, preregistration/registry material, replication files, code, external references, and web sources were excluded. The article points to SI Appendix material, but those pointers were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "article.pdf",
+      "reviewed_ranges": "PDF pp. 1–6 in full; printed pp. 566–571; all main-article paragraphs, Figs. 1–3 and captions, author/data-deposition footnotes, and acknowledgments. The PDF contains six main-article pages and no bound appendix pages."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "Multilevel school anticonflict experiment (school-level participant flow)",
+      "primary_outcome_basis": "Disciplinary reports of peer conflict. The article does not explicitly use the label “primary outcome”; this outcome is used because it is the behavioral outcome emphasized in the abstract, the first Results paragraph, and Fig. 1.",
+      "experiment_structure_note": "The article calls this one multilevel experiment combining school randomization and nested seed-student randomization. The participant-flow arms use the school-level treatment/control randomization because the selected primary outcome is analyzed at school level. The four peer exposure conditions are not randomized arms; the article explicitly says exposure to a seed is not directly randomized.",
+      "arms": [
+        "treatment schools",
+        "control schools"
+      ],
+      "mermaid": "flowchart TD\n  E[\"Eligibility<br/>Consenting public middle schools in New Jersey<br/>Students ages 11–15 years\"]\n  R[\"Randomized<br/>56 schools\"]\n  AT[\"Allocation — treatment schools<br/>Allocated: 28 schools<br/>Received intervention: 28 schools\"]\n  FT[\"Follow-up — treatment schools<br/>Lost: 5 schools<br/>Reason: administrative data unavailable<br/>With data: 23 schools\"]\n  NT[\"Analysis — treatment schools<br/>Analyzed: 23 schools<br/>Excluded: 5 schools<br/>Reason: administrative data unavailable\"]\n  AC[\"Allocation — control schools<br/>Allocated: 28 schools<br/>Received allocated condition: Not reported\"]\n  FC[\"Follow-up — control schools<br/>Lost: 2 schools<br/>Reason: administrative data unavailable<br/>With data: 26 schools\"]\n  NC[\"Analysis — control schools<br/>Analyzed: 26 schools<br/>Excluded: 2 schools<br/>Reason: administrative data unavailable\"]\n  E --> R\n  R --> AT --> FT --> NT\n  R --> AC --> FC --> NC\n  click E \"#evidence-exp1-eligibility\" \"View evidence\"\n  click R \"#evidence-exp1-randomized\" \"View evidence\"\n  click AT \"#evidence-exp1-allocation-treatment\" \"View evidence\"\n  click FT \"#evidence-exp1-followup-treatment\" \"View evidence\"\n  click NT \"#evidence-exp1-analysis-treatment\" \"View evidence\"\n  click AC \"#evidence-exp1-allocation-control\" \"View evidence\"\n  click FC \"#evidence-exp1-followup-control\" \"View evidence\"\n  click NC \"#evidence-exp1-analysis-control\" \"View evidence\"",
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Consenting public middle schools in New Jersey that included students ages 11–15 years",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_assessed_for_eligibility",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Optional field; the number assessed for eligibility was not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "we randomly assigned half of 56 public middle schools (which include students ages 11–15 y old) scattered throughout the state of New Jersey to receive the intervention.",
+              "locator": "PDF p. 2; printed p. 567; Methods and Materials, first paragraph"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "After schools consented to participate, all parents were informed of the survey at each school and provided opt-out consent",
+              "locator": "PDF p. 2; printed p. 567; Methods and Materials, first paragraph"
+            }
+          ],
+          "review_note": "The article describes the sample frame and consent but does not label a formal eligibility checklist. Only the directly stated characteristics are entered."
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 56,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "unit",
+              "value": "schools",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "An experiment tested these theories by randomizing an anticonflict intervention across 56 schools with 24,191 students.",
+              "locator": "PDF p. 1; printed p. 566; Abstract"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "we randomly assigned half of 56 public middle schools",
+              "locator": "PDF p. 2; printed p. 567; Methods and Materials, first paragraph"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-treatment",
+          "type": "allocation",
+          "arm": "treatment schools",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 28,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 28,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "unit",
+              "value": "schools",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "In the 28 of 56 schools randomly assigned to receive the intervention",
+              "locator": "PDF p. 2; printed p. 567; Methods and Materials, third paragraph"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Across all treatment schools, attendance at each intervention meeting was on average over 55% of the invited students",
+              "locator": "PDF p. 3; printed p. 568; Methods and Materials, intervention attendance paragraph"
+            }
+          ],
+          "review_note": "The second quotation directly connects intervention meetings to all treatment schools; together with the reported allocation of 28 schools, it supports receipt by all 28 schools. Student attendance was incomplete, but the randomized unit was the school."
+        },
+        {
+          "block_id": "exp1-followup-treatment",
+          "type": "follow_up",
+          "arm": "treatment schools",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_primary_outcome",
+              "value": 5,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "reason_for_loss",
+              "value": "Administrative data were unavailable",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_with_primary_outcome_data",
+              "value": 23,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "unit",
+              "value": "schools",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Administrative data were available for 49 of the 56 schools, and we restricted our attention to these schools for analyses of conflict-related events.",
+              "locator": "PDF p. 2; printed p. 567; Methods and Materials, outcome-measurement paragraph (parenthetical)"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "49 schools that provided administrative data (26 in control, 23 in treatment)",
+              "locator": "PDF p. 3; printed p. 568; Fig. 1 caption"
+            }
+          ],
+          "review_note": "Five is the directly supported difference between 28 treatment schools allocated and 23 treatment schools with administrative outcome data. The article says the data were unavailable but gives no deeper reason."
+        },
+        {
+          "block_id": "exp1-analysis-treatment",
+          "type": "analysis",
+          "arm": "treatment schools",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_analyzed_primary_outcome",
+              "value": 23,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 5,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "reason_for_exclusion",
+              "value": "Administrative data were unavailable",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "unit",
+              "value": "schools",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Administrative data were available for 49 of the 56 schools, and we restricted our attention to these schools for analyses of conflict-related events.",
+              "locator": "PDF p. 2; printed p. 567; Methods and Materials, outcome-measurement paragraph (parenthetical)"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Visualization of the effect of treatment on disciplinary reports of peer conflict among the 49 schools that provided administrative data (26 in control, 23 in treatment).",
+              "locator": "PDF p. 3; printed p. 568; Fig. 1 caption"
+            }
+          ],
+          "review_note": "Five is the supported difference between 28 allocated and 23 analyzed. No more specific reason for unavailable administrative data is given."
+        },
+        {
+          "block_id": "exp1-allocation-control",
+          "type": "allocation",
+          "arm": "control schools",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 28,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The main article does not state how many of the 28 control schools received or remained in the allocated control condition."
+            },
+            {
+              "name": "unit",
+              "value": "schools",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "we randomly assigned half of 56 public middle schools (which include students ages 11–15 y old) scattered throughout the state of New Jersey to receive the intervention.",
+              "locator": "PDF p. 2; printed p. 567; Methods and Materials, first paragraph"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Climate effects are based on the between-school randomization to treatment and control",
+              "locator": "PDF p. 3; printed p. 568; Methods and Materials, analysis paragraph"
+            }
+          ],
+          "review_note": "Not reported: 28 control allocations follow directly from half of 56 and the named treatment/control randomization, but no main-article passage states that all 28 received or remained in the allocated control condition. Main-article PDF pp. 1–6, including Figs. 1–3 and their captions, were reviewed for this field."
+        },
+        {
+          "block_id": "exp1-followup-control",
+          "type": "follow_up",
+          "arm": "control schools",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_primary_outcome",
+              "value": 2,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "reason_for_loss",
+              "value": "Administrative data were unavailable",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_with_primary_outcome_data",
+              "value": 26,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "unit",
+              "value": "schools",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Administrative data were available for 49 of the 56 schools, and we restricted our attention to these schools for analyses of conflict-related events.",
+              "locator": "PDF p. 2; printed p. 567; Methods and Materials, outcome-measurement paragraph (parenthetical)"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "49 schools that provided administrative data (26 in control, 23 in treatment)",
+              "locator": "PDF p. 3; printed p. 568; Fig. 1 caption"
+            }
+          ],
+          "review_note": "Two is the directly supported difference between 28 control schools allocated and 26 control schools with administrative outcome data. The article says the data were unavailable but gives no deeper reason."
+        },
+        {
+          "block_id": "exp1-analysis-control",
+          "type": "analysis",
+          "arm": "control schools",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_analyzed_primary_outcome",
+              "value": 26,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 2,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "reason_for_exclusion",
+              "value": "Administrative data were unavailable",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "unit",
+              "value": "schools",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Administrative data were available for 49 of the 56 schools, and we restricted our attention to these schools for analyses of conflict-related events.",
+              "locator": "PDF p. 2; printed p. 567; Methods and Materials, outcome-measurement paragraph (parenthetical)"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Visualization of the effect of treatment on disciplinary reports of peer conflict among the 49 schools that provided administrative data (26 in control, 23 in treatment).",
+              "locator": "PDF p. 3; printed p. 568; Fig. 1 caption"
+            }
+          ],
+          "review_note": "Two is the supported difference between 28 allocated and 26 analyzed. No more specific reason for unavailable administrative data is given."
+        }
+      ],
+      "completion": {
+        "numerator": 7,
+        "denominator": 8,
+        "percentage": 87.5,
+        "missing_fields": [
+          "Control schools — allocation: number that received or remained in the allocated control condition was not reported."
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function() {
+  var link = document.getElementById('download-json');
+  var data = document.getElementById('report-data').textContent;
+  var blob = new Blob([data + '\n'], {type:'application/json'});
+  var url = URL.createObjectURL(blob);
+  link.href = url;
+  link.download = 'EXP017.json';
+}());
+</script>
+</body>
+</html>

@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P066 participant-flow review</title>
+<style>
+:root { --ink:#17212b; --muted:#5b6875; --paper:#f6f7f9; --panel:#ffffff; --line:#cbd3dc; --navy:#173f5f; --blue:#dceef8; --amber:#fff1c7; --amber-line:#a76a00; --green:#176b47; --red:#9b2c2c; --focus:#0566d6; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+a { color:#075b9c; }
+a:focus-visible, button:focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
+.shell { max-width:1240px; margin:0 auto; padding:28px; }
+header { background:var(--navy); color:#fff; padding:30px; border-radius:18px; }
+.eyebrow { margin:0 0 6px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; font-size:.78rem; opacity:.82; }
+h1 { max-width:900px; margin:0; font:700 clamp(1.75rem,4vw,3rem)/1.12 Georgia,serif; }
+.meta { margin:16px 0 0; max-width:900px; }
+.notice { margin:18px 0 0; padding:14px 16px; background:#fff3cd; color:#4d3600; border-left:6px solid #d89a00; border-radius:8px; font-weight:800; }
+nav { display:flex; flex-wrap:wrap; gap:10px; margin:18px 0; }
+nav a, .download { display:inline-flex; align-items:center; min-height:42px; padding:8px 13px; background:var(--panel); border:1px solid var(--line); border-radius:999px; color:var(--ink); text-decoration:none; font-weight:700; }
+button.download { font:inherit; cursor:pointer; }
+main section, .scope { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:24px; margin:18px 0; }
+h2 { margin:0 0 8px; font:700 1.7rem/1.2 Georgia,serif; }
+h3 { margin:28px 0 10px; font-size:1.12rem; }
+p { margin:8px 0; }
+.summary { display:grid; grid-template-columns:minmax(220px,320px) 1fr; gap:18px; align-items:stretch; margin:18px 0; }
+.score { display:flex; flex-direction:column; justify-content:center; padding:18px; background:var(--blue); border-radius:14px; }
+.score strong { font-size:1.5rem; line-height:1.2; }
+.score .pct { font-size:2.8rem; font-weight:850; color:var(--navy); }
+.missing-box { padding:16px 18px; background:var(--amber); border-left:5px solid var(--amber-line); border-radius:10px; }
+.missing-box ul { margin:8px 0 0; padding-left:20px; }
+.diagram-wrap { border:1px solid var(--line); border-radius:14px; padding:14px; overflow:hidden; background:#fbfdff; }
+.flow-svg { display:block; width:100%; height:auto; }
+.flow-line { fill:none; stroke:#45677f; stroke-width:3; }
+marker path { fill:#45677f; }
+.node { fill:#e3f1f8; stroke:#1d668f; stroke-width:2; }
+.node.optional { fill:#f0f2f5; stroke:#6d7883; stroke-dasharray:7 5; }
+.node.incomplete { fill:#fff0c2; stroke:#a76a00; stroke-width:3; }
+.node-title { font-size:18px; font-weight:800; fill:#17212b; }
+.node-copy { font-size:15px; fill:#263746; }
+.ev-link { font-size:12px; font-weight:700; fill:#075b9c; }
+.diagram-wrap a:hover .node { filter:brightness(.96); }
+details { margin-top:14px; }
+summary { font-weight:800; cursor:pointer; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#17212b; color:#edf4f8; padding:16px; border-radius:10px; font-size:.8rem; }
+.table-scroll { overflow-x:auto; border:1px solid var(--line); border-radius:12px; }
+table { width:100%; min-width:920px; border-collapse:collapse; }
+th,td { vertical-align:top; text-align:left; padding:16px; border-bottom:1px solid var(--line); }
+thead th { background:#edf2f6; font-size:.82rem; text-transform:uppercase; letter-spacing:.05em; }
+tbody th { width:19%; background:#f9fafb; }
+tbody td:nth-child(2) { width:32%; }
+tr:target { outline:4px solid #e2a900; outline-offset:-4px; }
+.row-num { display:block; color:var(--muted); font-size:.75rem; }
+.completion-tag { display:block; width:max-content; margin-top:8px; padding:2px 8px; border-radius:999px; font-size:.72rem; }
+.completion-tag.complete { background:#d9f3e6; color:#115b3c; }
+.completion-tag.incomplete { background:#ffe1dc; color:#81251f; }
+dl { margin:0; }
+dt { margin-top:9px; color:var(--muted); font-size:.76rem; font-weight:800; text-transform:uppercase; }
+dt:first-child { margin-top:0; }
+dd { margin:1px 0 0; }
+.status { display:inline-block; font-weight:850; }
+.status.unclear { color:#8a5600; }
+.status.not_reported { color:var(--red); }
+.missing { display:block; margin-top:5px; font-size:.88rem; color:#4a5561; }
+blockquote { margin:0 0 5px; padding-left:12px; border-left:3px solid #77a6c4; font-family:Georgia,serif; }
+.locator { margin:0 0 13px; color:var(--muted); font-size:.82rem; }
+.source-chip { display:inline-block; padding:1px 6px; border:1px solid var(--line); border-radius:4px; color:var(--ink); }
+.review-note { padding:14px 16px; border-left:5px solid #63859c; background:#eef5f8; border-radius:8px; }
+footer { color:var(--muted); padding:10px 4px 30px; }
+@media (max-width:720px) {
+  .shell { padding:14px; } header, main section, .scope { padding:18px; border-radius:12px; }
+  .summary { grid-template-columns:1fr; } .diagram-wrap { padding:4px; }
+  .node-title { font-size:20px; } .node-copy { font-size:17px; } .ev-link { font-size:14px; }
+}
+@media print {
+  @page { size:landscape; margin:12mm; }
+  body { background:#fff; font-size:10pt; } .shell { max-width:none; padding:0; }
+  header { color:#000; background:#fff; border:2px solid #000; } nav, .download { display:none !important; }
+  main section, .scope { break-inside:avoid; border-color:#777; }
+  .diagram-wrap { break-inside:avoid; } .table-scroll { overflow:visible; } table { min-width:0; font-size:8pt; }
+  th,td { padding:7px; } tr { break-inside:avoid; } a { color:inherit; text-decoration:none; }
+}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="shell">
+<header>
+  <p class="eyebrow">Independent experimental-reporting review · P066</p>
+  <h1>Deliberation and Ethical Voting Behavior: Evidence from a Campaign Experiment in Benin</h1>
+  <p class="meta">Participant-flow reconstruction using a uniform direct-evidence standard.</p>
+  <div class="notice" role="alert">AI-generated review — awaits human verification before use or citation.</div>
+</header>
+<nav aria-label="Report navigation">
+  <a href="#scope">Source scope</a>
+  <a href="#exp-1">Experiment 1</a>
+  <a href="#evidence">Evidence table</a>
+  <button class="download" id="download-json" type="button">Download report.json</button>
+</nav>
+<aside class="scope" id="scope">
+  <h2>Source scope</h2>
+  <p>Published main article only (article.pdf), including its main-text tables, figures, notes, and footnotes. Appendices, supplementary material, preregistrations, registries, replication files, code, external references, and linked media were excluded; pointers to excluded material were not treated as evidence.</p>
+  <p><strong>Reviewed:</strong> <code>article.pdf</code>, PDF pp. 1–17 / printed pp. 1261–1277. Flow-specific review focused on the Introduction; Experimental Design, Sampling, Treatment, and Control; Data and Estimation; Results; Figures 1–2; Tables 1–3 and their notes.</p>
+</aside>
+<main>
+<section id="exp-1">
+  <p class="eyebrow">Experiment 1</p>
+  <h2>Nationwide randomized geographical block campaign experiment</h2>
+  <p class="review-note"><strong>Outcome used for flow:</strong> The article does not label a “primary outcome.” This review uses official village turnout because the article calls turnout its “first dependent variable of interest,” and Table 3 reports the full-sample official village-turnout analysis.</p>
+  <div class="summary" aria-label="Completion summary">
+    <div class="score"><span class="pct">75%</span><strong>6 of 8 required blocks complete</strong><span>Optional pre-randomization exclusions are not scored.</span></div>
+    <div class="missing-box"><strong>Fields preventing full completion</strong><ul><li>Treatment: number receiving the allocated town-hall condition is <strong>Unclear</strong>.</li><li>Control: number receiving/following usual campaigning is <strong>Not reported</strong>.</li></ul></div>
+  </div>
+  <h3>Participant-flow diagram</h3>
+  <p>Randomization and outcomes count <strong>villages</strong>. Select any block to jump to its evidence row.</p>
+  <div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1200 910" role="img" aria-labelledby="flow-title flow-desc"><title id="flow-title">Participant flow for the campaign experiment</title><desc id="flow-desc">Eligibility and randomization lead to treatment and control allocation, follow-up, and analysis. Each box links to its evidence row.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" /></marker></defs><path class="flow-line" d="M600,124 L600,180" marker-end="url(#arrow)"/><path class="flow-line" d="M840,74 L890,74" stroke-dasharray="8 7" marker-end="url(#arrow)"/><path class="flow-line" d="M600,266 L285,340" marker-end="url(#arrow)"/><path class="flow-line" d="M600,266 L915,340" marker-end="url(#arrow)"/><path class="flow-line" d="M285,460 L285,550" marker-end="url(#arrow)"/><path class="flow-line" d="M915,460 L915,550" marker-end="url(#arrow)"/><path class="flow-line" d="M285,660 L285,750" marker-end="url(#arrow)"/><path class="flow-line" d="M915,660 L915,750" marker-end="url(#arrow)"/><a href="#ev-eligibility" aria-label="Open evidence for eligibility"><rect class="node" x="360" y="24" width="480" height="100" rx="14"/><text x="600.0" y="52" text-anchor="middle" class="node-title">Eligibility</text><text x="600.0" y="77" text-anchor="middle" class="node-copy">Villages in selected districts</text><text x="600.0" y="98" text-anchor="middle" class="node-copy">Cotonou excluded; 5/district</text><text x="826" y="112" text-anchor="end" class="ev-link">Evidence ↘</text></a><a href="#ev-exclusions-before-randomization" aria-label="Open evidence for exclusions-before-randomization"><rect class="node optional" x="890" y="36" width="270" height="100" rx="14"/><text x="1025.0" y="64" text-anchor="middle" class="node-title">Excluded before randomization</text><text x="1025.0" y="89" text-anchor="middle" class="node-copy">Excluded: 1 city</text><text x="1146" y="124" text-anchor="end" class="ev-link">Evidence ↘</text></a><a href="#ev-randomized" aria-label="Open evidence for randomized"><rect class="node" x="430" y="180" width="340" height="86" rx="14"/><text x="600.0" y="208" text-anchor="middle" class="node-title">Randomized</text><text x="600.0" y="233" text-anchor="middle" class="node-copy">Total: 150 villages</text><text x="756" y="254" text-anchor="end" class="ev-link">Evidence ↘</text></a><a href="#ev-allocation-treatment" aria-label="Open evidence for allocation-treatment"><rect class="node incomplete" x="70" y="340" width="430" height="120" rx="14"/><text x="285.0" y="368" text-anchor="middle" class="node-title">Allocation — Treatment</text><text x="285.0" y="393" text-anchor="middle" class="node-copy">Allocated: 60 villages</text><text x="285.0" y="414" text-anchor="middle" class="node-copy">Received: Unclear</text><text x="486" y="448" text-anchor="end" class="ev-link">Evidence ↘</text></a><a href="#ev-allocation-control" aria-label="Open evidence for allocation-control"><rect class="node incomplete" x="700" y="340" width="430" height="120" rx="14"/><text x="915.0" y="368" text-anchor="middle" class="node-title">Allocation — Control</text><text x="915.0" y="393" text-anchor="middle" class="node-copy">Allocated: 90 villages</text><text x="915.0" y="414" text-anchor="middle" class="node-copy">Received: Not reported</text><text x="1116" y="448" text-anchor="end" class="ev-link">Evidence ↘</text></a><a href="#ev-follow-up-treatment" aria-label="Open evidence for follow-up-treatment"><rect class="node" x="70" y="550" width="430" height="110" rx="14"/><text x="285.0" y="578" text-anchor="middle" class="node-title">Follow-up — Treatment</text><text x="285.0" y="603" text-anchor="middle" class="node-copy">Lost: 0 villages</text><text x="486" y="648" text-anchor="end" class="ev-link">Evidence ↘</text></a><a href="#ev-follow-up-control" aria-label="Open evidence for follow-up-control"><rect class="node" x="700" y="550" width="430" height="110" rx="14"/><text x="915.0" y="578" text-anchor="middle" class="node-title">Follow-up — Control</text><text x="915.0" y="603" text-anchor="middle" class="node-copy">Lost: 0 villages</text><text x="1116" y="648" text-anchor="end" class="ev-link">Evidence ↘</text></a><a href="#ev-analysis-treatment" aria-label="Open evidence for analysis-treatment"><rect class="node" x="70" y="750" width="430" height="120" rx="14"/><text x="285.0" y="778" text-anchor="middle" class="node-title">Analysis — Treatment</text><text x="285.0" y="803" text-anchor="middle" class="node-copy">Analyzed: 60 villages</text><text x="285.0" y="824" text-anchor="middle" class="node-copy">Excluded: 0 villages</text><text x="486" y="858" text-anchor="end" class="ev-link">Evidence ↘</text></a><a href="#ev-analysis-control" aria-label="Open evidence for analysis-control"><rect class="node" x="700" y="750" width="430" height="120" rx="14"/><text x="915.0" y="778" text-anchor="middle" class="node-title">Analysis — Control</text><text x="915.0" y="803" text-anchor="middle" class="node-copy">Analyzed: 90 villages</text><text x="915.0" y="824" text-anchor="middle" class="node-copy">Excluded: 0 villages</text><text x="1116" y="858" text-anchor="end" class="ev-link">Evidence ↘</text></a></svg></div>
+  <details>
+    <summary>Mermaid source (reproducibility)</summary>
+    <pre><code>flowchart TD
+  E[&quot;Eligibility&lt;br/&gt;Villages in 30 selected communes/districts;&lt;br/&gt;Cotonou excluded; 5 villages selected per district&quot;]
+  X[&quot;Excluded before randomization&lt;br/&gt;1 city: Cotonou&lt;br/&gt;Density and contamination risk&quot;]
+  R[&quot;Randomized&lt;br/&gt;150 villages&quot;]
+  AT[&quot;Allocation — Treatment&lt;br/&gt;Allocated: 60 villages&lt;br/&gt;Received: Unclear&quot;]
+  AC[&quot;Allocation — Control&lt;br/&gt;Allocated: 90 villages&lt;br/&gt;Received: Not reported&quot;]
+  FT[&quot;Follow-up — Treatment&lt;br/&gt;Lost for official village turnout: 0 villages&quot;]
+  FC[&quot;Follow-up — Control&lt;br/&gt;Lost for official village turnout: 0 villages&quot;]
+  NT[&quot;Analysis — Treatment&lt;br/&gt;Analyzed: 60 villages&lt;br/&gt;Excluded: 0 villages&quot;]
+  NC[&quot;Analysis — Control&lt;br/&gt;Analyzed: 90 villages&lt;br/&gt;Excluded: 0 villages&quot;]
+  E --&gt; R
+  E -.-&gt; X
+  R --&gt; AT --&gt; FT --&gt; NT
+  R --&gt; AC --&gt; FC --&gt; NC
+  click E href &quot;#ev-eligibility&quot; &quot;Evidence&quot;
+  click X href &quot;#ev-exclusions-before-randomization&quot; &quot;Evidence&quot;
+  click R href &quot;#ev-randomized&quot; &quot;Evidence&quot;
+  click AT href &quot;#ev-allocation-treatment&quot; &quot;Evidence&quot;
+  click AC href &quot;#ev-allocation-control&quot; &quot;Evidence&quot;
+  click FT href &quot;#ev-follow-up-treatment&quot; &quot;Evidence&quot;
+  click FC href &quot;#ev-follow-up-control&quot; &quot;Evidence&quot;
+  click NT href &quot;#ev-analysis-treatment&quot; &quot;Evidence&quot;
+  click NC href &quot;#ev-analysis-control&quot; &quot;Evidence&quot;</code></pre>
+  </details>
+  <h3 id="evidence">Evidence table</h3>
+  <p>Every populated field is tied to a direct main-article quotation or verbatim table entry. “Unclear” and “Not reported” identify the reviewed main-article locations.</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Displayed block</th><th>Fields and determination</th><th>Direct evidence and locator</th></tr></thead>
+      <tbody><tr id="ev-eligibility"><th scope="row"><span class="row-num">E1</span>Eligibility<span class="completion-tag complete">Complete</span></th><td><dl><dt>eligibility criteria</dt><dd>Villages were sampled within 30 selected communes/districts (of 77); Cotonou was excluded because of population density and contamination risk; five villages per selected district were randomly selected (two treatment, three control).</dd></dl></td><td><blockquote>“The sampling procedure was as follows: first, we excluded the city of Cotonou due to its high population density and the high risk of contamination between treatment and control groups.”</blockquote><p class="locator">PDF p. 4; printed p. 1264; Experimental Design—Sampling. <span class="source-chip">P066-main</span></p><blockquote>“In total, we selected 30 communes or districts out of the 77 total in the country.”</blockquote><p class="locator">PDF p. 4; printed p. 1264; Experimental Design—Sampling. <span class="source-chip">P066-main</span></p><blockquote>“With districts settled, we then proceeded to randomly select five villages per district (two as treated and three as control).”</blockquote><p class="locator">PDF p. 4; printed p. 1264; Experimental Design—Sampling. <span class="source-chip">P066-main</span></p></td></tr><tr id="ev-exclusions-before-randomization"><th scope="row"><span class="row-num">E2</span>Exclusions before randomization (optional; unscored)<span class="completion-tag complete">Complete</span></th><td><dl><dt>number excluded</dt><dd>1 city</dd><dt>other reason</dt><dd>Cotonou: high population density and high contamination risk between treatment and control groups.</dd></dl></td><td><blockquote>“The sampling procedure was as follows: first, we excluded the city of Cotonou due to its high population density and the high risk of contamination between treatment and control groups.”</blockquote><p class="locator">PDF p. 4; printed p. 1264; Experimental Design—Sampling. <span class="source-chip">P066-main</span></p></td></tr><tr id="ev-randomized"><th scope="row"><span class="row-num">E3</span>Randomized<span class="completion-tag complete">Complete</span></th><td><dl><dt>total randomized</dt><dd>150 villages</dd></dl></td><td><blockquote>“In total, 150 villages were randomly selected from 30 of the country’s 77 districts.”</blockquote><p class="locator">PDF p. 2; printed p. 1262; Introduction. <span class="source-chip">P066-main</span></p><blockquote>“The experiment followed a randomized geographical block design with treatments assigned to 60 randomly selected subunits (villages) and 90 randomly selected villages serving as control.”</blockquote><p class="locator">PDF p. 4; printed p. 1264; Experimental Design—Sampling. <span class="source-chip">P066-main</span></p></td></tr><tr id="ev-allocation-treatment"><th scope="row"><span class="row-num">E4</span>Allocation — Treatment<span class="completion-tag incomplete">Incomplete</span></th><td><dl><dt>number allocated</dt><dd>60 villages</dd><dt>number received allocated intervention</dt><dd><span class="status unclear">Unclear</span><span class="missing">No definitive count states how many of the 60 treatment villages received the assigned town-hall condition. The wording ‘generally organized’ does not establish complete receipt. Main-article PDF pp. 4–7 (printed pp. 1264–1267), Sampling, Treatment, Figure 1, Table 1, and its note were reviewed.</span></dd></dl></td><td><blockquote>“The experiment followed a randomized geographical block design with treatments assigned to 60 randomly selected subunits (villages) and 90 randomly selected villages serving as control.”</blockquote><p class="locator">PDF p. 4; printed p. 1264; Experimental Design—Sampling. <span class="source-chip">P066-main</span></p><blockquote>“A team of one research assistant from the Institute of Empirical Research in Political Economy and one activist working for the candidate generally organized three meetings in each of their assigned treatment villages.”</blockquote><p class="locator">PDF p. 5; printed p. 1265; Experimental Design—Treatment. <span class="source-chip">P066-main</span></p><blockquote>“Due to reporting issues, there are missing attendance rosters from 11 villages in which town halls took place”</blockquote><p class="locator">PDF p. 5; printed p. 1265; Experimental Design—Treatment. <span class="source-chip">P066-main</span></p></td></tr><tr id="ev-allocation-control"><th scope="row"><span class="row-num">E5</span>Allocation — Control<span class="completion-tag incomplete">Incomplete</span></th><td><dl><dt>number allocated</dt><dd>90 villages</dd><dt>number received allocated intervention</dt><dd><span class="status not_reported">Not reported</span><span class="missing">No count states how many of the 90 control villages actually followed/received the assigned usual campaign mode. Main-article PDF pp. 4–7 (printed pp. 1264–1267), Sampling, Control, Figure 1, Table 1, and its note were reviewed.</span></dd></dl></td><td><blockquote>“The experiment followed a randomized geographical block design with treatments assigned to 60 randomly selected subunits (villages) and 90 randomly selected villages serving as control.”</blockquote><p class="locator">PDF p. 4; printed p. 1264; Experimental Design—Sampling. <span class="source-chip">P066-main</span></p><blockquote>“In villages selected to serve as control, candidates were told to follow their usual mode of campaigning, which does not include town-hall meetings.”</blockquote><p class="locator">PDF p. 7; printed p. 1267; Experimental Design—Control. <span class="source-chip">P066-main</span></p></td></tr><tr id="ev-follow-up-treatment"><th scope="row"><span class="row-num">E6</span>Follow-up — Treatment<span class="completion-tag complete">Complete</span></th><td><dl><dt>primary outcome used for flow</dt><dd>Official village turnout (the article’s first stated dependent variable of interest)</dd><dt>number lost to follow up</dt><dd>0 villages</dd></dl></td><td><blockquote>“Our first dependent variable of interest is turnout.”</blockquote><p class="locator">PDF p. 9; printed p. 1269; Results. <span class="source-chip">P066-main</span></p><blockquote>“Finally, as soon as the polls closed, the research teams also went to the relevant polling stations to record turnout and electoral support for the candidates involved in the experiment in all 30 communes and 150 villages, generating village-level measures of electoral outcomes which are otherwise unavailable.”</blockquote><p class="locator">PDF p. 7; printed p. 1267; Data and Estimation. <span class="source-chip">P066-main</span></p><blockquote>“The experiment followed a randomized geographical block design with treatments assigned to 60 randomly selected subunits (villages) and 90 randomly selected villages serving as control.”</blockquote><p class="locator">PDF p. 4; printed p. 1264; Experimental Design—Sampling; connects all 150 followed villages to the 60/90 arm counts. <span class="source-chip">P066-main</span></p></td></tr><tr id="ev-follow-up-control"><th scope="row"><span class="row-num">E7</span>Follow-up — Control<span class="completion-tag complete">Complete</span></th><td><dl><dt>primary outcome used for flow</dt><dd>Official village turnout (the article’s first stated dependent variable of interest)</dd><dt>number lost to follow up</dt><dd>0 villages</dd></dl></td><td><blockquote>“Our first dependent variable of interest is turnout.”</blockquote><p class="locator">PDF p. 9; printed p. 1269; Results. <span class="source-chip">P066-main</span></p><blockquote>“Finally, as soon as the polls closed, the research teams also went to the relevant polling stations to record turnout and electoral support for the candidates involved in the experiment in all 30 communes and 150 villages, generating village-level measures of electoral outcomes which are otherwise unavailable.”</blockquote><p class="locator">PDF p. 7; printed p. 1267; Data and Estimation. <span class="source-chip">P066-main</span></p><blockquote>“The experiment followed a randomized geographical block design with treatments assigned to 60 randomly selected subunits (villages) and 90 randomly selected villages serving as control.”</blockquote><p class="locator">PDF p. 4; printed p. 1264; Experimental Design—Sampling; connects all 150 followed villages to the 60/90 arm counts. <span class="source-chip">P066-main</span></p></td></tr><tr id="ev-analysis-treatment"><th scope="row"><span class="row-num">E8</span>Analysis — Treatment<span class="completion-tag complete">Complete</span></th><td><dl><dt>number analyzed</dt><dd>60 villages</dd><dt>number excluded from analysis</dt><dd>0 villages</dd></dl></td><td><blockquote>“No. of obs. | 150”</blockquote><p class="locator">PDF p. 10; printed p. 1270; Table 3, ‘Treatment Effect on Turnout,’ Panel A, DV: Village Turnout, column (1) ‘All.’ <span class="source-chip">P066-main</span></p><blockquote>“The experiment followed a randomized geographical block design with treatments assigned to 60 randomly selected subunits (villages) and 90 randomly selected villages serving as control.”</blockquote><p class="locator">PDF p. 4; printed p. 1264; Experimental Design—Sampling. The 60/90 allocation totals 150, equal to Table 3’s full-sample N, supporting 60 treatment villages analyzed and zero excluded. <span class="source-chip">P066-main</span></p></td></tr><tr id="ev-analysis-control"><th scope="row"><span class="row-num">E9</span>Analysis — Control<span class="completion-tag complete">Complete</span></th><td><dl><dt>number analyzed</dt><dd>90 villages</dd><dt>number excluded from analysis</dt><dd>0 villages</dd></dl></td><td><blockquote>“No. of obs. | 150”</blockquote><p class="locator">PDF p. 10; printed p. 1270; Table 3, ‘Treatment Effect on Turnout,’ Panel A, DV: Village Turnout, column (1) ‘All.’ <span class="source-chip">P066-main</span></p><blockquote>“The experiment followed a randomized geographical block design with treatments assigned to 60 randomly selected subunits (villages) and 90 randomly selected villages serving as control.”</blockquote><p class="locator">PDF p. 4; printed p. 1264; Experimental Design—Sampling. The 60/90 allocation totals 150, equal to Table 3’s full-sample N, supporting 90 control villages analyzed and zero excluded. <span class="source-chip">P066-main</span></p></td></tr></tbody>
+    </table>
+  </div>
+</section>
+</main>
+<footer><p>Generated from one shared record used for the diagram, evidence table, completion calculation, embedded JSON, and downloadable JSON.</p></footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "P066",
+  "paper_title": "Deliberation and Ethical Voting Behavior: Evidence from a Campaign Experiment in Benin",
+  "source_scope": "Published main article only (article.pdf), including its main-text tables, figures, notes, and footnotes. Appendices, supplementary material, preregistrations, registries, replication files, code, external references, and linked media were excluded; pointers to excluded material were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "P066-main",
+      "file": "article.pdf",
+      "description": "Published main article",
+      "reviewed_range": "PDF pp. 1–17; printed pp. 1261–1277 (full main article).",
+      "focused_flow_ranges": [
+        "PDF p. 2 / printed p. 1262: Introduction",
+        "PDF pp. 4–7 / printed pp. 1264–1267: Experimental Design, Sampling, Treatment, Control, Figure 1, Table 1 and note, Data and Estimation",
+        "PDF pp. 8–10 / printed pp. 1268–1270: Table 2, Estimation, Results, Figure 2, Table 3 and note"
+      ],
+      "excluded_material": "All supplementary/appendix pointers and all external links/references were excluded and not opened."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp-1",
+      "name": "Nationwide randomized geographical block campaign experiment",
+      "mermaid": "flowchart TD\n  E[\"Eligibility<br/>Villages in 30 selected communes/districts;<br/>Cotonou excluded; 5 villages selected per district\"]\n  X[\"Excluded before randomization<br/>1 city: Cotonou<br/>Density and contamination risk\"]\n  R[\"Randomized<br/>150 villages\"]\n  AT[\"Allocation — Treatment<br/>Allocated: 60 villages<br/>Received: Unclear\"]\n  AC[\"Allocation — Control<br/>Allocated: 90 villages<br/>Received: Not reported\"]\n  FT[\"Follow-up — Treatment<br/>Lost for official village turnout: 0 villages\"]\n  FC[\"Follow-up — Control<br/>Lost for official village turnout: 0 villages\"]\n  NT[\"Analysis — Treatment<br/>Analyzed: 60 villages<br/>Excluded: 0 villages\"]\n  NC[\"Analysis — Control<br/>Analyzed: 90 villages<br/>Excluded: 0 villages\"]\n  E --> R\n  E -.-> X\n  R --> AT --> FT --> NT\n  R --> AC --> FC --> NC\n  click E href \"#ev-eligibility\" \"Evidence\"\n  click X href \"#ev-exclusions-before-randomization\" \"Evidence\"\n  click R href \"#ev-randomized\" \"Evidence\"\n  click AT href \"#ev-allocation-treatment\" \"Evidence\"\n  click AC href \"#ev-allocation-control\" \"Evidence\"\n  click FT href \"#ev-follow-up-treatment\" \"Evidence\"\n  click FC href \"#ev-follow-up-control\" \"Evidence\"\n  click NT href \"#ev-analysis-treatment\" \"Evidence\"\n  click NC href \"#ev-analysis-control\" \"Evidence\"",
+      "arms": [
+        "Treatment",
+        "Control"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Villages were sampled within 30 selected communes/districts (of 77); Cotonou was excluded because of population density and contamination risk; five villages per selected district were randomly selected (two treatment, three control).",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P066-main",
+              "quote": "The sampling procedure was as follows: first, we excluded the city of Cotonou due to its high population density and the high risk of contamination between treatment and control groups.",
+              "locator": "PDF p. 4; printed p. 1264; Experimental Design—Sampling."
+            },
+            {
+              "source_id": "P066-main",
+              "quote": "In total, we selected 30 communes or districts out of the 77 total in the country.",
+              "locator": "PDF p. 4; printed p. 1264; Experimental Design—Sampling."
+            },
+            {
+              "source_id": "P066-main",
+              "quote": "With districts settled, we then proceeded to randomly select five villages per district (two as treated and three as control).",
+              "locator": "PDF p. 4; printed p. 1264; Experimental Design—Sampling."
+            }
+          ]
+        },
+        {
+          "block_id": "exclusions-before-randomization",
+          "type": "exclusions_before_randomization",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_excluded",
+              "value": 1,
+              "status": "reported",
+              "missing_information": null,
+              "unit": "city"
+            },
+            {
+              "name": "other_reason",
+              "value": "Cotonou: high population density and high contamination risk between treatment and control groups.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P066-main",
+              "quote": "The sampling procedure was as follows: first, we excluded the city of Cotonou due to its high population density and the high risk of contamination between treatment and control groups.",
+              "locator": "PDF p. 4; printed p. 1264; Experimental Design—Sampling."
+            }
+          ]
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 150,
+              "status": "reported",
+              "missing_information": null,
+              "unit": "villages"
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P066-main",
+              "quote": "In total, 150 villages were randomly selected from 30 of the country’s 77 districts.",
+              "locator": "PDF p. 2; printed p. 1262; Introduction."
+            },
+            {
+              "source_id": "P066-main",
+              "quote": "The experiment followed a randomized geographical block design with treatments assigned to 60 randomly selected subunits (villages) and 90 randomly selected villages serving as control.",
+              "locator": "PDF p. 4; printed p. 1264; Experimental Design—Sampling."
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-treatment",
+          "type": "allocation",
+          "arm": "Treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 60,
+              "status": "reported",
+              "missing_information": null,
+              "unit": "villages"
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "No definitive count states how many of the 60 treatment villages received the assigned town-hall condition. The wording ‘generally organized’ does not establish complete receipt. Main-article PDF pp. 4–7 (printed pp. 1264–1267), Sampling, Treatment, Figure 1, Table 1, and its note were reviewed.",
+              "unit": "villages"
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P066-main",
+              "quote": "The experiment followed a randomized geographical block design with treatments assigned to 60 randomly selected subunits (villages) and 90 randomly selected villages serving as control.",
+              "locator": "PDF p. 4; printed p. 1264; Experimental Design—Sampling."
+            },
+            {
+              "source_id": "P066-main",
+              "quote": "A team of one research assistant from the Institute of Empirical Research in Political Economy and one activist working for the candidate generally organized three meetings in each of their assigned treatment villages.",
+              "locator": "PDF p. 5; printed p. 1265; Experimental Design—Treatment."
+            },
+            {
+              "source_id": "P066-main",
+              "quote": "Due to reporting issues, there are missing attendance rosters from 11 villages in which town halls took place",
+              "locator": "PDF p. 5; printed p. 1265; Experimental Design—Treatment."
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-control",
+          "type": "allocation",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 90,
+              "status": "reported",
+              "missing_information": null,
+              "unit": "villages"
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No count states how many of the 90 control villages actually followed/received the assigned usual campaign mode. Main-article PDF pp. 4–7 (printed pp. 1264–1267), Sampling, Control, Figure 1, Table 1, and its note were reviewed.",
+              "unit": "villages"
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P066-main",
+              "quote": "The experiment followed a randomized geographical block design with treatments assigned to 60 randomly selected subunits (villages) and 90 randomly selected villages serving as control.",
+              "locator": "PDF p. 4; printed p. 1264; Experimental Design—Sampling."
+            },
+            {
+              "source_id": "P066-main",
+              "quote": "In villages selected to serve as control, candidates were told to follow their usual mode of campaigning, which does not include town-hall meetings.",
+              "locator": "PDF p. 7; printed p. 1267; Experimental Design—Control."
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-treatment",
+          "type": "follow_up",
+          "arm": "Treatment",
+          "complete": true,
+          "fields": [
+            {
+              "name": "primary_outcome_used_for_flow",
+              "value": "Official village turnout (the article’s first stated dependent variable of interest)",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_lost_to_follow_up",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null,
+              "unit": "villages"
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P066-main",
+              "quote": "Our first dependent variable of interest is turnout.",
+              "locator": "PDF p. 9; printed p. 1269; Results."
+            },
+            {
+              "source_id": "P066-main",
+              "quote": "Finally, as soon as the polls closed, the research teams also went to the relevant polling stations to record turnout and electoral support for the candidates involved in the experiment in all 30 communes and 150 villages, generating village-level measures of electoral outcomes which are otherwise unavailable.",
+              "locator": "PDF p. 7; printed p. 1267; Data and Estimation."
+            },
+            {
+              "source_id": "P066-main",
+              "quote": "The experiment followed a randomized geographical block design with treatments assigned to 60 randomly selected subunits (villages) and 90 randomly selected villages serving as control.",
+              "locator": "PDF p. 4; printed p. 1264; Experimental Design—Sampling; connects all 150 followed villages to the 60/90 arm counts."
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-control",
+          "type": "follow_up",
+          "arm": "Control",
+          "complete": true,
+          "fields": [
+            {
+              "name": "primary_outcome_used_for_flow",
+              "value": "Official village turnout (the article’s first stated dependent variable of interest)",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_lost_to_follow_up",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null,
+              "unit": "villages"
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P066-main",
+              "quote": "Our first dependent variable of interest is turnout.",
+              "locator": "PDF p. 9; printed p. 1269; Results."
+            },
+            {
+              "source_id": "P066-main",
+              "quote": "Finally, as soon as the polls closed, the research teams also went to the relevant polling stations to record turnout and electoral support for the candidates involved in the experiment in all 30 communes and 150 villages, generating village-level measures of electoral outcomes which are otherwise unavailable.",
+              "locator": "PDF p. 7; printed p. 1267; Data and Estimation."
+            },
+            {
+              "source_id": "P066-main",
+              "quote": "The experiment followed a randomized geographical block design with treatments assigned to 60 randomly selected subunits (villages) and 90 randomly selected villages serving as control.",
+              "locator": "PDF p. 4; printed p. 1264; Experimental Design—Sampling; connects all 150 followed villages to the 60/90 arm counts."
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-treatment",
+          "type": "analysis",
+          "arm": "Treatment",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_analyzed",
+              "value": 60,
+              "status": "reported",
+              "missing_information": null,
+              "unit": "villages"
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null,
+              "unit": "villages"
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P066-main",
+              "quote": "No. of obs. | 150",
+              "locator": "PDF p. 10; printed p. 1270; Table 3, ‘Treatment Effect on Turnout,’ Panel A, DV: Village Turnout, column (1) ‘All.’"
+            },
+            {
+              "source_id": "P066-main",
+              "quote": "The experiment followed a randomized geographical block design with treatments assigned to 60 randomly selected subunits (villages) and 90 randomly selected villages serving as control.",
+              "locator": "PDF p. 4; printed p. 1264; Experimental Design—Sampling. The 60/90 allocation totals 150, equal to Table 3’s full-sample N, supporting 60 treatment villages analyzed and zero excluded."
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-control",
+          "type": "analysis",
+          "arm": "Control",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_analyzed",
+              "value": 90,
+              "status": "reported",
+              "missing_information": null,
+              "unit": "villages"
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null,
+              "unit": "villages"
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P066-main",
+              "quote": "No. of obs. | 150",
+              "locator": "PDF p. 10; printed p. 1270; Table 3, ‘Treatment Effect on Turnout,’ Panel A, DV: Village Turnout, column (1) ‘All.’"
+            },
+            {
+              "source_id": "P066-main",
+              "quote": "The experiment followed a randomized geographical block design with treatments assigned to 60 randomly selected subunits (villages) and 90 randomly selected villages serving as control.",
+              "locator": "PDF p. 4; printed p. 1264; Experimental Design—Sampling. The 60/90 allocation totals 150, equal to Table 3’s full-sample N, supporting 90 control villages analyzed and zero excluded."
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 6,
+        "denominator": 8,
+        "percentage": 75.0,
+        "missing_fields": [
+          {
+            "block_id": "allocation-treatment",
+            "field": "number_received_allocated_intervention",
+            "status": "unclear",
+            "detail": null,
+            "missing_information": "No definitive count states how many of the 60 treatment villages received the assigned town-hall condition. The wording ‘generally organized’ does not establish complete receipt. Main-article PDF pp. 4–7 (printed pp. 1264–1267), Sampling, Treatment, Figure 1, Table 1, and its note were reviewed."
+          },
+          {
+            "block_id": "allocation-control",
+            "field": "number_received_allocated_intervention",
+            "status": "not_reported",
+            "detail": null,
+            "missing_information": "No count states how many of the 90 control villages actually followed/received the assigned usual campaign mode. Main-article PDF pp. 4–7 (printed pp. 1264–1267), Sampling, Control, Figure 1, Table 1, and its note were reviewed."
+          }
+        ]
+      },
+      "outcome_note": "The article does not use the label ‘primary outcome.’ For flow accounting, the report uses official village turnout because the article calls turnout its ‘first dependent variable of interest’ and Table 3 reports the full-sample official village-turnout analysis."
+    }
+  ]
+}</script>
+<script>
+(function() {
+  const button = document.getElementById('download-json');
+  const payload = document.getElementById('report-data').textContent;
+  button.addEventListener('click', function() {
+    const blob = new Blob([payload + '\n'], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url; link.download = 'P066.json';
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+  });
+})();
+</script>
+</body>
+</html>

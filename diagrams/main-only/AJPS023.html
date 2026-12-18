@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AJPS023 participant-flow review</title>
+<style>
+:root { --ink:#17212b; --muted:#586674; --paper:#fff; --wash:#f2f6f8; --line:#c7d2da; --blue:#0b5f87; --blue-soft:#e8f4fa; --amber:#7a4d00; --amber-soft:#fff3d6; --red:#8a2d25; --red-soft:#fff0ed; --green:#1f6b50; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:#e9eff2; font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+a { color:var(--blue); }
+.shell { max-width:1180px; margin:0 auto; background:var(--paper); min-height:100vh; box-shadow:0 0 40px rgba(23,33,43,.12); }
+header { padding:42px clamp(20px,5vw,68px) 28px; border-bottom:1px solid var(--line); }
+.eyebrow { color:var(--blue); font-weight:750; letter-spacing:.08em; text-transform:uppercase; font-size:.78rem; }
+h1 { max-width:900px; margin:.35rem 0 .5rem; font:700 clamp(2rem,5vw,3.4rem)/1.08 Georgia,serif; }
+.meta { color:var(--muted); margin:0; }
+.notice { margin-top:24px; padding:16px 18px; border-left:6px solid var(--amber); background:var(--amber-soft); font-weight:700; font-size:1.06rem; }
+.topnav { display:flex; flex-wrap:wrap; gap:10px; padding:16px clamp(20px,5vw,68px); border-bottom:1px solid var(--line); background:var(--wash); }
+.topnav a { padding:8px 12px; border-radius:999px; background:var(--paper); border:1px solid var(--line); text-decoration:none; font-weight:650; }
+main { padding:10px clamp(20px,5vw,68px) 60px; }
+section { scroll-margin-top:16px; }
+.scope { margin:30px 0; padding:22px; background:var(--wash); border-radius:14px; }
+h2 { margin:44px 0 8px; font:700 clamp(1.55rem,3vw,2.15rem)/1.2 Georgia,serif; }
+h3 { margin:30px 0 12px; font-size:1.18rem; }
+.small { color:var(--muted); font-size:.92rem; }
+.experiment-head { display:flex; justify-content:space-between; gap:20px; align-items:flex-end; border-bottom:3px solid var(--ink); padding-bottom:14px; }
+.experiment-head h2 { margin-bottom:0; }
+.badge { flex:0 0 auto; padding:7px 11px; border-radius:999px; background:var(--amber-soft); color:var(--amber); font-weight:750; }
+.diagram-card { margin-top:22px; border:1px solid var(--line); border-radius:16px; overflow:hidden; background:var(--paper); }
+.diagram-card .caption { padding:12px 16px; background:var(--wash); color:var(--muted); }
+.flow-svg { display:block; width:100%; height:auto; min-height:260px; }
+.flow-node { fill:var(--blue-soft); stroke:var(--blue); stroke-width:2.5; }
+.flow-svg a:hover .flow-node, .flow-svg a:focus .flow-node { stroke-width:5; }
+.connector { stroke:var(--blue); stroke-width:3; fill:none; }
+#arrow path { fill:var(--blue); }
+.node-title { fill:var(--ink); font-size:24px; font-weight:750; }
+.node-status { fill:var(--red); font-size:20px; font-weight:750; }
+.node-detail { fill:var(--ink); font-size:16px; }
+details { margin-top:14px; border:1px solid var(--line); border-radius:10px; padding:10px 14px; }
+summary { font-weight:700; color:var(--blue); }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:12px; background:var(--wash); border-radius:8px; font-size:.86rem; }
+.completion { margin:26px 0; padding:22px; border-radius:14px; background:var(--red-soft); border:1px solid #e5b9b2; }
+.completion strong.result { display:block; color:var(--red); font-size:1.3rem; }
+.completion ul { margin-bottom:0; }
+.table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:12px; }
+table { width:100%; min-width:820px; border-collapse:collapse; }
+th,td { padding:16px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+thead th { background:var(--wash); font-size:.88rem; text-transform:uppercase; letter-spacing:.05em; }
+tbody th { width:16%; background:#f9fbfc; }
+tbody td:nth-child(2) { width:35%; }
+tr:target { outline:4px solid #d99d23; outline-offset:-4px; }
+.arm,.optional { color:var(--muted); font-weight:500; font-size:.86rem; }
+.field + .field { margin-top:15px; padding-top:15px; border-top:1px dashed var(--line); }
+.status { font-weight:800; }
+.status-unclear { color:var(--amber); }
+.status-not-reported { color:var(--red); }
+.missing { margin-top:5px; color:var(--muted); font-size:.91rem; }
+blockquote { margin:0 0 14px; padding:0 0 0 14px; border-left:4px solid var(--blue); }
+cite { display:block; margin-top:7px; color:var(--muted); font-style:normal; font-size:.88rem; }
+.no-passage { padding:12px; background:var(--red-soft); border-radius:8px; font-size:.91rem; }
+.download { display:inline-block; padding:10px 14px; border-radius:8px; background:var(--blue); color:white; text-decoration:none; font-weight:750; }
+footer { padding:26px clamp(20px,5vw,68px); background:var(--ink); color:#e7eef2; }
+footer p { margin:.2rem 0; }
+@media (max-width:650px) {
+  header { padding-top:28px; }
+  .experiment-head { display:block; }
+  .badge { display:inline-block; margin-top:12px; }
+  .node-title { font-size:27px; } .node-status { font-size:21px; } .node-detail { font-size:17px; }
+  .flow-svg { width:135%; margin-left:-17.5%; }
+}
+@media print {
+  body,.shell { background:white; box-shadow:none; }
+  .topnav,.download { display:none; }
+  header,main,footer { padding-left:0; padding-right:0; }
+  .diagram-card,.completion,.scope,details { break-inside:avoid; }
+  table { min-width:0; font-size:9pt; } th,td { padding:8px; }
+  a { color:inherit; text-decoration:none; }
+  @page { margin:14mm; }
+}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="shell">
+<header id="top">
+  <div class="eyebrow">Independent experimental-reporting review · AJPS023</div>
+  <h1>Brokers, Social Networks, Reciprocity, and Clientelism</h1>
+  <p class="meta">Participant-flow assessment of the published main article</p>
+  <div class="notice" role="alert">AI-generated review — awaits human verification before use.</div>
+</header>
+<nav class="topnav" aria-label="Report navigation">
+  <a href="#scope">Source scope</a>
+  <a href="#exp-1">Experiment 1</a>
+  <a href="#evidence-exp-1">Evidence table</a>
+  <a href="#data">Download data</a>
+</nav>
+<main>
+  <section class="scope" id="scope">
+    <h2>Source scope</h2>
+    <p>Published main article only, including its prose, tables, figures, notes, and footnotes. Appendices, supporting information, preregistrations, registries, replication materials, code, external references, and linked verification materials were excluded. A pointer to excluded material was not treated as evidence.</p>
+    <p class="small"><strong>Reviewed:</strong> article.pdf, PDF pages 1–18, printed pages 795–812; all main-article prose, footnotes, Tables 1–5 and Figures 1–5 with notes. References were not used as evidence. The Supporting Information list on printed page 812 was treated only as a pointer, and none of its appendices was consulted.</p>
+  </section>
+  <section id="exp-1">
+    <div class="experiment-head">
+      <div><div class="eyebrow">Experiment 1</div><h2>Lab-in-the-field trust-game experiment measuring intrinsic reciprocity</h2></div>
+      <span class="badge">Completion not calculable</span>
+    </div>
+    <p>The main article calls the study component a lab-in-the-field experiment and later identifies the measurement task as a trust game. No other experiment is described as conducted by the authors in the main article.</p>
+    <div class="diagram-card" id="diagram-exp-1">
+      <svg class="flow-svg" viewBox="0 0 900 360" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant flow for the lab-in-the-field trust-game experiment</title><desc id="flow-desc">Eligibility is unclear. The total randomized is not reported and randomized arms are unclear.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><path class="connector" d="M450 162 L450 202" marker-end="url(#arrow)"/><a href="#ev-exp-1-eligibility" aria-label="View evidence for Eligibility"><rect class="flow-node" x="130" y="34" width="640" height="128" rx="16"/><text class="node-title" x="450" y="68" text-anchor="middle">Eligibility</text><text class="node-status" x="450" y="104" text-anchor="middle">Unclear</text><text class="node-detail" x="450" y="132" text-anchor="middle">Studied population described; eligibility criteria not stated</text></a><a href="#ev-exp-1-randomized" aria-label="View evidence for Randomized"><rect class="flow-node" x="130" y="202" width="640" height="128" rx="16"/><text class="node-title" x="450" y="236" text-anchor="middle">Randomized</text><text class="node-status" x="450" y="272" text-anchor="middle">Total randomized: Not reported</text><text class="node-detail" x="450" y="300" text-anchor="middle">Randomized arms: Unclear</text></a></svg>
+      <div class="caption">Select either diagram block to jump to its evidence row. No arm branches are drawn because randomized arms are not identified in the main article.</div>
+    </div>
+    <details>
+      <summary>Mermaid source</summary>
+      <pre><code>flowchart TB
+    E[&quot;Eligibility&lt;br/&gt;Unclear: studied population described, but eligibility criteria not stated&quot;]
+    R[&quot;Randomized&lt;br/&gt;Not reported: total randomized&lt;br/&gt;Randomized arms: unclear&quot;]
+    E --&gt; R
+    click E &quot;#ev-exp-1-eligibility&quot; &quot;View eligibility evidence&quot;
+    click R &quot;#ev-exp-1-randomized&quot; &quot;View randomization evidence&quot;</code></pre>
+    </details>
+    <div class="completion" aria-label="Completion summary">
+      <strong class="result">Numerator: null · Denominator: null · Percentage: null</strong>
+      <p>The completion percentage cannot be calculated because the number of randomized arms is unclear. Under the required rule, the denominator would be 2 + 3 × number of arms.</p>
+      <ul><li>Eligibility criteria are unclear.</li><li>Total randomized is not reported.</li><li>Randomized arms are not enumerated, so the denominator cannot be calculated.</li><li>Per-arm allocated, received intervention, lost to follow-up, analyzed, and analysis-exclusion fields cannot be assessed.</li></ul>
+    </div>
+    <h3 id="evidence-exp-1">Evidence table</h3>
+    <p class="small">Each row corresponds to a displayed block. Quotations are exact main-article text. “Unclear” denotes ambiguity; “Not reported” denotes no direct supporting evidence.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Displayed block</th><th>Fields and assessment</th><th>Direct evidence and locator</th></tr></thead>
+        <tbody><tr id="ev-exp-1-eligibility">
+      <th scope="row"><a class="back-link" href="#diagram-exp-1">Eligibility</a><br><span class="arm">Shared block</span></th>
+      <td><div class="field"><strong>Eligibility Criteria</strong>: <span class="status status-unclear">Unclear</span><div class="missing">The article describes the studied population—199 brokers and 701 randomly sampled voters in Mahamot—and says the broker survey used the campaign&#x27;s full broker roster, but it does not state direct inclusion/exclusion criteria for participation in the trust-game experiment. Recruitment and sampling details are pointed to SI Section D, which is outside the allowed source scope.</div></div><div class="field"><strong>Number Assessed For Eligibility</strong> <span class="optional">(optional)</span>: <span class="status status-not-reported">Not reported</span><div class="missing">Optional field; no assessed-for-eligibility count is reported.</div></div></td>
+      <td><blockquote>“To test the observational implications of our theory, we use an original survey paired with a lab-in-the-field experiment to measure reciprocity of 199 brokers and 701 randomly sampled voters in Mahamot, Philippines, during the 2016 elections.”<cite>article-main · PDF p. 2; printed p. 796; Introduction, left column</cite></blockquote><blockquote>“For the broker survey, we worked with the campaign manager of a nonincumbent candidate contesting the mayoral seat to survey the full roster of brokers employed by the campaign.”<cite>article-main · PDF p. 2; printed p. 796; Introduction, left column</cite></blockquote></td>
+    </tr><tr id="ev-exp-1-randomized">
+      <th scope="row"><a class="back-link" href="#diagram-exp-1">Randomized</a><br><span class="arm">Shared block</span></th>
+      <td><div class="field"><strong>Total Randomized</strong>: <span class="status status-not-reported">Not reported</span><div class="missing">No total number randomized is reported. The counts 199 and 701 describe brokers and sampled voters whose reciprocity was measured; the article does not say these counts were randomized.</div></div><div class="field"><strong>Randomized Arms</strong>: <span class="status status-unclear">Unclear</span><div class="missing">The main article does not enumerate randomized trust-game arms, roles, or conditions. It says only that play was one shot and anonymous and directs the reader to excluded SI Section B for details. Consequently, allocation, follow-up, and analysis blocks cannot be instantiated per arm.</div></div></td>
+      <td><blockquote>“Following Finan and Schechter (2012), our measure of reciprocity is constructed from play in a trust game. As all play was one shot and anonymous (see SI Section B for details), this measures intrinsic (rather than instrumental) reciprocity.”<cite>article-main · PDF p. 8; printed p. 802; ‘Measuring Social Preferences,’ left column</cite></blockquote><p class="no-passage"><strong>No supporting passage for the randomized total or arm names.</strong> No main-article passage reports a randomized total or names randomized arms. All PDF pages 1–18 / printed pages 795–812, including Tables 1–5, Figures 1–5, their notes, and all footnotes, were reviewed.</p></td>
+    </tr></tbody>
+      </table>
+    </div>
+  </section>
+  <section id="data">
+    <h2>Structured data</h2>
+    <p>The JSON below and this report were generated from the same underlying record.</p>
+    <a class="download" download="report.json" href="data:application/json;charset=utf-8,%7B%0A%20%20%22paper_id%22%3A%20%22AJPS023%22%2C%0A%20%20%22title%22%3A%20%22Brokers%2C%20Social%20Networks%2C%20Reciprocity%2C%20and%20Clientelism%22%2C%0A%20%20%22source_scope%22%3A%20%22Published%20main%20article%20only%2C%20including%20its%20prose%2C%20tables%2C%20figures%2C%20notes%2C%20and%20footnotes.%20Appendices%2C%20supporting%20information%2C%20preregistrations%2C%20registries%2C%20replication%20materials%2C%20code%2C%20external%20references%2C%20and%20linked%20verification%20materials%20were%20excluded.%20A%20pointer%20to%20excluded%20material%20was%20not%20treated%20as%20evidence.%22%2C%0A%20%20%22reviewed_sources%22%3A%20%5B%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%22description%22%3A%20%22article.pdf%20%E2%80%94%20published%20main%20article%22%2C%0A%20%20%20%20%20%20%22pdf_pages%22%3A%20%221%E2%80%9318%22%2C%0A%20%20%20%20%20%20%22printed_pages%22%3A%20%22795%E2%80%93812%22%2C%0A%20%20%20%20%20%20%22reviewed_ranges%22%3A%20%22All%20main-article%20paragraphs%2C%20footnotes%2C%20Tables%201%E2%80%935%20and%20their%20notes%2C%20and%20Figures%201%E2%80%935%20and%20their%20notes.%20The%20Supporting%20Information%20list%20on%20printed%20page%20812%20was%20reviewed%20only%20as%20a%20main-article%20pointer%3B%20the%20listed%20appendices%20were%20not%20consulted.%22%0A%20%20%20%20%7D%0A%20%20%5D%2C%0A%20%20%22experiments%22%3A%20%5B%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%22experiment_id%22%3A%20%22exp-1%22%2C%0A%20%20%20%20%20%20%22name%22%3A%20%22Lab-in-the-field%20trust-game%20experiment%20measuring%20intrinsic%20reciprocity%22%2C%0A%20%20%20%20%20%20%22identification_note%22%3A%20%22The%20main%20article%20calls%20the%20study%20component%20a%20lab-in-the-field%20experiment%20and%20later%20identifies%20the%20measurement%20task%20as%20a%20trust%20game.%20No%20other%20experiment%20is%20described%20as%20conducted%20by%20the%20authors%20in%20the%20main%20article.%22%2C%0A%20%20%20%20%20%20%22mermaid%22%3A%20%22flowchart%20TB%5Cn%20%20%20%20E%5B%5C%22Eligibility%3Cbr/%3EUnclear%3A%20studied%20population%20described%2C%20but%20eligibility%20criteria%20not%20stated%5C%22%5D%5Cn%20%20%20%20R%5B%5C%22Randomized%3Cbr/%3ENot%20reported%3A%20total%20randomized%3Cbr/%3ERandomized%20arms%3A%20unclear%5C%22%5D%5Cn%20%20%20%20E%20--%3E%20R%5Cn%20%20%20%20click%20E%20%5C%22%23ev-exp-1-eligibility%5C%22%20%5C%22View%20eligibility%20evidence%5C%22%5Cn%20%20%20%20click%20R%20%5C%22%23ev-exp-1-randomized%5C%22%20%5C%22View%20randomization%20evidence%5C%22%22%2C%0A%20%20%20%20%20%20%22arms%22%3A%20null%2C%0A%20%20%20%20%20%20%22blocks%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22exp-1-eligibility%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22eligibility%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22eligibility_criteria%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22Unclear%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22The%20article%20describes%20the%20studied%20population%E2%80%94199%20brokers%20and%20701%20randomly%20sampled%20voters%20in%20Mahamot%E2%80%94and%20says%20the%20broker%20survey%20used%20the%20campaign%27s%20full%20broker%20roster%2C%20but%20it%20does%20not%20state%20direct%20inclusion/exclusion%20criteria%20for%20participation%20in%20the%20trust-game%20experiment.%20Recruitment%20and%20sampling%20details%20are%20pointed%20to%20SI%20Section%20D%2C%20which%20is%20outside%20the%20allowed%20source%20scope.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22number_assessed_for_eligibility%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22Not%20reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22Optional%20field%3B%20no%20assessed-for-eligibility%20count%20is%20reported.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22optional%22%3A%20true%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22%E2%80%9CTo%20test%20the%20observational%20implications%20of%20our%20theory%2C%20we%20use%20an%20original%20survey%20paired%20with%20a%20lab-in-the-field%20experiment%20to%20measure%20reciprocity%20of%20199%20brokers%20and%20701%20randomly%20sampled%20voters%20in%20Mahamot%2C%20Philippines%2C%20during%20the%202016%20elections.%E2%80%9D%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%202%3B%20printed%20p.%20796%3B%20Introduction%2C%20left%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22%E2%80%9CFor%20the%20broker%20survey%2C%20we%20worked%20with%20the%20campaign%20manager%20of%20a%20nonincumbent%20candidate%20contesting%20the%20mayoral%20seat%20to%20survey%20the%20full%20roster%20of%20brokers%20employed%20by%20the%20campaign.%E2%80%9D%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%202%3B%20printed%20p.%20796%3B%20Introduction%2C%20left%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22block_id%22%3A%20%22exp-1-randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22type%22%3A%20%22randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22arm%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%22complete%22%3A%20false%2C%0A%20%20%20%20%20%20%20%20%20%20%22fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22total_randomized%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22Not%20reported%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22No%20total%20number%20randomized%20is%20reported.%20The%20counts%20199%20and%20701%20describe%20brokers%20and%20sampled%20voters%20whose%20reciprocity%20was%20measured%3B%20the%20article%20does%20not%20say%20these%20counts%20were%20randomized.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22name%22%3A%20%22randomized_arms%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22value%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22status%22%3A%20%22Unclear%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22missing_information%22%3A%20%22The%20main%20article%20does%20not%20enumerate%20randomized%20trust-game%20arms%2C%20roles%2C%20or%20conditions.%20It%20says%20only%20that%20play%20was%20one%20shot%20and%20anonymous%20and%20directs%20the%20reader%20to%20excluded%20SI%20Section%20B%20for%20details.%20Consequently%2C%20allocation%2C%20follow-up%2C%20and%20analysis%20blocks%20cannot%20be%20instantiated%20per%20arm.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22evidence%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22source_id%22%3A%20%22article-main%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22quote%22%3A%20%22%E2%80%9CFollowing%20Finan%20and%20Schechter%20%282012%29%2C%20our%20measure%20of%20reciprocity%20is%20constructed%20from%20play%20in%20a%20trust%20game.%20As%20all%20play%20was%20one%20shot%20and%20anonymous%20%28see%20SI%20Section%20B%20for%20details%29%2C%20this%20measures%20intrinsic%20%28rather%20than%20instrumental%29%20reciprocity.%E2%80%9D%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22locator%22%3A%20%22PDF%20p.%208%3B%20printed%20p.%20802%3B%20%E2%80%98Measuring%20Social%20Preferences%2C%E2%80%99%20left%20column%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%22no_supporting_passage%22%3A%20%22No%20main-article%20passage%20reports%20a%20randomized%20total%20or%20names%20randomized%20arms.%20All%20PDF%20pages%201%E2%80%9318%20/%20printed%20pages%20795%E2%80%93812%2C%20including%20Tables%201%E2%80%935%2C%20Figures%201%E2%80%935%2C%20their%20notes%2C%20and%20all%20footnotes%2C%20were%20reviewed.%22%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%22completion%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%22numerator%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%22denominator%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%22percentage%22%3A%20null%2C%0A%20%20%20%20%20%20%20%20%22missing_fields%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%22Eligibility%20criteria%20are%20unclear.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Total%20randomized%20is%20not%20reported.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Randomized%20arms%20are%20not%20enumerated%2C%20so%20the%20denominator%20cannot%20be%20calculated.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22Per-arm%20allocated%2C%20received%20intervention%2C%20lost%20to%20follow-up%2C%20analyzed%2C%20and%20analysis-exclusion%20fields%20cannot%20be%20assessed.%22%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%0A%20%20%5D%0A%7D">Download report.json</a>
+  </section>
+</main>
+<footer>
+  <p><strong>AJPS023</strong> · Main-article-only participant-flow review</p>
+  <p>AI-generated review; human verification pending.</p>
+</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "AJPS023",
+  "title": "Brokers, Social Networks, Reciprocity, and Clientelism",
+  "source_scope": "Published main article only, including its prose, tables, figures, notes, and footnotes. Appendices, supporting information, preregistrations, registries, replication materials, code, external references, and linked verification materials were excluded. A pointer to excluded material was not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "article-main",
+      "description": "article.pdf — published main article",
+      "pdf_pages": "1–18",
+      "printed_pages": "795–812",
+      "reviewed_ranges": "All main-article paragraphs, footnotes, Tables 1–5 and their notes, and Figures 1–5 and their notes. The Supporting Information list on printed page 812 was reviewed only as a main-article pointer; the listed appendices were not consulted."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp-1",
+      "name": "Lab-in-the-field trust-game experiment measuring intrinsic reciprocity",
+      "identification_note": "The main article calls the study component a lab-in-the-field experiment and later identifies the measurement task as a trust game. No other experiment is described as conducted by the authors in the main article.",
+      "mermaid": "flowchart TB\n    E[\"Eligibility<br/>Unclear: studied population described, but eligibility criteria not stated\"]\n    R[\"Randomized<br/>Not reported: total randomized<br/>Randomized arms: unclear\"]\n    E --> R\n    click E \"#ev-exp-1-eligibility\" \"View eligibility evidence\"\n    click R \"#ev-exp-1-randomized\" \"View randomization evidence\"",
+      "arms": null,
+      "blocks": [
+        {
+          "block_id": "exp-1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article describes the studied population—199 brokers and 701 randomly sampled voters in Mahamot—and says the broker survey used the campaign's full broker roster, but it does not state direct inclusion/exclusion criteria for participation in the trust-game experiment. Recruitment and sampling details are pointed to SI Section D, which is outside the allowed source scope."
+            },
+            {
+              "name": "number_assessed_for_eligibility",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Optional field; no assessed-for-eligibility count is reported.",
+              "optional": true
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "“To test the observational implications of our theory, we use an original survey paired with a lab-in-the-field experiment to measure reciprocity of 199 brokers and 701 randomly sampled voters in Mahamot, Philippines, during the 2016 elections.”",
+              "locator": "PDF p. 2; printed p. 796; Introduction, left column"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "“For the broker survey, we worked with the campaign manager of a nonincumbent candidate contesting the mayoral seat to survey the full roster of brokers employed by the campaign.”",
+              "locator": "PDF p. 2; printed p. 796; Introduction, left column"
+            }
+          ]
+        },
+        {
+          "block_id": "exp-1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No total number randomized is reported. The counts 199 and 701 describe brokers and sampled voters whose reciprocity was measured; the article does not say these counts were randomized."
+            },
+            {
+              "name": "randomized_arms",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The main article does not enumerate randomized trust-game arms, roles, or conditions. It says only that play was one shot and anonymous and directs the reader to excluded SI Section B for details. Consequently, allocation, follow-up, and analysis blocks cannot be instantiated per arm."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "“Following Finan and Schechter (2012), our measure of reciprocity is constructed from play in a trust game. As all play was one shot and anonymous (see SI Section B for details), this measures intrinsic (rather than instrumental) reciprocity.”",
+              "locator": "PDF p. 8; printed p. 802; ‘Measuring Social Preferences,’ left column"
+            }
+          ],
+          "no_supporting_passage": "No main-article passage reports a randomized total or names randomized arms. All PDF pages 1–18 / printed pages 795–812, including Tables 1–5, Figures 1–5, their notes, and all footnotes, were reviewed."
+        }
+      ],
+      "completion": {
+        "numerator": null,
+        "denominator": null,
+        "percentage": null,
+        "missing_fields": [
+          "Eligibility criteria are unclear.",
+          "Total randomized is not reported.",
+          "Randomized arms are not enumerated, so the denominator cannot be calculated.",
+          "Per-arm allocated, received intervention, lost to follow-up, analyzed, and analysis-exclusion fields cannot be assessed."
+        ]
+      }
+    }
+  ]
+}</script>
+</body>
+</html>

@@ -1,0 +1,1392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP297 participant-flow review</title>
+<style>
+:root { --ink:#172033; --muted:#5e6878; --paper:#fff; --page:#eef2f6; --line:#cfd6df; --navy:#183b66; --green:#16794b; --green-bg:#e8f7ee; --amber:#9a6700; --amber-bg:#fff5dd; --red:#a02a2a; --red-bg:#fff0f0; --blue-bg:#edf5ff; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:var(--page); font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+a { color:#0c568e; }
+.shell { max-width:1500px; margin:auto; background:var(--paper); min-height:100vh; box-shadow:0 0 30px rgba(20,35,55,.09); }
+header { padding:2.4rem clamp(1rem,4vw,4rem) 1.6rem; background:linear-gradient(135deg,#183b66,#315c8b); color:#fff; }
+.kicker { margin:0 0 .4rem; text-transform:uppercase; letter-spacing:.1em; font-weight:700; font-size:.76rem; opacity:.8; }
+h1 { margin:0; max-width:1050px; font:700 clamp(1.8rem,4vw,3rem)/1.12 Georgia,serif; }
+.subtitle { margin:.65rem 0 0; max-width:1000px; opacity:.92; }
+.notice { margin:1.1rem 0 0; padding:.85rem 1rem; border:2px solid #ffd27a; background:#593f08; color:#fff8df; font-weight:800; border-radius:8px; }
+nav { position:sticky; top:0; z-index:4; display:flex; gap:.6rem; flex-wrap:wrap; padding:.7rem clamp(1rem,4vw,4rem); background:#fff; border-bottom:1px solid var(--line); }
+nav a { padding:.35rem .65rem; text-decoration:none; border-radius:6px; font-weight:650; }
+nav a:hover,nav a:focus { background:var(--blue-bg); }
+main { padding:1.5rem clamp(1rem,4vw,4rem) 4rem; }
+section { scroll-margin-top:5rem; margin:0 0 2.4rem; }
+h2 { margin:0 0 .8rem; color:var(--navy); font:700 1.7rem/1.2 Georgia,serif; }
+h3 { margin:1.3rem 0 .6rem; color:var(--navy); font-size:1.14rem; }
+p { margin:.45rem 0; }
+.scope,.summary,.method-note { padding:1rem 1.15rem; border-left:5px solid var(--navy); background:var(--blue-bg); border-radius:6px; }
+.summary { border-color:var(--amber); background:var(--amber-bg); }
+.score { font-size:1.25rem; font-weight:800; }
+.meta-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1rem; margin-top:1rem; }
+.meta-card { padding:1rem; border:1px solid var(--line); border-radius:8px; }
+.meta-card h3 { margin-top:0; }
+.diagram-wrap { border:1px solid var(--line); border-radius:10px; padding:1rem; overflow-x:auto; background:#fbfcfe; }
+.flow-svg { display:block; width:100%; min-width:980px; height:auto; }
+.connectors path { fill:none; stroke:#6b7482; stroke-width:2.2; marker-end:url(#arrow); }
+.connectors path.optional { stroke-dasharray:7 6; }
+.node rect { stroke-width:2; filter:drop-shadow(0 2px 2px rgba(20,35,55,.1)); }
+.node.complete rect { fill:var(--green-bg); stroke:var(--green); }
+.node.incomplete rect { fill:var(--amber-bg); stroke:var(--amber); }
+.node-text { fill:var(--ink); font:600 14px system-ui,sans-serif; }
+.node-text tspan:first-child { font-weight:800; }
+.svg-note { fill:var(--muted); font:italic 14px system-ui,sans-serif; }
+.legend { display:flex; gap:1rem; flex-wrap:wrap; margin:.6rem 0 0; font-size:.9rem; color:var(--muted); }
+.legend span::before { content:""; display:inline-block; width:.8rem; height:.8rem; margin-right:.35rem; border-radius:3px; vertical-align:-.05rem; }
+.legend .complete-key::before { background:var(--green-bg); border:2px solid var(--green); }
+.legend .incomplete-key::before { background:var(--amber-bg); border:2px solid var(--amber); }
+details { margin-top:.9rem; }
+summary { font-weight:700; color:var(--navy); }
+pre { overflow:auto; padding:1rem; color:#dcecff; background:#11243b; border-radius:8px; font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace; white-space:pre; }
+.table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:8px; }
+table { width:100%; border-collapse:collapse; min-width:1080px; }
+th,td { padding:.9rem; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+thead th { position:sticky; top:3.8rem; z-index:2; color:#fff; background:var(--navy); }
+tbody th { width:16%; background:#f7f9fc; }
+tbody td:nth-child(2) { width:34%; }
+tr:target th,tr:target td { background:#fffbdc; }
+.row-anchor { display:block; font-weight:800; text-decoration:none; }
+.arm-label { display:block; margin-top:.2rem; color:var(--muted); font-weight:600; }
+.status { display:inline-block; margin-top:.55rem; padding:.14rem .45rem; border-radius:999px; font-size:.76rem; font-weight:800; }
+.status.ok { color:var(--green); background:var(--green-bg); }
+.status.bad { color:var(--red); background:var(--red-bg); }
+.field-list { margin:0; padding-left:1.15rem; }
+.field-list li + li { margin-top:.45rem; }
+.field-name { font-weight:750; }
+.reported { color:#164f38; }
+.missing { color:var(--red); font-weight:800; }
+.unclear { color:var(--amber); font-weight:800; }
+.field-detail { color:var(--muted); }
+blockquote { margin:0 0 .25rem; padding-left:.75rem; border-left:3px solid #8aa5c2; font-family:Georgia,serif; }
+blockquote + .locator { margin-bottom:.85rem; }
+.locator { color:var(--muted); font-size:.86rem; }
+.download { display:inline-block; margin-top:.7rem; padding:.55rem .8rem; color:#fff; background:var(--navy); border-radius:6px; text-decoration:none; font-weight:750; }
+.reviewed-list,.missing-list { padding-left:1.2rem; }
+footer { padding:1.2rem clamp(1rem,4vw,4rem); color:var(--muted); border-top:1px solid var(--line); }
+@media (max-width:700px) {
+  header { padding-top:1.5rem; }
+  nav { position:static; }
+  main { padding-top:1rem; }
+  .diagram-wrap { padding:.5rem; }
+  .table-wrap { overflow:visible; border:0; }
+  table,thead,tbody,tr,th,td { display:block; min-width:0; width:100%; }
+  thead { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  tbody tr { margin-bottom:1rem; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  tbody th,tbody td { width:100%!important; border-bottom:1px solid var(--line); }
+  tbody td:last-child { border-bottom:0; }
+}
+@media print {
+  @page { size:landscape; margin:12mm; }
+  body,.shell { background:#fff; box-shadow:none; }
+  nav,.download { display:none; }
+  main { padding:1rem 0; }
+  section { break-before:page; }
+  section:first-child { break-before:auto; }
+  .diagram-wrap,.table-wrap { overflow:visible; }
+  .flow-svg { min-width:0; }
+  table { min-width:0; font-size:9pt; }
+  thead th { position:static; }
+  tr { break-inside:avoid; }
+}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="shell">
+<header>
+  <p class="kicker">Independent experimental-reporting review · Paper EXP297</p>
+  <h1>Reducing Crime and Violence: Experimental Evidence from Cognitive Behavioral Therapy in Liberia</h1>
+  <p class="subtitle">Participant-flow reconstruction from the published main article</p>
+  <p class="notice" role="alert">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION</p>
+</header>
+<nav aria-label="Report sections">
+  <a href="#scope">Scope</a><a href="#exp1">Experiment 1</a><a href="#diagram-exp1">Diagram</a><a href="#evidence-exp1">Evidence</a><a href="#completion-exp1">Completion</a><a href="#data">JSON</a>
+</nav>
+<main>
+<section id="scope">
+  <h2>Source scope</h2>
+  <div class="scope"><p>Published main article only, including its tables, figures, notes, and footnotes. PDF pages 43–45 are a publisher-added cited-by list and were excluded; all online appendices, supplements, proposals, datasets, code, and external references were excluded. Pointers to those materials were not treated as evidence.</p></div>
+  <div class="meta-grid">
+    <div class="meta-card"><h3>Article pages reviewed</h3><p>PDF pp. 1–42, corresponding to printed pp. 1165–1206. Flow-critical methods, data, figures, tables, notes, and footnotes were checked.</p></div>
+    <div class="meta-card"><h3>Excluded pages/material</h3><p>PDF pp. 43–45 are publisher-added cited-by pages. All online appendices and other externally pointed-to materials were excluded and supplied no evidence.</p></div>
+  </div>
+</section>
+
+<section id="exp1">
+  <h2>Experiment 1 — 2 × 2 factorial trial of therapy and cash</h2>
+  <p>The article identifies one randomized experiment. Its four supported randomized arms are <strong>cash only</strong>, <strong>therapy only</strong>, <strong>both</strong>, and <strong>neither</strong> (the control condition).</p>
+  <div class="method-note"><strong>Primary-outcome caveat.</strong> The article calls five outcomes primary and reports paired short-run and 12–13-month survey periods. The flow assessment therefore requires arm-specific counts for those primary-outcome analyses; pooled response percentages or pooled regression N values do not complete an arm block.</div>
+
+  <section id="diagram-exp1">
+    <h3>Participant-flow diagram</h3>
+    <div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1280 1020" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant flow for the therapy and cash factorial trial</title><desc id="flow-desc">Eligibility and randomization are complete. Arm-specific allocation, follow-up, and analysis counts are not reported.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><g class="connectors"><path d="M640 132 L640 190"/><path class="optional" d="M440 76 L245 76"/><path d="M640 278 L640 320 L175 320 L175 370"/><path d="M175 500 L175 580"/><path d="M175 710 L175 790"/><path d="M640 278 L640 320 L485 320 L485 370"/><path d="M485 500 L485 580"/><path d="M485 710 L485 790"/><path d="M640 278 L640 320 L795 320 L795 370"/><path d="M795 500 L795 580"/><path d="M795 710 L795 790"/><path d="M640 278 L640 320 L1105 320 L1105 370"/><path d="M1105 500 L1105 580"/><path d="M1105 710 L1105 790"/></g><a href="#e-exp1-eligibility" aria-label="Open evidence for Eligibility"><g class="node complete"><rect x="440" y="20" width="400" height="112" rx="14"/><text x="640.0" y="49" text-anchor="middle" class="node-text"><tspan x="640.0" dy="0">Eligibility</tspan><tspan x="640.0" dy="1.35em">High-risk men in selected Monrovia neighborhoods</tspan><tspan x="640.0" dy="1.35em">Approximately 1,500 approached</tspan></text></g></a><a href="#e-exp1-exclusions" aria-label="Open evidence for Exclusions (optional)"><g class="node incomplete"><rect x="10" y="20" width="310" height="118" rx="14"/><text x="165.0" y="49" text-anchor="middle" class="node-text"><tspan x="165.0" dy="0">Exclusions (optional)</tspan><tspan x="165.0" dy="1.35em">About one-third refused</tspan><tspan x="165.0" dy="1.35em">Exact count/categories: Not reported</tspan></text></g></a><a href="#e-exp1-randomized" aria-label="Open evidence for Randomized"><g class="node complete"><rect x="480" y="190" width="320" height="88" rx="14"/><text x="640.0" y="219" text-anchor="middle" class="node-text"><tspan x="640.0" dy="0">Randomized</tspan><tspan x="640.0" dy="1.35em">999 men</tspan></text></g></a><a href="#e-exp1-allocation-cash" aria-label="Open evidence for Cash only"><g class="node incomplete"><rect x="40" y="370" width="270" height="130" rx="14"/><text x="175.0" y="399" text-anchor="middle" class="node-text"><tspan x="175.0" dy="0">Cash only</tspan><tspan x="175.0" dy="1.35em">Allocation</tspan><tspan x="175.0" dy="1.35em">Allocated: Not reported</tspan><tspan x="175.0" dy="1.35em">Received: Not reported</tspan></text></g></a><a href="#e-exp1-follow-up-cash" aria-label="Open evidence for Follow-up"><g class="node incomplete"><rect x="40" y="580" width="270" height="130" rx="14"/><text x="175.0" y="609" text-anchor="middle" class="node-text"><tspan x="175.0" dy="0">Follow-up</tspan><tspan x="175.0" dy="1.35em">Primary outcomes</tspan><tspan x="175.0" dy="1.35em">Lost: Not reported</tspan><tspan x="175.0" dy="1.35em">Reasons by arm: Unclear</tspan></text></g></a><a href="#e-exp1-analysis-cash" aria-label="Open evidence for Analysis"><g class="node incomplete"><rect x="40" y="790" width="270" height="148" rx="14"/><text x="175.0" y="819" text-anchor="middle" class="node-text"><tspan x="175.0" dy="0">Analysis</tspan><tspan x="175.0" dy="1.35em">Primary outcomes</tspan><tspan x="175.0" dy="1.35em">Analyzed: Not reported</tspan><tspan x="175.0" dy="1.35em">Excluded/reasons: Not reported</tspan></text></g></a><a href="#e-exp1-allocation-therapy" aria-label="Open evidence for Therapy only"><g class="node incomplete"><rect x="350" y="370" width="270" height="130" rx="14"/><text x="485.0" y="399" text-anchor="middle" class="node-text"><tspan x="485.0" dy="0">Therapy only</tspan><tspan x="485.0" dy="1.35em">Allocation</tspan><tspan x="485.0" dy="1.35em">Allocated: Not reported</tspan><tspan x="485.0" dy="1.35em">Received: Not reported</tspan></text></g></a><a href="#e-exp1-follow-up-therapy" aria-label="Open evidence for Follow-up"><g class="node incomplete"><rect x="350" y="580" width="270" height="130" rx="14"/><text x="485.0" y="609" text-anchor="middle" class="node-text"><tspan x="485.0" dy="0">Follow-up</tspan><tspan x="485.0" dy="1.35em">Primary outcomes</tspan><tspan x="485.0" dy="1.35em">Lost: Not reported</tspan><tspan x="485.0" dy="1.35em">Reasons by arm: Unclear</tspan></text></g></a><a href="#e-exp1-analysis-therapy" aria-label="Open evidence for Analysis"><g class="node incomplete"><rect x="350" y="790" width="270" height="148" rx="14"/><text x="485.0" y="819" text-anchor="middle" class="node-text"><tspan x="485.0" dy="0">Analysis</tspan><tspan x="485.0" dy="1.35em">Primary outcomes</tspan><tspan x="485.0" dy="1.35em">Analyzed: Not reported</tspan><tspan x="485.0" dy="1.35em">Excluded/reasons: Not reported</tspan></text></g></a><a href="#e-exp1-allocation-both" aria-label="Open evidence for Both"><g class="node incomplete"><rect x="660" y="370" width="270" height="130" rx="14"/><text x="795.0" y="399" text-anchor="middle" class="node-text"><tspan x="795.0" dy="0">Both</tspan><tspan x="795.0" dy="1.35em">Allocation</tspan><tspan x="795.0" dy="1.35em">Allocated: Not reported</tspan><tspan x="795.0" dy="1.35em">Received: Not reported</tspan></text></g></a><a href="#e-exp1-follow-up-both" aria-label="Open evidence for Follow-up"><g class="node incomplete"><rect x="660" y="580" width="270" height="130" rx="14"/><text x="795.0" y="609" text-anchor="middle" class="node-text"><tspan x="795.0" dy="0">Follow-up</tspan><tspan x="795.0" dy="1.35em">Primary outcomes</tspan><tspan x="795.0" dy="1.35em">Lost: Not reported</tspan><tspan x="795.0" dy="1.35em">Reasons by arm: Unclear</tspan></text></g></a><a href="#e-exp1-analysis-both" aria-label="Open evidence for Analysis"><g class="node incomplete"><rect x="660" y="790" width="270" height="148" rx="14"/><text x="795.0" y="819" text-anchor="middle" class="node-text"><tspan x="795.0" dy="0">Analysis</tspan><tspan x="795.0" dy="1.35em">Primary outcomes</tspan><tspan x="795.0" dy="1.35em">Analyzed: Not reported</tspan><tspan x="795.0" dy="1.35em">Excluded/reasons: Not reported</tspan></text></g></a><a href="#e-exp1-allocation-control" aria-label="Open evidence for Neither (control)"><g class="node incomplete"><rect x="970" y="370" width="270" height="130" rx="14"/><text x="1105.0" y="399" text-anchor="middle" class="node-text"><tspan x="1105.0" dy="0">Neither (control)</tspan><tspan x="1105.0" dy="1.35em">Allocation</tspan><tspan x="1105.0" dy="1.35em">Allocated: Not reported</tspan><tspan x="1105.0" dy="1.35em">Received: Not reported</tspan></text></g></a><a href="#e-exp1-follow-up-control" aria-label="Open evidence for Follow-up"><g class="node incomplete"><rect x="970" y="580" width="270" height="130" rx="14"/><text x="1105.0" y="609" text-anchor="middle" class="node-text"><tspan x="1105.0" dy="0">Follow-up</tspan><tspan x="1105.0" dy="1.35em">Primary outcomes</tspan><tspan x="1105.0" dy="1.35em">Lost: Not reported</tspan><tspan x="1105.0" dy="1.35em">Reasons by arm: Unclear</tspan></text></g></a><a href="#e-exp1-analysis-control" aria-label="Open evidence for Analysis"><g class="node incomplete"><rect x="970" y="790" width="270" height="148" rx="14"/><text x="1105.0" y="819" text-anchor="middle" class="node-text"><tspan x="1105.0" dy="0">Analysis</tspan><tspan x="1105.0" dy="1.35em">Primary outcomes</tspan><tspan x="1105.0" dy="1.35em">Analyzed: Not reported</tspan><tspan x="1105.0" dy="1.35em">Excluded/reasons: Not reported</tspan></text></g></a><text x="640" y="988" text-anchor="middle" class="svg-note"><tspan x="640" dy="0">Select any block to jump to its evidence row.</tspan></text></svg></div>
+    <div class="legend" aria-label="Diagram legend"><span class="complete-key">Complete required block</span><span class="incomplete-key">Incomplete or optional block</span></div>
+    <details><summary>Mermaid source</summary><pre>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;High-risk men in selected Monrovia neighborhoods&lt;br/&gt;~1,500 approached&quot;]
+  X[&quot;Exclusions before randomization (optional)&lt;br/&gt;About one-third refused&lt;br/&gt;Exact count/categories: Not reported&quot;]
+  R[&quot;Randomized&lt;br/&gt;999 men&quot;]
+  E -.-&gt; X
+  E --&gt; R
+  R --&gt; CASHA[&quot;Cash only&lt;br/&gt;Allocation&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  CASHA --&gt; CASHF[&quot;Follow-up for primary outcomes&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons by arm: Unclear&quot;]
+  CASHF --&gt; CASHN[&quot;Analysis for primary outcomes&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded/reasons: Not reported&quot;]
+  R --&gt; THERA[&quot;Therapy only&lt;br/&gt;Allocation&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  THERA --&gt; THERF[&quot;Follow-up for primary outcomes&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons by arm: Unclear&quot;]
+  THERF --&gt; THERN[&quot;Analysis for primary outcomes&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded/reasons: Not reported&quot;]
+  R --&gt; BOTHA[&quot;Both&lt;br/&gt;Allocation&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  BOTHA --&gt; BOTHF[&quot;Follow-up for primary outcomes&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons by arm: Unclear&quot;]
+  BOTHF --&gt; BOTHN[&quot;Analysis for primary outcomes&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded/reasons: Not reported&quot;]
+  R --&gt; CTRLA[&quot;Neither (control)&lt;br/&gt;Allocation&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  CTRLA --&gt; CTRLF[&quot;Follow-up for primary outcomes&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons by arm: Unclear&quot;]
+  CTRLF --&gt; CTRLN[&quot;Analysis for primary outcomes&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded/reasons: Not reported&quot;]
+  click E href &quot;#e-exp1-eligibility&quot; &quot;View evidence&quot;
+  click X href &quot;#e-exp1-exclusions&quot; &quot;View evidence&quot;
+  click R href &quot;#e-exp1-randomized&quot; &quot;View evidence&quot;
+  click CASHA href &quot;#e-exp1-allocation-cash&quot; &quot;View evidence&quot;
+  click CASHF href &quot;#e-exp1-follow-up-cash&quot; &quot;View evidence&quot;
+  click CASHN href &quot;#e-exp1-analysis-cash&quot; &quot;View evidence&quot;
+  click THERA href &quot;#e-exp1-allocation-therapy&quot; &quot;View evidence&quot;
+  click THERF href &quot;#e-exp1-follow-up-therapy&quot; &quot;View evidence&quot;
+  click THERN href &quot;#e-exp1-analysis-therapy&quot; &quot;View evidence&quot;
+  click BOTHA href &quot;#e-exp1-allocation-both&quot; &quot;View evidence&quot;
+  click BOTHF href &quot;#e-exp1-follow-up-both&quot; &quot;View evidence&quot;
+  click BOTHN href &quot;#e-exp1-analysis-both&quot; &quot;View evidence&quot;
+  click CTRLA href &quot;#e-exp1-allocation-control&quot; &quot;View evidence&quot;
+  click CTRLF href &quot;#e-exp1-follow-up-control&quot; &quot;View evidence&quot;
+  click CTRLN href &quot;#e-exp1-analysis-control&quot; &quot;View evidence&quot;
+  classDef complete fill:#e8f7ee,stroke:#16794b,color:#123b2b,stroke-width:2px;
+  classDef incomplete fill:#fff5dd,stroke:#9a6700,color:#4f3500,stroke-width:2px;
+  class E,R complete;
+  class X,CASHA,CASHF,CASHN,THERA,THERF,THERN,BOTHA,BOTHF,BOTHN,CTRLA,CTRLF,CTRLN incomplete;</pre></details>
+  </section>
+
+  <section id="evidence-exp1">
+    <h3>Evidence table</h3>
+    <p>Every quoted passage below is from the published main article. “Not reported” means the required arm-specific count is absent; rounded percentages and pooled totals are retained as context but not converted into counts.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Displayed block</th><th scope="col">Fields and assessment</th><th scope="col">Exact supporting evidence and locator</th></tr></thead>
+        <tbody><tr id="e-exp1-eligibility"><th scope="row"><a class="row-anchor" href="#diagram-exp1">Eligibility</a><span class="status ok">Complete</span></th><td><ul class="field-list"><li><span class="field-name">Eligibility criteria:</span> <span class="reported">High-risk men in selected Monrovia neighborhoods: actively involved in crime, interpersonal violence, or drugs, or poor and at risk; recruiters looked for homelessness, drug use, disreputable appearance, or presence in locations known for crime, armed recruitment, and violence.</span></li><li><span class="field-name">Number approached optional:</span> <span class="reported">approximately 1,500</span></li></ul></td><td><blockquote>“We set out to recruit 1,000 high-risk men: men actively involved in crime, interpersonal violence, and drugs, or who were poor and at risk of engaging in these activities.”</blockquote><p class="locator">PDF p. 6; printed p. 1170; Section I.A, Target Population and Recruitment, first paragraph. Source: article-main.</p><blockquote>“We charged the recruiters with finding men who were homeless, drug-using, disreputable in appearance, or present in locations known for crime, armed recruitment, and violence.”</blockquote><p class="locator">PDF p. 6; printed p. 1170; Section I.A, Target Population and Recruitment, third paragraph. Source: article-main.</p><blockquote>“Over several weeks, recruiters identified roughly 10,000 potentially high-risk men and approached 1,500. Of these, about one-third refused interest in the therapy and survey.”</blockquote><p class="locator">PDF p. 6; printed p. 1170; Section I.A, Target Population and Recruitment, fourth paragraph. Source: article-main.</p></td></tr><tr id="e-exp1-exclusions"><th scope="row"><a class="row-anchor" href="#diagram-exp1">Exclusions before randomization (optional)</a><span class="status bad">Optional / incomplete</span></th><td><ul class="field-list"><li><span class="field-name">Number excluded optional:</span> <span class="missing">Not reported</span><span class="field-detail"> — Exact number excluded before randomization.</span></li><li><span class="field-name">Declining to participate optional:</span> <span class="reported">about one-third of the approximately 1,500 approached</span></li><li><span class="field-name">Not meeting inclusion criteria optional:</span> <span class="missing">Not reported</span><span class="field-detail"> — No systematic count of persons not meeting inclusion criteria.</span></li><li><span class="field-name">Other reasons optional:</span> <span class="unclear">Unclear</span><span class="field-detail"> — Only recruiter impressions about refusers are given; no systematic reason counts.</span></li></ul></td><td><blockquote>“Over several weeks, recruiters identified roughly 10,000 potentially high-risk men and approached 1,500. Of these, about one-third refused interest in the therapy and survey.”</blockquote><p class="locator">PDF p. 6; printed p. 1170; Section I.A, Target Population and Recruitment, fourth paragraph. Source: article-main.</p><blockquote>“We do not have systematic data on refusers, but recruiters reported two main types: men who were poor but were low-risk in that they did not appear to be involved in crime and violence; and high-risk men who said they were too busy to take part in therapy because they had legal or illegal business to attend to.”</blockquote><p class="locator">PDF p. 6; printed p. 1170; footnote 10. Source: article-main.</p></td></tr><tr id="e-exp1-randomized"><th scope="row"><a class="row-anchor" href="#diagram-exp1">Randomized</a><span class="status ok">Complete</span></th><td><ul class="field-list"><li><span class="field-name">Total number randomized:</span> <span class="reported">999</span></li></ul></td><td><blockquote>“In the end, 999 men agreed to enter the sample.”</blockquote><p class="locator">PDF p. 6; printed p. 1170; Section I.A, Target Population and Recruitment, fifth paragraph. Source: article-main.</p><blockquote>“Test of randomization balance (N = 999)”</blockquote><p class="locator">PDF p. 7; printed p. 1171; Table 1, spanning header. Source: article-main.</p><blockquote>“We used a 2 × 2 factorial design.”</blockquote><p class="locator">PDF p. 9; printed p. 1173; Section I.C, Experimental Design, first sentence. Source: article-main.</p></td></tr><tr id="e-exp1-allocation-cash"><th scope="row"><a class="row-anchor" href="#diagram-exp1">Allocation</a><span class="arm-label">Cash only</span><span class="status bad">Incomplete</span></th><td><ul class="field-list"><li><span class="field-name">Number allocated:</span> <span class="missing">Not reported</span><span class="field-detail"> — Exact arm count; the article gives only 25% (rounded percentage only).</span></li><li><span class="field-name">Number received allocated intervention:</span> <span class="missing">Not reported</span><span class="field-detail"> — Exact number receiving the assigned condition in this arm; compliance is reported only across all grant assignments and all therapy assignments.</span></li></ul></td><td><blockquote>“This resulted in 25 percent assignment to cash only, 28 percent to therapy only, 25 percent to both, and 22 percent to neither.”</blockquote><p class="locator">PDF p. 10; printed p. 1174; Section I.C, Balance, first sentence. Source: article-main.</p><blockquote>“Of men assigned to the grant, 98 percent received it. Of men assigned to therapy, 5 percent attended none, another 5 percent dropped out within the first three weeks, and two-thirds attended at least 80 percent of all sessions”</blockquote><p class="locator">PDF p. 10; printed p. 1174; Section I.C, Compliance, first paragraph. Source: article-main.</p></td></tr><tr id="e-exp1-follow-up-cash"><th scope="row"><a class="row-anchor" href="#diagram-exp1">Follow-up</a><span class="arm-label">Cash only</span><span class="status bad">Incomplete</span></th><td><ul class="field-list"><li><span class="field-name">Number lost to follow up for primary outcome:</span> <span class="missing">Not reported</span><span class="field-detail"> — Exact arm-specific number lost for any of the five outcomes the article calls primary, at either paired endline period.</span></li><li><span class="field-name">Reasons for losses:</span> <span class="unclear">Unclear</span><span class="field-detail"> — Reasons are reported only for 298 nonresponses across 3,896 survey attempts, not by arm or primary outcome.</span></li></ul></td><td><blockquote>“We collected data on 92.4 percent across all endline surveys. Attrition is relatively unsystematic: treatment arms had similar response rates (within 0.4 percent of the control group)”</blockquote><p class="locator">PDF p. 14; printed p. 1178; Section III, Data, third paragraph. Source: article-main.</p><blockquote>“Of the 298 nonresponses (of 3,896), we (i) had no location information (75 percent); men were mentally incapacitated (1 percent), died (8 percent, or 9 men), were in prison (12 percent), or refused (3 percent).”</blockquote><p class="locator">PDF p. 14; printed p. 1178; footnote 29. Source: article-main.</p><blockquote>“After observing the pilot results, we decided to focus on five primary outcomes: two ultimate outcomes—antisocial behavior and economic performance—and three intermediary outcomes: economic time preferences, self-control skills, and anticriminal identity/values.”</blockquote><p class="locator">PDF p. 15; printed p. 1179; Section III.A, Key Outcomes and Multiple Comparisons, first paragraph. Source: article-main.</p></td></tr><tr id="e-exp1-analysis-cash"><th scope="row"><a class="row-anchor" href="#diagram-exp1">Analysis</a><span class="arm-label">Cash only</span><span class="status bad">Incomplete</span></th><td><ul class="field-list"><li><span class="field-name">Number analyzed for primary outcome:</span> <span class="missing">Not reported</span><span class="field-detail"> — Arm-specific number analyzed; Table 2 gives only pooled N = 947 for the antisocial-behavior ITT regression.</span></li><li><span class="field-name">Number excluded from analysis:</span> <span class="missing">Not reported</span><span class="field-detail"> — Arm-specific number excluded from primary-outcome analysis.</span></li><li><span class="field-name">Reasons for analysis exclusions:</span> <span class="missing">Not reported</span><span class="field-detail"> — Whether arm-specific analysis exclusions occurred and, if so, their reasons.</span></li></ul></td><td><blockquote>“ITT regression: (N = 947)”</blockquote><p class="locator">PDF p. 20; printed p. 1184; Table 2, Program Impacts on Antisocial Behaviors, spanning header above arm columns. Source: article-main.</p><blockquote>“The table reports intent-to-treat estimates of the effect of each treatment arm after 2–5 weeks and 12–13 months, controlling for baseline covariates and block fixed effects.”</blockquote><p class="locator">PDF p. 20; printed p. 1184; Table 2 note. Source: article-main.</p></td></tr><tr id="e-exp1-allocation-therapy"><th scope="row"><a class="row-anchor" href="#diagram-exp1">Allocation</a><span class="arm-label">Therapy only</span><span class="status bad">Incomplete</span></th><td><ul class="field-list"><li><span class="field-name">Number allocated:</span> <span class="missing">Not reported</span><span class="field-detail"> — Exact arm count; the article gives only 28% (rounded percentage only).</span></li><li><span class="field-name">Number received allocated intervention:</span> <span class="missing">Not reported</span><span class="field-detail"> — Exact number receiving the assigned condition in this arm; compliance is reported only across all grant assignments and all therapy assignments.</span></li></ul></td><td><blockquote>“This resulted in 25 percent assignment to cash only, 28 percent to therapy only, 25 percent to both, and 22 percent to neither.”</blockquote><p class="locator">PDF p. 10; printed p. 1174; Section I.C, Balance, first sentence. Source: article-main.</p><blockquote>“Of men assigned to the grant, 98 percent received it. Of men assigned to therapy, 5 percent attended none, another 5 percent dropped out within the first three weeks, and two-thirds attended at least 80 percent of all sessions”</blockquote><p class="locator">PDF p. 10; printed p. 1174; Section I.C, Compliance, first paragraph. Source: article-main.</p></td></tr><tr id="e-exp1-follow-up-therapy"><th scope="row"><a class="row-anchor" href="#diagram-exp1">Follow-up</a><span class="arm-label">Therapy only</span><span class="status bad">Incomplete</span></th><td><ul class="field-list"><li><span class="field-name">Number lost to follow up for primary outcome:</span> <span class="missing">Not reported</span><span class="field-detail"> — Exact arm-specific number lost for any of the five outcomes the article calls primary, at either paired endline period.</span></li><li><span class="field-name">Reasons for losses:</span> <span class="unclear">Unclear</span><span class="field-detail"> — Reasons are reported only for 298 nonresponses across 3,896 survey attempts, not by arm or primary outcome.</span></li></ul></td><td><blockquote>“We collected data on 92.4 percent across all endline surveys. Attrition is relatively unsystematic: treatment arms had similar response rates (within 0.4 percent of the control group)”</blockquote><p class="locator">PDF p. 14; printed p. 1178; Section III, Data, third paragraph. Source: article-main.</p><blockquote>“Of the 298 nonresponses (of 3,896), we (i) had no location information (75 percent); men were mentally incapacitated (1 percent), died (8 percent, or 9 men), were in prison (12 percent), or refused (3 percent).”</blockquote><p class="locator">PDF p. 14; printed p. 1178; footnote 29. Source: article-main.</p><blockquote>“After observing the pilot results, we decided to focus on five primary outcomes: two ultimate outcomes—antisocial behavior and economic performance—and three intermediary outcomes: economic time preferences, self-control skills, and anticriminal identity/values.”</blockquote><p class="locator">PDF p. 15; printed p. 1179; Section III.A, Key Outcomes and Multiple Comparisons, first paragraph. Source: article-main.</p></td></tr><tr id="e-exp1-analysis-therapy"><th scope="row"><a class="row-anchor" href="#diagram-exp1">Analysis</a><span class="arm-label">Therapy only</span><span class="status bad">Incomplete</span></th><td><ul class="field-list"><li><span class="field-name">Number analyzed for primary outcome:</span> <span class="missing">Not reported</span><span class="field-detail"> — Arm-specific number analyzed; Table 2 gives only pooled N = 947 for the antisocial-behavior ITT regression.</span></li><li><span class="field-name">Number excluded from analysis:</span> <span class="missing">Not reported</span><span class="field-detail"> — Arm-specific number excluded from primary-outcome analysis.</span></li><li><span class="field-name">Reasons for analysis exclusions:</span> <span class="missing">Not reported</span><span class="field-detail"> — Whether arm-specific analysis exclusions occurred and, if so, their reasons.</span></li></ul></td><td><blockquote>“ITT regression: (N = 947)”</blockquote><p class="locator">PDF p. 20; printed p. 1184; Table 2, Program Impacts on Antisocial Behaviors, spanning header above arm columns. Source: article-main.</p><blockquote>“The table reports intent-to-treat estimates of the effect of each treatment arm after 2–5 weeks and 12–13 months, controlling for baseline covariates and block fixed effects.”</blockquote><p class="locator">PDF p. 20; printed p. 1184; Table 2 note. Source: article-main.</p></td></tr><tr id="e-exp1-allocation-both"><th scope="row"><a class="row-anchor" href="#diagram-exp1">Allocation</a><span class="arm-label">Both</span><span class="status bad">Incomplete</span></th><td><ul class="field-list"><li><span class="field-name">Number allocated:</span> <span class="missing">Not reported</span><span class="field-detail"> — Exact arm count; the article gives only 25% (rounded percentage only).</span></li><li><span class="field-name">Number received allocated intervention:</span> <span class="missing">Not reported</span><span class="field-detail"> — Exact number receiving the assigned condition in this arm; compliance is reported only across all grant assignments and all therapy assignments.</span></li></ul></td><td><blockquote>“This resulted in 25 percent assignment to cash only, 28 percent to therapy only, 25 percent to both, and 22 percent to neither.”</blockquote><p class="locator">PDF p. 10; printed p. 1174; Section I.C, Balance, first sentence. Source: article-main.</p><blockquote>“Of men assigned to the grant, 98 percent received it. Of men assigned to therapy, 5 percent attended none, another 5 percent dropped out within the first three weeks, and two-thirds attended at least 80 percent of all sessions”</blockquote><p class="locator">PDF p. 10; printed p. 1174; Section I.C, Compliance, first paragraph. Source: article-main.</p></td></tr><tr id="e-exp1-follow-up-both"><th scope="row"><a class="row-anchor" href="#diagram-exp1">Follow-up</a><span class="arm-label">Both</span><span class="status bad">Incomplete</span></th><td><ul class="field-list"><li><span class="field-name">Number lost to follow up for primary outcome:</span> <span class="missing">Not reported</span><span class="field-detail"> — Exact arm-specific number lost for any of the five outcomes the article calls primary, at either paired endline period.</span></li><li><span class="field-name">Reasons for losses:</span> <span class="unclear">Unclear</span><span class="field-detail"> — Reasons are reported only for 298 nonresponses across 3,896 survey attempts, not by arm or primary outcome.</span></li></ul></td><td><blockquote>“We collected data on 92.4 percent across all endline surveys. Attrition is relatively unsystematic: treatment arms had similar response rates (within 0.4 percent of the control group)”</blockquote><p class="locator">PDF p. 14; printed p. 1178; Section III, Data, third paragraph. Source: article-main.</p><blockquote>“Of the 298 nonresponses (of 3,896), we (i) had no location information (75 percent); men were mentally incapacitated (1 percent), died (8 percent, or 9 men), were in prison (12 percent), or refused (3 percent).”</blockquote><p class="locator">PDF p. 14; printed p. 1178; footnote 29. Source: article-main.</p><blockquote>“After observing the pilot results, we decided to focus on five primary outcomes: two ultimate outcomes—antisocial behavior and economic performance—and three intermediary outcomes: economic time preferences, self-control skills, and anticriminal identity/values.”</blockquote><p class="locator">PDF p. 15; printed p. 1179; Section III.A, Key Outcomes and Multiple Comparisons, first paragraph. Source: article-main.</p></td></tr><tr id="e-exp1-analysis-both"><th scope="row"><a class="row-anchor" href="#diagram-exp1">Analysis</a><span class="arm-label">Both</span><span class="status bad">Incomplete</span></th><td><ul class="field-list"><li><span class="field-name">Number analyzed for primary outcome:</span> <span class="missing">Not reported</span><span class="field-detail"> — Arm-specific number analyzed; Table 2 gives only pooled N = 947 for the antisocial-behavior ITT regression.</span></li><li><span class="field-name">Number excluded from analysis:</span> <span class="missing">Not reported</span><span class="field-detail"> — Arm-specific number excluded from primary-outcome analysis.</span></li><li><span class="field-name">Reasons for analysis exclusions:</span> <span class="missing">Not reported</span><span class="field-detail"> — Whether arm-specific analysis exclusions occurred and, if so, their reasons.</span></li></ul></td><td><blockquote>“ITT regression: (N = 947)”</blockquote><p class="locator">PDF p. 20; printed p. 1184; Table 2, Program Impacts on Antisocial Behaviors, spanning header above arm columns. Source: article-main.</p><blockquote>“The table reports intent-to-treat estimates of the effect of each treatment arm after 2–5 weeks and 12–13 months, controlling for baseline covariates and block fixed effects.”</blockquote><p class="locator">PDF p. 20; printed p. 1184; Table 2 note. Source: article-main.</p></td></tr><tr id="e-exp1-allocation-control"><th scope="row"><a class="row-anchor" href="#diagram-exp1">Allocation</a><span class="arm-label">Neither (control)</span><span class="status bad">Incomplete</span></th><td><ul class="field-list"><li><span class="field-name">Number allocated:</span> <span class="missing">Not reported</span><span class="field-detail"> — Exact arm count; the article gives only 22% (rounded percentage only).</span></li><li><span class="field-name">Number received allocated intervention:</span> <span class="missing">Not reported</span><span class="field-detail"> — Exact number who remained in the no-treatment condition; no arm-specific receipt/deviation count is reported.</span></li></ul></td><td><blockquote>“This resulted in 25 percent assignment to cash only, 28 percent to therapy only, 25 percent to both, and 22 percent to neither.”</blockquote><p class="locator">PDF p. 10; printed p. 1174; Section I.C, Balance, first sentence. Source: article-main.</p><blockquote>“Of men assigned to the grant, 98 percent received it. Of men assigned to therapy, 5 percent attended none, another 5 percent dropped out within the first three weeks, and two-thirds attended at least 80 percent of all sessions”</blockquote><p class="locator">PDF p. 10; printed p. 1174; Section I.C, Compliance, first paragraph. Source: article-main.</p></td></tr><tr id="e-exp1-follow-up-control"><th scope="row"><a class="row-anchor" href="#diagram-exp1">Follow-up</a><span class="arm-label">Neither (control)</span><span class="status bad">Incomplete</span></th><td><ul class="field-list"><li><span class="field-name">Number lost to follow up for primary outcome:</span> <span class="missing">Not reported</span><span class="field-detail"> — Exact arm-specific number lost for any of the five outcomes the article calls primary, at either paired endline period.</span></li><li><span class="field-name">Reasons for losses:</span> <span class="unclear">Unclear</span><span class="field-detail"> — Reasons are reported only for 298 nonresponses across 3,896 survey attempts, not by arm or primary outcome.</span></li></ul></td><td><blockquote>“We collected data on 92.4 percent across all endline surveys. Attrition is relatively unsystematic: treatment arms had similar response rates (within 0.4 percent of the control group)”</blockquote><p class="locator">PDF p. 14; printed p. 1178; Section III, Data, third paragraph. Source: article-main.</p><blockquote>“Of the 298 nonresponses (of 3,896), we (i) had no location information (75 percent); men were mentally incapacitated (1 percent), died (8 percent, or 9 men), were in prison (12 percent), or refused (3 percent).”</blockquote><p class="locator">PDF p. 14; printed p. 1178; footnote 29. Source: article-main.</p><blockquote>“After observing the pilot results, we decided to focus on five primary outcomes: two ultimate outcomes—antisocial behavior and economic performance—and three intermediary outcomes: economic time preferences, self-control skills, and anticriminal identity/values.”</blockquote><p class="locator">PDF p. 15; printed p. 1179; Section III.A, Key Outcomes and Multiple Comparisons, first paragraph. Source: article-main.</p></td></tr><tr id="e-exp1-analysis-control"><th scope="row"><a class="row-anchor" href="#diagram-exp1">Analysis</a><span class="arm-label">Neither (control)</span><span class="status bad">Incomplete</span></th><td><ul class="field-list"><li><span class="field-name">Number analyzed for primary outcome:</span> <span class="missing">Not reported</span><span class="field-detail"> — Arm-specific number analyzed; Table 2 gives only pooled N = 947 for the antisocial-behavior ITT regression.</span></li><li><span class="field-name">Number excluded from analysis:</span> <span class="missing">Not reported</span><span class="field-detail"> — Arm-specific number excluded from primary-outcome analysis.</span></li><li><span class="field-name">Reasons for analysis exclusions:</span> <span class="missing">Not reported</span><span class="field-detail"> — Whether arm-specific analysis exclusions occurred and, if so, their reasons.</span></li></ul></td><td><blockquote>“ITT regression: (N = 947)”</blockquote><p class="locator">PDF p. 20; printed p. 1184; Table 2, Program Impacts on Antisocial Behaviors, spanning header above arm columns. Source: article-main.</p><blockquote>“The table reports intent-to-treat estimates of the effect of each treatment arm after 2–5 weeks and 12–13 months, controlling for baseline covariates and block fixed effects.”</blockquote><p class="locator">PDF p. 20; printed p. 1184; Table 2 note. Source: article-main.</p></td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="completion-exp1">
+    <h3>Completion summary</h3>
+    <div class="summary"><p class="score">2 of 14 required blocks complete (14.3%)</p><p>Eligibility and total randomized are complete. The denominator is 2 shared blocks + 3 blocks × 4 arms. The optional exclusions block does not affect the score.</p></div>
+    <h3>Fields preventing full completion</h3>
+    <ul class="missing-list"><li>Cash only — allocation: exact number allocated and exact number receiving the allocated condition.</li><li>Cash only — follow-up: exact number lost for each primary outcome/endline period and arm-specific reasons.</li><li>Cash only — analysis: exact number analyzed, exact number excluded, and reasons for any exclusions.</li><li>Therapy only — allocation: exact number allocated and exact number receiving the allocated condition.</li><li>Therapy only — follow-up: exact number lost for each primary outcome/endline period and arm-specific reasons.</li><li>Therapy only — analysis: exact number analyzed, exact number excluded, and reasons for any exclusions.</li><li>Both — allocation: exact number allocated and exact number receiving the allocated condition.</li><li>Both — follow-up: exact number lost for each primary outcome/endline period and arm-specific reasons.</li><li>Both — analysis: exact number analyzed, exact number excluded, and reasons for any exclusions.</li><li>Neither (control) — allocation: exact number allocated and exact number receiving the allocated condition.</li><li>Neither (control) — follow-up: exact number lost for each primary outcome/endline period and arm-specific reasons.</li><li>Neither (control) — analysis: exact number analyzed, exact number excluded, and reasons for any exclusions.</li></ul>
+    <p><strong>Why percentages were not converted:</strong> “25 percent,” “28 percent,” “25 percent,” and “22 percent” sum to the randomized total only after rounding; they do not directly support exact arm counts. Likewise, 98% grant receipt, therapy attendance percentages, 92.4% overall endline response, and pooled <em>N</em> = 947 do not supply the required arm-specific numbers.</p>
+  </section>
+</section>
+
+<section id="data">
+  <h2>Structured data</h2>
+  <p>The JSON below is the same underlying record used to generate the diagram, evidence table, and completion summary.</p>
+  <a class="download" id="download-json" href="EXP297.json" download="EXP297-participant-flow.json">Download report JSON</a>
+  <details><summary>Preview embedded JSON</summary><pre>{
+  &quot;paper_id&quot;: &quot;EXP297&quot;,
+  &quot;paper_title&quot;: &quot;Reducing Crime and Violence: Experimental Evidence from Cognitive Behavioral Therapy in Liberia&quot;,
+  &quot;source_scope&quot;: &quot;Published main article only, including its tables, figures, notes, and footnotes. PDF pages 43–45 are a publisher-added cited-by list and were excluded; all online appendices, supplements, proposals, datasets, code, and external references were excluded. Pointers to those materials were not treated as evidence.&quot;,
+  &quot;reviewed_sources&quot;: [
+    {
+      &quot;source_id&quot;: &quot;article-main&quot;,
+      &quot;description&quot;: &quot;article.pdf — published main article&quot;,
+      &quot;reviewed_ranges&quot;: [
+        &quot;PDF pp. 1–42 (printed pp. 1165–1206), article text, tables, figures, notes, and footnotes.&quot;,
+        &quot;Flow-critical review: PDF p. 6/printed 1170 (Section I.A and footnote 10); p. 7/1171 (Table 1); pp. 9–10/1173–1174 (Section I.C and footnotes 18–20); p. 14/1178 (Section III and footnotes 27–30); pp. 15–16/1179–1180 (Sections III.A and IV); p. 18/1182 (Figure 1); p. 20/1184 (Table 2 and note); pp. 22–23/1186–1187 (Table 3 and note).&quot;
+      ],
+      &quot;excluded_ranges&quot;: &quot;PDF pp. 43–45, publisher-added ‘This article has been cited by’ pages; no bound appendix was present in the article pagination.&quot;
+    }
+  ],
+  &quot;experiments&quot;: [
+    {
+      &quot;experiment_id&quot;: &quot;exp1&quot;,
+      &quot;name&quot;: &quot;2 × 2 factorial trial of therapy and cash&quot;,
+      &quot;mermaid&quot;: &quot;flowchart TB\n  E[\&quot;Eligibility\u003cbr/&gt;High-risk men in selected Monrovia neighborhoods\u003cbr/&gt;~1,500 approached\&quot;]\n  X[\&quot;Exclusions before randomization (optional)\u003cbr/&gt;About one-third refused\u003cbr/&gt;Exact count/categories: Not reported\&quot;]\n  R[\&quot;Randomized\u003cbr/&gt;999 men\&quot;]\n  E -.-&gt; X\n  E --&gt; R\n  R --&gt; CASHA[\&quot;Cash only\u003cbr/&gt;Allocation\u003cbr/&gt;Allocated: Not reported\u003cbr/&gt;Received: Not reported\&quot;]\n  CASHA --&gt; CASHF[\&quot;Follow-up for primary outcomes\u003cbr/&gt;Lost: Not reported\u003cbr/&gt;Reasons by arm: Unclear\&quot;]\n  CASHF --&gt; CASHN[\&quot;Analysis for primary outcomes\u003cbr/&gt;Analyzed: Not reported\u003cbr/&gt;Excluded/reasons: Not reported\&quot;]\n  R --&gt; THERA[\&quot;Therapy only\u003cbr/&gt;Allocation\u003cbr/&gt;Allocated: Not reported\u003cbr/&gt;Received: Not reported\&quot;]\n  THERA --&gt; THERF[\&quot;Follow-up for primary outcomes\u003cbr/&gt;Lost: Not reported\u003cbr/&gt;Reasons by arm: Unclear\&quot;]\n  THERF --&gt; THERN[\&quot;Analysis for primary outcomes\u003cbr/&gt;Analyzed: Not reported\u003cbr/&gt;Excluded/reasons: Not reported\&quot;]\n  R --&gt; BOTHA[\&quot;Both\u003cbr/&gt;Allocation\u003cbr/&gt;Allocated: Not reported\u003cbr/&gt;Received: Not reported\&quot;]\n  BOTHA --&gt; BOTHF[\&quot;Follow-up for primary outcomes\u003cbr/&gt;Lost: Not reported\u003cbr/&gt;Reasons by arm: Unclear\&quot;]\n  BOTHF --&gt; BOTHN[\&quot;Analysis for primary outcomes\u003cbr/&gt;Analyzed: Not reported\u003cbr/&gt;Excluded/reasons: Not reported\&quot;]\n  R --&gt; CTRLA[\&quot;Neither (control)\u003cbr/&gt;Allocation\u003cbr/&gt;Allocated: Not reported\u003cbr/&gt;Received: Not reported\&quot;]\n  CTRLA --&gt; CTRLF[\&quot;Follow-up for primary outcomes\u003cbr/&gt;Lost: Not reported\u003cbr/&gt;Reasons by arm: Unclear\&quot;]\n  CTRLF --&gt; CTRLN[\&quot;Analysis for primary outcomes\u003cbr/&gt;Analyzed: Not reported\u003cbr/&gt;Excluded/reasons: Not reported\&quot;]\n  click E href \&quot;#e-exp1-eligibility\&quot; \&quot;View evidence\&quot;\n  click X href \&quot;#e-exp1-exclusions\&quot; \&quot;View evidence\&quot;\n  click R href \&quot;#e-exp1-randomized\&quot; \&quot;View evidence\&quot;\n  click CASHA href \&quot;#e-exp1-allocation-cash\&quot; \&quot;View evidence\&quot;\n  click CASHF href \&quot;#e-exp1-follow-up-cash\&quot; \&quot;View evidence\&quot;\n  click CASHN href \&quot;#e-exp1-analysis-cash\&quot; \&quot;View evidence\&quot;\n  click THERA href \&quot;#e-exp1-allocation-therapy\&quot; \&quot;View evidence\&quot;\n  click THERF href \&quot;#e-exp1-follow-up-therapy\&quot; \&quot;View evidence\&quot;\n  click THERN href \&quot;#e-exp1-analysis-therapy\&quot; \&quot;View evidence\&quot;\n  click BOTHA href \&quot;#e-exp1-allocation-both\&quot; \&quot;View evidence\&quot;\n  click BOTHF href \&quot;#e-exp1-follow-up-both\&quot; \&quot;View evidence\&quot;\n  click BOTHN href \&quot;#e-exp1-analysis-both\&quot; \&quot;View evidence\&quot;\n  click CTRLA href \&quot;#e-exp1-allocation-control\&quot; \&quot;View evidence\&quot;\n  click CTRLF href \&quot;#e-exp1-follow-up-control\&quot; \&quot;View evidence\&quot;\n  click CTRLN href \&quot;#e-exp1-analysis-control\&quot; \&quot;View evidence\&quot;\n  classDef complete fill:#e8f7ee,stroke:#16794b,color:#123b2b,stroke-width:2px;\n  classDef incomplete fill:#fff5dd,stroke:#9a6700,color:#4f3500,stroke-width:2px;\n  class E,R complete;\n  class X,CASHA,CASHF,CASHN,THERA,THERF,THERN,BOTHA,BOTHF,BOTHN,CTRLA,CTRLF,CTRLN incomplete;&quot;,
+      &quot;arms&quot;: [
+        &quot;Cash only&quot;,
+        &quot;Therapy only&quot;,
+        &quot;Both&quot;,
+        &quot;Neither (control)&quot;
+      ],
+      &quot;blocks&quot;: [
+        {
+          &quot;block_id&quot;: &quot;exp1-eligibility&quot;,
+          &quot;type&quot;: &quot;eligibility&quot;,
+          &quot;arm&quot;: null,
+          &quot;complete&quot;: true,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;eligibility_criteria&quot;,
+              &quot;value&quot;: &quot;High-risk men in selected Monrovia neighborhoods: actively involved in crime, interpersonal violence, or drugs, or poor and at risk; recruiters looked for homelessness, drug use, disreputable appearance, or presence in locations known for crime, armed recruitment, and violence.&quot;,
+              &quot;status&quot;: &quot;reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;number_approached_optional&quot;,
+              &quot;value&quot;: &quot;approximately 1,500&quot;,
+              &quot;status&quot;: &quot;reported&quot;,
+              &quot;missing_information&quot;: null
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;We set out to recruit 1,000 high-risk men: men actively involved in crime, interpersonal violence, and drugs, or who were poor and at risk of engaging in these activities.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 6; printed p. 1170; Section I.A, Target Population and Recruitment, first paragraph.&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;We charged the recruiters with finding men who were homeless, drug-using, disreputable in appearance, or present in locations known for crime, armed recruitment, and violence.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 6; printed p. 1170; Section I.A, Target Population and Recruitment, third paragraph.&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;Over several weeks, recruiters identified roughly 10,000 potentially high-risk men and approached 1,500. Of these, about one-third refused interest in the therapy and survey.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 6; printed p. 1170; Section I.A, Target Population and Recruitment, fourth paragraph.&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-exclusions&quot;,
+          &quot;type&quot;: &quot;exclusions_before_randomization&quot;,
+          &quot;arm&quot;: null,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_excluded_optional&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Exact number excluded before randomization.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;declining_to_participate_optional&quot;,
+              &quot;value&quot;: &quot;about one-third of the approximately 1,500 approached&quot;,
+              &quot;status&quot;: &quot;reported&quot;,
+              &quot;missing_information&quot;: null
+            },
+            {
+              &quot;name&quot;: &quot;not_meeting_inclusion_criteria_optional&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;No systematic count of persons not meeting inclusion criteria.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;other_reasons_optional&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;unclear&quot;,
+              &quot;missing_information&quot;: &quot;Only recruiter impressions about refusers are given; no systematic reason counts.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;Over several weeks, recruiters identified roughly 10,000 potentially high-risk men and approached 1,500. Of these, about one-third refused interest in the therapy and survey.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 6; printed p. 1170; Section I.A, Target Population and Recruitment, fourth paragraph.&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;We do not have systematic data on refusers, but recruiters reported two main types: men who were poor but were low-risk in that they did not appear to be involved in crime and violence; and high-risk men who said they were too busy to take part in therapy because they had legal or illegal business to attend to.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 6; printed p. 1170; footnote 10.&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-randomized&quot;,
+          &quot;type&quot;: &quot;randomized&quot;,
+          &quot;arm&quot;: null,
+          &quot;complete&quot;: true,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;total_number_randomized&quot;,
+              &quot;value&quot;: 999,
+              &quot;status&quot;: &quot;reported&quot;,
+              &quot;missing_information&quot;: null
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;In the end, 999 men agreed to enter the sample.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 6; printed p. 1170; Section I.A, Target Population and Recruitment, fifth paragraph.&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;Test of randomization balance (N = 999)&quot;,
+              &quot;locator&quot;: &quot;PDF p. 7; printed p. 1171; Table 1, spanning header.&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;We used a 2 × 2 factorial design.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 9; printed p. 1173; Section I.C, Experimental Design, first sentence.&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-allocation-cash&quot;,
+          &quot;type&quot;: &quot;allocation&quot;,
+          &quot;arm&quot;: &quot;Cash only&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_allocated&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Exact arm count; the article gives only 25% (rounded percentage only).&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_received_allocated_intervention&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Exact number receiving the assigned condition in this arm; compliance is reported only across all grant assignments and all therapy assignments.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;This resulted in 25 percent assignment to cash only, 28 percent to therapy only, 25 percent to both, and 22 percent to neither.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 10; printed p. 1174; Section I.C, Balance, first sentence.&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;Of men assigned to the grant, 98 percent received it. Of men assigned to therapy, 5 percent attended none, another 5 percent dropped out within the first three weeks, and two-thirds attended at least 80 percent of all sessions&quot;,
+              &quot;locator&quot;: &quot;PDF p. 10; printed p. 1174; Section I.C, Compliance, first paragraph.&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-follow-up-cash&quot;,
+          &quot;type&quot;: &quot;follow_up&quot;,
+          &quot;arm&quot;: &quot;Cash only&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_lost_to_follow_up_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Exact arm-specific number lost for any of the five outcomes the article calls primary, at either paired endline period.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_losses&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;unclear&quot;,
+              &quot;missing_information&quot;: &quot;Reasons are reported only for 298 nonresponses across 3,896 survey attempts, not by arm or primary outcome.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;We collected data on 92.4 percent across all endline surveys. Attrition is relatively unsystematic: treatment arms had similar response rates (within 0.4 percent of the control group)&quot;,
+              &quot;locator&quot;: &quot;PDF p. 14; printed p. 1178; Section III, Data, third paragraph.&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;Of the 298 nonresponses (of 3,896), we (i) had no location information (75 percent); men were mentally incapacitated (1 percent), died (8 percent, or 9 men), were in prison (12 percent), or refused (3 percent).&quot;,
+              &quot;locator&quot;: &quot;PDF p. 14; printed p. 1178; footnote 29.&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;After observing the pilot results, we decided to focus on five primary outcomes: two ultimate outcomes—antisocial behavior and economic performance—and three intermediary outcomes: economic time preferences, self-control skills, and anticriminal identity/values.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 15; printed p. 1179; Section III.A, Key Outcomes and Multiple Comparisons, first paragraph.&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-analysis-cash&quot;,
+          &quot;type&quot;: &quot;analysis&quot;,
+          &quot;arm&quot;: &quot;Cash only&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_analyzed_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Arm-specific number analyzed; Table 2 gives only pooled N = 947 for the antisocial-behavior ITT regression.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_excluded_from_analysis&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Arm-specific number excluded from primary-outcome analysis.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_analysis_exclusions&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Whether arm-specific analysis exclusions occurred and, if so, their reasons.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;ITT regression: (N = 947)&quot;,
+              &quot;locator&quot;: &quot;PDF p. 20; printed p. 1184; Table 2, Program Impacts on Antisocial Behaviors, spanning header above arm columns.&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;The table reports intent-to-treat estimates of the effect of each treatment arm after 2–5 weeks and 12–13 months, controlling for baseline covariates and block fixed effects.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 20; printed p. 1184; Table 2 note.&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-allocation-therapy&quot;,
+          &quot;type&quot;: &quot;allocation&quot;,
+          &quot;arm&quot;: &quot;Therapy only&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_allocated&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Exact arm count; the article gives only 28% (rounded percentage only).&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_received_allocated_intervention&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Exact number receiving the assigned condition in this arm; compliance is reported only across all grant assignments and all therapy assignments.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;This resulted in 25 percent assignment to cash only, 28 percent to therapy only, 25 percent to both, and 22 percent to neither.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 10; printed p. 1174; Section I.C, Balance, first sentence.&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;Of men assigned to the grant, 98 percent received it. Of men assigned to therapy, 5 percent attended none, another 5 percent dropped out within the first three weeks, and two-thirds attended at least 80 percent of all sessions&quot;,
+              &quot;locator&quot;: &quot;PDF p. 10; printed p. 1174; Section I.C, Compliance, first paragraph.&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-follow-up-therapy&quot;,
+          &quot;type&quot;: &quot;follow_up&quot;,
+          &quot;arm&quot;: &quot;Therapy only&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_lost_to_follow_up_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Exact arm-specific number lost for any of the five outcomes the article calls primary, at either paired endline period.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_losses&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;unclear&quot;,
+              &quot;missing_information&quot;: &quot;Reasons are reported only for 298 nonresponses across 3,896 survey attempts, not by arm or primary outcome.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;We collected data on 92.4 percent across all endline surveys. Attrition is relatively unsystematic: treatment arms had similar response rates (within 0.4 percent of the control group)&quot;,
+              &quot;locator&quot;: &quot;PDF p. 14; printed p. 1178; Section III, Data, third paragraph.&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;Of the 298 nonresponses (of 3,896), we (i) had no location information (75 percent); men were mentally incapacitated (1 percent), died (8 percent, or 9 men), were in prison (12 percent), or refused (3 percent).&quot;,
+              &quot;locator&quot;: &quot;PDF p. 14; printed p. 1178; footnote 29.&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;After observing the pilot results, we decided to focus on five primary outcomes: two ultimate outcomes—antisocial behavior and economic performance—and three intermediary outcomes: economic time preferences, self-control skills, and anticriminal identity/values.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 15; printed p. 1179; Section III.A, Key Outcomes and Multiple Comparisons, first paragraph.&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-analysis-therapy&quot;,
+          &quot;type&quot;: &quot;analysis&quot;,
+          &quot;arm&quot;: &quot;Therapy only&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_analyzed_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Arm-specific number analyzed; Table 2 gives only pooled N = 947 for the antisocial-behavior ITT regression.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_excluded_from_analysis&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Arm-specific number excluded from primary-outcome analysis.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_analysis_exclusions&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Whether arm-specific analysis exclusions occurred and, if so, their reasons.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;ITT regression: (N = 947)&quot;,
+              &quot;locator&quot;: &quot;PDF p. 20; printed p. 1184; Table 2, Program Impacts on Antisocial Behaviors, spanning header above arm columns.&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;The table reports intent-to-treat estimates of the effect of each treatment arm after 2–5 weeks and 12–13 months, controlling for baseline covariates and block fixed effects.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 20; printed p. 1184; Table 2 note.&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-allocation-both&quot;,
+          &quot;type&quot;: &quot;allocation&quot;,
+          &quot;arm&quot;: &quot;Both&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_allocated&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Exact arm count; the article gives only 25% (rounded percentage only).&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_received_allocated_intervention&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Exact number receiving the assigned condition in this arm; compliance is reported only across all grant assignments and all therapy assignments.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;This resulted in 25 percent assignment to cash only, 28 percent to therapy only, 25 percent to both, and 22 percent to neither.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 10; printed p. 1174; Section I.C, Balance, first sentence.&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;Of men assigned to the grant, 98 percent received it. Of men assigned to therapy, 5 percent attended none, another 5 percent dropped out within the first three weeks, and two-thirds attended at least 80 percent of all sessions&quot;,
+              &quot;locator&quot;: &quot;PDF p. 10; printed p. 1174; Section I.C, Compliance, first paragraph.&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-follow-up-both&quot;,
+          &quot;type&quot;: &quot;follow_up&quot;,
+          &quot;arm&quot;: &quot;Both&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_lost_to_follow_up_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Exact arm-specific number lost for any of the five outcomes the article calls primary, at either paired endline period.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_losses&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;unclear&quot;,
+              &quot;missing_information&quot;: &quot;Reasons are reported only for 298 nonresponses across 3,896 survey attempts, not by arm or primary outcome.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;We collected data on 92.4 percent across all endline surveys. Attrition is relatively unsystematic: treatment arms had similar response rates (within 0.4 percent of the control group)&quot;,
+              &quot;locator&quot;: &quot;PDF p. 14; printed p. 1178; Section III, Data, third paragraph.&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;Of the 298 nonresponses (of 3,896), we (i) had no location information (75 percent); men were mentally incapacitated (1 percent), died (8 percent, or 9 men), were in prison (12 percent), or refused (3 percent).&quot;,
+              &quot;locator&quot;: &quot;PDF p. 14; printed p. 1178; footnote 29.&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;After observing the pilot results, we decided to focus on five primary outcomes: two ultimate outcomes—antisocial behavior and economic performance—and three intermediary outcomes: economic time preferences, self-control skills, and anticriminal identity/values.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 15; printed p. 1179; Section III.A, Key Outcomes and Multiple Comparisons, first paragraph.&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-analysis-both&quot;,
+          &quot;type&quot;: &quot;analysis&quot;,
+          &quot;arm&quot;: &quot;Both&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_analyzed_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Arm-specific number analyzed; Table 2 gives only pooled N = 947 for the antisocial-behavior ITT regression.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_excluded_from_analysis&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Arm-specific number excluded from primary-outcome analysis.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_analysis_exclusions&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Whether arm-specific analysis exclusions occurred and, if so, their reasons.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;ITT regression: (N = 947)&quot;,
+              &quot;locator&quot;: &quot;PDF p. 20; printed p. 1184; Table 2, Program Impacts on Antisocial Behaviors, spanning header above arm columns.&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;The table reports intent-to-treat estimates of the effect of each treatment arm after 2–5 weeks and 12–13 months, controlling for baseline covariates and block fixed effects.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 20; printed p. 1184; Table 2 note.&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-allocation-control&quot;,
+          &quot;type&quot;: &quot;allocation&quot;,
+          &quot;arm&quot;: &quot;Neither (control)&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_allocated&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Exact arm count; the article gives only 22% (rounded percentage only).&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_received_allocated_intervention&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Exact number who remained in the no-treatment condition; no arm-specific receipt/deviation count is reported.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;This resulted in 25 percent assignment to cash only, 28 percent to therapy only, 25 percent to both, and 22 percent to neither.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 10; printed p. 1174; Section I.C, Balance, first sentence.&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;Of men assigned to the grant, 98 percent received it. Of men assigned to therapy, 5 percent attended none, another 5 percent dropped out within the first three weeks, and two-thirds attended at least 80 percent of all sessions&quot;,
+              &quot;locator&quot;: &quot;PDF p. 10; printed p. 1174; Section I.C, Compliance, first paragraph.&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-follow-up-control&quot;,
+          &quot;type&quot;: &quot;follow_up&quot;,
+          &quot;arm&quot;: &quot;Neither (control)&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_lost_to_follow_up_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Exact arm-specific number lost for any of the five outcomes the article calls primary, at either paired endline period.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_losses&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;unclear&quot;,
+              &quot;missing_information&quot;: &quot;Reasons are reported only for 298 nonresponses across 3,896 survey attempts, not by arm or primary outcome.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;We collected data on 92.4 percent across all endline surveys. Attrition is relatively unsystematic: treatment arms had similar response rates (within 0.4 percent of the control group)&quot;,
+              &quot;locator&quot;: &quot;PDF p. 14; printed p. 1178; Section III, Data, third paragraph.&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;Of the 298 nonresponses (of 3,896), we (i) had no location information (75 percent); men were mentally incapacitated (1 percent), died (8 percent, or 9 men), were in prison (12 percent), or refused (3 percent).&quot;,
+              &quot;locator&quot;: &quot;PDF p. 14; printed p. 1178; footnote 29.&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;After observing the pilot results, we decided to focus on five primary outcomes: two ultimate outcomes—antisocial behavior and economic performance—and three intermediary outcomes: economic time preferences, self-control skills, and anticriminal identity/values.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 15; printed p. 1179; Section III.A, Key Outcomes and Multiple Comparisons, first paragraph.&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-analysis-control&quot;,
+          &quot;type&quot;: &quot;analysis&quot;,
+          &quot;arm&quot;: &quot;Neither (control)&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_analyzed_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Arm-specific number analyzed; Table 2 gives only pooled N = 947 for the antisocial-behavior ITT regression.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_excluded_from_analysis&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Arm-specific number excluded from primary-outcome analysis.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_analysis_exclusions&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;not_reported&quot;,
+              &quot;missing_information&quot;: &quot;Whether arm-specific analysis exclusions occurred and, if so, their reasons.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;ITT regression: (N = 947)&quot;,
+              &quot;locator&quot;: &quot;PDF p. 20; printed p. 1184; Table 2, Program Impacts on Antisocial Behaviors, spanning header above arm columns.&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;article-main&quot;,
+              &quot;quote&quot;: &quot;The table reports intent-to-treat estimates of the effect of each treatment arm after 2–5 weeks and 12–13 months, controlling for baseline covariates and block fixed effects.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 20; printed p. 1184; Table 2 note.&quot;
+            }
+          ]
+        }
+      ],
+      &quot;completion&quot;: {
+        &quot;numerator&quot;: 2,
+        &quot;denominator&quot;: 14,
+        &quot;percentage&quot;: 14.3,
+        &quot;missing_fields&quot;: [
+          &quot;Cash only — allocation: exact number allocated and exact number receiving the allocated condition.&quot;,
+          &quot;Cash only — follow-up: exact number lost for each primary outcome/endline period and arm-specific reasons.&quot;,
+          &quot;Cash only — analysis: exact number analyzed, exact number excluded, and reasons for any exclusions.&quot;,
+          &quot;Therapy only — allocation: exact number allocated and exact number receiving the allocated condition.&quot;,
+          &quot;Therapy only — follow-up: exact number lost for each primary outcome/endline period and arm-specific reasons.&quot;,
+          &quot;Therapy only — analysis: exact number analyzed, exact number excluded, and reasons for any exclusions.&quot;,
+          &quot;Both — allocation: exact number allocated and exact number receiving the allocated condition.&quot;,
+          &quot;Both — follow-up: exact number lost for each primary outcome/endline period and arm-specific reasons.&quot;,
+          &quot;Both — analysis: exact number analyzed, exact number excluded, and reasons for any exclusions.&quot;,
+          &quot;Neither (control) — allocation: exact number allocated and exact number receiving the allocated condition.&quot;,
+          &quot;Neither (control) — follow-up: exact number lost for each primary outcome/endline period and arm-specific reasons.&quot;,
+          &quot;Neither (control) — analysis: exact number analyzed, exact number excluded, and reasons for any exclusions.&quot;
+        ]
+      }
+    }
+  ]
+}</pre></details>
+</section>
+</main>
+<footer>Independent main-article-only review. Human verification is required before use.</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP297",
+  "paper_title": "Reducing Crime and Violence: Experimental Evidence from Cognitive Behavioral Therapy in Liberia",
+  "source_scope": "Published main article only, including its tables, figures, notes, and footnotes. PDF pages 43–45 are a publisher-added cited-by list and were excluded; all online appendices, supplements, proposals, datasets, code, and external references were excluded. Pointers to those materials were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "article-main",
+      "description": "article.pdf — published main article",
+      "reviewed_ranges": [
+        "PDF pp. 1–42 (printed pp. 1165–1206), article text, tables, figures, notes, and footnotes.",
+        "Flow-critical review: PDF p. 6/printed 1170 (Section I.A and footnote 10); p. 7/1171 (Table 1); pp. 9–10/1173–1174 (Section I.C and footnotes 18–20); p. 14/1178 (Section III and footnotes 27–30); pp. 15–16/1179–1180 (Sections III.A and IV); p. 18/1182 (Figure 1); p. 20/1184 (Table 2 and note); pp. 22–23/1186–1187 (Table 3 and note)."
+      ],
+      "excluded_ranges": "PDF pp. 43–45, publisher-added ‘This article has been cited by’ pages; no bound appendix was present in the article pagination."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "2 × 2 factorial trial of therapy and cash",
+      "mermaid": "flowchart TB\n  E[\"Eligibility\u003cbr/>High-risk men in selected Monrovia neighborhoods\u003cbr/>~1,500 approached\"]\n  X[\"Exclusions before randomization (optional)\u003cbr/>About one-third refused\u003cbr/>Exact count/categories: Not reported\"]\n  R[\"Randomized\u003cbr/>999 men\"]\n  E -.-> X\n  E --> R\n  R --> CASHA[\"Cash only\u003cbr/>Allocation\u003cbr/>Allocated: Not reported\u003cbr/>Received: Not reported\"]\n  CASHA --> CASHF[\"Follow-up for primary outcomes\u003cbr/>Lost: Not reported\u003cbr/>Reasons by arm: Unclear\"]\n  CASHF --> CASHN[\"Analysis for primary outcomes\u003cbr/>Analyzed: Not reported\u003cbr/>Excluded/reasons: Not reported\"]\n  R --> THERA[\"Therapy only\u003cbr/>Allocation\u003cbr/>Allocated: Not reported\u003cbr/>Received: Not reported\"]\n  THERA --> THERF[\"Follow-up for primary outcomes\u003cbr/>Lost: Not reported\u003cbr/>Reasons by arm: Unclear\"]\n  THERF --> THERN[\"Analysis for primary outcomes\u003cbr/>Analyzed: Not reported\u003cbr/>Excluded/reasons: Not reported\"]\n  R --> BOTHA[\"Both\u003cbr/>Allocation\u003cbr/>Allocated: Not reported\u003cbr/>Received: Not reported\"]\n  BOTHA --> BOTHF[\"Follow-up for primary outcomes\u003cbr/>Lost: Not reported\u003cbr/>Reasons by arm: Unclear\"]\n  BOTHF --> BOTHN[\"Analysis for primary outcomes\u003cbr/>Analyzed: Not reported\u003cbr/>Excluded/reasons: Not reported\"]\n  R --> CTRLA[\"Neither (control)\u003cbr/>Allocation\u003cbr/>Allocated: Not reported\u003cbr/>Received: Not reported\"]\n  CTRLA --> CTRLF[\"Follow-up for primary outcomes\u003cbr/>Lost: Not reported\u003cbr/>Reasons by arm: Unclear\"]\n  CTRLF --> CTRLN[\"Analysis for primary outcomes\u003cbr/>Analyzed: Not reported\u003cbr/>Excluded/reasons: Not reported\"]\n  click E href \"#e-exp1-eligibility\" \"View evidence\"\n  click X href \"#e-exp1-exclusions\" \"View evidence\"\n  click R href \"#e-exp1-randomized\" \"View evidence\"\n  click CASHA href \"#e-exp1-allocation-cash\" \"View evidence\"\n  click CASHF href \"#e-exp1-follow-up-cash\" \"View evidence\"\n  click CASHN href \"#e-exp1-analysis-cash\" \"View evidence\"\n  click THERA href \"#e-exp1-allocation-therapy\" \"View evidence\"\n  click THERF href \"#e-exp1-follow-up-therapy\" \"View evidence\"\n  click THERN href \"#e-exp1-analysis-therapy\" \"View evidence\"\n  click BOTHA href \"#e-exp1-allocation-both\" \"View evidence\"\n  click BOTHF href \"#e-exp1-follow-up-both\" \"View evidence\"\n  click BOTHN href \"#e-exp1-analysis-both\" \"View evidence\"\n  click CTRLA href \"#e-exp1-allocation-control\" \"View evidence\"\n  click CTRLF href \"#e-exp1-follow-up-control\" \"View evidence\"\n  click CTRLN href \"#e-exp1-analysis-control\" \"View evidence\"\n  classDef complete fill:#e8f7ee,stroke:#16794b,color:#123b2b,stroke-width:2px;\n  classDef incomplete fill:#fff5dd,stroke:#9a6700,color:#4f3500,stroke-width:2px;\n  class E,R complete;\n  class X,CASHA,CASHF,CASHN,THERA,THERF,THERN,BOTHA,BOTHF,BOTHN,CTRLA,CTRLF,CTRLN incomplete;",
+      "arms": [
+        "Cash only",
+        "Therapy only",
+        "Both",
+        "Neither (control)"
+      ],
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "High-risk men in selected Monrovia neighborhoods: actively involved in crime, interpersonal violence, or drugs, or poor and at risk; recruiters looked for homelessness, drug use, disreputable appearance, or presence in locations known for crime, armed recruitment, and violence.",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_approached_optional",
+              "value": "approximately 1,500",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "We set out to recruit 1,000 high-risk men: men actively involved in crime, interpersonal violence, and drugs, or who were poor and at risk of engaging in these activities.",
+              "locator": "PDF p. 6; printed p. 1170; Section I.A, Target Population and Recruitment, first paragraph."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "We charged the recruiters with finding men who were homeless, drug-using, disreputable in appearance, or present in locations known for crime, armed recruitment, and violence.",
+              "locator": "PDF p. 6; printed p. 1170; Section I.A, Target Population and Recruitment, third paragraph."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Over several weeks, recruiters identified roughly 10,000 potentially high-risk men and approached 1,500. Of these, about one-third refused interest in the therapy and survey.",
+              "locator": "PDF p. 6; printed p. 1170; Section I.A, Target Population and Recruitment, fourth paragraph."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-exclusions",
+          "type": "exclusions_before_randomization",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_excluded_optional",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact number excluded before randomization."
+            },
+            {
+              "name": "declining_to_participate_optional",
+              "value": "about one-third of the approximately 1,500 approached",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "not_meeting_inclusion_criteria_optional",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No systematic count of persons not meeting inclusion criteria."
+            },
+            {
+              "name": "other_reasons_optional",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "Only recruiter impressions about refusers are given; no systematic reason counts."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Over several weeks, recruiters identified roughly 10,000 potentially high-risk men and approached 1,500. Of these, about one-third refused interest in the therapy and survey.",
+              "locator": "PDF p. 6; printed p. 1170; Section I.A, Target Population and Recruitment, fourth paragraph."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "We do not have systematic data on refusers, but recruiters reported two main types: men who were poor but were low-risk in that they did not appear to be involved in crime and violence; and high-risk men who said they were too busy to take part in therapy because they had legal or illegal business to attend to.",
+              "locator": "PDF p. 6; printed p. 1170; footnote 10."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_number_randomized",
+              "value": 999,
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "In the end, 999 men agreed to enter the sample.",
+              "locator": "PDF p. 6; printed p. 1170; Section I.A, Target Population and Recruitment, fifth paragraph."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Test of randomization balance (N = 999)",
+              "locator": "PDF p. 7; printed p. 1171; Table 1, spanning header."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "We used a 2 × 2 factorial design.",
+              "locator": "PDF p. 9; printed p. 1173; Section I.C, Experimental Design, first sentence."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-cash",
+          "type": "allocation",
+          "arm": "Cash only",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact arm count; the article gives only 25% (rounded percentage only)."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact number receiving the assigned condition in this arm; compliance is reported only across all grant assignments and all therapy assignments."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "This resulted in 25 percent assignment to cash only, 28 percent to therapy only, 25 percent to both, and 22 percent to neither.",
+              "locator": "PDF p. 10; printed p. 1174; Section I.C, Balance, first sentence."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Of men assigned to the grant, 98 percent received it. Of men assigned to therapy, 5 percent attended none, another 5 percent dropped out within the first three weeks, and two-thirds attended at least 80 percent of all sessions",
+              "locator": "PDF p. 10; printed p. 1174; Section I.C, Compliance, first paragraph."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-up-cash",
+          "type": "follow_up",
+          "arm": "Cash only",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact arm-specific number lost for any of the five outcomes the article calls primary, at either paired endline period."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "Reasons are reported only for 298 nonresponses across 3,896 survey attempts, not by arm or primary outcome."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "We collected data on 92.4 percent across all endline surveys. Attrition is relatively unsystematic: treatment arms had similar response rates (within 0.4 percent of the control group)",
+              "locator": "PDF p. 14; printed p. 1178; Section III, Data, third paragraph."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Of the 298 nonresponses (of 3,896), we (i) had no location information (75 percent); men were mentally incapacitated (1 percent), died (8 percent, or 9 men), were in prison (12 percent), or refused (3 percent).",
+              "locator": "PDF p. 14; printed p. 1178; footnote 29."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "After observing the pilot results, we decided to focus on five primary outcomes: two ultimate outcomes—antisocial behavior and economic performance—and three intermediary outcomes: economic time preferences, self-control skills, and anticriminal identity/values.",
+              "locator": "PDF p. 15; printed p. 1179; Section III.A, Key Outcomes and Multiple Comparisons, first paragraph."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-cash",
+          "type": "analysis",
+          "arm": "Cash only",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Arm-specific number analyzed; Table 2 gives only pooled N = 947 for the antisocial-behavior ITT regression."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Arm-specific number excluded from primary-outcome analysis."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether arm-specific analysis exclusions occurred and, if so, their reasons."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "ITT regression: (N = 947)",
+              "locator": "PDF p. 20; printed p. 1184; Table 2, Program Impacts on Antisocial Behaviors, spanning header above arm columns."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "The table reports intent-to-treat estimates of the effect of each treatment arm after 2–5 weeks and 12–13 months, controlling for baseline covariates and block fixed effects.",
+              "locator": "PDF p. 20; printed p. 1184; Table 2 note."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-therapy",
+          "type": "allocation",
+          "arm": "Therapy only",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact arm count; the article gives only 28% (rounded percentage only)."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact number receiving the assigned condition in this arm; compliance is reported only across all grant assignments and all therapy assignments."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "This resulted in 25 percent assignment to cash only, 28 percent to therapy only, 25 percent to both, and 22 percent to neither.",
+              "locator": "PDF p. 10; printed p. 1174; Section I.C, Balance, first sentence."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Of men assigned to the grant, 98 percent received it. Of men assigned to therapy, 5 percent attended none, another 5 percent dropped out within the first three weeks, and two-thirds attended at least 80 percent of all sessions",
+              "locator": "PDF p. 10; printed p. 1174; Section I.C, Compliance, first paragraph."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-up-therapy",
+          "type": "follow_up",
+          "arm": "Therapy only",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact arm-specific number lost for any of the five outcomes the article calls primary, at either paired endline period."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "Reasons are reported only for 298 nonresponses across 3,896 survey attempts, not by arm or primary outcome."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "We collected data on 92.4 percent across all endline surveys. Attrition is relatively unsystematic: treatment arms had similar response rates (within 0.4 percent of the control group)",
+              "locator": "PDF p. 14; printed p. 1178; Section III, Data, third paragraph."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Of the 298 nonresponses (of 3,896), we (i) had no location information (75 percent); men were mentally incapacitated (1 percent), died (8 percent, or 9 men), were in prison (12 percent), or refused (3 percent).",
+              "locator": "PDF p. 14; printed p. 1178; footnote 29."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "After observing the pilot results, we decided to focus on five primary outcomes: two ultimate outcomes—antisocial behavior and economic performance—and three intermediary outcomes: economic time preferences, self-control skills, and anticriminal identity/values.",
+              "locator": "PDF p. 15; printed p. 1179; Section III.A, Key Outcomes and Multiple Comparisons, first paragraph."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-therapy",
+          "type": "analysis",
+          "arm": "Therapy only",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Arm-specific number analyzed; Table 2 gives only pooled N = 947 for the antisocial-behavior ITT regression."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Arm-specific number excluded from primary-outcome analysis."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether arm-specific analysis exclusions occurred and, if so, their reasons."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "ITT regression: (N = 947)",
+              "locator": "PDF p. 20; printed p. 1184; Table 2, Program Impacts on Antisocial Behaviors, spanning header above arm columns."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "The table reports intent-to-treat estimates of the effect of each treatment arm after 2–5 weeks and 12–13 months, controlling for baseline covariates and block fixed effects.",
+              "locator": "PDF p. 20; printed p. 1184; Table 2 note."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-both",
+          "type": "allocation",
+          "arm": "Both",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact arm count; the article gives only 25% (rounded percentage only)."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact number receiving the assigned condition in this arm; compliance is reported only across all grant assignments and all therapy assignments."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "This resulted in 25 percent assignment to cash only, 28 percent to therapy only, 25 percent to both, and 22 percent to neither.",
+              "locator": "PDF p. 10; printed p. 1174; Section I.C, Balance, first sentence."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Of men assigned to the grant, 98 percent received it. Of men assigned to therapy, 5 percent attended none, another 5 percent dropped out within the first three weeks, and two-thirds attended at least 80 percent of all sessions",
+              "locator": "PDF p. 10; printed p. 1174; Section I.C, Compliance, first paragraph."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-up-both",
+          "type": "follow_up",
+          "arm": "Both",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact arm-specific number lost for any of the five outcomes the article calls primary, at either paired endline period."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "Reasons are reported only for 298 nonresponses across 3,896 survey attempts, not by arm or primary outcome."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "We collected data on 92.4 percent across all endline surveys. Attrition is relatively unsystematic: treatment arms had similar response rates (within 0.4 percent of the control group)",
+              "locator": "PDF p. 14; printed p. 1178; Section III, Data, third paragraph."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Of the 298 nonresponses (of 3,896), we (i) had no location information (75 percent); men were mentally incapacitated (1 percent), died (8 percent, or 9 men), were in prison (12 percent), or refused (3 percent).",
+              "locator": "PDF p. 14; printed p. 1178; footnote 29."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "After observing the pilot results, we decided to focus on five primary outcomes: two ultimate outcomes—antisocial behavior and economic performance—and three intermediary outcomes: economic time preferences, self-control skills, and anticriminal identity/values.",
+              "locator": "PDF p. 15; printed p. 1179; Section III.A, Key Outcomes and Multiple Comparisons, first paragraph."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-both",
+          "type": "analysis",
+          "arm": "Both",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Arm-specific number analyzed; Table 2 gives only pooled N = 947 for the antisocial-behavior ITT regression."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Arm-specific number excluded from primary-outcome analysis."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether arm-specific analysis exclusions occurred and, if so, their reasons."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "ITT regression: (N = 947)",
+              "locator": "PDF p. 20; printed p. 1184; Table 2, Program Impacts on Antisocial Behaviors, spanning header above arm columns."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "The table reports intent-to-treat estimates of the effect of each treatment arm after 2–5 weeks and 12–13 months, controlling for baseline covariates and block fixed effects.",
+              "locator": "PDF p. 20; printed p. 1184; Table 2 note."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-control",
+          "type": "allocation",
+          "arm": "Neither (control)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact arm count; the article gives only 22% (rounded percentage only)."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact number who remained in the no-treatment condition; no arm-specific receipt/deviation count is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "This resulted in 25 percent assignment to cash only, 28 percent to therapy only, 25 percent to both, and 22 percent to neither.",
+              "locator": "PDF p. 10; printed p. 1174; Section I.C, Balance, first sentence."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Of men assigned to the grant, 98 percent received it. Of men assigned to therapy, 5 percent attended none, another 5 percent dropped out within the first three weeks, and two-thirds attended at least 80 percent of all sessions",
+              "locator": "PDF p. 10; printed p. 1174; Section I.C, Compliance, first paragraph."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-up-control",
+          "type": "follow_up",
+          "arm": "Neither (control)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact arm-specific number lost for any of the five outcomes the article calls primary, at either paired endline period."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "Reasons are reported only for 298 nonresponses across 3,896 survey attempts, not by arm or primary outcome."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "We collected data on 92.4 percent across all endline surveys. Attrition is relatively unsystematic: treatment arms had similar response rates (within 0.4 percent of the control group)",
+              "locator": "PDF p. 14; printed p. 1178; Section III, Data, third paragraph."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Of the 298 nonresponses (of 3,896), we (i) had no location information (75 percent); men were mentally incapacitated (1 percent), died (8 percent, or 9 men), were in prison (12 percent), or refused (3 percent).",
+              "locator": "PDF p. 14; printed p. 1178; footnote 29."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "After observing the pilot results, we decided to focus on five primary outcomes: two ultimate outcomes—antisocial behavior and economic performance—and three intermediary outcomes: economic time preferences, self-control skills, and anticriminal identity/values.",
+              "locator": "PDF p. 15; printed p. 1179; Section III.A, Key Outcomes and Multiple Comparisons, first paragraph."
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-control",
+          "type": "analysis",
+          "arm": "Neither (control)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Arm-specific number analyzed; Table 2 gives only pooled N = 947 for the antisocial-behavior ITT regression."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Arm-specific number excluded from primary-outcome analysis."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether arm-specific analysis exclusions occurred and, if so, their reasons."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "ITT regression: (N = 947)",
+              "locator": "PDF p. 20; printed p. 1184; Table 2, Program Impacts on Antisocial Behaviors, spanning header above arm columns."
+            },
+            {
+              "source_id": "article-main",
+              "quote": "The table reports intent-to-treat estimates of the effect of each treatment arm after 2–5 weeks and 12–13 months, controlling for baseline covariates and block fixed effects.",
+              "locator": "PDF p. 20; printed p. 1184; Table 2 note."
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 2,
+        "denominator": 14,
+        "percentage": 14.3,
+        "missing_fields": [
+          "Cash only — allocation: exact number allocated and exact number receiving the allocated condition.",
+          "Cash only — follow-up: exact number lost for each primary outcome/endline period and arm-specific reasons.",
+          "Cash only — analysis: exact number analyzed, exact number excluded, and reasons for any exclusions.",
+          "Therapy only — allocation: exact number allocated and exact number receiving the allocated condition.",
+          "Therapy only — follow-up: exact number lost for each primary outcome/endline period and arm-specific reasons.",
+          "Therapy only — analysis: exact number analyzed, exact number excluded, and reasons for any exclusions.",
+          "Both — allocation: exact number allocated and exact number receiving the allocated condition.",
+          "Both — follow-up: exact number lost for each primary outcome/endline period and arm-specific reasons.",
+          "Both — analysis: exact number analyzed, exact number excluded, and reasons for any exclusions.",
+          "Neither (control) — allocation: exact number allocated and exact number receiving the allocated condition.",
+          "Neither (control) — follow-up: exact number lost for each primary outcome/endline period and arm-specific reasons.",
+          "Neither (control) — analysis: exact number analyzed, exact number excluded, and reasons for any exclusions."
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function() {
+  var node = document.getElementById('report-data');
+  var link = document.getElementById('download-json');
+  try {
+    var blob = new Blob([node.textContent + '\n'], {type:'application/json'});
+    link.href = URL.createObjectURL(blob);
+  } catch (e) {
+    link.href = 'EXP297.json';
+  }
+}());
+</script>
+</body>
+</html>

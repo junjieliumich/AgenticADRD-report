@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AJPS007 Participant-Flow Review</title>
+<style>
+:root{--ink:#172033;--muted:#596477;--paper:#fff;--wash:#f4f6f9;--line:#cdd4df;--accent:#1c5d99;--good:#236b45;--good-bg:#e8f5ed;--bad:#9d3d2f;--bad-bg:#fff0ed;--warn:#7a5200}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:var(--accent)} .shell{max-width:1200px;margin:auto;background:var(--paper);min-height:100vh;box-shadow:0 0 30px #1c243015}
+header{padding:2.5rem clamp(1rem,4vw,3.5rem) 1.5rem;border-bottom:1px solid var(--line)} .kicker{text-transform:uppercase;letter-spacing:.12em;font-size:.78rem;color:var(--muted);font-weight:700} h1{font-family:Georgia,serif;font-size:clamp(1.8rem,4vw,3rem);line-height:1.15;margin:.35rem 0 .7rem} h2{font-family:Georgia,serif;font-size:clamp(1.45rem,3vw,2.1rem);line-height:1.2;margin:0 0 1rem} h3{margin:0 0 .75rem}
+.notice{margin-top:1.4rem;padding:1rem 1.2rem;background:#fff7d6;border-left:6px solid #bd7a00;font-weight:750;font-size:1.05rem} nav{display:flex;gap:.75rem;flex-wrap:wrap;padding:1rem clamp(1rem,4vw,3.5rem);border-bottom:1px solid var(--line);position:sticky;top:0;background:#ffffffee;backdrop-filter:blur(8px);z-index:2} nav a{text-decoration:none;font-weight:650;padding:.35rem .7rem;border-radius:999px;background:var(--wash)} main{padding:2rem clamp(1rem,4vw,3.5rem)} section{scroll-margin-top:5rem;margin-bottom:3rem} .scope{padding:1.2rem 1.4rem;background:var(--wash);border-radius:12px} .meta{color:var(--muted)}
+.summary{display:grid;grid-template-columns:minmax(180px,.65fr) 2fr;gap:1.25rem;align-items:stretch;margin:1.2rem 0} .score{display:flex;flex-direction:column;justify-content:center;align-items:center;background:var(--bad-bg);border-radius:14px;padding:1rem;text-align:center} .score strong{font-size:2.2rem;color:var(--bad)} .missing-card{border:1px solid var(--line);border-radius:14px;padding:1rem 1.2rem} .missing-card ul{margin:.4rem 0 0;padding-left:1.2rem}
+.diagram-wrap{border:1px solid var(--line);border-radius:14px;padding:.5rem;background:#fbfcfe;overflow-x:auto} .flow-svg{display:block;width:100%;min-width:650px;height:auto} .flow-svg text{font-family:system-ui,sans-serif;fill:var(--ink);font-size:15px} .flow-svg .node rect{stroke-width:2} .flow-svg .complete rect{fill:var(--good-bg);stroke:var(--good)} .flow-svg .incomplete rect{fill:var(--bad-bg);stroke:var(--bad)} .flow-svg a:hover rect,.flow-svg a:focus rect{stroke-width:4} .edges path{fill:none;stroke:#56647a;stroke-width:2;marker-end:url(#arrow)} marker path{fill:#56647a} .legend text{font-size:14px} .legend-complete{fill:var(--good-bg);stroke:var(--good)} .legend-incomplete{fill:var(--bad-bg);stroke:var(--bad)}
+details{margin-top:1rem;border:1px solid var(--line);border-radius:10px;padding:.65rem 1rem} summary{font-weight:700} pre{white-space:pre-wrap;word-break:break-word;background:#111827;color:#f7f8fa;padding:1rem;border-radius:8px;overflow:auto;font-size:.82rem}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px} table{border-collapse:collapse;width:100%;min-width:900px} th,td{text-align:left;vertical-align:top;padding:1rem;border-bottom:1px solid var(--line)} thead th{background:var(--wash);font-size:.88rem;text-transform:uppercase;letter-spacing:.04em} tbody th{width:18%} tbody td:nth-child(2){width:31%} tr:target{outline:4px solid #e0a624;outline-offset:-4px;background:#fffaf0} ul{margin:.2rem 0;padding-left:1.15rem} .field-name{font-weight:650} .missing{color:var(--muted);font-size:.88rem;margin:.15rem 0 .55rem} blockquote{margin:0 0 .8rem;padding:.7rem 1rem;background:var(--wash);border-left:4px solid var(--accent)} cite{display:block;color:var(--muted);font-size:.85rem;margin-top:.35rem;font-style:normal} .gap{font-size:.9rem;color:var(--muted)} .arm{font-size:.87rem;color:var(--muted)} .status{display:inline-block;margin-top:.5rem;padding:.12rem .5rem;border-radius:999px;font-size:.76rem} .complete-status{color:var(--good);background:var(--good-bg)} .incomplete-status{color:var(--bad);background:var(--bad-bg)} .nr{color:var(--bad)} .unclear{color:var(--warn)} .back{float:right;text-decoration:none} .download{display:inline-block;padding:.65rem 1rem;background:var(--accent);color:white;text-decoration:none;border-radius:8px;font-weight:700}
+footer{padding:1.5rem clamp(1rem,4vw,3.5rem);border-top:1px solid var(--line);color:var(--muted)}
+@media(max-width:700px){.summary{grid-template-columns:1fr} nav{position:static} main{padding-top:1.25rem} .diagram-wrap{margin-inline:-.5rem;border-radius:0}}
+@media print{body{background:white;font-size:10.5pt} .shell{box-shadow:none;max-width:none} nav,.download,.back{display:none} header,main,footer{padding-left:0;padding-right:0} section{break-before:page} #scope{break-before:auto} .diagram-wrap{border:0} .flow-svg{min-width:0} details{display:block} details>summary{display:none} details>pre{display:block;white-space:pre-wrap;color:#111;background:#f2f2f2} table{min-width:0;font-size:8.5pt} th,td{padding:.45rem} tr{break-inside:avoid}}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div><div class="shell">
+<header><div class="kicker">Independent experimental-reporting review · AJPS007</div><h1>The Divide Over Independence: Explaining Preferences for Secession in an Advanced Open Economy</h1><p class="meta">Participant-flow assessment of the published main article</p><div class="notice" role="alert">AI-generated review — awaits human verification before use.</div></header>
+<nav aria-label="Report navigation"><a href="#scope">Scope</a><a href="#exp1">Experiment 1</a><a href="#evidence">Evidence table</a><a href="#data">Data download</a></nav>
+<main>
+<section id="scope"><h2>Source scope</h2><div class="scope"><p>Published main article only, including its tables, figures, notes, and footnotes. Supporting information, appendices, verification materials, external references, and all other project files were excluded. A pointer to excluded material was not treated as evidence.</p><p><strong>Reviewed source:</strong> <code>article.pdf</code>, one-based PDF pages 1–21 (printed pages 422–442), in full. The main article contains one experiment with enumerated arms: the List Experiment of Territorial Redistribution.</p></div></section>
+<section id="exp1"><div class="kicker">Experiment 1</div><h2>List Experiment of Territorial Redistribution</h2><p>The article identifies two arms, <strong>treatment</strong> and <strong>control</strong>. Counts are not reconstructed from percentages, plotted means, or the overall survey sample.</p>
+<div class="summary"><div class="score"><strong>1 of 8</strong><span>required blocks complete</span><strong>12.5%</strong></div><div class="missing-card"><h3>Fields preventing full completion</h3><ul><li>Total number randomized</li><li>treatment: number allocated and number who received the allocated intervention</li><li>treatment: number lost to follow-up for the primary outcome</li><li>treatment: number analyzed and number excluded from analysis</li><li>control: number allocated and number who received the allocated intervention</li><li>control: number lost to follow-up for the primary outcome</li><li>control: number analyzed and number excluded from analysis</li></ul></div></div>
+<div id="diagram-exp1" class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1040 850" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant flow for the List Experiment of Territorial Redistribution</title><desc id="flow-desc">Eligibility and randomization flow into treatment and control arms, then allocation, follow-up, and analysis. Most numerical counts were not reported.</desc><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z"/></marker></defs><g class="edges"><path d="M520 108 L520 145"/><path d="M520 225 L520 255 L270 255 L270 285"/><path d="M520 225 L520 255 L770 255 L770 285"/><path d="M270 385 L270 435"/><path d="M270 515 L270 565"/><path d="M770 385 L770 435"/><path d="M770 515 L770 565"/></g><a href="#evidence-exp1-eligibility" aria-label="Open evidence for Eligibility"><g class="node complete"><rect x="300" y="20" width="440" height="88" rx="12"/><text x="520.0" y="48" text-anchor="middle"><tspan x="520.0" dy="0" font-weight="600">Eligibility</tspan><tspan x="520.0" dy="19" font-weight="400">Spanish nationals over 18 living in Catalonia</tspan><tspan x="520.0" dy="19" font-weight="400">and secession supporters</tspan></text></g></a><a href="#evidence-exp1-randomized" aria-label="Open evidence for Randomized"><g class="node incomplete"><rect x="350" y="145" width="340" height="80" rx="12"/><text x="520.0" y="173" text-anchor="middle"><tspan x="520.0" dy="0" font-weight="600">Randomized</tspan><tspan x="520.0" dy="19" font-weight="400">Total: Not reported</tspan></text></g></a><a href="#evidence-exp1-allocation-treatment" aria-label="Open evidence for treatment — Allocation"><g class="node incomplete"><rect x="75" y="285" width="390" height="100" rx="12"/><text x="270.0" y="313" text-anchor="middle"><tspan x="270.0" dy="0" font-weight="600">treatment — Allocation</tspan><tspan x="270.0" dy="19" font-weight="400">Allocated: Not reported</tspan><tspan x="270.0" dy="19" font-weight="400">Received: Not reported</tspan></text></g></a><a href="#evidence-exp1-follow-up-treatment" aria-label="Open evidence for treatment — Follow-up"><g class="node incomplete"><rect x="75" y="435" width="390" height="80" rx="12"/><text x="270.0" y="463" text-anchor="middle"><tspan x="270.0" dy="0" font-weight="600">treatment — Follow-up</tspan><tspan x="270.0" dy="19" font-weight="400">Lost: Not reported</tspan></text></g></a><a href="#evidence-exp1-analysis-treatment" aria-label="Open evidence for treatment — Analysis"><g class="node incomplete"><rect x="75" y="565" width="390" height="100" rx="12"/><text x="270.0" y="593" text-anchor="middle"><tspan x="270.0" dy="0" font-weight="600">treatment — Analysis</tspan><tspan x="270.0" dy="19" font-weight="400">Analyzed: Not reported</tspan><tspan x="270.0" dy="19" font-weight="400">Excluded: Not reported</tspan></text></g></a><a href="#evidence-exp1-allocation-control" aria-label="Open evidence for control — Allocation"><g class="node incomplete"><rect x="575" y="285" width="390" height="100" rx="12"/><text x="770.0" y="313" text-anchor="middle"><tspan x="770.0" dy="0" font-weight="600">control — Allocation</tspan><tspan x="770.0" dy="19" font-weight="400">Allocated: Not reported</tspan><tspan x="770.0" dy="19" font-weight="400">Received: Not reported</tspan></text></g></a><a href="#evidence-exp1-follow-up-control" aria-label="Open evidence for control — Follow-up"><g class="node incomplete"><rect x="575" y="435" width="390" height="80" rx="12"/><text x="770.0" y="463" text-anchor="middle"><tspan x="770.0" dy="0" font-weight="600">control — Follow-up</tspan><tspan x="770.0" dy="19" font-weight="400">Lost: Not reported</tspan></text></g></a><a href="#evidence-exp1-analysis-control" aria-label="Open evidence for control — Analysis"><g class="node incomplete"><rect x="575" y="565" width="390" height="100" rx="12"/><text x="770.0" y="593" text-anchor="middle"><tspan x="770.0" dy="0" font-weight="600">control — Analysis</tspan><tspan x="770.0" dy="19" font-weight="400">Analyzed: Not reported</tspan><tspan x="770.0" dy="19" font-weight="400">Excluded: Not reported</tspan></text></g></a><g class="legend"><rect x="340" y="735" width="18" height="18" rx="3" class="legend-complete"/><text x="368" y="750">Complete required block</text><rect x="590" y="735" width="18" height="18" rx="3" class="legend-incomplete"/><text x="618" y="750">Incomplete required block</text><text x="520" y="795" text-anchor="middle">Select any block to jump to its evidence row.</text></g></svg></div>
+<details><summary>Mermaid source for reproducibility</summary><pre>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;Spanish nationals over 18 living in Catalonia;&lt;br/&gt;secession supporters&quot;]
+  R[&quot;Randomized&lt;br/&gt;Total: Not reported&quot;]
+  AT[&quot;treatment — Allocation&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  FT[&quot;treatment — Follow-up&lt;br/&gt;Lost: Not reported&quot;]
+  XT[&quot;treatment — Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  AC[&quot;control — Allocation&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  FC[&quot;control — Follow-up&lt;br/&gt;Lost: Not reported&quot;]
+  XC[&quot;control — Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  E --&gt; R
+  R --&gt; AT --&gt; FT --&gt; XT
+  R --&gt; AC --&gt; FC --&gt; XC
+  click E &quot;#evidence-exp1-eligibility&quot; &quot;Go to evidence&quot;
+  click R &quot;#evidence-exp1-randomized&quot; &quot;Go to evidence&quot;
+  click AT &quot;#evidence-exp1-allocation-treatment&quot; &quot;Go to evidence&quot;
+  click FT &quot;#evidence-exp1-follow-up-treatment&quot; &quot;Go to evidence&quot;
+  click XT &quot;#evidence-exp1-analysis-treatment&quot; &quot;Go to evidence&quot;
+  click AC &quot;#evidence-exp1-allocation-control&quot; &quot;Go to evidence&quot;
+  click FC &quot;#evidence-exp1-follow-up-control&quot; &quot;Go to evidence&quot;
+  click XC &quot;#evidence-exp1-analysis-control&quot; &quot;Go to evidence&quot;</pre></details>
+</section>
+<section id="evidence"><h2>Evidence table</h2><p class="meta">Each row corresponds to one displayed diagram block. Quotes are exact main-article text or figure-note entries. The contextual arm quotations do not substitute for missing counts.</p><div class="table-wrap"><table><thead><tr><th>Block</th><th>Fields</th><th>Direct evidence and locator</th></tr></thead><tbody><tr id="evidence-exp1-eligibility"><th scope="row"><a class="back" href="#diagram-exp1">↥</a>Eligibility<span class="status complete-status">Complete</span></th><td><ul><li><span class="field-name">eligibility criteria:</span> Spanish nationals over 18 living in Catalonia; secession supporters</li><li><span class="field-name">number assessed for eligibility:</span> <strong class="nr">Not reported</strong><div class="missing">Optional; not reported in the main article and not scored.</div></li></ul></td><td><blockquote>“To be eligible for the survey, respondents had to be Spanish nationals over 18 living in Catalonia.”<cite>AJPS007-main — PDF p. 5; printed p. 426; Data and Measurement, first paragraph (right column)</cite></blockquote><blockquote>“we include a list of nonsensitive items to support independence—hence, asked only of secession supporters—along with a sensitive item listed only in the treatment group: “I do not want my tax money to leave Catalonia.””<cite>AJPS007-main — PDF p. 13; printed p. 434; Results, list-experiment description (right column)</cite></blockquote></td></tr><tr id="evidence-exp1-randomized"><th scope="row"><a class="back" href="#diagram-exp1">↥</a>Randomized<span class="status incomplete-status">Incomplete</span></th><td><ul><li><span class="field-name">total number randomized:</span> <strong class="nr">Not reported</strong><div class="missing">No main-article passage or display reports this count. Reviewed PDF pp. 1–21 (printed pp. 422–442), including Data and Measurement (PDF pp. 5–7), Results (PDF pp. 7–14), Tables 1–3, and Figure 2 and its note.</div></li></ul></td><td><p class="gap"><strong>No supporting passage for the required count(s).</strong> No main-article passage or display reports this count. Reviewed PDF pp. 1–21 (printed pp. 422–442), including Data and Measurement (PDF pp. 5–7), Results (PDF pp. 7–14), Tables 1–3, and Figure 2 and its note.</p></td></tr><tr id="evidence-exp1-allocation-treatment"><th scope="row"><a class="back" href="#diagram-exp1">↥</a>Allocation<div class="arm">Arm: treatment</div><span class="status incomplete-status">Incomplete</span></th><td><ul><li><span class="field-name">number allocated:</span> <strong class="nr">Not reported</strong><div class="missing">No main-article passage or display reports this count. Reviewed PDF pp. 1–21 (printed pp. 422–442), including Data and Measurement (PDF pp. 5–7), Results (PDF pp. 7–14), Tables 1–3, and Figure 2 and its note.</div></li><li><span class="field-name">number received allocated intervention:</span> <strong class="nr">Not reported</strong><div class="missing">No main-article passage or display reports this count. Reviewed PDF pp. 1–21 (printed pp. 422–442), including Data and Measurement (PDF pp. 5–7), Results (PDF pp. 7–14), Tables 1–3, and Figure 2 and its note.</div></li></ul></td><td><blockquote>“We divide respondents into high- and low-income groups and compare the average number of items in the treatment (1) and control (0) conditions.”<cite>AJPS007-main — PDF p. 13; printed p. 434; Results, list-experiment description (right column)</cite></blockquote><blockquote>“Value 1 (0) in the horizontal axis indicates treatment (control) group.”<cite>AJPS007-main — PDF p. 14; printed p. 435; Figure 2 note</cite></blockquote><p class="gap"><strong>Gap:</strong> The quotations identify the arm labels/context only; they do not supply the required participant counts.</p></td></tr><tr id="evidence-exp1-follow-up-treatment"><th scope="row"><a class="back" href="#diagram-exp1">↥</a>Follow-up<div class="arm">Arm: treatment</div><span class="status incomplete-status">Incomplete</span></th><td><ul><li><span class="field-name">number lost to follow up for primary outcome:</span> <strong class="nr">Not reported</strong><div class="missing">No main-article passage or display reports this count. Reviewed PDF pp. 1–21 (printed pp. 422–442), including Data and Measurement (PDF pp. 5–7), Results (PDF pp. 7–14), Tables 1–3, and Figure 2 and its note.</div></li><li><span class="field-name">reasons for losses:</span> <strong class="unclear">Unclear</strong><div class="missing">Conditional on a positive loss count; the loss count itself is not reported.</div></li></ul></td><td><p class="gap"><strong>No supporting passage for the required count(s).</strong> No main-article passage or display reports this count. Reviewed PDF pp. 1–21 (printed pp. 422–442), including Data and Measurement (PDF pp. 5–7), Results (PDF pp. 7–14), Tables 1–3, and Figure 2 and its note.</p></td></tr><tr id="evidence-exp1-analysis-treatment"><th scope="row"><a class="back" href="#diagram-exp1">↥</a>Analysis<div class="arm">Arm: treatment</div><span class="status incomplete-status">Incomplete</span></th><td><ul><li><span class="field-name">number analyzed for primary outcome:</span> <strong class="nr">Not reported</strong><div class="missing">No main-article passage or display reports this count. Reviewed PDF pp. 1–21 (printed pp. 422–442), including Data and Measurement (PDF pp. 5–7), Results (PDF pp. 7–14), Tables 1–3, and Figure 2 and its note.</div></li><li><span class="field-name">number excluded from analysis:</span> <strong class="nr">Not reported</strong><div class="missing">No main-article passage or display reports this count. Reviewed PDF pp. 1–21 (printed pp. 422–442), including Data and Measurement (PDF pp. 5–7), Results (PDF pp. 7–14), Tables 1–3, and Figure 2 and its note.</div></li><li><span class="field-name">reasons for analysis exclusions:</span> <strong class="unclear">Unclear</strong><div class="missing">Conditional on a positive exclusion count; the exclusion count itself is not reported.</div></li></ul></td><td><p class="gap"><strong>No supporting passage for the required count(s).</strong> No main-article passage or display reports this count. Reviewed PDF pp. 1–21 (printed pp. 422–442), including Data and Measurement (PDF pp. 5–7), Results (PDF pp. 7–14), Tables 1–3, and Figure 2 and its note.</p></td></tr><tr id="evidence-exp1-allocation-control"><th scope="row"><a class="back" href="#diagram-exp1">↥</a>Allocation<div class="arm">Arm: control</div><span class="status incomplete-status">Incomplete</span></th><td><ul><li><span class="field-name">number allocated:</span> <strong class="nr">Not reported</strong><div class="missing">No main-article passage or display reports this count. Reviewed PDF pp. 1–21 (printed pp. 422–442), including Data and Measurement (PDF pp. 5–7), Results (PDF pp. 7–14), Tables 1–3, and Figure 2 and its note.</div></li><li><span class="field-name">number received allocated intervention:</span> <strong class="nr">Not reported</strong><div class="missing">No main-article passage or display reports this count. Reviewed PDF pp. 1–21 (printed pp. 422–442), including Data and Measurement (PDF pp. 5–7), Results (PDF pp. 7–14), Tables 1–3, and Figure 2 and its note.</div></li></ul></td><td><blockquote>“We divide respondents into high- and low-income groups and compare the average number of items in the treatment (1) and control (0) conditions.”<cite>AJPS007-main — PDF p. 13; printed p. 434; Results, list-experiment description (right column)</cite></blockquote><blockquote>“Value 1 (0) in the horizontal axis indicates treatment (control) group.”<cite>AJPS007-main — PDF p. 14; printed p. 435; Figure 2 note</cite></blockquote><p class="gap"><strong>Gap:</strong> The quotations identify the arm labels/context only; they do not supply the required participant counts.</p></td></tr><tr id="evidence-exp1-follow-up-control"><th scope="row"><a class="back" href="#diagram-exp1">↥</a>Follow-up<div class="arm">Arm: control</div><span class="status incomplete-status">Incomplete</span></th><td><ul><li><span class="field-name">number lost to follow up for primary outcome:</span> <strong class="nr">Not reported</strong><div class="missing">No main-article passage or display reports this count. Reviewed PDF pp. 1–21 (printed pp. 422–442), including Data and Measurement (PDF pp. 5–7), Results (PDF pp. 7–14), Tables 1–3, and Figure 2 and its note.</div></li><li><span class="field-name">reasons for losses:</span> <strong class="unclear">Unclear</strong><div class="missing">Conditional on a positive loss count; the loss count itself is not reported.</div></li></ul></td><td><p class="gap"><strong>No supporting passage for the required count(s).</strong> No main-article passage or display reports this count. Reviewed PDF pp. 1–21 (printed pp. 422–442), including Data and Measurement (PDF pp. 5–7), Results (PDF pp. 7–14), Tables 1–3, and Figure 2 and its note.</p></td></tr><tr id="evidence-exp1-analysis-control"><th scope="row"><a class="back" href="#diagram-exp1">↥</a>Analysis<div class="arm">Arm: control</div><span class="status incomplete-status">Incomplete</span></th><td><ul><li><span class="field-name">number analyzed for primary outcome:</span> <strong class="nr">Not reported</strong><div class="missing">No main-article passage or display reports this count. Reviewed PDF pp. 1–21 (printed pp. 422–442), including Data and Measurement (PDF pp. 5–7), Results (PDF pp. 7–14), Tables 1–3, and Figure 2 and its note.</div></li><li><span class="field-name">number excluded from analysis:</span> <strong class="nr">Not reported</strong><div class="missing">No main-article passage or display reports this count. Reviewed PDF pp. 1–21 (printed pp. 422–442), including Data and Measurement (PDF pp. 5–7), Results (PDF pp. 7–14), Tables 1–3, and Figure 2 and its note.</div></li><li><span class="field-name">reasons for analysis exclusions:</span> <strong class="unclear">Unclear</strong><div class="missing">Conditional on a positive exclusion count; the exclusion count itself is not reported.</div></li></ul></td><td><p class="gap"><strong>No supporting passage for the required count(s).</strong> No main-article passage or display reports this count. Reviewed PDF pp. 1–21 (printed pp. 422–442), including Data and Measurement (PDF pp. 5–7), Results (PDF pp. 7–14), Tables 1–3, and Figure 2 and its note.</p></td></tr></tbody></table></div></section>
+<section id="data"><h2>Structured data</h2><p>The downloadable JSON and this report were generated from the same underlying record.</p><a class="download" id="download-json" href="#" download="report.json">Download report.json</a></section>
+</main><footer>Prepared from the published main article only. Human verification remains required.</footer>
+<script id="report-data" type="application/json">{
+  "paper_id": "AJPS007",
+  "paper_title": "The Divide Over Independence: Explaining Preferences for Secession in an Advanced Open Economy",
+  "source_scope": "Published main article only, including its tables, figures, notes, and footnotes. Supporting information, appendices, verification materials, external references, and all other project files were excluded. A pointer to excluded material was not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "AJPS007-main",
+      "file": "article.pdf",
+      "description": "Published main article",
+      "reviewed_page_range": "One-based PDF pp. 1–21; printed pp. 422–442",
+      "reviewed_paragraph_and_display_ranges": "All main-text sections and footnotes; Tables 1–3; Figures 1–5 and their notes. Participant-flow evidence concentrated in Data and Measurement (PDF pp. 5–7), Results (PDF pp. 7–14), and Figure 2 (PDF p. 14)."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "List Experiment of Territorial Redistribution",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>Spanish nationals over 18 living in Catalonia;<br/>secession supporters\"]\n  R[\"Randomized<br/>Total: Not reported\"]\n  AT[\"treatment — Allocation<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  FT[\"treatment — Follow-up<br/>Lost: Not reported\"]\n  XT[\"treatment — Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  AC[\"control — Allocation<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  FC[\"control — Follow-up<br/>Lost: Not reported\"]\n  XC[\"control — Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  E --> R\n  R --> AT --> FT --> XT\n  R --> AC --> FC --> XC\n  click E \"#evidence-exp1-eligibility\" \"Go to evidence\"\n  click R \"#evidence-exp1-randomized\" \"Go to evidence\"\n  click AT \"#evidence-exp1-allocation-treatment\" \"Go to evidence\"\n  click FT \"#evidence-exp1-follow-up-treatment\" \"Go to evidence\"\n  click XT \"#evidence-exp1-analysis-treatment\" \"Go to evidence\"\n  click AC \"#evidence-exp1-allocation-control\" \"Go to evidence\"\n  click FC \"#evidence-exp1-follow-up-control\" \"Go to evidence\"\n  click XC \"#evidence-exp1-analysis-control\" \"Go to evidence\"",
+      "arms": [
+        "treatment",
+        "control"
+      ],
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Spanish nationals over 18 living in Catalonia; secession supporters",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_assessed_for_eligibility",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Optional; not reported in the main article and not scored."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS007-main",
+              "quote": "To be eligible for the survey, respondents had to be Spanish nationals over 18 living in Catalonia.",
+              "locator": "PDF p. 5; printed p. 426; Data and Measurement, first paragraph (right column)"
+            },
+            {
+              "source_id": "AJPS007-main",
+              "quote": "we include a list of nonsensitive items to support independence—hence, asked only of secession supporters—along with a sensitive item listed only in the treatment group: “I do not want my tax money to leave Catalonia.”",
+              "locator": "PDF p. 13; printed p. 434; Results, list-experiment description (right column)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_number_randomized",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No main-article passage or display reports this count. Reviewed PDF pp. 1–21 (printed pp. 422–442), including Data and Measurement (PDF pp. 5–7), Results (PDF pp. 7–14), Tables 1–3, and Figure 2 and its note."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp1-allocation-treatment",
+          "type": "allocation",
+          "arm": "treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No main-article passage or display reports this count. Reviewed PDF pp. 1–21 (printed pp. 422–442), including Data and Measurement (PDF pp. 5–7), Results (PDF pp. 7–14), Tables 1–3, and Figure 2 and its note."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No main-article passage or display reports this count. Reviewed PDF pp. 1–21 (printed pp. 422–442), including Data and Measurement (PDF pp. 5–7), Results (PDF pp. 7–14), Tables 1–3, and Figure 2 and its note."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS007-main",
+              "quote": "We divide respondents into high- and low-income groups and compare the average number of items in the treatment (1) and control (0) conditions.",
+              "locator": "PDF p. 13; printed p. 434; Results, list-experiment description (right column)"
+            },
+            {
+              "source_id": "AJPS007-main",
+              "quote": "Value 1 (0) in the horizontal axis indicates treatment (control) group.",
+              "locator": "PDF p. 14; printed p. 435; Figure 2 note"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-up-treatment",
+          "type": "follow_up",
+          "arm": "treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No main-article passage or display reports this count. Reviewed PDF pp. 1–21 (printed pp. 422–442), including Data and Measurement (PDF pp. 5–7), Results (PDF pp. 7–14), Tables 1–3, and Figure 2 and its note."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "Conditional on a positive loss count; the loss count itself is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp1-analysis-treatment",
+          "type": "analysis",
+          "arm": "treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No main-article passage or display reports this count. Reviewed PDF pp. 1–21 (printed pp. 422–442), including Data and Measurement (PDF pp. 5–7), Results (PDF pp. 7–14), Tables 1–3, and Figure 2 and its note."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No main-article passage or display reports this count. Reviewed PDF pp. 1–21 (printed pp. 422–442), including Data and Measurement (PDF pp. 5–7), Results (PDF pp. 7–14), Tables 1–3, and Figure 2 and its note."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "Conditional on a positive exclusion count; the exclusion count itself is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp1-allocation-control",
+          "type": "allocation",
+          "arm": "control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No main-article passage or display reports this count. Reviewed PDF pp. 1–21 (printed pp. 422–442), including Data and Measurement (PDF pp. 5–7), Results (PDF pp. 7–14), Tables 1–3, and Figure 2 and its note."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No main-article passage or display reports this count. Reviewed PDF pp. 1–21 (printed pp. 422–442), including Data and Measurement (PDF pp. 5–7), Results (PDF pp. 7–14), Tables 1–3, and Figure 2 and its note."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS007-main",
+              "quote": "We divide respondents into high- and low-income groups and compare the average number of items in the treatment (1) and control (0) conditions.",
+              "locator": "PDF p. 13; printed p. 434; Results, list-experiment description (right column)"
+            },
+            {
+              "source_id": "AJPS007-main",
+              "quote": "Value 1 (0) in the horizontal axis indicates treatment (control) group.",
+              "locator": "PDF p. 14; printed p. 435; Figure 2 note"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-up-control",
+          "type": "follow_up",
+          "arm": "control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No main-article passage or display reports this count. Reviewed PDF pp. 1–21 (printed pp. 422–442), including Data and Measurement (PDF pp. 5–7), Results (PDF pp. 7–14), Tables 1–3, and Figure 2 and its note."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "Conditional on a positive loss count; the loss count itself is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp1-analysis-control",
+          "type": "analysis",
+          "arm": "control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No main-article passage or display reports this count. Reviewed PDF pp. 1–21 (printed pp. 422–442), including Data and Measurement (PDF pp. 5–7), Results (PDF pp. 7–14), Tables 1–3, and Figure 2 and its note."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No main-article passage or display reports this count. Reviewed PDF pp. 1–21 (printed pp. 422–442), including Data and Measurement (PDF pp. 5–7), Results (PDF pp. 7–14), Tables 1–3, and Figure 2 and its note."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "Conditional on a positive exclusion count; the exclusion count itself is not reported."
+            }
+          ],
+          "evidence": []
+        }
+      ],
+      "completion": {
+        "numerator": 1,
+        "denominator": 8,
+        "percentage": 12.5,
+        "missing_fields": [
+          "Total number randomized",
+          "treatment: number allocated and number who received the allocated intervention",
+          "treatment: number lost to follow-up for the primary outcome",
+          "treatment: number analyzed and number excluded from analysis",
+          "control: number allocated and number who received the allocated intervention",
+          "control: number lost to follow-up for the primary outcome",
+          "control: number analyzed and number excluded from analysis"
+        ]
+      }
+    }
+  ]
+}</script>
+<script>(function(){const raw=document.getElementById('report-data').textContent;const blob=new Blob([raw],{type:'application/json'});document.getElementById('download-json').href=URL.createObjectURL(blob);})();</script>
+</div></body></html>

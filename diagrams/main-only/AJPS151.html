@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AJPS151 participant-flow review</title>
+<style>
+:root { --ink:#17212b; --muted:#536273; --paper:#fff; --bg:#f3f6f8; --line:#ccd5dd; --navy:#174a6e; --blue:#e9f4fb; --amber:#8a5900; --amber-bg:#fff5d9; --red:#982d2d; --red-bg:#fff0ef; --green:#17633a; --green-bg:#e9f7ef; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:var(--bg); font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+a { color:var(--navy); }
+.top { background:#123c56; color:#fff; padding:2rem max(1rem,calc((100% - 1180px)/2)); }
+.eyebrow { margin:0 0 .35rem; text-transform:uppercase; letter-spacing:.09em; font-weight:700; font-size:.78rem; opacity:.82; }
+h1 { margin:0; font:700 clamp(1.75rem,4vw,2.7rem)/1.12 Georgia,serif; }
+.subtitle { margin:.65rem 0 0; max-width:75ch; color:#e5eef4; }
+.warning { max-width:1180px; margin:1rem auto 0; padding:1rem 1.15rem; border:3px solid var(--amber); background:var(--amber-bg); color:#4f3500; font-weight:750; }
+.shell { display:grid; grid-template-columns:230px minmax(0,1fr); gap:1.4rem; max-width:1180px; margin:1rem auto 3rem; padding:0 1rem; }
+nav { align-self:start; position:sticky; top:1rem; background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:1rem; }
+nav strong { display:block; margin-bottom:.45rem; }
+nav a { display:block; padding:.32rem 0; }
+main { min-width:0; }
+.panel { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:clamp(1rem,2.5vw,1.6rem); margin-bottom:1rem; box-shadow:0 2px 8px rgba(20,45,60,.05); }
+h2,h3 { color:#173f57; line-height:1.22; }
+h2 { margin:0 0 .8rem; font-size:1.55rem; }
+h3 { margin:1.2rem 0 .55rem; font-size:1.15rem; }
+p { margin:.55rem 0; }
+.meta-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; }
+.meta-grid > div { background:#f7fafb; border-left:4px solid #6a8ca2; padding:.8rem; }
+.meta-grid strong { display:block; }
+.completion { display:flex; align-items:center; gap:1rem; flex-wrap:wrap; padding:1rem; border-radius:10px; background:var(--red-bg); border:1px solid #e5b9b5; }
+.score { font-size:1.5rem; font-weight:800; color:var(--red); white-space:nowrap; }
+.diagram-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:#fbfdfe; padding:.6rem; }
+.flow-svg { display:block; min-width:1000px; width:100%; height:auto; }
+.edges path { fill:none; stroke:#5d7382; stroke-width:2.2; marker-end:url(#arrow); }
+.edges .optional-edge { stroke-dasharray:7 6; }
+.node rect { stroke-width:2; }
+.node text { font-size:14px; fill:#17212b; }
+.node .node-title { font-size:16px; font-weight:750; }
+.node.complete rect { fill:var(--green-bg); stroke:var(--green); }
+.node.incomplete rect { fill:var(--red-bg); stroke:var(--red); }
+.node.optional rect { fill:var(--amber-bg); stroke:var(--amber); stroke-dasharray:7 4; }
+.node:hover rect,.node:focus rect { stroke-width:4; }
+.legend { display:flex; gap:1rem; flex-wrap:wrap; margin:.7rem 0; color:var(--muted); font-size:.88rem; }
+.key::before { content:""; display:inline-block; width:.8rem; height:.8rem; border-radius:3px; margin-right:.3rem; vertical-align:-.08rem; }
+.key.complete::before { background:var(--green-bg); border:2px solid var(--green); }
+.key.incomplete::before { background:var(--red-bg); border:2px solid var(--red); }
+.key.optional::before { background:var(--amber-bg); border:2px dashed var(--amber); }
+details { margin-top:1rem; }
+summary { font-weight:700; color:var(--navy); cursor:pointer; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:1rem; background:#15232d; color:#eaf2f5; border-radius:8px; font-size:.82rem; }
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; min-width:850px; }
+th,td { text-align:left; vertical-align:top; border-bottom:1px solid var(--line); padding:.75rem; }
+thead th { position:sticky; top:0; background:#eaf1f5; color:#173f57; }
+tbody th { width:19%; }
+tbody td:nth-child(2) { width:31%; }
+tr:target { outline:4px solid #edb947; outline-offset:-4px; background:#fffbea; }
+.arm-label { display:block; margin-top:.25rem; font-weight:500; color:var(--muted); }
+.row-anchor { text-decoration:none; }
+.pill,.status { display:inline-block; border-radius:999px; padding:.13rem .48rem; font-size:.76rem; font-weight:750; }
+.complete-pill { color:var(--green); background:var(--green-bg); }
+.incomplete-pill,.status.not_reported,.status.unclear { color:var(--red); background:var(--red-bg); }
+.missing-detail { margin:.18rem 0 .55rem; color:var(--muted); font-size:.88rem; }
+blockquote { margin:.15rem 0 .7rem; padding:.55rem .7rem; border-left:3px solid #7ba4bc; background:#f7fafb; }
+cite { display:block; margin-top:.3rem; color:var(--muted); font-size:.82rem; font-style:normal; }
+.download { display:inline-block; margin-top:.5rem; padding:.62rem .85rem; border-radius:7px; background:var(--navy); color:#fff; text-decoration:none; font-weight:700; }
+ul { padding-left:1.25rem; }
+@media (max-width:760px) { .shell { grid-template-columns:1fr; } nav { position:static; } .meta-grid { grid-template-columns:1fr; } .warning { margin:1rem; } }
+@media print { body { background:#fff; font-size:10pt; } .top { background:#fff; color:#000; padding:0 0 1rem; } .subtitle { color:#333; } .warning { margin:.5rem 0; } .shell { display:block; max-width:none; margin:0; padding:0; } nav,.download { display:none; } .panel { box-shadow:none; border:0; padding:0; page-break-inside:avoid; } .diagram-wrap { overflow:visible; border:0; padding:0; } .flow-svg { min-width:0; } table { min-width:0; font-size:8pt; } tr { page-break-inside:avoid; } a { color:inherit; text-decoration:none; } details { display:block; } details pre { display:none; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<header class="top">
+  <p class="eyebrow">Independent experimental-reporting review · AJPS151</p>
+  <h1>Bureaucratic Responsiveness to LGBT Americans</h1>
+  <p class="subtitle">Participant-flow reconstruction from the published main article</p>
+</header>
+<div class="warning" role="alert">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION. Counts, quotations, interpretations, and completeness judgments should be checked against the original article before use.</div>
+<div class="shell">
+  <nav aria-label="Report navigation">
+    <strong>Navigate</strong>
+    <a href="#scope">Source scope</a>
+    <a href="#experiment-1">Experiment 1</a>
+    <a href="#diagram">Flow diagram</a>
+    <a href="#evidence">Evidence table</a>
+    <a href="#data">Download JSON</a>
+  </nav>
+  <main>
+    <section class="panel" id="scope">
+      <h2>Source scope</h2>
+      <p>Published main article only, including its tables, figures, notes, and footnotes. Appendices, supporting information, preregistrations, registries, replication files, code, external references, and the web were excluded. Pointers to supporting information were not treated as evidence.</p>
+      <div class="meta-grid">
+        <div><strong>Reviewed source</strong>Bureaucratic Responsiveness to LGBT Americans, American Journal of Political Science 64(3): 664–681</div>
+        <div><strong>Pages reviewed</strong>PDF pp. 1–18 (printed pp. 664–681), full main article. Participant-flow extraction focused on PDF pp. 4–9 (printed pp. 667–672): Research Design, Sample, Instrument, Implementation, Response Coding, Findings, Tables 1–2, and Figures 1–3; later discussion pages were checked for additional accounting.</div>
+      </div>
+    </section>
+    <article id="experiment-1">
+      <section class="panel">
+        <p class="eyebrow">Experiment 1</p>
+        <h2>Nationwide 2 × 2 audit experiment of marriage license–granting officials</h2>
+        <div class="completion">
+          <div class="score">1 of 14 required blocks complete (7.1%)</div>
+          <div>Eligibility is complete. Randomization is internally conflicting; allocation receipt, follow-up losses, and analysis exclusions are not fully reported by arm.</div>
+        </div>
+        <h3>What prevented full completion</h3>
+        <ul><li>Randomized: total randomized is internally conflicting (4,414 vs arm sum 4,416).</li><li>Allocation (all four arms): number receiving allocated intervention is not reported per arm.</li><li>Follow-up (all four arms): number lost for the Response outcome and per-arm reasons are not reported.</li><li>Analysis (all four arms): per-arm analysis exclusions and complete reasons are not reported; no outcome is explicitly labeled primary.</li></ul>
+        <p><strong>Scoring:</strong> denominator = 2 shared blocks + (3 × 4 arms) = 14. The optional exclusions-before-randomization block is displayed but does not affect the score.</p>
+      </section>
+      <section class="panel" id="diagram">
+        <h2>Participant-flow diagram</h2>
+        <p>Select any block to jump to its evidence row. Counts refer to jurisdictions unless the article describes email messages or responses.</p>
+        <div class="legend"><span class="key complete">Complete required block</span><span class="key incomplete">Incomplete required block</span><span class="key optional">Optional block</span></div>
+        <div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1400 1010" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant flow for the nationwide two by two audit experiment</title><desc id="flow-desc">Eligibility and randomization lead to four treatment arms, each with allocation, follow-up, and analysis blocks. Every block links to its evidence table row.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><g class="edges"><path d="M700 125 L700 175"/><path class="optional-edge" d="M850 75 L1045 75"/><path d="M700 285 L700 330 L165 330 L165 365"/><path d="M165 505 L165 580"/><path d="M165 700 L165 775"/><path d="M700 285 L700 330 L510 330 L510 365"/><path d="M510 505 L510 580"/><path d="M510 700 L510 775"/><path d="M700 285 L700 330 L855 330 L855 365"/><path d="M855 505 L855 580"/><path d="M855 700 L855 775"/><path d="M700 285 L700 330 L1200 330 L1200 365"/><path d="M1200 505 L1200 580"/><path d="M1200 700 L1200 775"/></g><a href="#ev-eligibility" aria-label="View evidence for Eligibility"><g class="node complete"><rect x="550" y="15" width="300" height="110" rx="12"/><text x="700.0" y="42" text-anchor="middle" class="node-title">Eligibility</text><text x="700.0" y="62" text-anchor="middle">5,123 jurisdictions</text><text x="700.0" y="82" text-anchor="middle">Criteria reported</text></g></a><a href="#ev-exclusions-pre" aria-label="View evidence for Exclusions before randomization"><g class="node optional"><rect x="1045" y="15" width="320" height="120" rx="12"/><text x="1205.0" y="42" text-anchor="middle" class="node-title">Exclusions before randomization</text><text x="1205.0" y="62" text-anchor="middle">Reasons reported</text><text x="1205.0" y="82" text-anchor="middle">Count not reported</text></g></a><a href="#ev-randomized" aria-label="View evidence for Randomized"><g class="node incomplete"><rect x="530" y="175" width="340" height="110" rx="12"/><text x="700.0" y="202" text-anchor="middle" class="node-title">Randomized</text><text x="700.0" y="222" text-anchor="middle">Unclear</text><text x="700.0" y="242" text-anchor="middle">4,414 note vs 4,416 arm sum</text></g></a><a href="#ev-allocation-g1" aria-label="View evidence for Allocation — G1"><g class="node incomplete"><rect x="15" y="365" width="300" height="140" rx="12"/><text x="165.0" y="392" text-anchor="middle" class="node-title">Allocation — G1</text><text x="165.0" y="412" text-anchor="middle">Female Emailer, Female Spouse</text><text x="165.0" y="432" text-anchor="middle">Allocated: 1103</text><text x="165.0" y="452" text-anchor="middle">Received: Not reported</text></g></a><a href="#ev-follow-up-g1" aria-label="View evidence for Follow-up — G1"><g class="node incomplete"><rect x="15" y="580" width="300" height="120" rx="12"/><text x="165.0" y="607" text-anchor="middle" class="node-title">Follow-up — G1</text><text x="165.0" y="627" text-anchor="middle">Female Emailer, Female Spouse</text><text x="165.0" y="647" text-anchor="middle">Lost: Not reported</text></g></a><a href="#ev-analysis-g1" aria-label="View evidence for Analysis — G1"><g class="node incomplete"><rect x="15" y="775" width="300" height="150" rx="12"/><text x="165.0" y="802" text-anchor="middle" class="node-title">Analysis — G1</text><text x="165.0" y="822" text-anchor="middle">Female Emailer, Female Spouse</text><text x="165.0" y="842" text-anchor="middle">Analyzed: 1094</text><text x="165.0" y="862" text-anchor="middle">Excluded/reasons: Unclear</text></g></a><a href="#ev-allocation-g2" aria-label="View evidence for Allocation — G2"><g class="node incomplete"><rect x="360" y="365" width="300" height="140" rx="12"/><text x="510.0" y="392" text-anchor="middle" class="node-title">Allocation — G2</text><text x="510.0" y="412" text-anchor="middle">Male Emailer, Female Spouse</text><text x="510.0" y="432" text-anchor="middle">Allocated: 1105</text><text x="510.0" y="452" text-anchor="middle">Received: Not reported</text></g></a><a href="#ev-follow-up-g2" aria-label="View evidence for Follow-up — G2"><g class="node incomplete"><rect x="360" y="580" width="300" height="120" rx="12"/><text x="510.0" y="607" text-anchor="middle" class="node-title">Follow-up — G2</text><text x="510.0" y="627" text-anchor="middle">Male Emailer, Female Spouse</text><text x="510.0" y="647" text-anchor="middle">Lost: Not reported</text></g></a><a href="#ev-analysis-g2" aria-label="View evidence for Analysis — G2"><g class="node incomplete"><rect x="360" y="775" width="300" height="150" rx="12"/><text x="510.0" y="802" text-anchor="middle" class="node-title">Analysis — G2</text><text x="510.0" y="822" text-anchor="middle">Male Emailer, Female Spouse</text><text x="510.0" y="842" text-anchor="middle">Analyzed: 1088</text><text x="510.0" y="862" text-anchor="middle">Excluded/reasons: Unclear</text></g></a><a href="#ev-allocation-g3" aria-label="View evidence for Allocation — G3"><g class="node incomplete"><rect x="705" y="365" width="300" height="140" rx="12"/><text x="855.0" y="392" text-anchor="middle" class="node-title">Allocation — G3</text><text x="855.0" y="412" text-anchor="middle">Female Emailer, Male Spouse</text><text x="855.0" y="432" text-anchor="middle">Allocated: 1105</text><text x="855.0" y="452" text-anchor="middle">Received: Not reported</text></g></a><a href="#ev-follow-up-g3" aria-label="View evidence for Follow-up — G3"><g class="node incomplete"><rect x="705" y="580" width="300" height="120" rx="12"/><text x="855.0" y="607" text-anchor="middle" class="node-title">Follow-up — G3</text><text x="855.0" y="627" text-anchor="middle">Female Emailer, Male Spouse</text><text x="855.0" y="647" text-anchor="middle">Lost: Not reported</text></g></a><a href="#ev-analysis-g3" aria-label="View evidence for Analysis — G3"><g class="node incomplete"><rect x="705" y="775" width="300" height="150" rx="12"/><text x="855.0" y="802" text-anchor="middle" class="node-title">Analysis — G3</text><text x="855.0" y="822" text-anchor="middle">Female Emailer, Male Spouse</text><text x="855.0" y="842" text-anchor="middle">Analyzed: 1072</text><text x="855.0" y="862" text-anchor="middle">Excluded/reasons: Unclear</text></g></a><a href="#ev-allocation-g4" aria-label="View evidence for Allocation — G4"><g class="node incomplete"><rect x="1050" y="365" width="300" height="140" rx="12"/><text x="1200.0" y="392" text-anchor="middle" class="node-title">Allocation — G4</text><text x="1200.0" y="412" text-anchor="middle">Male Emailer, Male Spouse</text><text x="1200.0" y="432" text-anchor="middle">Allocated: 1103</text><text x="1200.0" y="452" text-anchor="middle">Received: Not reported</text></g></a><a href="#ev-follow-up-g4" aria-label="View evidence for Follow-up — G4"><g class="node incomplete"><rect x="1050" y="580" width="300" height="120" rx="12"/><text x="1200.0" y="607" text-anchor="middle" class="node-title">Follow-up — G4</text><text x="1200.0" y="627" text-anchor="middle">Male Emailer, Male Spouse</text><text x="1200.0" y="647" text-anchor="middle">Lost: Not reported</text></g></a><a href="#ev-analysis-g4" aria-label="View evidence for Analysis — G4"><g class="node incomplete"><rect x="1050" y="775" width="300" height="150" rx="12"/><text x="1200.0" y="802" text-anchor="middle" class="node-title">Analysis — G4</text><text x="1200.0" y="822" text-anchor="middle">Male Emailer, Male Spouse</text><text x="1200.0" y="842" text-anchor="middle">Analyzed: 1067</text><text x="1200.0" y="862" text-anchor="middle">Excluded/reasons: Unclear</text></g></a></svg></div>
+        <details><summary>Mermaid source (reproducibility)</summary><pre>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;5,123 jurisdictions; criteria reported&quot;]
+  X[&quot;Exclusions before randomization&lt;br/&gt;Reasons reported; count not reported&quot;]
+  R[&quot;Randomized&lt;br/&gt;Unclear: 4,414 note vs 4,416 arm sum&quot;]
+  E --&gt; R
+  E -.-&gt; X
+  A_g1[&quot;Allocation — Female Emailer, Female Spouse&lt;br/&gt;Allocated: 1103&lt;br/&gt;Received: Not reported&quot;]
+  F_g1[&quot;Follow-up — Female Emailer, Female Spouse&lt;br/&gt;Lost: Not reported&quot;]
+  N_g1[&quot;Analysis — Female Emailer, Female Spouse&lt;br/&gt;Analyzed: 1094&lt;br/&gt;Excluded/reasons: Unclear&quot;]
+  R --&gt; A_g1 --&gt; F_g1 --&gt; N_g1
+  A_g2[&quot;Allocation — Male Emailer, Female Spouse&lt;br/&gt;Allocated: 1105&lt;br/&gt;Received: Not reported&quot;]
+  F_g2[&quot;Follow-up — Male Emailer, Female Spouse&lt;br/&gt;Lost: Not reported&quot;]
+  N_g2[&quot;Analysis — Male Emailer, Female Spouse&lt;br/&gt;Analyzed: 1088&lt;br/&gt;Excluded/reasons: Unclear&quot;]
+  R --&gt; A_g2 --&gt; F_g2 --&gt; N_g2
+  A_g3[&quot;Allocation — Female Emailer, Male Spouse&lt;br/&gt;Allocated: 1105&lt;br/&gt;Received: Not reported&quot;]
+  F_g3[&quot;Follow-up — Female Emailer, Male Spouse&lt;br/&gt;Lost: Not reported&quot;]
+  N_g3[&quot;Analysis — Female Emailer, Male Spouse&lt;br/&gt;Analyzed: 1072&lt;br/&gt;Excluded/reasons: Unclear&quot;]
+  R --&gt; A_g3 --&gt; F_g3 --&gt; N_g3
+  A_g4[&quot;Allocation — Male Emailer, Male Spouse&lt;br/&gt;Allocated: 1103&lt;br/&gt;Received: Not reported&quot;]
+  F_g4[&quot;Follow-up — Male Emailer, Male Spouse&lt;br/&gt;Lost: Not reported&quot;]
+  N_g4[&quot;Analysis — Male Emailer, Male Spouse&lt;br/&gt;Analyzed: 1067&lt;br/&gt;Excluded/reasons: Unclear&quot;]
+  R --&gt; A_g4 --&gt; F_g4 --&gt; N_g4
+  click E &quot;#ev-eligibility&quot; &quot;View evidence&quot;
+  click X &quot;#ev-exclusions-pre&quot; &quot;View evidence&quot;
+  click R &quot;#ev-randomized&quot; &quot;View evidence&quot;
+  click A_g1 &quot;#ev-allocation-g1&quot; &quot;View evidence&quot;
+  click F_g1 &quot;#ev-follow-up-g1&quot; &quot;View evidence&quot;
+  click N_g1 &quot;#ev-analysis-g1&quot; &quot;View evidence&quot;
+  click A_g2 &quot;#ev-allocation-g2&quot; &quot;View evidence&quot;
+  click F_g2 &quot;#ev-follow-up-g2&quot; &quot;View evidence&quot;
+  click N_g2 &quot;#ev-analysis-g2&quot; &quot;View evidence&quot;
+  click A_g3 &quot;#ev-allocation-g3&quot; &quot;View evidence&quot;
+  click F_g3 &quot;#ev-follow-up-g3&quot; &quot;View evidence&quot;
+  click N_g3 &quot;#ev-analysis-g3&quot; &quot;View evidence&quot;
+  click A_g4 &quot;#ev-allocation-g4&quot; &quot;View evidence&quot;
+  click F_g4 &quot;#ev-follow-up-g4&quot; &quot;View evidence&quot;
+  click N_g4 &quot;#ev-analysis-g4&quot; &quot;View evidence&quot;</pre></details>
+      </section>
+      <section class="panel" id="evidence">
+        <h2>Evidence table</h2>
+        <p>Exact quotations and verbatim table entries are from the main article. “Not reported” means no direct supporting passage was found in the specified reviewed main-article pages and displays. “Unclear” preserves ambiguity or conflict.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Displayed block</th><th>Fields and assessment</th><th>Main-article evidence</th></tr></thead>
+            <tbody><tr id="ev-eligibility"><th scope="row"><a class="row-anchor" href="#diagram">Eligibility</a><br><span class="pill complete-pill">Complete</span></th><td><div><strong>Eligibility Criteria:</strong> Jurisdictions issuing marriage licenses in the 48 contiguous states; public officials with electronic contact information posted online.</div><div><strong>Number Assessed For Eligibility Optional:</strong> 5123</div></td><td><blockquote>“Our subject population is 5,123 jurisdictions that issue marriage licenses in the 48 contiguous states.”<cite>AJPS151-main — PDF p. 5; printed p. 668; Sample section</cite></blockquote><blockquote>“Moreover, since they are not public officials, they are outside the scope of our study.”<cite>AJPS151-main — PDF p. 5; printed p. 668; Sample section (Hawaii discussion)</cite></blockquote><blockquote>“We must also exclude officials who do not have electronic contact information posted online, which leaves 4,414 cases.”<cite>AJPS151-main — PDF p. 5; printed p. 668; Sample section</cite></blockquote></td></tr><tr id="ev-exclusions-pre"><th scope="row"><a class="row-anchor" href="#diagram">Exclusions Before Randomization</a><br><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number Excluded:</strong> <span class="status not_reported">Not Reported</span></div><div class="missing-detail">No single exclusion count is reported; 5,123 to 4,414 implies 709 for the electronic-contact screen, but that derived count is not printed and the timing relative to randomization is not explicitly stated.</div><div><strong>Not Meeting Inclusion Criteria:</strong> <span class="status not_reported">Not Reported</span></div><div class="missing-detail">No count is reported by exclusion reason.</div><div><strong>Declining To Participate:</strong> <span class="status not_reported">Not Reported</span></div><div class="missing-detail">No count is reported; this was an audit experiment without consent solicitation.</div><div><strong>Other Reasons:</strong> Hawaii private grantors; centralized/outlier systems in Alaska and the District of Columbia; no electronic contact information.</div></td><td><blockquote>“In Hawaii, marriage licenses are granted by numerous private individuals and businesses (hotels and resorts, in particular) authorized by the state. We have not acquired the full registry of these grantors, who number in the thousands. Moreover, since they are not public officials, they are outside the scope of our study.”<cite>AJPS151-main — PDF p. 5; printed p. 668; Sample section</cite></blockquote><blockquote>“In Alaska, licenses are granted by cities, counties, and the state, and the application process is centralized. The District of Columbia, likewise, operates a single marriage bureau. We exclude all of these outliers.”<cite>AJPS151-main — PDF p. 5; printed p. 668; Sample section</cite></blockquote><blockquote>“We must also exclude officials who do not have electronic contact information posted online, which leaves 4,414 cases.”<cite>AJPS151-main — PDF p. 5; printed p. 668; Sample section</cite></blockquote></td></tr><tr id="ev-randomized"><th scope="row"><a class="row-anchor" href="#diagram">Randomized</a><br><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Total Randomized:</strong> <span class="status unclear">Unclear</span></div><div class="missing-detail">Table 1&#x27;s note reports N = 4,414, but its four displayed arm counts sum to 4,416 (1,103 + 1,105 + 1,105 + 1,103). The article does not reconcile the conflict.</div></td><td><blockquote>“We conducted a randomized experiment with a straightforward 2 × 2 design.”<cite>AJPS151-main — PDF p. 4; printed p. 667; Research Design section</cite></blockquote><blockquote>“N of 4,414 is less jurisdictions missing electronic contact info.”<cite>AJPS151-main — PDF p. 5; printed p. 668; Table 1 note</cite></blockquote><blockquote>“G₁ (1,103); G₂ (1,105); G₃ (1,105); G₄ (1,103)”<cite>AJPS151-main — PDF p. 5; printed p. 668; Table 1, Treatment Groups; Requester columns × Spouse rows</cite></blockquote></td></tr><tr id="ev-allocation-g1"><th scope="row"><a class="row-anchor" href="#diagram">Allocation<span class="arm-label">Female Emailer, Female Spouse</span></a><br><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number Allocated:</strong> 1103</div><div><strong>Number Received Allocated Intervention:</strong> <span class="status not_reported">Not Reported</span></div><div class="missing-detail">The article says messages were sent to all validated contacts, but gives no per-arm count that received the allocated inquiry; bounces are later acknowledged without counts.</div></td><td><blockquote>“Spouse: Female; Requester: Female; G₁ (1,103)”<cite>AJPS151-main — PDF p. 5; printed p. 668; Table 1, Treatment Groups; row and column labels included</cite></blockquote><blockquote>“We sent email messages to all validated addresses and contact forms in late summer 2018.”<cite>AJPS151-main — PDF p. 6; printed p. 669; Implementation section (continues onto printed p. 670)</cite></blockquote><blockquote>“As is typical in email audit studies, errors and bounces were unevenly distributed across treatment groups”<cite>AJPS151-main — PDF p. 8; printed p. 671; Findings section</cite></blockquote></td></tr><tr id="ev-follow-up-g1"><th scope="row"><a class="row-anchor" href="#diagram">Follow Up<span class="arm-label">Female Emailer, Female Spouse</span></a><br><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number Lost To Follow Up For Primary Outcome:</strong> <span class="status not_reported">Not Reported</span></div><div class="missing-detail">No per-arm loss-to-follow-up count is reported. Nonresponse was coded as an outcome, while errors and bounces are mentioned without counts.</div><div><strong>Reasons For Losses:</strong> <span class="status not_reported">Not Reported</span></div><div class="missing-detail">No per-arm loss count or loss reasons are reported. Reviewed PDF pp. 6–9 (printed pp. 669–672), Implementation, Response Coding, Findings, and Table 2.</div></td><td><blockquote>“Any responses after this date were coded as nonresponsive.”<cite>AJPS151-main — PDF p. 7; printed p. 670; Implementation section</cite></blockquote><blockquote>“all response quality measures (including congratulations rates) redefine both nonresponse and nonquality as zeroes”<cite>AJPS151-main — PDF p. 8; printed p. 671; Findings section</cite></blockquote></td></tr><tr id="ev-analysis-g1"><th scope="row"><a class="row-anchor" href="#diagram">Analysis<span class="arm-label">Female Emailer, Female Spouse</span></a><br><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number Analyzed For Primary Outcome:</strong> 1094</div><div class="missing-detail">Table 2 supplies N for the Response row, used here as the outcome count; the article does not explicitly designate any outcome as primary.</div><div><strong>Number Excluded From Analysis:</strong> <span class="status unclear">Unclear</span></div><div class="missing-detail">No per-arm exclusion count is reported. Table 2 N is lower than the corresponding Table 1 arm count, but the article does not provide a per-arm accounting.</div><div><strong>Reasons For Analysis Exclusions:</strong> <span class="status unclear">Unclear</span></div><div class="missing-detail">The article reports nine jurisdictions dropped overall for SUTVA violations and mentions errors and bounces, but does not allocate exclusions or fully account for them by arm.</div></td><td><blockquote>“Female Emailer, Female Spouse 0.744 0.132 0.538 0.510 0.387 0.132 1,094”<cite>AJPS151-main — PDF p. 9; printed p. 672; Table 2, Mean Response by Treatments in All States; columns: Treatment, Response, Congrats, Cost, Valid, When, Well Wishes, N</cite></blockquote><blockquote>“There were nine jurisdictions that had to be dropped for stable unit treatment value assumption (SUTVA) violations because different treatments were sent to the same email address by mistake.”<cite>AJPS151-main — PDF p. 7; printed p. 670; Implementation section</cite></blockquote><blockquote>“As is typical in email audit studies, errors and bounces were unevenly distributed across treatment groups”<cite>AJPS151-main — PDF p. 8; printed p. 671; Findings section</cite></blockquote></td></tr><tr id="ev-allocation-g2"><th scope="row"><a class="row-anchor" href="#diagram">Allocation<span class="arm-label">Male Emailer, Female Spouse</span></a><br><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number Allocated:</strong> 1105</div><div><strong>Number Received Allocated Intervention:</strong> <span class="status not_reported">Not Reported</span></div><div class="missing-detail">The article says messages were sent to all validated contacts, but gives no per-arm count that received the allocated inquiry; bounces are later acknowledged without counts.</div></td><td><blockquote>“Spouse: Female; Requester: Male; G₂ (1,105)”<cite>AJPS151-main — PDF p. 5; printed p. 668; Table 1, Treatment Groups; row and column labels included</cite></blockquote><blockquote>“We sent email messages to all validated addresses and contact forms in late summer 2018.”<cite>AJPS151-main — PDF p. 6; printed p. 669; Implementation section (continues onto printed p. 670)</cite></blockquote><blockquote>“As is typical in email audit studies, errors and bounces were unevenly distributed across treatment groups”<cite>AJPS151-main — PDF p. 8; printed p. 671; Findings section</cite></blockquote></td></tr><tr id="ev-follow-up-g2"><th scope="row"><a class="row-anchor" href="#diagram">Follow Up<span class="arm-label">Male Emailer, Female Spouse</span></a><br><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number Lost To Follow Up For Primary Outcome:</strong> <span class="status not_reported">Not Reported</span></div><div class="missing-detail">No per-arm loss-to-follow-up count is reported. Nonresponse was coded as an outcome, while errors and bounces are mentioned without counts.</div><div><strong>Reasons For Losses:</strong> <span class="status not_reported">Not Reported</span></div><div class="missing-detail">No per-arm loss count or loss reasons are reported. Reviewed PDF pp. 6–9 (printed pp. 669–672), Implementation, Response Coding, Findings, and Table 2.</div></td><td><blockquote>“Any responses after this date were coded as nonresponsive.”<cite>AJPS151-main — PDF p. 7; printed p. 670; Implementation section</cite></blockquote><blockquote>“all response quality measures (including congratulations rates) redefine both nonresponse and nonquality as zeroes”<cite>AJPS151-main — PDF p. 8; printed p. 671; Findings section</cite></blockquote></td></tr><tr id="ev-analysis-g2"><th scope="row"><a class="row-anchor" href="#diagram">Analysis<span class="arm-label">Male Emailer, Female Spouse</span></a><br><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number Analyzed For Primary Outcome:</strong> 1088</div><div class="missing-detail">Table 2 supplies N for the Response row, used here as the outcome count; the article does not explicitly designate any outcome as primary.</div><div><strong>Number Excluded From Analysis:</strong> <span class="status unclear">Unclear</span></div><div class="missing-detail">No per-arm exclusion count is reported. Table 2 N is lower than the corresponding Table 1 arm count, but the article does not provide a per-arm accounting.</div><div><strong>Reasons For Analysis Exclusions:</strong> <span class="status unclear">Unclear</span></div><div class="missing-detail">The article reports nine jurisdictions dropped overall for SUTVA violations and mentions errors and bounces, but does not allocate exclusions or fully account for them by arm.</div></td><td><blockquote>“Male Emailer, Female Spouse 0.684 0.138 0.482 0.468 0.355 0.134 1,088”<cite>AJPS151-main — PDF p. 9; printed p. 672; Table 2, Mean Response by Treatments in All States; columns: Treatment, Response, Congrats, Cost, Valid, When, Well Wishes, N</cite></blockquote><blockquote>“There were nine jurisdictions that had to be dropped for stable unit treatment value assumption (SUTVA) violations because different treatments were sent to the same email address by mistake.”<cite>AJPS151-main — PDF p. 7; printed p. 670; Implementation section</cite></blockquote><blockquote>“As is typical in email audit studies, errors and bounces were unevenly distributed across treatment groups”<cite>AJPS151-main — PDF p. 8; printed p. 671; Findings section</cite></blockquote></td></tr><tr id="ev-allocation-g3"><th scope="row"><a class="row-anchor" href="#diagram">Allocation<span class="arm-label">Female Emailer, Male Spouse</span></a><br><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number Allocated:</strong> 1105</div><div><strong>Number Received Allocated Intervention:</strong> <span class="status not_reported">Not Reported</span></div><div class="missing-detail">The article says messages were sent to all validated contacts, but gives no per-arm count that received the allocated inquiry; bounces are later acknowledged without counts.</div></td><td><blockquote>“Spouse: Male; Requester: Female; G₃ (1,105)”<cite>AJPS151-main — PDF p. 5; printed p. 668; Table 1, Treatment Groups; row and column labels included</cite></blockquote><blockquote>“We sent email messages to all validated addresses and contact forms in late summer 2018.”<cite>AJPS151-main — PDF p. 6; printed p. 669; Implementation section (continues onto printed p. 670)</cite></blockquote><blockquote>“As is typical in email audit studies, errors and bounces were unevenly distributed across treatment groups”<cite>AJPS151-main — PDF p. 8; printed p. 671; Findings section</cite></blockquote></td></tr><tr id="ev-follow-up-g3"><th scope="row"><a class="row-anchor" href="#diagram">Follow Up<span class="arm-label">Female Emailer, Male Spouse</span></a><br><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number Lost To Follow Up For Primary Outcome:</strong> <span class="status not_reported">Not Reported</span></div><div class="missing-detail">No per-arm loss-to-follow-up count is reported. Nonresponse was coded as an outcome, while errors and bounces are mentioned without counts.</div><div><strong>Reasons For Losses:</strong> <span class="status not_reported">Not Reported</span></div><div class="missing-detail">No per-arm loss count or loss reasons are reported. Reviewed PDF pp. 6–9 (printed pp. 669–672), Implementation, Response Coding, Findings, and Table 2.</div></td><td><blockquote>“Any responses after this date were coded as nonresponsive.”<cite>AJPS151-main — PDF p. 7; printed p. 670; Implementation section</cite></blockquote><blockquote>“all response quality measures (including congratulations rates) redefine both nonresponse and nonquality as zeroes”<cite>AJPS151-main — PDF p. 8; printed p. 671; Findings section</cite></blockquote></td></tr><tr id="ev-analysis-g3"><th scope="row"><a class="row-anchor" href="#diagram">Analysis<span class="arm-label">Female Emailer, Male Spouse</span></a><br><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number Analyzed For Primary Outcome:</strong> 1072</div><div class="missing-detail">Table 2 supplies N for the Response row, used here as the outcome count; the article does not explicitly designate any outcome as primary.</div><div><strong>Number Excluded From Analysis:</strong> <span class="status unclear">Unclear</span></div><div class="missing-detail">No per-arm exclusion count is reported. Table 2 N is lower than the corresponding Table 1 arm count, but the article does not provide a per-arm accounting.</div><div><strong>Reasons For Analysis Exclusions:</strong> <span class="status unclear">Unclear</span></div><div class="missing-detail">The article reports nine jurisdictions dropped overall for SUTVA violations and mentions errors and bounces, but does not allocate exclusions or fully account for them by arm.</div></td><td><blockquote>“Female Emailer, Male Spouse 0.718 0.142 0.534 0.503 0.384 0.137 1,072”<cite>AJPS151-main — PDF p. 9; printed p. 672; Table 2, Mean Response by Treatments in All States; columns: Treatment, Response, Congrats, Cost, Valid, When, Well Wishes, N</cite></blockquote><blockquote>“There were nine jurisdictions that had to be dropped for stable unit treatment value assumption (SUTVA) violations because different treatments were sent to the same email address by mistake.”<cite>AJPS151-main — PDF p. 7; printed p. 670; Implementation section</cite></blockquote><blockquote>“As is typical in email audit studies, errors and bounces were unevenly distributed across treatment groups”<cite>AJPS151-main — PDF p. 8; printed p. 671; Findings section</cite></blockquote></td></tr><tr id="ev-allocation-g4"><th scope="row"><a class="row-anchor" href="#diagram">Allocation<span class="arm-label">Male Emailer, Male Spouse</span></a><br><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number Allocated:</strong> 1103</div><div><strong>Number Received Allocated Intervention:</strong> <span class="status not_reported">Not Reported</span></div><div class="missing-detail">The article says messages were sent to all validated contacts, but gives no per-arm count that received the allocated inquiry; bounces are later acknowledged without counts.</div></td><td><blockquote>“Spouse: Male; Requester: Male; G₄ (1,103)”<cite>AJPS151-main — PDF p. 5; printed p. 668; Table 1, Treatment Groups; row and column labels included</cite></blockquote><blockquote>“We sent email messages to all validated addresses and contact forms in late summer 2018.”<cite>AJPS151-main — PDF p. 6; printed p. 669; Implementation section (continues onto printed p. 670)</cite></blockquote><blockquote>“As is typical in email audit studies, errors and bounces were unevenly distributed across treatment groups”<cite>AJPS151-main — PDF p. 8; printed p. 671; Findings section</cite></blockquote></td></tr><tr id="ev-follow-up-g4"><th scope="row"><a class="row-anchor" href="#diagram">Follow Up<span class="arm-label">Male Emailer, Male Spouse</span></a><br><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number Lost To Follow Up For Primary Outcome:</strong> <span class="status not_reported">Not Reported</span></div><div class="missing-detail">No per-arm loss-to-follow-up count is reported. Nonresponse was coded as an outcome, while errors and bounces are mentioned without counts.</div><div><strong>Reasons For Losses:</strong> <span class="status not_reported">Not Reported</span></div><div class="missing-detail">No per-arm loss count or loss reasons are reported. Reviewed PDF pp. 6–9 (printed pp. 669–672), Implementation, Response Coding, Findings, and Table 2.</div></td><td><blockquote>“Any responses after this date were coded as nonresponsive.”<cite>AJPS151-main — PDF p. 7; printed p. 670; Implementation section</cite></blockquote><blockquote>“all response quality measures (including congratulations rates) redefine both nonresponse and nonquality as zeroes”<cite>AJPS151-main — PDF p. 8; printed p. 671; Findings section</cite></blockquote></td></tr><tr id="ev-analysis-g4"><th scope="row"><a class="row-anchor" href="#diagram">Analysis<span class="arm-label">Male Emailer, Male Spouse</span></a><br><span class="pill incomplete-pill">Incomplete</span></th><td><div><strong>Number Analyzed For Primary Outcome:</strong> 1067</div><div class="missing-detail">Table 2 supplies N for the Response row, used here as the outcome count; the article does not explicitly designate any outcome as primary.</div><div><strong>Number Excluded From Analysis:</strong> <span class="status unclear">Unclear</span></div><div class="missing-detail">No per-arm exclusion count is reported. Table 2 N is lower than the corresponding Table 1 arm count, but the article does not provide a per-arm accounting.</div><div><strong>Reasons For Analysis Exclusions:</strong> <span class="status unclear">Unclear</span></div><div class="missing-detail">The article reports nine jurisdictions dropped overall for SUTVA violations and mentions errors and bounces, but does not allocate exclusions or fully account for them by arm.</div></td><td><blockquote>“Male Emailer, Male Spouse 0.678 0.124 0.482 0.469 0.334 0.127 1,067”<cite>AJPS151-main — PDF p. 9; printed p. 672; Table 2, Mean Response by Treatments in All States; columns: Treatment, Response, Congrats, Cost, Valid, When, Well Wishes, N</cite></blockquote><blockquote>“There were nine jurisdictions that had to be dropped for stable unit treatment value assumption (SUTVA) violations because different treatments were sent to the same email address by mistake.”<cite>AJPS151-main — PDF p. 7; printed p. 670; Implementation section</cite></blockquote><blockquote>“As is typical in email audit studies, errors and bounces were unevenly distributed across treatment groups”<cite>AJPS151-main — PDF p. 8; printed p. 671; Findings section</cite></blockquote></td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </article>
+    <section class="panel" id="data">
+      <h2>Structured data</h2>
+      <p>The diagram, evidence table, completion summary, and download are generated from the same embedded record.</p>
+      <a class="download" id="json-download" download="report.json" href="#">Download report.json</a>
+    </section>
+  </main>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "AJPS151",
+  "source_scope": "Published main article only, including its tables, figures, notes, and footnotes. Appendices, supporting information, preregistrations, registries, replication files, code, external references, and the web were excluded. Pointers to supporting information were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "AJPS151-main",
+      "description": "Bureaucratic Responsiveness to LGBT Americans, American Journal of Political Science 64(3): 664–681",
+      "reviewed_ranges": "PDF pp. 1–18 (printed pp. 664–681), full main article. Participant-flow extraction focused on PDF pp. 4–9 (printed pp. 667–672): Research Design, Sample, Instrument, Implementation, Response Coding, Findings, Tables 1–2, and Figures 1–3; later discussion pages were checked for additional accounting."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp-1",
+      "name": "Nationwide 2 × 2 audit experiment of marriage license–granting officials",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>5,123 jurisdictions; criteria reported\"]\n  X[\"Exclusions before randomization<br/>Reasons reported; count not reported\"]\n  R[\"Randomized<br/>Unclear: 4,414 note vs 4,416 arm sum\"]\n  E --> R\n  E -.-> X\n  A_g1[\"Allocation — Female Emailer, Female Spouse<br/>Allocated: 1103<br/>Received: Not reported\"]\n  F_g1[\"Follow-up — Female Emailer, Female Spouse<br/>Lost: Not reported\"]\n  N_g1[\"Analysis — Female Emailer, Female Spouse<br/>Analyzed: 1094<br/>Excluded/reasons: Unclear\"]\n  R --> A_g1 --> F_g1 --> N_g1\n  A_g2[\"Allocation — Male Emailer, Female Spouse<br/>Allocated: 1105<br/>Received: Not reported\"]\n  F_g2[\"Follow-up — Male Emailer, Female Spouse<br/>Lost: Not reported\"]\n  N_g2[\"Analysis — Male Emailer, Female Spouse<br/>Analyzed: 1088<br/>Excluded/reasons: Unclear\"]\n  R --> A_g2 --> F_g2 --> N_g2\n  A_g3[\"Allocation — Female Emailer, Male Spouse<br/>Allocated: 1105<br/>Received: Not reported\"]\n  F_g3[\"Follow-up — Female Emailer, Male Spouse<br/>Lost: Not reported\"]\n  N_g3[\"Analysis — Female Emailer, Male Spouse<br/>Analyzed: 1072<br/>Excluded/reasons: Unclear\"]\n  R --> A_g3 --> F_g3 --> N_g3\n  A_g4[\"Allocation — Male Emailer, Male Spouse<br/>Allocated: 1103<br/>Received: Not reported\"]\n  F_g4[\"Follow-up — Male Emailer, Male Spouse<br/>Lost: Not reported\"]\n  N_g4[\"Analysis — Male Emailer, Male Spouse<br/>Analyzed: 1067<br/>Excluded/reasons: Unclear\"]\n  R --> A_g4 --> F_g4 --> N_g4\n  click E \"#ev-eligibility\" \"View evidence\"\n  click X \"#ev-exclusions-pre\" \"View evidence\"\n  click R \"#ev-randomized\" \"View evidence\"\n  click A_g1 \"#ev-allocation-g1\" \"View evidence\"\n  click F_g1 \"#ev-follow-up-g1\" \"View evidence\"\n  click N_g1 \"#ev-analysis-g1\" \"View evidence\"\n  click A_g2 \"#ev-allocation-g2\" \"View evidence\"\n  click F_g2 \"#ev-follow-up-g2\" \"View evidence\"\n  click N_g2 \"#ev-analysis-g2\" \"View evidence\"\n  click A_g3 \"#ev-allocation-g3\" \"View evidence\"\n  click F_g3 \"#ev-follow-up-g3\" \"View evidence\"\n  click N_g3 \"#ev-analysis-g3\" \"View evidence\"\n  click A_g4 \"#ev-allocation-g4\" \"View evidence\"\n  click F_g4 \"#ev-follow-up-g4\" \"View evidence\"\n  click N_g4 \"#ev-analysis-g4\" \"View evidence\"",
+      "arms": [
+        "Female Emailer, Female Spouse",
+        "Male Emailer, Female Spouse",
+        "Female Emailer, Male Spouse",
+        "Male Emailer, Male Spouse"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Jurisdictions issuing marriage licenses in the 48 contiguous states; public officials with electronic contact information posted online.",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_assessed_for_eligibility_optional",
+              "value": 5123,
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS151-main",
+              "quote": "Our subject population is 5,123 jurisdictions that issue marriage licenses in the 48 contiguous states.",
+              "locator": "PDF p. 5; printed p. 668; Sample section"
+            },
+            {
+              "source_id": "AJPS151-main",
+              "quote": "Moreover, since they are not public officials, they are outside the scope of our study.",
+              "locator": "PDF p. 5; printed p. 668; Sample section (Hawaii discussion)"
+            },
+            {
+              "source_id": "AJPS151-main",
+              "quote": "We must also exclude officials who do not have electronic contact information posted online, which leaves 4,414 cases.",
+              "locator": "PDF p. 5; printed p. 668; Sample section"
+            }
+          ]
+        },
+        {
+          "block_id": "exclusions-pre",
+          "type": "exclusions_before_randomization",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_excluded",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No single exclusion count is reported; 5,123 to 4,414 implies 709 for the electronic-contact screen, but that derived count is not printed and the timing relative to randomization is not explicitly stated."
+            },
+            {
+              "name": "not_meeting_inclusion_criteria",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No count is reported by exclusion reason."
+            },
+            {
+              "name": "declining_to_participate",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No count is reported; this was an audit experiment without consent solicitation."
+            },
+            {
+              "name": "other_reasons",
+              "value": "Hawaii private grantors; centralized/outlier systems in Alaska and the District of Columbia; no electronic contact information.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS151-main",
+              "quote": "In Hawaii, marriage licenses are granted by numerous private individuals and businesses (hotels and resorts, in particular) authorized by the state. We have not acquired the full registry of these grantors, who number in the thousands. Moreover, since they are not public officials, they are outside the scope of our study.",
+              "locator": "PDF p. 5; printed p. 668; Sample section"
+            },
+            {
+              "source_id": "AJPS151-main",
+              "quote": "In Alaska, licenses are granted by cities, counties, and the state, and the application process is centralized. The District of Columbia, likewise, operates a single marriage bureau. We exclude all of these outliers.",
+              "locator": "PDF p. 5; printed p. 668; Sample section"
+            },
+            {
+              "source_id": "AJPS151-main",
+              "quote": "We must also exclude officials who do not have electronic contact information posted online, which leaves 4,414 cases.",
+              "locator": "PDF p. 5; printed p. 668; Sample section"
+            }
+          ]
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "Table 1's note reports N = 4,414, but its four displayed arm counts sum to 4,416 (1,103 + 1,105 + 1,105 + 1,103). The article does not reconcile the conflict."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS151-main",
+              "quote": "We conducted a randomized experiment with a straightforward 2 × 2 design.",
+              "locator": "PDF p. 4; printed p. 667; Research Design section"
+            },
+            {
+              "source_id": "AJPS151-main",
+              "quote": "N of 4,414 is less jurisdictions missing electronic contact info.",
+              "locator": "PDF p. 5; printed p. 668; Table 1 note"
+            },
+            {
+              "source_id": "AJPS151-main",
+              "quote": "G₁ (1,103); G₂ (1,105); G₃ (1,105); G₄ (1,103)",
+              "locator": "PDF p. 5; printed p. 668; Table 1, Treatment Groups; Requester columns × Spouse rows"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-g1",
+          "type": "allocation",
+          "arm": "Female Emailer, Female Spouse",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 1103,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The article says messages were sent to all validated contacts, but gives no per-arm count that received the allocated inquiry; bounces are later acknowledged without counts."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS151-main",
+              "quote": "Spouse: Female; Requester: Female; G₁ (1,103)",
+              "locator": "PDF p. 5; printed p. 668; Table 1, Treatment Groups; row and column labels included"
+            },
+            {
+              "source_id": "AJPS151-main",
+              "quote": "We sent email messages to all validated addresses and contact forms in late summer 2018.",
+              "locator": "PDF p. 6; printed p. 669; Implementation section (continues onto printed p. 670)"
+            },
+            {
+              "source_id": "AJPS151-main",
+              "quote": "As is typical in email audit studies, errors and bounces were unevenly distributed across treatment groups",
+              "locator": "PDF p. 8; printed p. 671; Findings section"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-g1",
+          "type": "follow_up",
+          "arm": "Female Emailer, Female Spouse",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm loss-to-follow-up count is reported. Nonresponse was coded as an outcome, while errors and bounces are mentioned without counts."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm loss count or loss reasons are reported. Reviewed PDF pp. 6–9 (printed pp. 669–672), Implementation, Response Coding, Findings, and Table 2."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS151-main",
+              "quote": "Any responses after this date were coded as nonresponsive.",
+              "locator": "PDF p. 7; printed p. 670; Implementation section"
+            },
+            {
+              "source_id": "AJPS151-main",
+              "quote": "all response quality measures (including congratulations rates) redefine both nonresponse and nonquality as zeroes",
+              "locator": "PDF p. 8; printed p. 671; Findings section"
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-g1",
+          "type": "analysis",
+          "arm": "Female Emailer, Female Spouse",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": 1094,
+              "status": "reported",
+              "missing_information": "Table 2 supplies N for the Response row, used here as the outcome count; the article does not explicitly designate any outcome as primary."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "No per-arm exclusion count is reported. Table 2 N is lower than the corresponding Table 1 arm count, but the article does not provide a per-arm accounting."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The article reports nine jurisdictions dropped overall for SUTVA violations and mentions errors and bounces, but does not allocate exclusions or fully account for them by arm."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS151-main",
+              "quote": "Female Emailer, Female Spouse 0.744 0.132 0.538 0.510 0.387 0.132 1,094",
+              "locator": "PDF p. 9; printed p. 672; Table 2, Mean Response by Treatments in All States; columns: Treatment, Response, Congrats, Cost, Valid, When, Well Wishes, N"
+            },
+            {
+              "source_id": "AJPS151-main",
+              "quote": "There were nine jurisdictions that had to be dropped for stable unit treatment value assumption (SUTVA) violations because different treatments were sent to the same email address by mistake.",
+              "locator": "PDF p. 7; printed p. 670; Implementation section"
+            },
+            {
+              "source_id": "AJPS151-main",
+              "quote": "As is typical in email audit studies, errors and bounces were unevenly distributed across treatment groups",
+              "locator": "PDF p. 8; printed p. 671; Findings section"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-g2",
+          "type": "allocation",
+          "arm": "Male Emailer, Female Spouse",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 1105,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The article says messages were sent to all validated contacts, but gives no per-arm count that received the allocated inquiry; bounces are later acknowledged without counts."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS151-main",
+              "quote": "Spouse: Female; Requester: Male; G₂ (1,105)",
+              "locator": "PDF p. 5; printed p. 668; Table 1, Treatment Groups; row and column labels included"
+            },
+            {
+              "source_id": "AJPS151-main",
+              "quote": "We sent email messages to all validated addresses and contact forms in late summer 2018.",
+              "locator": "PDF p. 6; printed p. 669; Implementation section (continues onto printed p. 670)"
+            },
+            {
+              "source_id": "AJPS151-main",
+              "quote": "As is typical in email audit studies, errors and bounces were unevenly distributed across treatment groups",
+              "locator": "PDF p. 8; printed p. 671; Findings section"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-g2",
+          "type": "follow_up",
+          "arm": "Male Emailer, Female Spouse",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm loss-to-follow-up count is reported. Nonresponse was coded as an outcome, while errors and bounces are mentioned without counts."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm loss count or loss reasons are reported. Reviewed PDF pp. 6–9 (printed pp. 669–672), Implementation, Response Coding, Findings, and Table 2."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS151-main",
+              "quote": "Any responses after this date were coded as nonresponsive.",
+              "locator": "PDF p. 7; printed p. 670; Implementation section"
+            },
+            {
+              "source_id": "AJPS151-main",
+              "quote": "all response quality measures (including congratulations rates) redefine both nonresponse and nonquality as zeroes",
+              "locator": "PDF p. 8; printed p. 671; Findings section"
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-g2",
+          "type": "analysis",
+          "arm": "Male Emailer, Female Spouse",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": 1088,
+              "status": "reported",
+              "missing_information": "Table 2 supplies N for the Response row, used here as the outcome count; the article does not explicitly designate any outcome as primary."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "No per-arm exclusion count is reported. Table 2 N is lower than the corresponding Table 1 arm count, but the article does not provide a per-arm accounting."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The article reports nine jurisdictions dropped overall for SUTVA violations and mentions errors and bounces, but does not allocate exclusions or fully account for them by arm."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS151-main",
+              "quote": "Male Emailer, Female Spouse 0.684 0.138 0.482 0.468 0.355 0.134 1,088",
+              "locator": "PDF p. 9; printed p. 672; Table 2, Mean Response by Treatments in All States; columns: Treatment, Response, Congrats, Cost, Valid, When, Well Wishes, N"
+            },
+            {
+              "source_id": "AJPS151-main",
+              "quote": "There were nine jurisdictions that had to be dropped for stable unit treatment value assumption (SUTVA) violations because different treatments were sent to the same email address by mistake.",
+              "locator": "PDF p. 7; printed p. 670; Implementation section"
+            },
+            {
+              "source_id": "AJPS151-main",
+              "quote": "As is typical in email audit studies, errors and bounces were unevenly distributed across treatment groups",
+              "locator": "PDF p. 8; printed p. 671; Findings section"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-g3",
+          "type": "allocation",
+          "arm": "Female Emailer, Male Spouse",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 1105,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The article says messages were sent to all validated contacts, but gives no per-arm count that received the allocated inquiry; bounces are later acknowledged without counts."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS151-main",
+              "quote": "Spouse: Male; Requester: Female; G₃ (1,105)",
+              "locator": "PDF p. 5; printed p. 668; Table 1, Treatment Groups; row and column labels included"
+            },
+            {
+              "source_id": "AJPS151-main",
+              "quote": "We sent email messages to all validated addresses and contact forms in late summer 2018.",
+              "locator": "PDF p. 6; printed p. 669; Implementation section (continues onto printed p. 670)"
+            },
+            {
+              "source_id": "AJPS151-main",
+              "quote": "As is typical in email audit studies, errors and bounces were unevenly distributed across treatment groups",
+              "locator": "PDF p. 8; printed p. 671; Findings section"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-g3",
+          "type": "follow_up",
+          "arm": "Female Emailer, Male Spouse",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm loss-to-follow-up count is reported. Nonresponse was coded as an outcome, while errors and bounces are mentioned without counts."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm loss count or loss reasons are reported. Reviewed PDF pp. 6–9 (printed pp. 669–672), Implementation, Response Coding, Findings, and Table 2."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS151-main",
+              "quote": "Any responses after this date were coded as nonresponsive.",
+              "locator": "PDF p. 7; printed p. 670; Implementation section"
+            },
+            {
+              "source_id": "AJPS151-main",
+              "quote": "all response quality measures (including congratulations rates) redefine both nonresponse and nonquality as zeroes",
+              "locator": "PDF p. 8; printed p. 671; Findings section"
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-g3",
+          "type": "analysis",
+          "arm": "Female Emailer, Male Spouse",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": 1072,
+              "status": "reported",
+              "missing_information": "Table 2 supplies N for the Response row, used here as the outcome count; the article does not explicitly designate any outcome as primary."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "No per-arm exclusion count is reported. Table 2 N is lower than the corresponding Table 1 arm count, but the article does not provide a per-arm accounting."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The article reports nine jurisdictions dropped overall for SUTVA violations and mentions errors and bounces, but does not allocate exclusions or fully account for them by arm."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS151-main",
+              "quote": "Female Emailer, Male Spouse 0.718 0.142 0.534 0.503 0.384 0.137 1,072",
+              "locator": "PDF p. 9; printed p. 672; Table 2, Mean Response by Treatments in All States; columns: Treatment, Response, Congrats, Cost, Valid, When, Well Wishes, N"
+            },
+            {
+              "source_id": "AJPS151-main",
+              "quote": "There were nine jurisdictions that had to be dropped for stable unit treatment value assumption (SUTVA) violations because different treatments were sent to the same email address by mistake.",
+              "locator": "PDF p. 7; printed p. 670; Implementation section"
+            },
+            {
+              "source_id": "AJPS151-main",
+              "quote": "As is typical in email audit studies, errors and bounces were unevenly distributed across treatment groups",
+              "locator": "PDF p. 8; printed p. 671; Findings section"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-g4",
+          "type": "allocation",
+          "arm": "Male Emailer, Male Spouse",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 1103,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The article says messages were sent to all validated contacts, but gives no per-arm count that received the allocated inquiry; bounces are later acknowledged without counts."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS151-main",
+              "quote": "Spouse: Male; Requester: Male; G₄ (1,103)",
+              "locator": "PDF p. 5; printed p. 668; Table 1, Treatment Groups; row and column labels included"
+            },
+            {
+              "source_id": "AJPS151-main",
+              "quote": "We sent email messages to all validated addresses and contact forms in late summer 2018.",
+              "locator": "PDF p. 6; printed p. 669; Implementation section (continues onto printed p. 670)"
+            },
+            {
+              "source_id": "AJPS151-main",
+              "quote": "As is typical in email audit studies, errors and bounces were unevenly distributed across treatment groups",
+              "locator": "PDF p. 8; printed p. 671; Findings section"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-g4",
+          "type": "follow_up",
+          "arm": "Male Emailer, Male Spouse",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm loss-to-follow-up count is reported. Nonresponse was coded as an outcome, while errors and bounces are mentioned without counts."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm loss count or loss reasons are reported. Reviewed PDF pp. 6–9 (printed pp. 669–672), Implementation, Response Coding, Findings, and Table 2."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS151-main",
+              "quote": "Any responses after this date were coded as nonresponsive.",
+              "locator": "PDF p. 7; printed p. 670; Implementation section"
+            },
+            {
+              "source_id": "AJPS151-main",
+              "quote": "all response quality measures (including congratulations rates) redefine both nonresponse and nonquality as zeroes",
+              "locator": "PDF p. 8; printed p. 671; Findings section"
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-g4",
+          "type": "analysis",
+          "arm": "Male Emailer, Male Spouse",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": 1067,
+              "status": "reported",
+              "missing_information": "Table 2 supplies N for the Response row, used here as the outcome count; the article does not explicitly designate any outcome as primary."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "No per-arm exclusion count is reported. Table 2 N is lower than the corresponding Table 1 arm count, but the article does not provide a per-arm accounting."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The article reports nine jurisdictions dropped overall for SUTVA violations and mentions errors and bounces, but does not allocate exclusions or fully account for them by arm."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "AJPS151-main",
+              "quote": "Male Emailer, Male Spouse 0.678 0.124 0.482 0.469 0.334 0.127 1,067",
+              "locator": "PDF p. 9; printed p. 672; Table 2, Mean Response by Treatments in All States; columns: Treatment, Response, Congrats, Cost, Valid, When, Well Wishes, N"
+            },
+            {
+              "source_id": "AJPS151-main",
+              "quote": "There were nine jurisdictions that had to be dropped for stable unit treatment value assumption (SUTVA) violations because different treatments were sent to the same email address by mistake.",
+              "locator": "PDF p. 7; printed p. 670; Implementation section"
+            },
+            {
+              "source_id": "AJPS151-main",
+              "quote": "As is typical in email audit studies, errors and bounces were unevenly distributed across treatment groups",
+              "locator": "PDF p. 8; printed p. 671; Findings section"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 1,
+        "denominator": 14,
+        "percentage": 7.1,
+        "missing_fields": [
+          "Randomized: total randomized is internally conflicting (4,414 vs arm sum 4,416).",
+          "Allocation (all four arms): number receiving allocated intervention is not reported per arm.",
+          "Follow-up (all four arms): number lost for the Response outcome and per-arm reasons are not reported.",
+          "Analysis (all four arms): per-arm analysis exclusions and complete reasons are not reported; no outcome is explicitly labeled primary."
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function() {
+  const data = document.getElementById('report-data').textContent;
+  const blob = new Blob([data + '\n'], {type:'application/json'});
+  document.getElementById('json-download').href = URL.createObjectURL(blob);
+})();
+</script>
+</body>
+</html>

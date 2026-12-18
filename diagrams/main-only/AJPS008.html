@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AJPS008 participant-flow review</title>
+<style>
+:root { --ink:#17212b; --muted:#566370; --paper:#f7f4ee; --panel:#fff; --line:#d7d2c8; --teal:#2f5d62; --teal-soft:#e7f1ef; --amber:#9a6400; --amber-soft:#fff1cf; --red:#9a2f2f; --shadow:0 12px 35px rgba(23,33,43,.09); }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+a { color:var(--teal); }
+.wrap { width:min(1180px,calc(100% - 32px)); margin:auto; }
+header { background:#183c40; color:#fff; padding:46px 0 34px; }
+header h1 { font:700 clamp(1.8rem,4vw,3.15rem)/1.08 Georgia,serif; max-width:980px; margin:0 0 14px; }
+header p { max-width:900px; margin:0; color:#dcebea; }
+.notice { margin-top:24px; padding:16px 18px; border:2px solid #f4ca70; background:#3e3c2c; color:#fff7db; font-weight:700; letter-spacing:.01em; }
+nav { position:sticky; top:0; z-index:3; background:rgba(247,244,238,.96); border-bottom:1px solid var(--line); backdrop-filter:blur(8px); }
+nav .wrap { display:flex; gap:20px; align-items:center; flex-wrap:wrap; padding:11px 0; }
+nav a { font-weight:700; text-decoration:none; }
+nav .download { margin-left:auto; padding:7px 12px; color:#fff; background:var(--teal); border-radius:8px; }
+main { padding:32px 0 64px; }
+section { scroll-margin-top:72px; }
+.scope,.card,.summary { background:var(--panel); border:1px solid var(--line); box-shadow:var(--shadow); border-radius:14px; }
+.scope { padding:22px 24px; margin-bottom:28px; }
+.scope h2,.experiment h2 { font-family:Georgia,serif; margin:0 0 12px; }
+.scope p { margin:7px 0; }
+.eyebrow { color:var(--teal); text-transform:uppercase; letter-spacing:.12em; font-weight:800; font-size:.78rem; }
+.experiment { margin-top:36px; }
+.grid { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:22px; align-items:start; }
+.card { padding:20px; overflow:hidden; }
+.card h3,.summary h3 { margin:0 0 10px; font-size:1.08rem; }
+.flow-svg { display:block; width:100%; height:auto; background:#fbfaf7; border:1px solid var(--line); border-radius:12px; }
+.flow-svg a:hover rect,.flow-svg a:focus rect { stroke-width:4; }
+.node { stroke-width:2.5; } .node.complete { fill:var(--teal-soft); stroke:var(--teal); } .node.unclear { fill:var(--amber-soft); stroke:var(--amber); stroke-dasharray:9 6; }
+.node-title { font:700 22px system-ui,sans-serif; fill:var(--ink); } .node-text { font:16px system-ui,sans-serif; fill:var(--ink); } .edge { stroke:var(--teal); stroke-width:3; } .diagram-note { font:14px system-ui,sans-serif; fill:var(--muted); }
+.summary { padding:20px; border-left:6px solid var(--amber); }
+.summary .big { font:700 1.55rem/1.2 Georgia,serif; color:var(--amber); margin:4px 0 14px; }
+.summary ul { padding-left:20px; margin:10px 0 0; }
+.summary li { margin:8px 0; }
+.source-box { margin-top:18px; }
+details { border-top:1px solid var(--line); padding-top:12px; } summary { font-weight:700; color:var(--teal); } pre { white-space:pre-wrap; word-break:break-word; background:#17212b; color:#eaf0f2; padding:16px; border-radius:10px; font-size:.83rem; overflow:auto; }
+.evidence { margin-top:28px; }
+.evidence h3 { font-family:Georgia,serif; font-size:1.5rem; }
+.table-wrap { overflow-x:auto; background:var(--panel); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); }
+table { width:100%; border-collapse:collapse; min-width:880px; }
+th,td { vertical-align:top; text-align:left; padding:16px; border-bottom:1px solid var(--line); }
+th { background:#edf1ef; font-size:.82rem; text-transform:uppercase; letter-spacing:.06em; }
+tr:last-child td { border-bottom:0; }
+.block-label { font-weight:800; } .status-complete { color:var(--teal); font-weight:800; } .status-unclear { color:var(--amber); font-weight:800; }
+.fields { margin:0; padding-left:19px; } .fields li { margin:0 0 11px; } .field-name { font-weight:800; text-transform:capitalize; } .missing { color:var(--red); margin-top:3px; font-size:.92rem; }
+.quote { margin-bottom:13px; } .quote:last-child { margin-bottom:0; } blockquote { margin:0; padding-left:12px; border-left:3px solid var(--teal); } .quote p { margin:5px 0 0; font-size:.88rem; color:var(--muted); } .source { font-weight:800; color:var(--ink); }
+.method-note { margin-top:22px; padding:16px 18px; background:#f1eee7; border-left:4px solid var(--teal); }
+footer { border-top:1px solid var(--line); padding:24px 0 40px; color:var(--muted); }
+@media (max-width:820px) { .grid { grid-template-columns:1fr; } nav { position:static; } nav .download { margin-left:0; } header { padding-top:32px; } .wrap { width:min(100% - 22px,1180px); } .card { padding:12px; } }
+@media print { body { background:#fff; font-size:10pt; } header { background:none; color:#000; padding:0 0 16px; } header p { color:#333; } .notice { color:#000; background:#fff7db; } nav,.download { display:none !important; } .wrap { width:100%; } main { padding:0; } .scope,.card,.summary,.table-wrap { box-shadow:none; break-inside:avoid; } .grid { grid-template-columns:1fr; } .flow-svg { max-height:5.8in; } table { min-width:0; font-size:8.4pt; } th,td { padding:8px; } .evidence { break-before:page; } details { display:block; } details pre { display:block; color:#000; background:#eee; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Independent experimental-reporting review · AJPS008</div>
+    <h1>Good Times and Bad Apples: Rebel Recruitment in Crackdown and Truce</h1>
+    <p>Participant-flow assessment of every experiment identifiable in the published main article.</p>
+    <div class="notice" role="alert">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION</div>
+  </div>
+</header>
+<nav aria-label="Report navigation"><div class="wrap"><a href="#scope">Source scope</a><a href="#exp1">Experiment 1</a><a href="#evidence-exp1">Evidence</a><a href="#" id="json-download" class="download" download="report.json">Download JSON</a></div></nav>
+<main class="wrap">
+  <section id="scope" class="scope">
+    <h2>Source scope</h2>
+    <p>Published main article only. Tables, figures, notes, footnotes, and article prose were eligible. Supporting information, appendices, verification materials, preregistrations, registries, replication files, code, external references, and the web were excluded; pointers to them were not treated as evidence.</p>
+    <p><strong>Reviewed:</strong> PDF pp. 1–19; printed pp. 807–825; all main-article prose, Tables 1–5, Figures 1–6, notes, and footnotes. Experimental reporting was concentrated on PDF pp. 6–13 (printed pp. 812–819), especially Experiment Methodology, Subjects and Sampling, Conjoint Experiment, Experiment Results, Tables 2–4, and Figures 1–5. The Supporting Information pointer on PDF p. 19 was noted but its listed appendices were excluded.</p>
+    <p><strong>Experiment inventory:</strong> one randomized experiment was identified—the conjoint survey experiment. The semi-structured interviews were observational qualitative work and were not treated as an experiment.</p>
+  </section>
+  <section id="exp1" class="experiment">
+    <div class="eyebrow">Experiment 1</div>
+    <h2>Conjoint survey experiment</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Participant-flow diagram</h3>
+        <svg class="flow-svg" viewBox="0 0 900 500" role="img" aria-labelledby="flow-title flow-desc">
+      <title id="flow-title">Participant flow for the conjoint survey experiment</title>
+      <desc id="flow-desc">Eligibility leads to randomization. The total randomized and arm enumeration are unclear, so no arm branches can be drawn.</desc>
+      <defs>
+        <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f5d62"/></marker>
+      </defs>
+      <a href="#ev-exp1-eligibility" aria-label="Go to eligibility evidence">
+        <rect x="145" y="36" width="610" height="146" rx="16" class="node complete"/>
+        <text x="450" y="70" text-anchor="middle" class="node-title">Eligibility</text>
+        <text x="450" y="103" text-anchor="middle" class="node-text"><tspan x="450" dy="0">Young men aged 18–40; not yet rebels;</tspan><tspan x="450" dy="25">likely to be approached and would consider joining</tspan><tspan x="450" dy="25">Number assessed: Not reported (optional)</tspan></text>
+      </a>
+      <path d="M450 182 L450 232" class="edge" marker-end="url(#arrow)"/>
+      <a href="#ev-exp1-randomized" aria-label="Go to randomization evidence">
+        <rect x="120" y="245" width="660" height="176" rx="16" class="node unclear"/>
+        <text x="450" y="280" text-anchor="middle" class="node-title">Randomized — Unclear</text>
+        <text x="450" y="314" text-anchor="middle" class="node-text"><tspan x="450" dy="0">371 respondents reported across two sampling groups</tspan><tspan x="450" dy="25">Each evaluated 10 independently randomized profiles</tspan><tspan x="450" dy="25">No participant-level randomized arms named</tspan><tspan x="450" dy="25">Arm-specific branches cannot be drawn</tspan></text>
+      </a>
+      <text x="450" y="464" text-anchor="middle" class="diagram-note">Select either block to jump to its evidence row.</text>
+    </svg>
+        <div class="source-box"><details><summary>Mermaid source</summary><pre>flowchart TD
+  E[&quot;Eligibility&lt;br/&gt;Young men aged 18–40; not yet rebels;&lt;br/&gt;likely to be approached and would consider joining&quot;]
+  R[&quot;Randomized&lt;br/&gt;Total randomized: Unclear&lt;br/&gt;371 respondents reported across sampling groups;&lt;br/&gt;10 independently randomized hypothetical groups each&quot;]
+  E --&gt; R
+  click E href &quot;#ev-exp1-eligibility&quot; &quot;Go to eligibility evidence&quot;
+  click R href &quot;#ev-exp1-randomized&quot; &quot;Go to randomization evidence&quot;
+</pre></details></div>
+      </div>
+      <aside class="summary" aria-labelledby="completion-title">
+        <h3 id="completion-title">Completion summary</h3>
+        <div class="big">Percentage cannot be calculated</div>
+        <p>The article does not identify participant-level randomized arms. Under the specified rule, numerator, denominator, and percentage are therefore all <strong>null</strong>.</p>
+        <ul>
+          <li>Total randomized is unclear: 371 respondents are reported, while 3,710 randomized profile evaluations are implied.</li>
+          <li>Six conjoint attributes—not named participant arms—were independently randomized.</li>
+          <li>Arm-specific allocation, follow-up, and analysis blocks cannot be defined from the main article.</li>
+        </ul>
+      </aside>
+    </div>
+    <div class="method-note"><strong>Why no arm branches appear:</strong> Table 4 enumerates levels of six independently randomized profile attributes. Treating every attribute level as an arm would make the same respondent belong to multiple conditions, while treating every possible profile combination as an arm would create inferred combinations the article does not name as arms. The diagram therefore shows only the supported stages, as required when arm enumeration is unclear.</div>
+  </section>
+  <section id="evidence-exp1" class="evidence">
+    <h3>Evidence table</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Displayed block</th><th>Fields and assessment</th><th>Direct evidence</th></tr></thead>
+      <tbody>
+        <tr id="ev-exp1-eligibility"><td><div class="block-label">Eligibility</div><div class="status-complete">Complete</div><div>Shared block</div></td><td><ul class="fields"><li><span class="field-name">eligibility criteria</span><br>Potential recruits: young men aged 18–40, not yet rebels, highly likely to be approached by rebel recruiters, and willing to consider joining under the right circumstances; sampled at community organizations or local gathering places. The team also asked whether they favored or opposed independence/statehood as a screen for likelihood as a potential recruit.</li><li><span class="field-name">number assessed for eligibility</span><br>Not reported (optional)<div class="missing">The number approached or assessed before enrollment is not reported; this optional field does not affect completeness.</div></li></ul></td><td><div class="quote"><blockquote>“By surveying in the locations that rebel groups recruit, I gathered a group of potential recruits: young men (aged 18–40) who are not yet rebels but are highly likely to be approached by rebel recruiters and would consider joining under the right circumstances.”</blockquote><p><span class="source">article-main</span> · PDF p. 7; printed p. 813; Experiment Methodology — Subjects and Sampling</p></div><div class="quote"><blockquote>“Among these survey takers, the team screened for the respondents’ likelihood as a potential recruit by asking whether they generally favored or opposed independence or statehood for their ethnic region.”</blockquote><p><span class="source">article-main</span> · PDF p. 7; printed p. 813; Experiment Methodology — Subjects and Sampling</p></div></td></tr>
+        <tr id="ev-exp1-randomized"><td><div class="block-label">Randomized</div><div class="status-unclear">Unclear / incomplete</div><div>Shared block</div></td><td><ul class="fields"><li><span class="field-name">total randomized</span><br>Unclear<div class="missing">Table 3 reports 127 Community Orgs. respondents and 244 Gathering Spots respondents (371 total), and the text says each respondent evaluated 10 independently randomized hypothetical groups (3,710 implied profile evaluations). The main article does not explicitly label either 371 respondents or 3,710 profile evaluations as the total randomized, so the randomization unit and required total are unclear.</div></li><li><span class="field-name">reported sample by sampling group</span><br>Community Orgs.: 127; Gathering Spots: 244; total: 371</li><li><span class="field-name">randomized profile exposure</span><br>10 hypothetical groups per respondent, each with independently randomized features</li><li><span class="field-name">randomized arms</span><br>Unclear<div class="missing">No participant-level randomized arms are named. Table 4 instead lists six independently randomized conjoint attributes with two or three levels each. The article does not define those levels or their combinations as randomized arms for participant-flow reporting.</div></li></ul></td><td><div class="quote"><blockquote>“N | 127 | 244”</blockquote><p><span class="source">article-main</span> · PDF p. 10; printed p. 816; Table 3, row ‘N’; columns ‘Community Orgs.’ and ‘Gathering Spots’ (127 + 244 = 371 respondents)</p></div><div class="quote"><blockquote>“Each respondent evaluated 10 different hypothetical groups, each with new, independently randomized features.”</blockquote><p><span class="source">article-main</span> · PDF pp. 10–11; printed pp. 816–817; Conjoint Experiment (sentence continues across page break)</p></div><div class="quote"><blockquote>“The hypothetical group consists of six different features that current and former rebels cited in their decision making (Table 4).”</blockquote><p><span class="source">article-main</span> · PDF p. 10; printed p. 816; Conjoint Experiment, text below Table 4</p></div><div class="quote"><blockquote>“Trait | Possibilities”</blockquote><p><span class="source">article-main</span> · PDF p. 10; printed p. 816; Table 4, headers. Six independently randomized traits are listed: Lifestyle/wages, Cease-fire Offer, Reputed Discipline, Ideology, Social Connections, and Strength.</p></div><div class="missing"><strong>No supporting passage</strong> explicitly reports a total randomized or defines participant-level randomized arms. Reviewed for this missing information: main-article PDF pp. 1–19 (printed 807–825), especially PDF pp. 6–13 (printed 812–819), Tables 2–4, Figures 1–5 and their notes, and the Experiment Methodology/Results prose.</div></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+</main>
+<footer><div class="wrap">Prepared from the published main article only. Human verification should check the experiment inventory, unit-of-randomization judgment, quotations, page locators, and completeness classification.</div></footer>
+<script id="report-data" type="application/json">{
+  "paper_id": "AJPS008",
+  "source_scope": "Published main article only. Tables, figures, notes, footnotes, and article prose were eligible. Supporting information, appendices, verification materials, preregistrations, registries, replication files, code, external references, and the web were excluded; pointers to them were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "article-main",
+      "title": "Good Times and Bad Apples: Rebel Recruitment in Crackdown and Truce",
+      "file": "article.pdf",
+      "reviewed_range": "PDF pp. 1–19; printed pp. 807–825; all main-article prose, Tables 1–5, Figures 1–6, notes, and footnotes. Experimental reporting was concentrated on PDF pp. 6–13 (printed pp. 812–819), especially Experiment Methodology, Subjects and Sampling, Conjoint Experiment, Experiment Results, Tables 2–4, and Figures 1–5. The Supporting Information pointer on PDF p. 19 was noted but its listed appendices were excluded."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "Conjoint survey experiment",
+      "mermaid": "flowchart TD\n  E[\"Eligibility<br/>Young men aged 18–40; not yet rebels;<br/>likely to be approached and would consider joining\"]\n  R[\"Randomized<br/>Total randomized: Unclear<br/>371 respondents reported across sampling groups;<br/>10 independently randomized hypothetical groups each\"]\n  E --> R\n  click E href \"#ev-exp1-eligibility\" \"Go to eligibility evidence\"\n  click R href \"#ev-exp1-randomized\" \"Go to randomization evidence\"\n",
+      "arms": null,
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Potential recruits: young men aged 18–40, not yet rebels, highly likely to be approached by rebel recruiters, and willing to consider joining under the right circumstances; sampled at community organizations or local gathering places. The team also asked whether they favored or opposed independence/statehood as a screen for likelihood as a potential recruit.",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_assessed_for_eligibility",
+              "value": null,
+              "status": "Not reported (optional)",
+              "missing_information": "The number approached or assessed before enrollment is not reported; this optional field does not affect completeness."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "By surveying in the locations that rebel groups recruit, I gathered a group of potential recruits: young men (aged 18–40) who are not yet rebels but are highly likely to be approached by rebel recruiters and would consider joining under the right circumstances.",
+              "locator": "PDF p. 7; printed p. 813; Experiment Methodology — Subjects and Sampling"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Among these survey takers, the team screened for the respondents’ likelihood as a potential recruit by asking whether they generally favored or opposed independence or statehood for their ethnic region.",
+              "locator": "PDF p. 7; printed p. 813; Experiment Methodology — Subjects and Sampling"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Table 3 reports 127 Community Orgs. respondents and 244 Gathering Spots respondents (371 total), and the text says each respondent evaluated 10 independently randomized hypothetical groups (3,710 implied profile evaluations). The main article does not explicitly label either 371 respondents or 3,710 profile evaluations as the total randomized, so the randomization unit and required total are unclear."
+            },
+            {
+              "name": "reported_sample_by_sampling_group",
+              "value": {
+                "Community Orgs.": 127,
+                "Gathering Spots": 244,
+                "total": 371
+              },
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "randomized_profile_exposure",
+              "value": "10 hypothetical groups per respondent, each with independently randomized features",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "randomized_arms",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "No participant-level randomized arms are named. Table 4 instead lists six independently randomized conjoint attributes with two or three levels each. The article does not define those levels or their combinations as randomized arms for participant-flow reporting."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "N | 127 | 244",
+              "locator": "PDF p. 10; printed p. 816; Table 3, row ‘N’; columns ‘Community Orgs.’ and ‘Gathering Spots’ (127 + 244 = 371 respondents)"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Each respondent evaluated 10 different hypothetical groups, each with new, independently randomized features.",
+              "locator": "PDF pp. 10–11; printed pp. 816–817; Conjoint Experiment (sentence continues across page break)"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "The hypothetical group consists of six different features that current and former rebels cited in their decision making (Table 4).",
+              "locator": "PDF p. 10; printed p. 816; Conjoint Experiment, text below Table 4"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Trait | Possibilities",
+              "locator": "PDF p. 10; printed p. 816; Table 4, headers. Six independently randomized traits are listed: Lifestyle/wages, Cease-fire Offer, Reputed Discipline, Ideology, Social Connections, and Strength."
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": null,
+        "denominator": null,
+        "percentage": null,
+        "missing_fields": [
+          "Total randomized: unclear whether the relevant unit is respondents (371 reported across sampling groups) or randomized hypothetical-group evaluations (3,710 implied).",
+          "Randomized arm enumeration: no participant-level arms are identified; six conjoint attributes were independently randomized.",
+          "Allocation per arm: cannot be assessed without supported arm enumeration; numbers allocated and receiving allocation are not reported as participant-flow counts.",
+          "Follow-up per arm: cannot be assessed without supported arm enumeration; primary-outcome losses and reasons are not reported as participant-flow counts.",
+          "Analysis per arm: cannot be assessed without supported arm enumeration; analyzed and excluded counts and reasons are not reported as participant-flow counts."
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function() {
+  const raw = document.getElementById('report-data').textContent;
+  const blob = new Blob([raw + '\n'], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const link = document.getElementById('json-download');
+  link.href = url;
+  window.addEventListener('unload', () => URL.revokeObjectURL(url));
+})();
+</script>
+</body>
+</html>

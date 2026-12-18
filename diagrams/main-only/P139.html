@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P139 participant-flow review</title>
+<style>
+:root{--ink:#17212b;--muted:#596675;--paper:#fff;--wash:#f4f7f9;--line:#cbd5df;--blue:#145da0;--blue-soft:#e8f2fb;--amber:#8a4b08;--amber-soft:#fff3df;--green:#11653b;--green-soft:#e6f5ed;--red:#8b2735;--red-soft:#fdecef;}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--wash);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55} a{color:var(--blue)}
+.shell{max-width:1240px;margin:auto;background:var(--paper);min-height:100vh;box-shadow:0 0 30px rgba(16,35,52,.08)} header{padding:2.6rem clamp(1.1rem,4vw,4rem) 2rem;border-bottom:1px solid var(--line);background:linear-gradient(135deg,#edf6fd,#fff 68%)} h1{font-family:Georgia,serif;font-size:clamp(2rem,4.5vw,3.5rem);line-height:1.08;margin:.35rem 0 1rem;max-width:920px} .kicker{letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:var(--blue);font-size:.78rem} .notice{margin:1.5rem 0 0;border-left:5px solid var(--amber);background:var(--amber-soft);padding:1rem 1.1rem;font-weight:750;max-width:930px} .scope{max-width:980px;color:var(--muted)}
+nav{position:sticky;top:0;z-index:2;padding:.65rem clamp(1.1rem,4vw,4rem);background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);display:flex;gap:.7rem;align-items:center;flex-wrap:wrap} nav a{text-decoration:none;font-weight:700;padding:.35rem .6rem;border-radius:6px} nav a:hover,nav a:focus{background:var(--blue-soft)} .download{margin-left:auto;border:1px solid var(--blue);background:var(--blue);color:#fff!important}
+main{padding:2rem clamp(1.1rem,4vw,4rem) 4rem} section{scroll-margin-top:5rem} h2{font-family:Georgia,serif;font-size:clamp(1.6rem,3vw,2.25rem);margin:0 0 .6rem} h3{margin:2rem 0 .7rem;font-size:1.15rem} .lede{color:var(--muted);max-width:900px} .summary{display:grid;grid-template-columns:minmax(190px,.7fr) 2fr;gap:1rem;margin:1.4rem 0} .score{padding:1.15rem;background:var(--blue-soft);border-radius:10px} .score strong{display:block;font-size:2rem;line-height:1.1;color:var(--blue)} .missing-box{padding:1.1rem;border:1px solid var(--line);border-radius:10px} .missing-box ul{margin:.4rem 0 0;padding-left:1.25rem}
+.diagram-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fbfdff;padding:.7rem} .flow-svg{display:block;width:100%;min-width:850px;height:auto} .edges path{stroke:#6f8192;stroke-width:3} marker path{fill:#6f8192} .node rect{stroke-width:2} .node.complete rect{fill:var(--green-soft);stroke:var(--green)} .node.incomplete rect{fill:var(--amber-soft);stroke:var(--amber)} .node text{fill:var(--ink);font-family:Inter,ui-sans-serif,system-ui,sans-serif} .node-title{font-size:17px;font-weight:800} .node-detail{font-size:15px} .node:hover rect,.node:focus rect{stroke-width:4} .legend text{font-size:14px;fill:var(--muted)} .key-complete{fill:var(--green-soft);stroke:var(--green)} .key-incomplete{fill:var(--amber-soft);stroke:var(--amber)}
+details{margin-top:.75rem;border:1px solid var(--line);border-radius:8px;padding:.7rem 1rem} summary{font-weight:750} pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.78rem;line-height:1.4;background:#f6f8fa;padding:1rem;border-radius:6px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px} table{width:100%;border-collapse:collapse;min-width:850px} th,td{padding:.9rem;vertical-align:top;border-bottom:1px solid var(--line);text-align:left} thead th{background:#eef3f7;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em} tbody th{width:24%;background:#fafbfd} blockquote{margin:0 0 .2rem;padding:.55rem .8rem;border-left:3px solid var(--blue);background:var(--blue-soft);font-family:Georgia,serif} .locator,.context-note,.missing,.arm-label{font-size:.83rem;color:var(--muted)} .locator{margin:.2rem 0 .8rem} .field-list{margin:0;padding-left:1.1rem} .field-list li+li{margin-top:.5rem} .field-name{font-weight:700} .status{display:inline-block;margin-top:.45rem;padding:.12rem .45rem;border-radius:999px;font-size:.75rem;font-weight:800} .complete-status{background:var(--green-soft);color:var(--green)} .incomplete-status{background:var(--red-soft);color:var(--red)} .not-reported{color:var(--red)} .context-note{margin:.4rem 0 0} footer{padding:1.2rem clamp(1.1rem,4vw,4rem);border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+@media(max-width:720px){.summary{grid-template-columns:1fr} nav{position:static} .download{margin-left:0} main{padding-top:1.4rem}}
+@media print{@page{size:landscape;margin:12mm} body{background:#fff;font-size:10pt} .shell{box-shadow:none;max-width:none} nav{display:none} header,main{padding:10mm 8mm} .notice{break-inside:avoid} .diagram-wrap,.table-wrap{overflow:visible} .flow-svg,table{min-width:0} details{display:block} details summary{display:none} details pre{display:block} tr,.summary,.diagram-wrap{break-inside:avoid} a{color:inherit;text-decoration:none}}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="shell">
+<header>
+  <div class="kicker">Independent experimental-reporting review · P139</div>
+  <h1>How Empathic Concern Fuels Political Polarization</h1>
+  <p class="scope"><strong>Source scope:</strong> Published main article only, including its tables, figures, notes, and footnotes. Online appendices, supplements, preregistrations, registries, replication files, code, external references, and the web were excluded.</p>
+  <div class="notice" role="note">AI-generated review — awaits human verification. Check every transcription, inference, arm label, and completion judgment against the published article before use.</div>
+</header>
+<nav aria-label="Report navigation"><a href="#method">Scope</a><a href="#study-2">Study 2</a><a href="#evidence">Evidence</a><a class="download" id="download-json" href="#">Download report.json</a></nav>
+<main>
+<section id="method">
+  <h2>Review scope and experiment identification</h2>
+  <p class="lede">The complete 12-page main article (PDF pp. 1–12; printed pp. 258–269) was reviewed. Study 1 is an observational YouGov survey and is not treated as a randomized experiment. Study 2 is the article’s sole randomized experiment. Pointers to Online Appendices A–C and replication files were not followed and do not fill missing fields.</p>
+</section>
+<section id="study-2">
+  <h2>Study 2: Censorship and Schadenfreude</h2>
+  <p class="lede">The randomized arms are the two article versions described in the main text. Although Table 2 analyzes an “outparty speaker treatment,” that label is derived from a participant’s partisanship and the assigned version; it is not used here to replace the two randomized versions.</p>
+  <div class="summary" aria-label="Completion summary">
+    <div class="score"><strong>2 of 8</strong>required blocks complete <span>(25%)</span></div>
+    <div class="missing-box"><strong>Fields preventing full completion</strong><ul><li>Per version: allocated and received counts.</li><li>Per version: loss-to-follow-up count for the focal outcomes, and reasons if losses occurred.</li><li>Per version: analyzed and excluded counts, and reasons for exclusions when exclusions occurred.</li></ul></div>
+  </div>
+  <h3>Participant-flow diagram</h3>
+  <p class="lede">Select any block to jump to its evidence row. “Focal outcomes” refers to censorship and schadenfreude, the outcomes named in the Study 2 heading and hypotheses H4–H5; Table 2 reports pooled N = 1,062 for each, not counts by randomized version.</p>
+  <div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1200 830" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="flow-title">Participant flow for Study 2</title>
+<desc id="flow-desc">One thousand two hundred thirty-two University of Houston undergraduates were randomized between two article versions. Arm-specific allocation, follow-up, and analysis counts were not reported.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs>
+<g class="edges" fill="none" marker-end="url(#arrow)">
+  <path d="M600 110 V155"/><path d="M600 245 V285 H300 V320"/><path d="M600 285 H900 V320"/>
+  <path d="M300 445 V495"/><path d="M900 445 V495"/><path d="M300 590 V640"/><path d="M900 590 V640"/>
+</g>
+<a href="#evidence-study2-eligibility" aria-label="Open evidence for Eligibility"><g class="node complete"><rect x="400" y="20" width="400" height="90" rx="10"/><text text-anchor="middle"><tspan class="node-title" x="600.0" y="48">Eligibility</tspan><tspan class="node-detail" x="600.0" y="68">Undergraduates from the University of Houston</tspan></text></g></a>
+<a href="#evidence-study2-randomized" aria-label="Open evidence for Randomized"><g class="node complete"><rect x="440" y="155" width="320" height="90" rx="10"/><text text-anchor="middle"><tspan class="node-title" x="600.0" y="183">Randomized</tspan><tspan class="node-detail" x="600.0" y="203">n = 1,232</tspan></text></g></a>
+<a href="#evidence-study2-allocation-dem" aria-label="Open evidence for Allocation"><g class="node incomplete"><rect x="70" y="320" width="460" height="125" rx="10"/><text text-anchor="middle"><tspan class="node-title" x="300.0" y="348">Allocation</tspan><tspan class="node-detail" x="300.0" y="368">Speaker criticized Democrats;</tspan><tspan class="node-detail" x="300.0" y="388">protested by College Democrats</tspan><tspan class="node-detail" x="300.0" y="408">Allocated: Not reported · Received: Not reported</tspan></text></g></a>
+<a href="#evidence-study2-allocation-rep" aria-label="Open evidence for Allocation"><g class="node incomplete"><rect x="670" y="320" width="460" height="125" rx="10"/><text text-anchor="middle"><tspan class="node-title" x="900.0" y="348">Allocation</tspan><tspan class="node-detail" x="900.0" y="368">Speaker criticized Republicans;</tspan><tspan class="node-detail" x="900.0" y="388">protested by College Republicans</tspan><tspan class="node-detail" x="900.0" y="408">Allocated: Not reported · Received: Not reported</tspan></text></g></a>
+<a href="#evidence-study2-follow-up-dem" aria-label="Open evidence for Follow-up — Democratic version"><g class="node incomplete"><rect x="80" y="495" width="440" height="95" rx="10"/><text text-anchor="middle"><tspan class="node-title" x="300.0" y="523">Follow-up — Democratic version</tspan><tspan class="node-detail" x="300.0" y="543">Lost for focal outcomes: Not reported</tspan></text></g></a>
+<a href="#evidence-study2-follow-up-rep" aria-label="Open evidence for Follow-up — Republican version"><g class="node incomplete"><rect x="680" y="495" width="440" height="95" rx="10"/><text text-anchor="middle"><tspan class="node-title" x="900.0" y="523">Follow-up — Republican version</tspan><tspan class="node-detail" x="900.0" y="543">Lost for focal outcomes: Not reported</tspan></text></g></a>
+<a href="#evidence-study2-analysis-dem" aria-label="Open evidence for Analysis — Democratic version"><g class="node incomplete"><rect x="80" y="640" width="440" height="115" rx="10"/><text text-anchor="middle"><tspan class="node-title" x="300.0" y="668">Analysis — Democratic version</tspan><tspan class="node-detail" x="300.0" y="688">Analyzed: Not reported</tspan><tspan class="node-detail" x="300.0" y="708">Excluded: Not reported</tspan></text></g></a>
+<a href="#evidence-study2-analysis-rep" aria-label="Open evidence for Analysis — Republican version"><g class="node incomplete"><rect x="680" y="640" width="440" height="115" rx="10"/><text text-anchor="middle"><tspan class="node-title" x="900.0" y="668">Analysis — Republican version</tspan><tspan class="node-detail" x="900.0" y="688">Analyzed: Not reported</tspan><tspan class="node-detail" x="900.0" y="708">Excluded: Not reported</tspan></text></g></a>
+<g class="legend"><rect x="420" y="790" width="18" height="18" rx="3" class="key-complete"/><text x="446" y="804">Complete</text><rect x="570" y="790" width="18" height="18" rx="3" class="key-incomplete"/><text x="596" y="804">Incomplete</text></g>
+</svg></div>
+  <details><summary>Mermaid source (reproducibility)</summary><pre><code>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;Undergraduates from the University of Houston&quot;]
+  R[&quot;Randomized&lt;br/&gt;n = 1,232&quot;]
+  AD[&quot;Allocation — speaker criticized Democrats and was protested by the College Democrats&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  AR[&quot;Allocation — speaker criticized Republicans and was protested by the College Republicans&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  FD[&quot;Follow-up — Democratic version&lt;br/&gt;Lost for primary outcomes: Not reported&quot;]
+  FR[&quot;Follow-up — Republican version&lt;br/&gt;Lost for primary outcomes: Not reported&quot;]
+  XD[&quot;Analysis — Democratic version&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  XR[&quot;Analysis — Republican version&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  E --&gt; R
+  R --&gt; AD --&gt; FD --&gt; XD
+  R --&gt; AR --&gt; FR --&gt; XR
+  click E &quot;#evidence-study2-eligibility&quot; &quot;Evidence for eligibility&quot;
+  click R &quot;#evidence-study2-randomized&quot; &quot;Evidence for randomization&quot;
+  click AD &quot;#evidence-study2-allocation-dem&quot; &quot;Evidence for Democratic-version allocation&quot;
+  click AR &quot;#evidence-study2-allocation-rep&quot; &quot;Evidence for Republican-version allocation&quot;
+  click FD &quot;#evidence-study2-follow-up-dem&quot; &quot;Evidence for Democratic-version follow-up&quot;
+  click FR &quot;#evidence-study2-follow-up-rep&quot; &quot;Evidence for Republican-version follow-up&quot;
+  click XD &quot;#evidence-study2-analysis-dem&quot; &quot;Evidence for Democratic-version analysis&quot;
+  click XR &quot;#evidence-study2-analysis-rep&quot; &quot;Evidence for Republican-version analysis&quot;
+
+</code></pre></details>
+  <h3 id="evidence">Evidence table</h3>
+  <div class="table-wrap"><table><thead><tr><th>Block</th><th>Fields</th><th>Direct evidence and locator</th></tr></thead><tbody><tr id="evidence-study2-eligibility"><th scope="row">Eligibility<div><span class="status complete-status">Complete</span></div></th><td><ul class="field-list"><li><span class="field-name">eligibility criteria:</span> Undergraduates from the University of Houston.</li></ul></td><td><blockquote>“Our experiment was embedded into a survey of 1,232 undergraduates from the University of Houston.”</blockquote><p class="locator">PDF p. 7; printed p. 264; Study 2: Censorship and Schadenfreude, first paragraph · Source: article-main</p></td></tr><tr id="evidence-study2-randomized"><th scope="row">Randomized<div><span class="status complete-status">Complete</span></div></th><td><ul class="field-list"><li><span class="field-name">total randomized:</span> 1232</li></ul></td><td><blockquote>“Our experiment was embedded into a survey of 1,232 undergraduates from the University of Houston.”</blockquote><p class="locator">PDF p. 7; printed p. 264; Study 2: Censorship and Schadenfreude, first paragraph · Source: article-main</p><blockquote>“Subjects were randomly assigned to receive one of two versions of a short article describing a recent protest on a college campus.”</blockquote><p class="locator">PDF p. 7; printed p. 264; Study 2: Censorship and Schadenfreude, second paragraph · Source: article-main</p></td></tr><tr id="evidence-study2-allocation-dem"><th scope="row">Allocation<div class="arm-label">speaker criticized Democrats and was protested by the College Democrats</div><div><span class="status incomplete-status">Incomplete</span></div></th><td><ul class="field-list"><li><span class="field-name">number allocated:</span> Not reported<div class="missing">Number allocated to the &#x27;speaker criticized Democrats and was protested by the College Democrats&#x27; version.</div></li><li><span class="field-name">number received allocated intervention:</span> Not reported<div class="missing">Number who received the &#x27;speaker criticized Democrats and was protested by the College Democrats&#x27; version.</div></li></ul></td><td><blockquote>“In one condition, the speaker criticized Democrats and was protested by the College Democrats; in the other condition, the speaker criticized Republicans and was protested by the College Republicans.”</blockquote><p class="locator">PDF p. 7; printed p. 264; Study 2: Censorship and Schadenfreude, second paragraph · Source: article-main</p><p class="context-note">The quotation identifies the arm or pooled analysis context but does not supply every required arm-specific field.</p></td></tr><tr id="evidence-study2-follow-up-dem"><th scope="row">Follow Up<div class="arm-label">speaker criticized Democrats and was protested by the College Democrats</div><div><span class="status incomplete-status">Incomplete</span></div></th><td><ul class="field-list"><li><span class="field-name">number lost to follow up for primary outcomes:</span> Not reported<div class="missing">No arm-specific loss count is given for censorship or schadenfreude.</div></li><li><span class="field-name">reasons for losses:</span> Not reported<div class="missing">Cannot determine whether reasons were required because the loss count is not reported.</div></li></ul></td><td><p class="not-reported"><strong>Not reported.</strong> No supporting passage in the main article. Reviewed PDF pp. 7–9 (printed pp. 264–266), Study 2, Table 2, Figure 3, and footnotes 18–22.</p></td></tr><tr id="evidence-study2-analysis-dem"><th scope="row">Analysis<div class="arm-label">speaker criticized Democrats and was protested by the College Democrats</div><div><span class="status incomplete-status">Incomplete</span></div></th><td><ul class="field-list"><li><span class="field-name">number analyzed for primary outcomes:</span> Not reported<div class="missing">Table 2 gives pooled N = 1,062 for censorship and schadenfreude, but not N by randomized version.</div></li><li><span class="field-name">number excluded from analysis:</span> Not reported<div class="missing">No exclusion count is reported by randomized version.</div></li><li><span class="field-name">reasons for analysis exclusions:</span> Pure independents are omitted.<div class="missing">This directly reported reason does not provide an arm-specific exclusion count or account for every difference between randomized and analyzed totals.</div></li></ul></td><td><blockquote>“N | Censorship (OLS): 1,062 | Punishment (OLS): 1,061 | Sympathy (ordinal logit): 1,062 | Schadenfreude (ordinal logit): 1,062”</blockquote><p class="locator">PDF p. 8; printed p. 265; Table 2, row &#x27;N&#x27; and outcome columns · Source: article-main</p><blockquote>“Partisanship was determined using the traditional branching questions. Independent leaners are treated as partisans, while pure independents are omitted.”</blockquote><p class="locator">PDF p. 7; printed p. 264; footnote 21 · Source: article-main</p><p class="context-note">The quotation identifies the arm or pooled analysis context but does not supply every required arm-specific field.</p></td></tr><tr id="evidence-study2-allocation-rep"><th scope="row">Allocation<div class="arm-label">speaker criticized Republicans and was protested by the College Republicans</div><div><span class="status incomplete-status">Incomplete</span></div></th><td><ul class="field-list"><li><span class="field-name">number allocated:</span> Not reported<div class="missing">Number allocated to the &#x27;speaker criticized Republicans and was protested by the College Republicans&#x27; version.</div></li><li><span class="field-name">number received allocated intervention:</span> Not reported<div class="missing">Number who received the &#x27;speaker criticized Republicans and was protested by the College Republicans&#x27; version.</div></li></ul></td><td><blockquote>“In one condition, the speaker criticized Democrats and was protested by the College Democrats; in the other condition, the speaker criticized Republicans and was protested by the College Republicans.”</blockquote><p class="locator">PDF p. 7; printed p. 264; Study 2: Censorship and Schadenfreude, second paragraph · Source: article-main</p><p class="context-note">The quotation identifies the arm or pooled analysis context but does not supply every required arm-specific field.</p></td></tr><tr id="evidence-study2-follow-up-rep"><th scope="row">Follow Up<div class="arm-label">speaker criticized Republicans and was protested by the College Republicans</div><div><span class="status incomplete-status">Incomplete</span></div></th><td><ul class="field-list"><li><span class="field-name">number lost to follow up for primary outcomes:</span> Not reported<div class="missing">No arm-specific loss count is given for censorship or schadenfreude.</div></li><li><span class="field-name">reasons for losses:</span> Not reported<div class="missing">Cannot determine whether reasons were required because the loss count is not reported.</div></li></ul></td><td><p class="not-reported"><strong>Not reported.</strong> No supporting passage in the main article. Reviewed PDF pp. 7–9 (printed pp. 264–266), Study 2, Table 2, Figure 3, and footnotes 18–22.</p></td></tr><tr id="evidence-study2-analysis-rep"><th scope="row">Analysis<div class="arm-label">speaker criticized Republicans and was protested by the College Republicans</div><div><span class="status incomplete-status">Incomplete</span></div></th><td><ul class="field-list"><li><span class="field-name">number analyzed for primary outcomes:</span> Not reported<div class="missing">Table 2 gives pooled N = 1,062 for censorship and schadenfreude, but not N by randomized version.</div></li><li><span class="field-name">number excluded from analysis:</span> Not reported<div class="missing">No exclusion count is reported by randomized version.</div></li><li><span class="field-name">reasons for analysis exclusions:</span> Pure independents are omitted.<div class="missing">This directly reported reason does not provide an arm-specific exclusion count or account for every difference between randomized and analyzed totals.</div></li></ul></td><td><blockquote>“N | Censorship (OLS): 1,062 | Punishment (OLS): 1,061 | Sympathy (ordinal logit): 1,062 | Schadenfreude (ordinal logit): 1,062”</blockquote><p class="locator">PDF p. 8; printed p. 265; Table 2, row &#x27;N&#x27; and outcome columns · Source: article-main</p><blockquote>“Partisanship was determined using the traditional branching questions. Independent leaners are treated as partisans, while pure independents are omitted.”</blockquote><p class="locator">PDF p. 7; printed p. 264; footnote 21 · Source: article-main</p><p class="context-note">The quotation identifies the arm or pooled analysis context but does not supply every required arm-specific field.</p></td></tr></tbody></table></div>
+</section>
+</main>
+<footer>Prepared from the published main article only. Completion denominator: 2 shared blocks + 3 × 2 randomized arms = 8 required blocks. Optional pre-randomization exclusions were not displayed and do not affect the score.</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "P139",
+  "source_scope": "Published main article only, including its tables, figures, notes, and footnotes. Online appendices, supplements, preregistrations, registries, replication files, code, external references, and the web were excluded.",
+  "reviewed_sources": [
+    {
+      "source_id": "article-main",
+      "description": "Simas, Clifford, and Kirkland, published main article in article.pdf",
+      "reviewed_ranges": [
+        "PDF pp. 1–12 (printed pp. 258–269), complete main article",
+        "Experimental participant-flow reporting concentrated on PDF pp. 7–9 (printed pp. 264–266), Study 2, Table 2, Figure 3, and footnotes 18–23"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "study-2",
+      "name": "Study 2: Censorship and Schadenfreude",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>Undergraduates from the University of Houston\"]\n  R[\"Randomized<br/>n = 1,232\"]\n  AD[\"Allocation — speaker criticized Democrats and was protested by the College Democrats<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  AR[\"Allocation — speaker criticized Republicans and was protested by the College Republicans<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  FD[\"Follow-up — Democratic version<br/>Lost for primary outcomes: Not reported\"]\n  FR[\"Follow-up — Republican version<br/>Lost for primary outcomes: Not reported\"]\n  XD[\"Analysis — Democratic version<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  XR[\"Analysis — Republican version<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  E --> R\n  R --> AD --> FD --> XD\n  R --> AR --> FR --> XR\n  click E \"#evidence-study2-eligibility\" \"Evidence for eligibility\"\n  click R \"#evidence-study2-randomized\" \"Evidence for randomization\"\n  click AD \"#evidence-study2-allocation-dem\" \"Evidence for Democratic-version allocation\"\n  click AR \"#evidence-study2-allocation-rep\" \"Evidence for Republican-version allocation\"\n  click FD \"#evidence-study2-follow-up-dem\" \"Evidence for Democratic-version follow-up\"\n  click FR \"#evidence-study2-follow-up-rep\" \"Evidence for Republican-version follow-up\"\n  click XD \"#evidence-study2-analysis-dem\" \"Evidence for Democratic-version analysis\"\n  click XR \"#evidence-study2-analysis-rep\" \"Evidence for Republican-version analysis\"\n\n",
+      "arms": [
+        "speaker criticized Democrats and was protested by the College Democrats",
+        "speaker criticized Republicans and was protested by the College Republicans"
+      ],
+      "blocks": [
+        {
+          "block_id": "study2-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Undergraduates from the University of Houston.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Our experiment was embedded into a survey of 1,232 undergraduates from the University of Houston.",
+              "locator": "PDF p. 7; printed p. 264; Study 2: Censorship and Schadenfreude, first paragraph"
+            }
+          ]
+        },
+        {
+          "block_id": "study2-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 1232,
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "Our experiment was embedded into a survey of 1,232 undergraduates from the University of Houston.",
+              "locator": "PDF p. 7; printed p. 264; Study 2: Censorship and Schadenfreude, first paragraph"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Subjects were randomly assigned to receive one of two versions of a short article describing a recent protest on a college campus.",
+              "locator": "PDF p. 7; printed p. 264; Study 2: Censorship and Schadenfreude, second paragraph"
+            }
+          ]
+        },
+        {
+          "block_id": "study2-allocation-dem",
+          "type": "allocation",
+          "arm": "speaker criticized Democrats and was protested by the College Democrats",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number allocated to the 'speaker criticized Democrats and was protested by the College Democrats' version."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number who received the 'speaker criticized Democrats and was protested by the College Democrats' version."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "In one condition, the speaker criticized Democrats and was protested by the College Democrats; in the other condition, the speaker criticized Republicans and was protested by the College Republicans.",
+              "locator": "PDF p. 7; printed p. 264; Study 2: Censorship and Schadenfreude, second paragraph"
+            }
+          ]
+        },
+        {
+          "block_id": "study2-follow-up-dem",
+          "type": "follow_up",
+          "arm": "speaker criticized Democrats and was protested by the College Democrats",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcomes",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific loss count is given for censorship or schadenfreude."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Cannot determine whether reasons were required because the loss count is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "study2-analysis-dem",
+          "type": "analysis",
+          "arm": "speaker criticized Democrats and was protested by the College Democrats",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcomes",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Table 2 gives pooled N = 1,062 for censorship and schadenfreude, but not N by randomized version."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No exclusion count is reported by randomized version."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Pure independents are omitted.",
+              "status": "Reported",
+              "missing_information": "This directly reported reason does not provide an arm-specific exclusion count or account for every difference between randomized and analyzed totals."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "N | Censorship (OLS): 1,062 | Punishment (OLS): 1,061 | Sympathy (ordinal logit): 1,062 | Schadenfreude (ordinal logit): 1,062",
+              "locator": "PDF p. 8; printed p. 265; Table 2, row 'N' and outcome columns"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Partisanship was determined using the traditional branching questions. Independent leaners are treated as partisans, while pure independents are omitted.",
+              "locator": "PDF p. 7; printed p. 264; footnote 21"
+            }
+          ]
+        },
+        {
+          "block_id": "study2-allocation-rep",
+          "type": "allocation",
+          "arm": "speaker criticized Republicans and was protested by the College Republicans",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number allocated to the 'speaker criticized Republicans and was protested by the College Republicans' version."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Number who received the 'speaker criticized Republicans and was protested by the College Republicans' version."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "In one condition, the speaker criticized Democrats and was protested by the College Democrats; in the other condition, the speaker criticized Republicans and was protested by the College Republicans.",
+              "locator": "PDF p. 7; printed p. 264; Study 2: Censorship and Schadenfreude, second paragraph"
+            }
+          ]
+        },
+        {
+          "block_id": "study2-follow-up-rep",
+          "type": "follow_up",
+          "arm": "speaker criticized Republicans and was protested by the College Republicans",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcomes",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific loss count is given for censorship or schadenfreude."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Cannot determine whether reasons were required because the loss count is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "study2-analysis-rep",
+          "type": "analysis",
+          "arm": "speaker criticized Republicans and was protested by the College Republicans",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcomes",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Table 2 gives pooled N = 1,062 for censorship and schadenfreude, but not N by randomized version."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No exclusion count is reported by randomized version."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Pure independents are omitted.",
+              "status": "Reported",
+              "missing_information": "This directly reported reason does not provide an arm-specific exclusion count or account for every difference between randomized and analyzed totals."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article-main",
+              "quote": "N | Censorship (OLS): 1,062 | Punishment (OLS): 1,061 | Sympathy (ordinal logit): 1,062 | Schadenfreude (ordinal logit): 1,062",
+              "locator": "PDF p. 8; printed p. 265; Table 2, row 'N' and outcome columns"
+            },
+            {
+              "source_id": "article-main",
+              "quote": "Partisanship was determined using the traditional branching questions. Independent leaners are treated as partisans, while pure independents are omitted.",
+              "locator": "PDF p. 7; printed p. 264; footnote 21"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 2,
+        "denominator": 8,
+        "percentage": 25.0,
+        "missing_fields": [
+          "For each randomized version: number allocated and number who received the assigned version.",
+          "For each randomized version: number lost to follow-up for the focal primary outcomes (censorship and schadenfreude), with reasons if losses occurred.",
+          "For each randomized version: number analyzed for the focal primary outcomes, number excluded, and reasons for exclusions when exclusions occurred."
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function(){
+  var el=document.getElementById('report-data');
+  var link=document.getElementById('download-json');
+  var text=el.textContent+'\n';
+  var blob=new Blob([text],{type:'application/json'});
+  var url=URL.createObjectURL(blob);
+  link.href=url; link.download='P139.json';
+  window.addEventListener('pagehide',function(){URL.revokeObjectURL(url)},{once:true});
+})();
+</script>
+</body></html>

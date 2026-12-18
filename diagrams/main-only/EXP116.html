@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP116 participant-flow review</title>
+<style>
+:root { --ink:#172033; --muted:#596579; --paper:#fff; --wash:#f4f7fb; --line:#ccd5e1; --blue:#1d4ed8; --blue-soft:#eaf0ff; --amber:#8a4b08; --amber-soft:#fff4dd; --green:#17613a; --green-soft:#e6f6ec; --red:#9f2d25; --red-soft:#fdebea; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+a { color:var(--blue); }
+.container { max-width:1500px; margin:auto; padding:28px; }
+header { border-bottom:2px solid var(--ink); padding-bottom:22px; }
+h1 { margin:0 0 8px; font-size:clamp(1.7rem,3vw,2.6rem); line-height:1.15; }
+h2 { margin:0 0 16px; font-size:1.65rem; }
+h3 { margin:24px 0 8px; font-size:1.18rem; }
+p { margin:8px 0; }
+.eyebrow { color:var(--muted); font-weight:700; letter-spacing:.08em; text-transform:uppercase; font-size:.8rem; }
+.notice { margin:20px 0; padding:16px 18px; background:var(--amber-soft); border-left:6px solid var(--amber); font-size:1.08rem; font-weight:800; }
+.scope { max-width:1000px; }
+.toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:18px; }
+.button { display:inline-block; border:1px solid var(--blue); border-radius:7px; padding:9px 13px; color:#fff; background:var(--blue); text-decoration:none; font:inherit; font-weight:700; cursor:pointer; }
+nav { position:sticky; top:0; z-index:5; display:flex; gap:8px; flex-wrap:wrap; margin:0 -28px 30px; padding:12px 28px; background:rgba(255,255,255,.96); border-bottom:1px solid var(--line); }
+nav a { padding:6px 10px; border-radius:6px; text-decoration:none; font-weight:700; }
+nav a:hover, nav a:focus { background:var(--blue-soft); }
+.scope-note { margin:22px 0 28px; padding:14px 18px; background:var(--wash); border:1px solid var(--line); border-radius:10px; }
+.experiment { padding:30px 0 56px; border-top:1px solid var(--line); }
+.summary { padding:16px 18px; border-radius:10px; background:var(--blue-soft); border:1px solid #b9c8fa; }
+.summary-number { font-size:1.35rem; font-weight:900; }
+.percent { font-weight:800; }
+.summary ul { margin:8px 0 0 20px; }
+.diagram-panel { margin:22px 0 26px; }
+.diagram-help { color:var(--muted); }
+.svg-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:var(--wash); padding:12px; }
+.flow-svg { display:block; width:100%; min-width:900px; height:auto; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+.node rect { stroke-width:2.2; }
+.node.complete rect { fill:var(--green-soft); stroke:var(--green); }
+.node.incomplete rect { fill:var(--amber-soft); stroke:var(--amber); }
+.node:hover rect, .node:focus rect { stroke-width:4; }
+.node-text { fill:var(--ink); font-size:14px; }
+.node-title { font-size:16px; font-weight:800; }
+.connector { fill:none; stroke:#596579; stroke-width:2; }
+.arrowhead { fill:#596579; }
+details { margin-top:12px; }
+summary { font-weight:750; cursor:pointer; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:14px; background:#111827; color:#f8fafc; border-radius:8px; font-size:.82rem; }
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; border:1px solid var(--line); }
+caption { text-align:left; color:var(--muted); padding:0 0 10px; }
+th, td { vertical-align:top; text-align:left; padding:13px; border-bottom:1px solid var(--line); }
+thead th { background:var(--ink); color:#fff; }
+tbody th { width:18%; min-width:190px; background:var(--wash); }
+tbody td:nth-child(2) { width:32%; min-width:300px; }
+tr:target { outline:4px solid #f7bf42; outline-offset:-4px; }
+.arm-label { margin-top:4px; font-weight:500; }
+.badge { display:inline-block; margin-top:8px; padding:2px 8px; border-radius:999px; font-size:.75rem; font-weight:800; }
+.complete-badge { color:var(--green); background:var(--green-soft); }
+.incomplete-badge { color:var(--amber); background:var(--amber-soft); }
+.field { margin-bottom:10px; }
+.field-name { font-weight:750; }
+.status.missing { color:var(--red); font-weight:850; }
+.missing-detail { margin-top:3px; color:var(--muted); font-size:.91rem; }
+.evidence-list { margin:0; padding-left:20px; }
+.evidence-list li + li { margin-top:12px; }
+q { font-family:Georgia,serif; }
+.locator { margin-top:4px; color:var(--muted); font-size:.88rem; }
+.no-evidence { margin:0; color:var(--red); }
+.back-link { float:right; text-decoration:none; font-size:1.25rem; }
+footer { padding:24px 0 40px; color:var(--muted); border-top:1px solid var(--line); }
+@media (max-width:720px) { .container { padding:18px; } nav { margin:0 -18px 24px; padding:10px 18px; } th,td { padding:10px; } .table-wrap { margin-right:-18px; } }
+@media print { body { font-size:10pt; } .container { max-width:none; padding:0; } nav,.toolbar,.back-link { display:none; } .experiment { break-before:page; } .summary,.diagram-panel,table,tr { break-inside:avoid; } .svg-wrap { overflow:visible; } .flow-svg { min-width:0; } details { display:block; } details pre { display:none; } a { color:inherit; text-decoration:none; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<main class="container">
+<header>
+  <div class="eyebrow">Independent experimental-reporting review · Paper EXP116</div>
+  <h1>How culturally wise psychological interventions can help reduce poverty</h1>
+  <div class="notice" role="alert">AI-generated review — awaits human verification before use.</div>
+  <p class="scope"><strong>Source scope:</strong> Published main article only. All 12 PDF pages of the main article, including its tables, figures, notes, and footnotes, were reviewed. Supporting information, appendices, preregistrations, registries, replication files, code, linked documents, and external references were excluded; pointers to them were not treated as evidence.</p>
+  <div class="toolbar"><button class="button" id="download-json" type="button">Download report.json</button><span>Structured data are embedded below and match the separately saved JSON file.</span></div>
+</header>
+<nav aria-label="Report navigation"><a href="#scope-decision">Scope decision</a><a href="#study-2">Study 2</a><a href="#study-3">Study 3</a></nav>
+<section class="scope-note" id="scope-decision"><h2>Experiment scope decision</h2><p>Study 1 was not included as an experiment because the article explicitly calls its measures exploratory and descriptive; it contains no randomized arms. The randomized experiments are Studies 2 and 3.</p><p><strong>Reviewed source:</strong> article.pdf, all one-based PDF pages 1–12 (printed pp. 1–12 of 12), including all main-article text and displays.</p></section>
+
+    <section class="experiment" id="study-2">
+      <h2>Study 2: Four-arm policy experiment</h2>
+      <div class="summary" aria-label="Completion summary">
+        <div><span class="summary-number">2 of 14</span> required blocks complete <span class="percent">(14.3%)</span></div>
+        <ul><li>All arms: number who received the allocated intervention.</li><li>All arms: number lost to follow-up for the primary outcome and, if positive, reasons.</li><li>All arms: number analyzed for the primary outcome, number excluded, and reasons if exclusions occurred.</li></ul>
+      </div>
+      <div class="diagram-panel" id="diagram-study-2">
+        <h3>Participant flow</h3>
+        <p class="diagram-help">Select any diagram block to jump to its evidence row. Counts are participants unless a different unit is stated.</p>
+        <div class="svg-wrap"><svg class="flow-svg" viewBox="0 0 1440 780" role="img" aria-labelledby="s2-svg-title s2-svg-desc"><title id="s2-svg-title">Study 2: Four-arm policy experiment participant flow</title><desc id="s2-svg-desc">Eligibility and randomization lead to 4 arms; each arm has allocation, follow-up, and analysis blocks. Every block links to its evidence table row.</desc><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" class="arrowhead"/></marker></defs><a href="#ev-s2-elig" aria-label="View evidence for Eligibility"><g class="node complete"><rect x="340.0" y="20" width="760" height="78" rx="12"/><text x="358.0" y="46" class="node-text"><tspan x="358.0" dy="0" class="node-title">Eligibility</tspan><tspan x="358.0" dy="18">Women from low-income households in rural Niger</tspan></text></g></a><a href="#ev-s2-rand" aria-label="View evidence for Randomized"><g class="node complete"><rect x="340.0" y="130" width="760" height="78" rx="12"/><text x="358.0" y="156" class="node-text"><tspan x="358.0" dy="0" class="node-title">Randomized</tspan><tspan x="358.0" dy="18">322 villages; sample N=4,712 participants</tspan></text></g></a><path d="M720.0 98 L720.0 128" class="connector" marker-end="url(#arrow)"/><path d="M720.0 208 L720.0 235 L175.0 235 L175.0 258" class="connector" marker-end="url(#arrow)"/><a href="#ev-s2-a1" aria-label="View evidence for Allocation, Control arm"><g class="node incomplete"><rect x="20" y="260" width="310" height="118" rx="12"/><text x="36" y="285" class="node-text"><tspan x="36" dy="0" class="node-title">Allocation</tspan><tspan x="36" dy="18">Control arm</tspan><tspan x="36" dy="18">Allocated: 1,206 participants</tspan><tspan x="36" dy="18">Received: Not reported</tspan></text></g></a><a href="#ev-s2-f1" aria-label="View evidence for Follow-up, Control arm"><g class="node incomplete"><rect x="20" y="432" width="310" height="118" rx="12"/><text x="36" y="457" class="node-text"><tspan x="36" dy="0" class="node-title">Follow-up</tspan><tspan x="36" dy="18">Control arm</tspan><tspan x="36" dy="18">Lost: Not reported</tspan><tspan x="36" dy="18">Reasons: Not reported</tspan></text></g></a><a href="#ev-s2-n1" aria-label="View evidence for Analysis, Control arm"><g class="node incomplete"><rect x="20" y="604" width="310" height="142" rx="12"/><text x="36" y="629" class="node-text"><tspan x="36" dy="0" class="node-title">Analysis</tspan><tspan x="36" dy="18">Control arm</tspan><tspan x="36" dy="18">Analyzed: Not reported</tspan><tspan x="36" dy="18">Excluded: Not reported</tspan><tspan x="36" dy="18">Reasons: Not reported</tspan></text></g></a><path d="M175.0 378 L175.0 430" class="connector" marker-end="url(#arrow)"/><path d="M175.0 550 L175.0 602" class="connector" marker-end="url(#arrow)"/><path d="M720.0 208 L720.0 235 L525.0 235 L525.0 258" class="connector" marker-end="url(#arrow)"/><a href="#ev-s2-a2" aria-label="View evidence for Allocation, Capital arm"><g class="node incomplete"><rect x="370" y="260" width="310" height="118" rx="12"/><text x="386" y="285" class="node-text"><tspan x="386" dy="0" class="node-title">Allocation</tspan><tspan x="386" dy="18">Capital arm</tspan><tspan x="386" dy="18">Allocated: 1,191 participants</tspan><tspan x="386" dy="18">Received: Not reported</tspan></text></g></a><a href="#ev-s2-f2" aria-label="View evidence for Follow-up, Capital arm"><g class="node incomplete"><rect x="370" y="432" width="310" height="118" rx="12"/><text x="386" y="457" class="node-text"><tspan x="386" dy="0" class="node-title">Follow-up</tspan><tspan x="386" dy="18">Capital arm</tspan><tspan x="386" dy="18">Lost: Not reported</tspan><tspan x="386" dy="18">Reasons: Not reported</tspan></text></g></a><a href="#ev-s2-n2" aria-label="View evidence for Analysis, Capital arm"><g class="node incomplete"><rect x="370" y="604" width="310" height="142" rx="12"/><text x="386" y="629" class="node-text"><tspan x="386" dy="0" class="node-title">Analysis</tspan><tspan x="386" dy="18">Capital arm</tspan><tspan x="386" dy="18">Analyzed: Not reported</tspan><tspan x="386" dy="18">Excluded: Not reported</tspan><tspan x="386" dy="18">Reasons: Not reported</tspan></text></g></a><path d="M525.0 378 L525.0 430" class="connector" marker-end="url(#arrow)"/><path d="M525.0 550 L525.0 602" class="connector" marker-end="url(#arrow)"/><path d="M720.0 208 L720.0 235 L875.0 235 L875.0 258" class="connector" marker-end="url(#arrow)"/><a href="#ev-s2-a3" aria-label="View evidence for Allocation, Psychosocial arm"><g class="node incomplete"><rect x="720" y="260" width="310" height="118" rx="12"/><text x="736" y="285" class="node-text"><tspan x="736" dy="0" class="node-title">Allocation</tspan><tspan x="736" dy="18">Psychosocial arm</tspan><tspan x="736" dy="18">Allocated: 1,112 participants</tspan><tspan x="736" dy="18">Received: Not reported</tspan></text></g></a><a href="#ev-s2-f3" aria-label="View evidence for Follow-up, Psychosocial arm"><g class="node incomplete"><rect x="720" y="432" width="310" height="118" rx="12"/><text x="736" y="457" class="node-text"><tspan x="736" dy="0" class="node-title">Follow-up</tspan><tspan x="736" dy="18">Psychosocial arm</tspan><tspan x="736" dy="18">Lost: Not reported</tspan><tspan x="736" dy="18">Reasons: Not reported</tspan></text></g></a><a href="#ev-s2-n3" aria-label="View evidence for Analysis, Psychosocial arm"><g class="node incomplete"><rect x="720" y="604" width="310" height="142" rx="12"/><text x="736" y="629" class="node-text"><tspan x="736" dy="0" class="node-title">Analysis</tspan><tspan x="736" dy="18">Psychosocial arm</tspan><tspan x="736" dy="18">Analyzed: Not reported</tspan><tspan x="736" dy="18">Excluded: Not reported</tspan><tspan x="736" dy="18">Reasons: Not reported</tspan></text></g></a><path d="M875.0 378 L875.0 430" class="connector" marker-end="url(#arrow)"/><path d="M875.0 550 L875.0 602" class="connector" marker-end="url(#arrow)"/><path d="M720.0 208 L720.0 235 L1225.0 235 L1225.0 258" class="connector" marker-end="url(#arrow)"/><a href="#ev-s2-a4" aria-label="View evidence for Allocation, Full arm"><g class="node incomplete"><rect x="1070" y="260" width="310" height="118" rx="12"/><text x="1086" y="285" class="node-text"><tspan x="1086" dy="0" class="node-title">Allocation</tspan><tspan x="1086" dy="18">Full arm</tspan><tspan x="1086" dy="18">Allocated: 1,203 participants</tspan><tspan x="1086" dy="18">Received: Not reported</tspan></text></g></a><a href="#ev-s2-f4" aria-label="View evidence for Follow-up, Full arm"><g class="node incomplete"><rect x="1070" y="432" width="310" height="118" rx="12"/><text x="1086" y="457" class="node-text"><tspan x="1086" dy="0" class="node-title">Follow-up</tspan><tspan x="1086" dy="18">Full arm</tspan><tspan x="1086" dy="18">Lost: Not reported</tspan><tspan x="1086" dy="18">Reasons: Not reported</tspan></text></g></a><a href="#ev-s2-n4" aria-label="View evidence for Analysis, Full arm"><g class="node incomplete"><rect x="1070" y="604" width="310" height="142" rx="12"/><text x="1086" y="629" class="node-text"><tspan x="1086" dy="0" class="node-title">Analysis</tspan><tspan x="1086" dy="18">Full arm</tspan><tspan x="1086" dy="18">Analyzed: Not reported</tspan><tspan x="1086" dy="18">Excluded: Not reported</tspan><tspan x="1086" dy="18">Reasons: Not reported</tspan></text></g></a><path d="M1225.0 378 L1225.0 430" class="connector" marker-end="url(#arrow)"/><path d="M1225.0 550 L1225.0 602" class="connector" marker-end="url(#arrow)"/></svg></div>
+        <details><summary>Mermaid source</summary><pre>flowchart TB
+  s2_elig[&quot;Eligibility&lt;br/&gt;Women from low-income households in predominantly rural Niger who were eligible for the multifaceted Sahel Adaptive Social Protection program based on a Proxy Means Targeting score and other methods intended to identify poor and vulnerable households.&quot;]
+  s2_rand[&quot;Randomized&lt;br/&gt;322 villages; randomized sample N=4,712 participants&quot;]
+  s2_elig --&gt; s2_rand
+  s2_a1[&quot;Allocation — Control arm&lt;br/&gt;Allocated: 1,206 participants&lt;br/&gt;Received: Not reported&quot;]
+  s2_f1[&quot;Follow-up — Control arm&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  s2_n1[&quot;Analysis — Control arm&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  s2_rand --&gt; s2_a1 --&gt; s2_f1 --&gt; s2_n1
+  s2_a2[&quot;Allocation — Capital arm&lt;br/&gt;Allocated: 1,191 participants&lt;br/&gt;Received: Not reported&quot;]
+  s2_f2[&quot;Follow-up — Capital arm&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  s2_n2[&quot;Analysis — Capital arm&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  s2_rand --&gt; s2_a2 --&gt; s2_f2 --&gt; s2_n2
+  s2_a3[&quot;Allocation — Psychosocial arm&lt;br/&gt;Allocated: 1,112 participants&lt;br/&gt;Received: Not reported&quot;]
+  s2_f3[&quot;Follow-up — Psychosocial arm&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  s2_n3[&quot;Analysis — Psychosocial arm&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  s2_rand --&gt; s2_a3 --&gt; s2_f3 --&gt; s2_n3
+  s2_a4[&quot;Allocation — Full arm&lt;br/&gt;Allocated: 1,203 participants&lt;br/&gt;Received: Not reported&quot;]
+  s2_f4[&quot;Follow-up — Full arm&lt;br/&gt;Lost: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  s2_n4[&quot;Analysis — Full arm&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  s2_rand --&gt; s2_a4 --&gt; s2_f4 --&gt; s2_n4
+  click s2_elig &quot;#ev-s2-elig&quot; &quot;View evidence&quot;
+  click s2_rand &quot;#ev-s2-rand&quot; &quot;View evidence&quot;
+  click s2_a1 &quot;#ev-s2-a1&quot; &quot;View evidence&quot;
+  click s2_f1 &quot;#ev-s2-f1&quot; &quot;View evidence&quot;
+  click s2_n1 &quot;#ev-s2-n1&quot; &quot;View evidence&quot;
+  click s2_a2 &quot;#ev-s2-a2&quot; &quot;View evidence&quot;
+  click s2_f2 &quot;#ev-s2-f2&quot; &quot;View evidence&quot;
+  click s2_n2 &quot;#ev-s2-n2&quot; &quot;View evidence&quot;
+  click s2_a3 &quot;#ev-s2-a3&quot; &quot;View evidence&quot;
+  click s2_f3 &quot;#ev-s2-f3&quot; &quot;View evidence&quot;
+  click s2_n3 &quot;#ev-s2-n3&quot; &quot;View evidence&quot;
+  click s2_a4 &quot;#ev-s2-a4&quot; &quot;View evidence&quot;
+  click s2_f4 &quot;#ev-s2-f4&quot; &quot;View evidence&quot;
+  click s2_n4 &quot;#ev-s2-n4&quot; &quot;View evidence&quot;</pre></details>
+      </div>
+      <h3>Evidence table</h3>
+      <div class="table-wrap"><table>
+        <caption>One row per displayed block. Exact quotations retain the article’s wording; locators use one-based PDF pages and printed pages.</caption>
+        <thead><tr><th scope="col">Block</th><th scope="col">Fields</th><th scope="col">Direct evidence from the main article</th></tr></thead>
+        <tbody><tr id="ev-s2-elig" tabindex="-1"><th scope="row"><a class="back-link" href="#diagram-study-2" aria-label="Back to diagram">↥</a>Eligibility<div><span class="badge complete-badge">Complete</span></div></th><td><div class="field"><span class="field-name">Eligibility criteria:</span> Women from low-income households in predominantly rural Niger who were eligible for the multifaceted Sahel Adaptive Social Protection program based on a Proxy Means Targeting score and other methods intended to identify poor and vulnerable households.</div></td><td><ul class="evidence-list"><li><q>Participants were women from low-­income households in predom­inantly rural areas of Niger who were eligible for participation in the multifaceted program versions of the Sahel Adaptive Social Protection (ASP) program on the basis of a Proxy Means Targeting score and other methods seeking to identify poor and vulnerable households.</q><div class="locator">EXP116-main — PDF p. 10; printed p. 10 of 12; Materials and Methods, Study 2, Participants</div></li></ul></td></tr><tr id="ev-s2-rand" tabindex="-1"><th scope="row"><a class="back-link" href="#diagram-study-2" aria-label="Back to diagram">↥</a>Randomized<div><span class="badge complete-badge">Complete</span></div></th><td><div class="field"><span class="field-name">Total randomized:</span> 322 villages; randomized sample N=4,712 participants</div></td><td><ul class="evidence-list"><li><q>Policy Experiment (N=4,712, N=322 villages)</q><div class="locator">EXP116-main — PDF p. 3; printed p. 3 of 12; Fig. 1B header</div></li><li><q>Study 2 included data from the four-­arm policy experiment (B and D), whose sample included a random subset (n = 4,712) of all program participants and was randomized at the village level.</q><div class="locator">EXP116-main — PDF p. 3; printed p. 3 of 12; Fig. 1 note</div></li></ul></td></tr><tr id="ev-s2-a1" tabindex="-1"><th scope="row"><a class="back-link" href="#diagram-study-2" aria-label="Back to diagram">↥</a>Allocation<div class="arm-label">Control arm</div><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">Number allocated:</span> 1,206 participants</div><div class="field"><span class="field-name">Number who received the allocated intervention:</span> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific count of participants who received the allocated intervention is reported in the main article.</div></div></td><td><ul class="evidence-list"><li><q>Control arm / Monthly cash transfers (N=1,206)</q><div class="locator">EXP116-main — PDF p. 3; printed p. 3 of 12; Fig. 1B, arm entry</div></li></ul></td></tr><tr id="ev-s2-f1" tabindex="-1"><th scope="row"><a class="back-link" href="#diagram-study-2" aria-label="Back to diagram">↥</a>Follow-up<div class="arm-label">Control arm</div><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">Number lost to follow-up for the primary outcome:</span> <span class="status missing">Not reported</span><div class="missing-detail">The article reports only the combined Study 2 follow-up N=4,476, not the arm-specific number lost.</div></div><div class="field"><span class="field-name">Reasons for losses:</span> <span class="status missing">Not reported</span><div class="missing-detail">Arm-specific losses are unknown, so whether reasons are required and what they were cannot be established.</div></div></td><td><ul class="evidence-list"><li><q>Follow-up survey at 6-month follow-up (i.e., 1 year post-psychosocial interventions) (N=4,476)</q><div class="locator">EXP116-main — PDF p. 3; printed p. 3 of 12; Fig. 1D, Study 2 entry; combined across arms only</div></li></ul></td></tr><tr id="ev-s2-n1" tabindex="-1"><th scope="row"><a class="back-link" href="#diagram-study-2" aria-label="Back to diagram">↥</a>Analysis<div class="arm-label">Control arm</div><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">Number analyzed for the primary outcome:</span> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific primary-outcome analysis count is reported in the main article.</div></div><div class="field"><span class="field-name">Number excluded from analysis:</span> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific analysis-exclusion count is reported.</div></div><div class="field"><span class="field-name">Reasons for analysis exclusions:</span> <span class="status missing">Not reported</span><div class="missing-detail">The presence and number of arm-specific analysis exclusions are not reported, so reasons cannot be established.</div></div></td><td><ul class="evidence-list"><li><q>Panel A presents comparisons of the Psychosocial and Control arms [n = 2,208 for all indices, except control over household resources (n = 2,098)].</q><div class="locator">EXP116-main — PDF p. 5; printed p. 5 of 12; Fig. 3 note; pooled two-arm count, not arm-specific</div></li></ul></td></tr><tr id="ev-s2-a2" tabindex="-1"><th scope="row"><a class="back-link" href="#diagram-study-2" aria-label="Back to diagram">↥</a>Allocation<div class="arm-label">Capital arm</div><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">Number allocated:</span> 1,191 participants</div><div class="field"><span class="field-name">Number who received the allocated intervention:</span> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific count of participants who received the allocated intervention is reported in the main article.</div></div></td><td><ul class="evidence-list"><li><q>Capital arm / Monthly cash transfers + economic components + cash grant (N=1,191)</q><div class="locator">EXP116-main — PDF p. 3; printed p. 3 of 12; Fig. 1B, arm entry</div></li></ul></td></tr><tr id="ev-s2-f2" tabindex="-1"><th scope="row"><a class="back-link" href="#diagram-study-2" aria-label="Back to diagram">↥</a>Follow-up<div class="arm-label">Capital arm</div><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">Number lost to follow-up for the primary outcome:</span> <span class="status missing">Not reported</span><div class="missing-detail">The article reports only the combined Study 2 follow-up N=4,476, not the arm-specific number lost.</div></div><div class="field"><span class="field-name">Reasons for losses:</span> <span class="status missing">Not reported</span><div class="missing-detail">Arm-specific losses are unknown, so whether reasons are required and what they were cannot be established.</div></div></td><td><ul class="evidence-list"><li><q>Follow-up survey at 6-month follow-up (i.e., 1 year post-psychosocial interventions) (N=4,476)</q><div class="locator">EXP116-main — PDF p. 3; printed p. 3 of 12; Fig. 1D, Study 2 entry; combined across arms only</div></li></ul></td></tr><tr id="ev-s2-n2" tabindex="-1"><th scope="row"><a class="back-link" href="#diagram-study-2" aria-label="Back to diagram">↥</a>Analysis<div class="arm-label">Capital arm</div><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">Number analyzed for the primary outcome:</span> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific primary-outcome analysis count is reported in the main article.</div></div><div class="field"><span class="field-name">Number excluded from analysis:</span> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific analysis-exclusion count is reported.</div></div><div class="field"><span class="field-name">Reasons for analysis exclusions:</span> <span class="status missing">Not reported</span><div class="missing-detail">The presence and number of arm-specific analysis exclusions are not reported, so reasons cannot be established.</div></div></td><td><p class="no-evidence"><strong>No supporting passage in the main article.</strong> All PDF/printed pp. 1-12 and all main-article displays were reviewed.</p></td></tr><tr id="ev-s2-a3" tabindex="-1"><th scope="row"><a class="back-link" href="#diagram-study-2" aria-label="Back to diagram">↥</a>Allocation<div class="arm-label">Psychosocial arm</div><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">Number allocated:</span> 1,112 participants</div><div class="field"><span class="field-name">Number who received the allocated intervention:</span> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific count of participants who received the allocated intervention is reported in the main article.</div></div></td><td><ul class="evidence-list"><li><q>Psychosocial arm / Monthly cash transfers + economic components + social-psychological interventions (N=1,112)</q><div class="locator">EXP116-main — PDF p. 3; printed p. 3 of 12; Fig. 1B, arm entry</div></li></ul></td></tr><tr id="ev-s2-f3" tabindex="-1"><th scope="row"><a class="back-link" href="#diagram-study-2" aria-label="Back to diagram">↥</a>Follow-up<div class="arm-label">Psychosocial arm</div><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">Number lost to follow-up for the primary outcome:</span> <span class="status missing">Not reported</span><div class="missing-detail">The article reports only the combined Study 2 follow-up N=4,476, not the arm-specific number lost.</div></div><div class="field"><span class="field-name">Reasons for losses:</span> <span class="status missing">Not reported</span><div class="missing-detail">Arm-specific losses are unknown, so whether reasons are required and what they were cannot be established.</div></div></td><td><ul class="evidence-list"><li><q>Follow-up survey at 6-month follow-up (i.e., 1 year post-psychosocial interventions) (N=4,476)</q><div class="locator">EXP116-main — PDF p. 3; printed p. 3 of 12; Fig. 1D, Study 2 entry; combined across arms only</div></li></ul></td></tr><tr id="ev-s2-n3" tabindex="-1"><th scope="row"><a class="back-link" href="#diagram-study-2" aria-label="Back to diagram">↥</a>Analysis<div class="arm-label">Psychosocial arm</div><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">Number analyzed for the primary outcome:</span> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific primary-outcome analysis count is reported in the main article.</div></div><div class="field"><span class="field-name">Number excluded from analysis:</span> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific analysis-exclusion count is reported.</div></div><div class="field"><span class="field-name">Reasons for analysis exclusions:</span> <span class="status missing">Not reported</span><div class="missing-detail">The presence and number of arm-specific analysis exclusions are not reported, so reasons cannot be established.</div></div></td><td><ul class="evidence-list"><li><q>Panel A presents comparisons of the Psychosocial and Control arms [n = 2,208 for all indices, except control over household resources (n = 2,098)].</q><div class="locator">EXP116-main — PDF p. 5; printed p. 5 of 12; Fig. 3 note; pooled two-arm count, not arm-specific</div></li></ul></td></tr><tr id="ev-s2-a4" tabindex="-1"><th scope="row"><a class="back-link" href="#diagram-study-2" aria-label="Back to diagram">↥</a>Allocation<div class="arm-label">Full arm</div><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">Number allocated:</span> 1,203 participants</div><div class="field"><span class="field-name">Number who received the allocated intervention:</span> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific count of participants who received the allocated intervention is reported in the main article.</div></div></td><td><ul class="evidence-list"><li><q>Full arm / Monthly cash transfers + economic components + cash grant + social-psychological interventions (N=1,203)</q><div class="locator">EXP116-main — PDF p. 3; printed p. 3 of 12; Fig. 1B, arm entry</div></li></ul></td></tr><tr id="ev-s2-f4" tabindex="-1"><th scope="row"><a class="back-link" href="#diagram-study-2" aria-label="Back to diagram">↥</a>Follow-up<div class="arm-label">Full arm</div><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">Number lost to follow-up for the primary outcome:</span> <span class="status missing">Not reported</span><div class="missing-detail">The article reports only the combined Study 2 follow-up N=4,476, not the arm-specific number lost.</div></div><div class="field"><span class="field-name">Reasons for losses:</span> <span class="status missing">Not reported</span><div class="missing-detail">Arm-specific losses are unknown, so whether reasons are required and what they were cannot be established.</div></div></td><td><ul class="evidence-list"><li><q>Follow-up survey at 6-month follow-up (i.e., 1 year post-psychosocial interventions) (N=4,476)</q><div class="locator">EXP116-main — PDF p. 3; printed p. 3 of 12; Fig. 1D, Study 2 entry; combined across arms only</div></li></ul></td></tr><tr id="ev-s2-n4" tabindex="-1"><th scope="row"><a class="back-link" href="#diagram-study-2" aria-label="Back to diagram">↥</a>Analysis<div class="arm-label">Full arm</div><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">Number analyzed for the primary outcome:</span> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific primary-outcome analysis count is reported in the main article.</div></div><div class="field"><span class="field-name">Number excluded from analysis:</span> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific analysis-exclusion count is reported.</div></div><div class="field"><span class="field-name">Reasons for analysis exclusions:</span> <span class="status missing">Not reported</span><div class="missing-detail">The presence and number of arm-specific analysis exclusions are not reported, so reasons cannot be established.</div></div></td><td><p class="no-evidence"><strong>No supporting passage in the main article.</strong> All PDF/printed pp. 1-12 and all main-article displays were reviewed.</p></td></tr></tbody>
+      </table></div>
+    </section>
+    <section class="experiment" id="study-3">
+      <h2>Study 3: Embedded agency experiment</h2>
+      <div class="summary" aria-label="Completion summary">
+        <div><span class="summary-number">2 of 11</span> required blocks complete <span class="percent">(18.2%)</span></div>
+        <ul><li>All arms: number who received the allocated intervention.</li><li>All arms: reasons for the reported positive follow-up losses.</li><li>All arms: number analyzed for the primary economic outcome, number excluded, and reasons if exclusions occurred.</li></ul>
+      </div>
+      <div class="diagram-panel" id="diagram-study-3">
+        <h3>Participant flow</h3>
+        <p class="diagram-help">Select any diagram block to jump to its evidence row. Counts are participants unless a different unit is stated.</p>
+        <div class="svg-wrap"><svg class="flow-svg" viewBox="0 0 1090 780" role="img" aria-labelledby="s3-svg-title s3-svg-desc"><title id="s3-svg-title">Study 3: Embedded agency experiment participant flow</title><desc id="s3-svg-desc">Eligibility and randomization lead to 3 arms; each arm has allocation, follow-up, and analysis blocks. Every block links to its evidence table row.</desc><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" class="arrowhead"/></marker></defs><a href="#ev-s3-elig" aria-label="View evidence for Eligibility"><g class="node complete"><rect x="165.0" y="20" width="760" height="78" rx="12"/><text x="183.0" y="46" class="node-text"><tspan x="183.0" dy="0" class="node-title">Eligibility</tspan><tspan x="183.0" dy="18">Women program participants in Psychosocial/Full villages</tspan><tspan x="183.0" dy="18">33 villages across six communes</tspan></text></g></a><a href="#ev-s3-rand" aria-label="View evidence for Randomized"><g class="node complete"><rect x="165.0" y="130" width="760" height="78" rx="12"/><text x="183.0" y="156" class="node-text"><tspan x="183.0" dy="0" class="node-title">Randomized</tspan><tspan x="183.0" dy="18">2,628 women; individual level</tspan></text></g></a><path d="M545.0 98 L545.0 128" class="connector" marker-end="url(#arrow)"/><path d="M545.0 208 L545.0 235 L175.0 235 L175.0 258" class="connector" marker-end="url(#arrow)"/><a href="#ev-s3-a1" aria-label="View evidence for Allocation, Personal Agency condition"><g class="node incomplete"><rect x="20" y="260" width="310" height="118" rx="12"/><text x="36" y="285" class="node-text"><tspan x="36" dy="0" class="node-title">Allocation</tspan><tspan x="36" dy="18">Personal Agency condition</tspan><tspan x="36" dy="18">Allocated: 666 women</tspan><tspan x="36" dy="18">Received: Not reported</tspan></text></g></a><a href="#ev-s3-f1" aria-label="View evidence for Follow-up, Personal Agency condition"><g class="node incomplete"><rect x="20" y="432" width="310" height="118" rx="12"/><text x="36" y="457" class="node-text"><tspan x="36" dy="0" class="node-title">Follow-up</tspan><tspan x="36" dy="18">Personal Agency condition</tspan><tspan x="36" dy="18">Lost: 40 women (6.0%)</tspan><tspan x="36" dy="18">Reasons: Not reported</tspan></text></g></a><a href="#ev-s3-n1" aria-label="View evidence for Analysis, Personal Agency condition"><g class="node incomplete"><rect x="20" y="604" width="310" height="142" rx="12"/><text x="36" y="629" class="node-text"><tspan x="36" dy="0" class="node-title">Analysis</tspan><tspan x="36" dy="18">Personal Agency condition</tspan><tspan x="36" dy="18">Analyzed: Not reported</tspan><tspan x="36" dy="18">Excluded: Not reported</tspan><tspan x="36" dy="18">Reasons: Not reported</tspan></text></g></a><path d="M175.0 378 L175.0 430" class="connector" marker-end="url(#arrow)"/><path d="M175.0 550 L175.0 602" class="connector" marker-end="url(#arrow)"/><path d="M545.0 208 L545.0 235 L525.0 235 L525.0 258" class="connector" marker-end="url(#arrow)"/><a href="#ev-s3-a2" aria-label="View evidence for Allocation, Relational Agency condition"><g class="node incomplete"><rect x="370" y="260" width="310" height="118" rx="12"/><text x="386" y="285" class="node-text"><tspan x="386" dy="0" class="node-title">Allocation</tspan><tspan x="386" dy="18">Relational Agency condition</tspan><tspan x="386" dy="18">Allocated: 666 women</tspan><tspan x="386" dy="18">Received: Not reported</tspan></text></g></a><a href="#ev-s3-f2" aria-label="View evidence for Follow-up, Relational Agency condition"><g class="node incomplete"><rect x="370" y="432" width="310" height="118" rx="12"/><text x="386" y="457" class="node-text"><tspan x="386" dy="0" class="node-title">Follow-up</tspan><tspan x="386" dy="18">Relational Agency condition</tspan><tspan x="386" dy="18">Lost: 21 women (3.2%)</tspan><tspan x="386" dy="18">Reasons: Not reported</tspan></text></g></a><a href="#ev-s3-n2" aria-label="View evidence for Analysis, Relational Agency condition"><g class="node incomplete"><rect x="370" y="604" width="310" height="142" rx="12"/><text x="386" y="629" class="node-text"><tspan x="386" dy="0" class="node-title">Analysis</tspan><tspan x="386" dy="18">Relational Agency condition</tspan><tspan x="386" dy="18">Analyzed: Not reported</tspan><tspan x="386" dy="18">Excluded: Not reported</tspan><tspan x="386" dy="18">Reasons: Not reported</tspan></text></g></a><path d="M525.0 378 L525.0 430" class="connector" marker-end="url(#arrow)"/><path d="M525.0 550 L525.0 602" class="connector" marker-end="url(#arrow)"/><path d="M545.0 208 L545.0 235 L875.0 235 L875.0 258" class="connector" marker-end="url(#arrow)"/><a href="#ev-s3-a3" aria-label="View evidence for Allocation, Control condition"><g class="node incomplete"><rect x="720" y="260" width="310" height="118" rx="12"/><text x="736" y="285" class="node-text"><tspan x="736" dy="0" class="node-title">Allocation</tspan><tspan x="736" dy="18">Control condition</tspan><tspan x="736" dy="18">Allocated: 1,296 women</tspan><tspan x="736" dy="18">Received: Not reported</tspan></text></g></a><a href="#ev-s3-f3" aria-label="View evidence for Follow-up, Control condition"><g class="node incomplete"><rect x="720" y="432" width="310" height="118" rx="12"/><text x="736" y="457" class="node-text"><tspan x="736" dy="0" class="node-title">Follow-up</tspan><tspan x="736" dy="18">Control condition</tspan><tspan x="736" dy="18">Lost: 74 women (5.7%)</tspan><tspan x="736" dy="18">Reasons: Not reported</tspan></text></g></a><a href="#ev-s3-n3" aria-label="View evidence for Analysis, Control condition"><g class="node incomplete"><rect x="720" y="604" width="310" height="142" rx="12"/><text x="736" y="629" class="node-text"><tspan x="736" dy="0" class="node-title">Analysis</tspan><tspan x="736" dy="18">Control condition</tspan><tspan x="736" dy="18">Analyzed: Not reported</tspan><tspan x="736" dy="18">Excluded: Not reported</tspan><tspan x="736" dy="18">Reasons: Not reported</tspan></text></g></a><path d="M875.0 378 L875.0 430" class="connector" marker-end="url(#arrow)"/><path d="M875.0 550 L875.0 602" class="connector" marker-end="url(#arrow)"/></svg></div>
+        <details><summary>Mermaid source</summary><pre>flowchart TB
+  s3_elig[&quot;Eligibility&lt;br/&gt;Women program participants in 33 villages across six communes, recruited from villages assigned to the Psychosocial and Full arms of the policy experiment.&quot;]
+  s3_rand[&quot;Randomized&lt;br/&gt;2,628 women (individual-level randomization)&quot;]
+  s3_elig --&gt; s3_rand
+  s3_a1[&quot;Allocation — Personal Agency condition&lt;br/&gt;Allocated: 666 women&lt;br/&gt;Received: Not reported&quot;]
+  s3_f1[&quot;Follow-up — Personal Agency condition&lt;br/&gt;Lost: 40 women (6.0%)&lt;br/&gt;Reasons: Not reported&quot;]
+  s3_n1[&quot;Analysis — Personal Agency condition&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  s3_rand --&gt; s3_a1 --&gt; s3_f1 --&gt; s3_n1
+  s3_a2[&quot;Allocation — Relational Agency condition&lt;br/&gt;Allocated: 666 women&lt;br/&gt;Received: Not reported&quot;]
+  s3_f2[&quot;Follow-up — Relational Agency condition&lt;br/&gt;Lost: 21 women (3.2%)&lt;br/&gt;Reasons: Not reported&quot;]
+  s3_n2[&quot;Analysis — Relational Agency condition&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  s3_rand --&gt; s3_a2 --&gt; s3_f2 --&gt; s3_n2
+  s3_a3[&quot;Allocation — Control condition&lt;br/&gt;Allocated: 1,296 women&lt;br/&gt;Received: Not reported&quot;]
+  s3_f3[&quot;Follow-up — Control condition&lt;br/&gt;Lost: 74 women (5.7%)&lt;br/&gt;Reasons: Not reported&quot;]
+  s3_n3[&quot;Analysis — Control condition&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&lt;br/&gt;Reasons: Not reported&quot;]
+  s3_rand --&gt; s3_a3 --&gt; s3_f3 --&gt; s3_n3
+  click s3_elig &quot;#ev-s3-elig&quot; &quot;View evidence&quot;
+  click s3_rand &quot;#ev-s3-rand&quot; &quot;View evidence&quot;
+  click s3_a1 &quot;#ev-s3-a1&quot; &quot;View evidence&quot;
+  click s3_f1 &quot;#ev-s3-f1&quot; &quot;View evidence&quot;
+  click s3_n1 &quot;#ev-s3-n1&quot; &quot;View evidence&quot;
+  click s3_a2 &quot;#ev-s3-a2&quot; &quot;View evidence&quot;
+  click s3_f2 &quot;#ev-s3-f2&quot; &quot;View evidence&quot;
+  click s3_n2 &quot;#ev-s3-n2&quot; &quot;View evidence&quot;
+  click s3_a3 &quot;#ev-s3-a3&quot; &quot;View evidence&quot;
+  click s3_f3 &quot;#ev-s3-f3&quot; &quot;View evidence&quot;
+  click s3_n3 &quot;#ev-s3-n3&quot; &quot;View evidence&quot;</pre></details>
+      </div>
+      <h3>Evidence table</h3>
+      <div class="table-wrap"><table>
+        <caption>One row per displayed block. Exact quotations retain the article’s wording; locators use one-based PDF pages and printed pages.</caption>
+        <thead><tr><th scope="col">Block</th><th scope="col">Fields</th><th scope="col">Direct evidence from the main article</th></tr></thead>
+        <tbody><tr id="ev-s3-elig" tabindex="-1"><th scope="row"><a class="back-link" href="#diagram-study-3" aria-label="Back to diagram">↥</a>Eligibility<div><span class="badge complete-badge">Complete</span></div></th><td><div class="field"><span class="field-name">Eligibility criteria:</span> Women program participants in 33 villages across six communes, recruited from villages assigned to the Psychosocial and Full arms of the policy experiment.</div></td><td><ul class="evidence-list"><li><q>The study includes 2,628 women in 33 villages across six com­munes [...] Study respondents were recruited from the pool of program participants in villages assigned to the Psychosocial and Full arms of the policy experiment (i.e., those program versions that included psychosocial interventions) (see Study 2).</q><div class="locator">EXP116-main — PDF p. 10; printed p. 10 of 12; Materials and Methods, Study 3, Participants</div></li></ul></td></tr><tr id="ev-s3-rand" tabindex="-1"><th scope="row"><a class="back-link" href="#diagram-study-3" aria-label="Back to diagram">↥</a>Randomized<div><span class="badge complete-badge">Complete</span></div></th><td><div class="field"><span class="field-name">Total randomized:</span> 2,628 women (individual-level randomization)</div></td><td><ul class="evidence-list"><li><q>We randomized 1,332 participants to one of two brief psychosocial motivational interventions (‘personal agency’ or ‘relational agency,’ n = 666 per group) and 1,296 to a control condition. [...] Randomization occurred at the individual level.</q><div class="locator">EXP116-main — PDF p. 11; printed p. 11 of 12; Materials and Methods, Study 3, Randomization strategy</div></li></ul></td></tr><tr id="ev-s3-a1" tabindex="-1"><th scope="row"><a class="back-link" href="#diagram-study-3" aria-label="Back to diagram">↥</a>Allocation<div class="arm-label">Personal Agency condition</div><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">Number allocated:</span> 666 women</div><div class="field"><span class="field-name">Number who received the allocated intervention:</span> <span class="status missing">Not reported</span><div class="missing-detail">The main article does not give an arm-specific count who received/completed the allocated condition.</div></div></td><td><ul class="evidence-list"><li><q>We randomized 1,332 participants to one of two brief psychosocial motivational interventions (‘personal agency’ or ‘relational agency,’ n = 666 per group) and 1,296 to a control condition.</q><div class="locator">EXP116-main — PDF p. 11; printed p. 11 of 12; Materials and Methods, Study 3, Randomization strategy</div></li></ul></td></tr><tr id="ev-s3-f1" tabindex="-1"><th scope="row"><a class="back-link" href="#diagram-study-3" aria-label="Back to diagram">↥</a>Follow-up<div class="arm-label">Personal Agency condition</div><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">Number lost to follow-up for the primary outcome:</span> 40 women (6.0%)</div><div class="field"><span class="field-name">Reasons for losses:</span> <span class="status missing">Not reported</span><div class="missing-detail">A positive loss count is reported, but reasons for the losses are not reported in the main article.</div></div></td><td><ul class="evidence-list"><li><q>Attrition was minimal in magnitude with 5% lost to follow-­up (n = 135) [...] However, attrition was marginally differential across conditions: 6.0% (n = 40) in personal agency.</q><div class="locator">EXP116-main — PDF p. 11; printed p. 11 of 12; Materials and Methods, Study 3, Randomization strategy</div></li></ul></td></tr><tr id="ev-s3-n1" tabindex="-1"><th scope="row"><a class="back-link" href="#diagram-study-3" aria-label="Back to diagram">↥</a>Analysis<div class="arm-label">Personal Agency condition</div><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">Number analyzed for the primary outcome:</span> <span class="status missing">Not reported</span><div class="missing-detail">The article gives overall endline N=2,493 but no arm-specific analyzed count for the primary economic outcome.</div></div><div class="field"><span class="field-name">Number excluded from analysis:</span> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific primary-outcome analysis-exclusion count is reported.</div></div><div class="field"><span class="field-name">Reasons for analysis exclusions:</span> <span class="status missing">Not reported</span><div class="missing-detail">The presence and number of arm-specific analysis exclusions are not reported, so reasons cannot be established.</div></div></td><td><ul class="evidence-list"><li><q>Follow-up survey at 1 year (N=2,493)</q><div class="locator">EXP116-main — PDF p. 3; printed p. 3 of 12; Fig. 1D, Study 3 entry; overall count only, not arm-specific analysis counts</div></li></ul></td></tr><tr id="ev-s3-a2" tabindex="-1"><th scope="row"><a class="back-link" href="#diagram-study-3" aria-label="Back to diagram">↥</a>Allocation<div class="arm-label">Relational Agency condition</div><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">Number allocated:</span> 666 women</div><div class="field"><span class="field-name">Number who received the allocated intervention:</span> <span class="status missing">Not reported</span><div class="missing-detail">The main article does not give an arm-specific count who received/completed the allocated condition.</div></div></td><td><ul class="evidence-list"><li><q>We randomized 1,332 participants to one of two brief psychosocial motivational interventions (‘personal agency’ or ‘relational agency,’ n = 666 per group) and 1,296 to a control condition.</q><div class="locator">EXP116-main — PDF p. 11; printed p. 11 of 12; Materials and Methods, Study 3, Randomization strategy</div></li></ul></td></tr><tr id="ev-s3-f2" tabindex="-1"><th scope="row"><a class="back-link" href="#diagram-study-3" aria-label="Back to diagram">↥</a>Follow-up<div class="arm-label">Relational Agency condition</div><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">Number lost to follow-up for the primary outcome:</span> 21 women (3.2%)</div><div class="field"><span class="field-name">Reasons for losses:</span> <span class="status missing">Not reported</span><div class="missing-detail">A positive loss count is reported, but reasons for the losses are not reported in the main article.</div></div></td><td><ul class="evidence-list"><li><q>Attrition was minimal in magnitude with 5% lost to follow-­up (n = 135) [...] However, attrition was marginally differential across conditions: 3.2% (n = 21) in relational agency.</q><div class="locator">EXP116-main — PDF p. 11; printed p. 11 of 12; Materials and Methods, Study 3, Randomization strategy</div></li></ul></td></tr><tr id="ev-s3-n2" tabindex="-1"><th scope="row"><a class="back-link" href="#diagram-study-3" aria-label="Back to diagram">↥</a>Analysis<div class="arm-label">Relational Agency condition</div><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">Number analyzed for the primary outcome:</span> <span class="status missing">Not reported</span><div class="missing-detail">The article gives overall endline N=2,493 but no arm-specific analyzed count for the primary economic outcome.</div></div><div class="field"><span class="field-name">Number excluded from analysis:</span> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific primary-outcome analysis-exclusion count is reported.</div></div><div class="field"><span class="field-name">Reasons for analysis exclusions:</span> <span class="status missing">Not reported</span><div class="missing-detail">The presence and number of arm-specific analysis exclusions are not reported, so reasons cannot be established.</div></div></td><td><ul class="evidence-list"><li><q>Follow-up survey at 1 year (N=2,493)</q><div class="locator">EXP116-main — PDF p. 3; printed p. 3 of 12; Fig. 1D, Study 3 entry; overall count only, not arm-specific analysis counts</div></li></ul></td></tr><tr id="ev-s3-a3" tabindex="-1"><th scope="row"><a class="back-link" href="#diagram-study-3" aria-label="Back to diagram">↥</a>Allocation<div class="arm-label">Control condition</div><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">Number allocated:</span> 1,296 women</div><div class="field"><span class="field-name">Number who received the allocated intervention:</span> <span class="status missing">Not reported</span><div class="missing-detail">The main article does not give an arm-specific count who received/completed the allocated condition.</div></div></td><td><ul class="evidence-list"><li><q>We randomized 1,332 participants to one of two brief psychosocial motivational interventions (‘personal agency’ or ‘relational agency,’ n = 666 per group) and 1,296 to a control condition.</q><div class="locator">EXP116-main — PDF p. 11; printed p. 11 of 12; Materials and Methods, Study 3, Randomization strategy</div></li></ul></td></tr><tr id="ev-s3-f3" tabindex="-1"><th scope="row"><a class="back-link" href="#diagram-study-3" aria-label="Back to diagram">↥</a>Follow-up<div class="arm-label">Control condition</div><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">Number lost to follow-up for the primary outcome:</span> 74 women (5.7%)</div><div class="field"><span class="field-name">Reasons for losses:</span> <span class="status missing">Not reported</span><div class="missing-detail">A positive loss count is reported, but reasons for the losses are not reported in the main article.</div></div></td><td><ul class="evidence-list"><li><q>Attrition was minimal in magnitude with 5% lost to follow-­up (n = 135) [...] However, attrition was marginally differential across conditions: 5.7% (n = 74) in the control.</q><div class="locator">EXP116-main — PDF p. 11; printed p. 11 of 12; Materials and Methods, Study 3, Randomization strategy</div></li></ul></td></tr><tr id="ev-s3-n3" tabindex="-1"><th scope="row"><a class="back-link" href="#diagram-study-3" aria-label="Back to diagram">↥</a>Analysis<div class="arm-label">Control condition</div><div><span class="badge incomplete-badge">Incomplete</span></div></th><td><div class="field"><span class="field-name">Number analyzed for the primary outcome:</span> <span class="status missing">Not reported</span><div class="missing-detail">The article gives overall endline N=2,493 but no arm-specific analyzed count for the primary economic outcome.</div></div><div class="field"><span class="field-name">Number excluded from analysis:</span> <span class="status missing">Not reported</span><div class="missing-detail">No arm-specific primary-outcome analysis-exclusion count is reported.</div></div><div class="field"><span class="field-name">Reasons for analysis exclusions:</span> <span class="status missing">Not reported</span><div class="missing-detail">The presence and number of arm-specific analysis exclusions are not reported, so reasons cannot be established.</div></div></td><td><ul class="evidence-list"><li><q>Follow-up survey at 1 year (N=2,493)</q><div class="locator">EXP116-main — PDF p. 3; printed p. 3 of 12; Fig. 1D, Study 3 entry; overall count only, not arm-specific analysis counts</div></li></ul></td></tr></tbody>
+      </table></div>
+    </section>
+<footer>Generated from one structured record: the diagrams, evidence tables, completion summaries, embedded JSON, and downloadable JSON use the same data.</footer>
+</main>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP116",
+  "paper_title": "How culturally wise psychological interventions can help reduce poverty",
+  "source_scope": "Published main article only. All 12 PDF pages of the main article, including its tables, figures, notes, and footnotes, were reviewed. Supporting information, appendices, preregistrations, registries, replication files, code, linked documents, and external references were excluded; pointers to them were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "EXP116-main",
+      "file": "article.pdf",
+      "pdf_page_range": "1-12 (one-based)",
+      "printed_page_range": "1-12 of 12",
+      "paragraph_display_range": "All main-article paragraphs and displays; participant-flow evidence concentrated in Fig. 1 (PDF/printed p. 3), Fig. 3 note (p. 5), and Materials and Methods (pp. 10-11)."
+    }
+  ],
+  "scope_decision": "Study 1 was not included as an experiment because the article explicitly calls its measures exploratory and descriptive; it contains no randomized arms. The randomized experiments are Studies 2 and 3.",
+  "experiments": [
+    {
+      "experiment_id": "study-2",
+      "name": "Study 2: Four-arm policy experiment",
+      "mermaid": "flowchart TB\n  s2_elig[\"Eligibility<br/>Women from low-income households in predominantly rural Niger who were eligible for the multifaceted Sahel Adaptive Social Protection program based on a Proxy Means Targeting score and other methods intended to identify poor and vulnerable households.\"]\n  s2_rand[\"Randomized<br/>322 villages; randomized sample N=4,712 participants\"]\n  s2_elig --> s2_rand\n  s2_a1[\"Allocation — Control arm<br/>Allocated: 1,206 participants<br/>Received: Not reported\"]\n  s2_f1[\"Follow-up — Control arm<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  s2_n1[\"Analysis — Control arm<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\n  s2_rand --> s2_a1 --> s2_f1 --> s2_n1\n  s2_a2[\"Allocation — Capital arm<br/>Allocated: 1,191 participants<br/>Received: Not reported\"]\n  s2_f2[\"Follow-up — Capital arm<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  s2_n2[\"Analysis — Capital arm<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\n  s2_rand --> s2_a2 --> s2_f2 --> s2_n2\n  s2_a3[\"Allocation — Psychosocial arm<br/>Allocated: 1,112 participants<br/>Received: Not reported\"]\n  s2_f3[\"Follow-up — Psychosocial arm<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  s2_n3[\"Analysis — Psychosocial arm<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\n  s2_rand --> s2_a3 --> s2_f3 --> s2_n3\n  s2_a4[\"Allocation — Full arm<br/>Allocated: 1,203 participants<br/>Received: Not reported\"]\n  s2_f4[\"Follow-up — Full arm<br/>Lost: Not reported<br/>Reasons: Not reported\"]\n  s2_n4[\"Analysis — Full arm<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\n  s2_rand --> s2_a4 --> s2_f4 --> s2_n4\n  click s2_elig \"#ev-s2-elig\" \"View evidence\"\n  click s2_rand \"#ev-s2-rand\" \"View evidence\"\n  click s2_a1 \"#ev-s2-a1\" \"View evidence\"\n  click s2_f1 \"#ev-s2-f1\" \"View evidence\"\n  click s2_n1 \"#ev-s2-n1\" \"View evidence\"\n  click s2_a2 \"#ev-s2-a2\" \"View evidence\"\n  click s2_f2 \"#ev-s2-f2\" \"View evidence\"\n  click s2_n2 \"#ev-s2-n2\" \"View evidence\"\n  click s2_a3 \"#ev-s2-a3\" \"View evidence\"\n  click s2_f3 \"#ev-s2-f3\" \"View evidence\"\n  click s2_n3 \"#ev-s2-n3\" \"View evidence\"\n  click s2_a4 \"#ev-s2-a4\" \"View evidence\"\n  click s2_f4 \"#ev-s2-f4\" \"View evidence\"\n  click s2_n4 \"#ev-s2-n4\" \"View evidence\"",
+      "arms": [
+        "Control arm",
+        "Capital arm",
+        "Psychosocial arm",
+        "Full arm"
+      ],
+      "blocks": [
+        {
+          "block_id": "s2-elig",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "Eligibility criteria",
+              "value": "Women from low-income households in predominantly rural Niger who were eligible for the multifaceted Sahel Adaptive Social Protection program based on a Proxy Means Targeting score and other methods intended to identify poor and vulnerable households.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP116-main",
+              "quote": "Participants were women from low-­income households in predom­inantly rural areas of Niger who were eligible for participation in the multifaceted program versions of the Sahel Adaptive Social Protection (ASP) program on the basis of a Proxy Means Targeting score and other methods seeking to identify poor and vulnerable households.",
+              "locator": "PDF p. 10; printed p. 10 of 12; Materials and Methods, Study 2, Participants"
+            }
+          ]
+        },
+        {
+          "block_id": "s2-rand",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "Total randomized",
+              "value": "322 villages; randomized sample N=4,712 participants",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP116-main",
+              "quote": "Policy Experiment (N=4,712, N=322 villages)",
+              "locator": "PDF p. 3; printed p. 3 of 12; Fig. 1B header"
+            },
+            {
+              "source_id": "EXP116-main",
+              "quote": "Study 2 included data from the four-­arm policy experiment (B and D), whose sample included a random subset (n = 4,712) of all program participants and was randomized at the village level.",
+              "locator": "PDF p. 3; printed p. 3 of 12; Fig. 1 note"
+            }
+          ]
+        },
+        {
+          "block_id": "s2-a1",
+          "type": "allocation",
+          "arm": "Control arm",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Number allocated",
+              "value": "1,206 participants",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Number who received the allocated intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific count of participants who received the allocated intervention is reported in the main article."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP116-main",
+              "quote": "Control arm / Monthly cash transfers (N=1,206)",
+              "locator": "PDF p. 3; printed p. 3 of 12; Fig. 1B, arm entry"
+            }
+          ]
+        },
+        {
+          "block_id": "s2-f1",
+          "type": "follow_up",
+          "arm": "Control arm",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Number lost to follow-up for the primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article reports only the combined Study 2 follow-up N=4,476, not the arm-specific number lost."
+            },
+            {
+              "name": "Reasons for losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Arm-specific losses are unknown, so whether reasons are required and what they were cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP116-main",
+              "quote": "Follow-up survey at 6-month follow-up (i.e., 1 year post-psychosocial interventions) (N=4,476)",
+              "locator": "PDF p. 3; printed p. 3 of 12; Fig. 1D, Study 2 entry; combined across arms only"
+            }
+          ]
+        },
+        {
+          "block_id": "s2-n1",
+          "type": "analysis",
+          "arm": "Control arm",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Number analyzed for the primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific primary-outcome analysis count is reported in the main article."
+            },
+            {
+              "name": "Number excluded from analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific analysis-exclusion count is reported."
+            },
+            {
+              "name": "Reasons for analysis exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The presence and number of arm-specific analysis exclusions are not reported, so reasons cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP116-main",
+              "quote": "Panel A presents comparisons of the Psychosocial and Control arms [n = 2,208 for all indices, except control over household resources (n = 2,098)].",
+              "locator": "PDF p. 5; printed p. 5 of 12; Fig. 3 note; pooled two-arm count, not arm-specific"
+            }
+          ]
+        },
+        {
+          "block_id": "s2-a2",
+          "type": "allocation",
+          "arm": "Capital arm",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Number allocated",
+              "value": "1,191 participants",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Number who received the allocated intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific count of participants who received the allocated intervention is reported in the main article."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP116-main",
+              "quote": "Capital arm / Monthly cash transfers + economic components + cash grant (N=1,191)",
+              "locator": "PDF p. 3; printed p. 3 of 12; Fig. 1B, arm entry"
+            }
+          ]
+        },
+        {
+          "block_id": "s2-f2",
+          "type": "follow_up",
+          "arm": "Capital arm",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Number lost to follow-up for the primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article reports only the combined Study 2 follow-up N=4,476, not the arm-specific number lost."
+            },
+            {
+              "name": "Reasons for losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Arm-specific losses are unknown, so whether reasons are required and what they were cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP116-main",
+              "quote": "Follow-up survey at 6-month follow-up (i.e., 1 year post-psychosocial interventions) (N=4,476)",
+              "locator": "PDF p. 3; printed p. 3 of 12; Fig. 1D, Study 2 entry; combined across arms only"
+            }
+          ]
+        },
+        {
+          "block_id": "s2-n2",
+          "type": "analysis",
+          "arm": "Capital arm",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Number analyzed for the primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific primary-outcome analysis count is reported in the main article."
+            },
+            {
+              "name": "Number excluded from analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific analysis-exclusion count is reported."
+            },
+            {
+              "name": "Reasons for analysis exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The presence and number of arm-specific analysis exclusions are not reported, so reasons cannot be established."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "s2-a3",
+          "type": "allocation",
+          "arm": "Psychosocial arm",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Number allocated",
+              "value": "1,112 participants",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Number who received the allocated intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific count of participants who received the allocated intervention is reported in the main article."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP116-main",
+              "quote": "Psychosocial arm / Monthly cash transfers + economic components + social-psychological interventions (N=1,112)",
+              "locator": "PDF p. 3; printed p. 3 of 12; Fig. 1B, arm entry"
+            }
+          ]
+        },
+        {
+          "block_id": "s2-f3",
+          "type": "follow_up",
+          "arm": "Psychosocial arm",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Number lost to follow-up for the primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article reports only the combined Study 2 follow-up N=4,476, not the arm-specific number lost."
+            },
+            {
+              "name": "Reasons for losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Arm-specific losses are unknown, so whether reasons are required and what they were cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP116-main",
+              "quote": "Follow-up survey at 6-month follow-up (i.e., 1 year post-psychosocial interventions) (N=4,476)",
+              "locator": "PDF p. 3; printed p. 3 of 12; Fig. 1D, Study 2 entry; combined across arms only"
+            }
+          ]
+        },
+        {
+          "block_id": "s2-n3",
+          "type": "analysis",
+          "arm": "Psychosocial arm",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Number analyzed for the primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific primary-outcome analysis count is reported in the main article."
+            },
+            {
+              "name": "Number excluded from analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific analysis-exclusion count is reported."
+            },
+            {
+              "name": "Reasons for analysis exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The presence and number of arm-specific analysis exclusions are not reported, so reasons cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP116-main",
+              "quote": "Panel A presents comparisons of the Psychosocial and Control arms [n = 2,208 for all indices, except control over household resources (n = 2,098)].",
+              "locator": "PDF p. 5; printed p. 5 of 12; Fig. 3 note; pooled two-arm count, not arm-specific"
+            }
+          ]
+        },
+        {
+          "block_id": "s2-a4",
+          "type": "allocation",
+          "arm": "Full arm",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Number allocated",
+              "value": "1,203 participants",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Number who received the allocated intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific count of participants who received the allocated intervention is reported in the main article."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP116-main",
+              "quote": "Full arm / Monthly cash transfers + economic components + cash grant + social-psychological interventions (N=1,203)",
+              "locator": "PDF p. 3; printed p. 3 of 12; Fig. 1B, arm entry"
+            }
+          ]
+        },
+        {
+          "block_id": "s2-f4",
+          "type": "follow_up",
+          "arm": "Full arm",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Number lost to follow-up for the primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article reports only the combined Study 2 follow-up N=4,476, not the arm-specific number lost."
+            },
+            {
+              "name": "Reasons for losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Arm-specific losses are unknown, so whether reasons are required and what they were cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP116-main",
+              "quote": "Follow-up survey at 6-month follow-up (i.e., 1 year post-psychosocial interventions) (N=4,476)",
+              "locator": "PDF p. 3; printed p. 3 of 12; Fig. 1D, Study 2 entry; combined across arms only"
+            }
+          ]
+        },
+        {
+          "block_id": "s2-n4",
+          "type": "analysis",
+          "arm": "Full arm",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Number analyzed for the primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific primary-outcome analysis count is reported in the main article."
+            },
+            {
+              "name": "Number excluded from analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific analysis-exclusion count is reported."
+            },
+            {
+              "name": "Reasons for analysis exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The presence and number of arm-specific analysis exclusions are not reported, so reasons cannot be established."
+            }
+          ],
+          "evidence": []
+        }
+      ],
+      "completion": {
+        "numerator": 2,
+        "denominator": 14,
+        "percentage": 14.3,
+        "missing_fields": [
+          "All arms: number who received the allocated intervention.",
+          "All arms: number lost to follow-up for the primary outcome and, if positive, reasons.",
+          "All arms: number analyzed for the primary outcome, number excluded, and reasons if exclusions occurred."
+        ]
+      }
+    },
+    {
+      "experiment_id": "study-3",
+      "name": "Study 3: Embedded agency experiment",
+      "mermaid": "flowchart TB\n  s3_elig[\"Eligibility<br/>Women program participants in 33 villages across six communes, recruited from villages assigned to the Psychosocial and Full arms of the policy experiment.\"]\n  s3_rand[\"Randomized<br/>2,628 women (individual-level randomization)\"]\n  s3_elig --> s3_rand\n  s3_a1[\"Allocation — Personal Agency condition<br/>Allocated: 666 women<br/>Received: Not reported\"]\n  s3_f1[\"Follow-up — Personal Agency condition<br/>Lost: 40 women (6.0%)<br/>Reasons: Not reported\"]\n  s3_n1[\"Analysis — Personal Agency condition<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\n  s3_rand --> s3_a1 --> s3_f1 --> s3_n1\n  s3_a2[\"Allocation — Relational Agency condition<br/>Allocated: 666 women<br/>Received: Not reported\"]\n  s3_f2[\"Follow-up — Relational Agency condition<br/>Lost: 21 women (3.2%)<br/>Reasons: Not reported\"]\n  s3_n2[\"Analysis — Relational Agency condition<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\n  s3_rand --> s3_a2 --> s3_f2 --> s3_n2\n  s3_a3[\"Allocation — Control condition<br/>Allocated: 1,296 women<br/>Received: Not reported\"]\n  s3_f3[\"Follow-up — Control condition<br/>Lost: 74 women (5.7%)<br/>Reasons: Not reported\"]\n  s3_n3[\"Analysis — Control condition<br/>Analyzed: Not reported<br/>Excluded: Not reported<br/>Reasons: Not reported\"]\n  s3_rand --> s3_a3 --> s3_f3 --> s3_n3\n  click s3_elig \"#ev-s3-elig\" \"View evidence\"\n  click s3_rand \"#ev-s3-rand\" \"View evidence\"\n  click s3_a1 \"#ev-s3-a1\" \"View evidence\"\n  click s3_f1 \"#ev-s3-f1\" \"View evidence\"\n  click s3_n1 \"#ev-s3-n1\" \"View evidence\"\n  click s3_a2 \"#ev-s3-a2\" \"View evidence\"\n  click s3_f2 \"#ev-s3-f2\" \"View evidence\"\n  click s3_n2 \"#ev-s3-n2\" \"View evidence\"\n  click s3_a3 \"#ev-s3-a3\" \"View evidence\"\n  click s3_f3 \"#ev-s3-f3\" \"View evidence\"\n  click s3_n3 \"#ev-s3-n3\" \"View evidence\"",
+      "arms": [
+        "Personal Agency condition",
+        "Relational Agency condition",
+        "Control condition"
+      ],
+      "blocks": [
+        {
+          "block_id": "s3-elig",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "Eligibility criteria",
+              "value": "Women program participants in 33 villages across six communes, recruited from villages assigned to the Psychosocial and Full arms of the policy experiment.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP116-main",
+              "quote": "The study includes 2,628 women in 33 villages across six com­munes [...] Study respondents were recruited from the pool of program participants in villages assigned to the Psychosocial and Full arms of the policy experiment (i.e., those program versions that included psychosocial interventions) (see Study 2).",
+              "locator": "PDF p. 10; printed p. 10 of 12; Materials and Methods, Study 3, Participants"
+            }
+          ]
+        },
+        {
+          "block_id": "s3-rand",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "Total randomized",
+              "value": "2,628 women (individual-level randomization)",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP116-main",
+              "quote": "We randomized 1,332 participants to one of two brief psychosocial motivational interventions (‘personal agency’ or ‘relational agency,’ n = 666 per group) and 1,296 to a control condition. [...] Randomization occurred at the individual level.",
+              "locator": "PDF p. 11; printed p. 11 of 12; Materials and Methods, Study 3, Randomization strategy"
+            }
+          ]
+        },
+        {
+          "block_id": "s3-a1",
+          "type": "allocation",
+          "arm": "Personal Agency condition",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Number allocated",
+              "value": "666 women",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Number who received the allocated intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The main article does not give an arm-specific count who received/completed the allocated condition."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP116-main",
+              "quote": "We randomized 1,332 participants to one of two brief psychosocial motivational interventions (‘personal agency’ or ‘relational agency,’ n = 666 per group) and 1,296 to a control condition.",
+              "locator": "PDF p. 11; printed p. 11 of 12; Materials and Methods, Study 3, Randomization strategy"
+            }
+          ]
+        },
+        {
+          "block_id": "s3-f1",
+          "type": "follow_up",
+          "arm": "Personal Agency condition",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Number lost to follow-up for the primary outcome",
+              "value": "40 women (6.0%)",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Reasons for losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "A positive loss count is reported, but reasons for the losses are not reported in the main article."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP116-main",
+              "quote": "Attrition was minimal in magnitude with 5% lost to follow-­up (n = 135) [...] However, attrition was marginally differential across conditions: 6.0% (n = 40) in personal agency.",
+              "locator": "PDF p. 11; printed p. 11 of 12; Materials and Methods, Study 3, Randomization strategy"
+            }
+          ]
+        },
+        {
+          "block_id": "s3-n1",
+          "type": "analysis",
+          "arm": "Personal Agency condition",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Number analyzed for the primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article gives overall endline N=2,493 but no arm-specific analyzed count for the primary economic outcome."
+            },
+            {
+              "name": "Number excluded from analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific primary-outcome analysis-exclusion count is reported."
+            },
+            {
+              "name": "Reasons for analysis exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The presence and number of arm-specific analysis exclusions are not reported, so reasons cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP116-main",
+              "quote": "Follow-up survey at 1 year (N=2,493)",
+              "locator": "PDF p. 3; printed p. 3 of 12; Fig. 1D, Study 3 entry; overall count only, not arm-specific analysis counts"
+            }
+          ]
+        },
+        {
+          "block_id": "s3-a2",
+          "type": "allocation",
+          "arm": "Relational Agency condition",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Number allocated",
+              "value": "666 women",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Number who received the allocated intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The main article does not give an arm-specific count who received/completed the allocated condition."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP116-main",
+              "quote": "We randomized 1,332 participants to one of two brief psychosocial motivational interventions (‘personal agency’ or ‘relational agency,’ n = 666 per group) and 1,296 to a control condition.",
+              "locator": "PDF p. 11; printed p. 11 of 12; Materials and Methods, Study 3, Randomization strategy"
+            }
+          ]
+        },
+        {
+          "block_id": "s3-f2",
+          "type": "follow_up",
+          "arm": "Relational Agency condition",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Number lost to follow-up for the primary outcome",
+              "value": "21 women (3.2%)",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Reasons for losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "A positive loss count is reported, but reasons for the losses are not reported in the main article."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP116-main",
+              "quote": "Attrition was minimal in magnitude with 5% lost to follow-­up (n = 135) [...] However, attrition was marginally differential across conditions: 3.2% (n = 21) in relational agency.",
+              "locator": "PDF p. 11; printed p. 11 of 12; Materials and Methods, Study 3, Randomization strategy"
+            }
+          ]
+        },
+        {
+          "block_id": "s3-n2",
+          "type": "analysis",
+          "arm": "Relational Agency condition",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Number analyzed for the primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article gives overall endline N=2,493 but no arm-specific analyzed count for the primary economic outcome."
+            },
+            {
+              "name": "Number excluded from analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific primary-outcome analysis-exclusion count is reported."
+            },
+            {
+              "name": "Reasons for analysis exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The presence and number of arm-specific analysis exclusions are not reported, so reasons cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP116-main",
+              "quote": "Follow-up survey at 1 year (N=2,493)",
+              "locator": "PDF p. 3; printed p. 3 of 12; Fig. 1D, Study 3 entry; overall count only, not arm-specific analysis counts"
+            }
+          ]
+        },
+        {
+          "block_id": "s3-a3",
+          "type": "allocation",
+          "arm": "Control condition",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Number allocated",
+              "value": "1,296 women",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Number who received the allocated intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The main article does not give an arm-specific count who received/completed the allocated condition."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP116-main",
+              "quote": "We randomized 1,332 participants to one of two brief psychosocial motivational interventions (‘personal agency’ or ‘relational agency,’ n = 666 per group) and 1,296 to a control condition.",
+              "locator": "PDF p. 11; printed p. 11 of 12; Materials and Methods, Study 3, Randomization strategy"
+            }
+          ]
+        },
+        {
+          "block_id": "s3-f3",
+          "type": "follow_up",
+          "arm": "Control condition",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Number lost to follow-up for the primary outcome",
+              "value": "74 women (5.7%)",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Reasons for losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "A positive loss count is reported, but reasons for the losses are not reported in the main article."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP116-main",
+              "quote": "Attrition was minimal in magnitude with 5% lost to follow-­up (n = 135) [...] However, attrition was marginally differential across conditions: 5.7% (n = 74) in the control.",
+              "locator": "PDF p. 11; printed p. 11 of 12; Materials and Methods, Study 3, Randomization strategy"
+            }
+          ]
+        },
+        {
+          "block_id": "s3-n3",
+          "type": "analysis",
+          "arm": "Control condition",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Number analyzed for the primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article gives overall endline N=2,493 but no arm-specific analyzed count for the primary economic outcome."
+            },
+            {
+              "name": "Number excluded from analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific primary-outcome analysis-exclusion count is reported."
+            },
+            {
+              "name": "Reasons for analysis exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The presence and number of arm-specific analysis exclusions are not reported, so reasons cannot be established."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "EXP116-main",
+              "quote": "Follow-up survey at 1 year (N=2,493)",
+              "locator": "PDF p. 3; printed p. 3 of 12; Fig. 1D, Study 3 entry; overall count only, not arm-specific analysis counts"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 2,
+        "denominator": 11,
+        "percentage": 18.2,
+        "missing_fields": [
+          "All arms: number who received the allocated intervention.",
+          "All arms: reasons for the reported positive follow-up losses.",
+          "All arms: number analyzed for the primary economic outcome, number excluded, and reasons if exclusions occurred."
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function() {
+  const button = document.getElementById('download-json');
+  button.addEventListener('click', function() {
+    const raw = document.getElementById('report-data').textContent;
+    const blob = new Blob([raw], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'EXP116.json'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+  });
+}());
+</script>
+</body>
+</html>

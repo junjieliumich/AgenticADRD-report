@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP096 participant-flow review</title>
+<style>
+:root { --ink:#17212b; --muted:#5b6875; --paper:#f7f8fa; --panel:#fff; --line:#ccd4dc; --blue:#155a8a; --blue-bg:#eaf4fb; --green:#17633a; --green-bg:#e8f6ee; --amber:#8a4b08; --amber-bg:#fff3dc; --notice:#7c1d1d; --notice-bg:#fff0f0; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:var(--paper); font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+a { color:var(--blue); }
+.shell { max-width:1180px; margin:auto; padding:24px; }
+header { background:var(--panel); border-bottom:1px solid var(--line); }
+h1 { margin:.2rem 0 .55rem; font-size:clamp(1.65rem,4vw,2.55rem); line-height:1.15; }
+h2 { margin:2.4rem 0 .65rem; font-size:1.55rem; }
+h3 { margin:1.7rem 0 .6rem; font-size:1.15rem; }
+p { margin:.5rem 0; }
+.eyebrow { color:var(--blue); font-weight:750; letter-spacing:.08em; text-transform:uppercase; }
+.notice { margin-top:18px; padding:14px 16px; color:var(--notice); background:var(--notice-bg); border:2px solid #d97777; border-radius:10px; font-weight:800; font-size:1.05rem; }
+.scope { max-width:900px; color:var(--muted); }
+nav { position:sticky; top:0; z-index:5; background:rgba(247,248,250,.96); border-bottom:1px solid var(--line); }
+nav .shell { padding-top:10px; padding-bottom:10px; display:flex; gap:18px; flex-wrap:wrap; align-items:center; }
+nav a { font-weight:700; text-decoration:none; }
+button { border:1px solid var(--blue); border-radius:8px; background:var(--blue); color:#fff; padding:8px 12px; font:inherit; font-weight:700; cursor:pointer; }
+.summary { display:grid; grid-template-columns:minmax(180px,260px) 1fr; gap:18px; align-items:stretch; margin:18px 0; }
+.score { padding:18px; border-radius:12px; color:var(--green); background:var(--green-bg); border:1px solid #93cfae; }
+.score strong { display:block; font-size:2rem; line-height:1.1; }
+.missing-box { padding:14px 18px; background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+.missing-box ul { margin:.4rem 0; padding-left:1.25rem; }
+.diagram-wrap { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px; overflow:auto; }
+.flow-svg { display:block; width:100%; min-width:720px; height:auto; }
+.arrow { fill:none; stroke:#687684; stroke-width:3; }
+#arrowhead path { fill:#687684; }
+.node rect { stroke-width:2; }
+.node.complete rect { fill:var(--green-bg); stroke:var(--green); }
+.node.incomplete rect { fill:var(--amber-bg); stroke:#b7660f; }
+.node-title,.node-line { text-anchor:middle; fill:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+.node-title { font-size:18px; font-weight:800; }
+.node-line { font-size:15px; }
+.node:hover rect,.node:focus rect { stroke-width:4; }
+.legend { display:flex; gap:16px; flex-wrap:wrap; margin:10px 2px 0; color:var(--muted); }
+.swatch { display:inline-block; width:.85rem; height:.85rem; margin-right:5px; border-radius:3px; vertical-align:-1px; }
+.swatch.complete { background:var(--green-bg); border:1px solid var(--green); }
+.swatch.incomplete { background:var(--amber-bg); border:1px solid #b7660f; }
+details { margin-top:12px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+summary { cursor:pointer; font-weight:750; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace; }
+.table-scroll { overflow-x:auto; background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+table { width:100%; border-collapse:collapse; min-width:900px; }
+thead { background:#e9eef3; }
+th,td { padding:13px 14px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+thead th { font-size:.82rem; text-transform:uppercase; letter-spacing:.04em; }
+tbody th { width:19%; }
+tbody td:nth-child(2) { width:36%; }
+.arm { display:block; color:var(--muted); font-size:.85rem; font-weight:500; }
+.pill { display:inline-block; margin-top:7px; padding:2px 8px; border-radius:999px; font-size:.75rem; }
+.complete-pill { color:var(--green); background:var(--green-bg); border:1px solid #93cfae; }
+.incomplete-pill { color:var(--amber); background:var(--amber-bg); border:1px solid #e5ae6f; }
+.field-name { font-weight:700; }
+.status.missing { color:var(--amber); font-weight:800; }
+.detail { display:block; margin-top:3px; color:var(--muted); font-size:.88rem; }
+td ul { margin:0; padding-left:1.2rem; }
+td li + li { margin-top:.55rem; }
+blockquote { margin:0; padding-left:11px; border-left:3px solid #7aa7c7; font-family:Georgia,serif; }
+blockquote + .locator { margin-top:5px; }
+.locator { color:var(--muted); font-size:.86rem; }
+.locator + blockquote { margin-top:15px; }
+.back { text-decoration:none; }
+.method-note { padding:13px 15px; border-left:4px solid var(--blue); background:var(--blue-bg); }
+footer { margin-top:38px; padding:18px 0; color:var(--muted); border-top:1px solid var(--line); }
+@media (max-width:700px) { .shell { padding:16px; } .summary { grid-template-columns:1fr; } nav { position:static; } .diagram-wrap { margin-left:-16px; margin-right:-16px; border-radius:0; } }
+@media print { @page { size:landscape; margin:12mm; } body { background:#fff; font-size:10pt; } nav,button { display:none !important; } .shell { max-width:none; padding:0; } header { border:0; } .notice { break-inside:avoid; } .diagram-wrap { border:0; padding:0; overflow:visible; } .flow-svg { min-width:0; max-height:165mm; } details { display:block; } details > summary { display:none; } details > pre { display:block; } .table-scroll { overflow:visible; border:0; } table { min-width:0; font-size:8pt; } th,td { padding:6px; } h2 { break-before:page; } #experiment h2 { break-before:auto; } tr { break-inside:avoid; } a { color:inherit; text-decoration:none; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<header><div class="shell">
+<div class="eyebrow">Independent experimental-reporting review · EXP096</div>
+<h1>Payments for ecosystem services did not crowd out pro-environmental behavior: Long-term experimental evidence from Uganda</h1>
+<p class="scope"><strong>Source scope:</strong> Published main article only, including its tables, figures, notes, and footnotes. Linked or cited SI Appendix, preregistration, registry, data, code, replication materials, and external references were excluded and were not treated as evidence.</p>
+<div class="notice" role="alert">AI-generated review — awaits human verification before use.</div>
+</div></header>
+<nav aria-label="Report navigation"><div class="shell"><a href="#experiment">Experiment</a><a href="#diagram">Flow diagram</a><a href="#evidence">Evidence</a><a href="#scope">Scope and method</a><button id="download-json" type="button">Download report.json</button></div></nav>
+<main class="shell">
+<section id="experiment">
+<h2>Experiment 1: Village-level PES randomized controlled trial</h2>
+<p>The article reports one randomized-arm experiment: the 2011–2013 village-level PES RCT, evaluated in a 2019 long-term follow-up. The seedling-choice task measured the primary outcome but did not assign participants to randomized arms.</p>
+<div class="summary">
+  <div class="score"><strong>3 of 8</strong>required blocks complete <span>(37.5%)</span></div>
+  <div class="missing-box"><strong>Fields preventing full completion</strong><ul><li>Eligibility: village-selection eligibility criteria.</li><li>Follow-up, treatment villages: exact number lost for the primary outcome and arm-specific reasons.</li><li>Follow-up, control group: exact number lost for the primary outcome and arm-specific reasons.</li><li>Analysis, treatment villages: number analyzed, number excluded, and reasons for any exclusions.</li><li>Analysis, control group: number analyzed, number excluded, and reasons for any exclusions.</li></ul></div>
+</div>
+<p class="method-note">Denominator: 2 shared blocks + (3 × 2 arms) = 8. Complete blocks are Randomized and both Allocation blocks. Eligibility, both Follow-up blocks, and both Analysis blocks are incomplete. The optional exclusions-before-randomization branch is not scored and is omitted because the main article supplies no such flow.</p>
+</section>
+<section id="diagram">
+<h3>Participant-flow diagram</h3>
+<p>Counts label their units where stages differ. Select any block to jump to its evidence row.</p>
+<div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1100 900" role="img" aria-labelledby="flow-title flow-desc">
+<title id="flow-title">Participant flow for the PES randomized controlled trial</title>
+<desc id="flow-desc">Eligibility and randomization lead to treatment and control allocation branches, then follow-up and analysis. Incomplete blocks are shaded amber and link to evidence rows.</desc>
+<defs><marker id="arrowhead" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z"/></marker></defs>
+<path class="arrow" d="M550,120 C550,142.5 550,142.5 550,165" marker-end="url(#arrowhead)"/>
+<path class="arrow" d="M550,265 C550,297.5 255,297.5 255,330" marker-end="url(#arrowhead)"/>
+<path class="arrow" d="M550,265 C550,297.5 845,297.5 845,330" marker-end="url(#arrowhead)"/>
+<path class="arrow" d="M255,455 C255,487.5 255,487.5 255,520" marker-end="url(#arrowhead)"/>
+<path class="arrow" d="M845,455 C845,487.5 845,487.5 845,520" marker-end="url(#arrowhead)"/>
+<path class="arrow" d="M255,650 C255,685.0 255,685.0 255,720" marker-end="url(#arrowhead)"/>
+<path class="arrow" d="M845,650 C845,685.0 845,685.0 845,720" marker-end="url(#arrowhead)"/>
+<a href="#ev-eligibility" aria-label="View evidence for Eligibility"><g class="node incomplete"><rect x="390" y="20" width="320" height="100" rx="12"/><text x="550.0" y="50" class="node-title">Eligibility</text><text x="550.0" y="76" class="node-line">Village-selection criteria: Not reported</text></g></a>
+<a href="#ev-randomized" aria-label="View evidence for Randomized"><g class="node complete"><rect x="390" y="165" width="320" height="100" rx="12"/><text x="550.0" y="195" class="node-title">Randomized</text><text x="550.0" y="221" class="node-line">122 villages (60 + 62)</text></g></a>
+<a href="#ev-allocation-treatment" aria-label="View evidence for Allocation — treatment villages"><g class="node complete"><rect x="65" y="330" width="380" height="125" rx="12"/><text x="255.0" y="360" class="node-title">Allocation — treatment villages</text><text x="255.0" y="386" class="node-line">60 villages allocated</text><text x="255.0" y="408" class="node-line">133 landowners participated in PES</text></g></a>
+<a href="#ev-allocation-control" aria-label="View evidence for Allocation — control group"><g class="node complete"><rect x="655" y="330" width="380" height="125" rx="12"/><text x="845.0" y="360" class="node-title">Allocation — control group</text><text x="845.0" y="386" class="node-line">62 villages allocated</text><text x="845.0" y="408" class="node-line">62 villages served as control</text></g></a>
+<a href="#ev-follow-up-treatment" aria-label="View evidence for Follow-up — treatment villages"><g class="node incomplete"><rect x="65" y="520" width="380" height="130" rx="12"/><text x="255.0" y="550" class="node-title">Follow-up — treatment villages</text><text x="255.0" y="576" class="node-line">Lost: Not reported</text><text x="255.0" y="598" class="node-line">19% attrition reported; exact n absent</text><text x="255.0" y="620" class="node-line">Reasons not arm-specific</text></g></a>
+<a href="#ev-follow-up-control" aria-label="View evidence for Follow-up — control group"><g class="node incomplete"><rect x="655" y="520" width="380" height="130" rx="12"/><text x="845.0" y="550" class="node-title">Follow-up — control group</text><text x="845.0" y="576" class="node-line">Lost: Not reported</text><text x="845.0" y="598" class="node-line">15% attrition reported; exact n absent</text><text x="845.0" y="620" class="node-line">Reasons not arm-specific</text></g></a>
+<a href="#ev-analysis-treatment" aria-label="View evidence for Analysis — treatment villages"><g class="node incomplete"><rect x="65" y="720" width="380" height="145" rx="12"/><text x="255.0" y="750" class="node-title">Analysis — treatment villages</text><text x="255.0" y="776" class="node-line">Analyzed: Not reported</text><text x="255.0" y="798" class="node-line">Excluded: Not reported</text><text x="255.0" y="820" class="node-line">Reasons: Not reported</text></g></a>
+<a href="#ev-analysis-control" aria-label="View evidence for Analysis — control group"><g class="node incomplete"><rect x="655" y="720" width="380" height="145" rx="12"/><text x="845.0" y="750" class="node-title">Analysis — control group</text><text x="845.0" y="776" class="node-line">Analyzed: Not reported</text><text x="845.0" y="798" class="node-line">Excluded: Not reported</text><text x="845.0" y="820" class="node-line">Reasons: Not reported</text></g></a>
+</svg></div>
+<div class="legend"><span><i class="swatch complete"></i>Complete required block</span><span><i class="swatch incomplete"></i>Incomplete required block</span></div>
+<details><summary>Mermaid source</summary><pre>flowchart TD
+  E[&quot;Eligibility&lt;br/&gt;Village-selection criteria: Not reported&quot;] --&gt; R[&quot;Randomized&lt;br/&gt;122 villages&quot;]
+  R --&gt; AT[&quot;Allocation — treatment villages&lt;br/&gt;60 villages allocated&lt;br/&gt;133 landowners participated in PES&quot;]
+  R --&gt; AC[&quot;Allocation — control group&lt;br/&gt;62 villages allocated&lt;br/&gt;62 villages served as control&quot;]
+  AT --&gt; FT[&quot;Follow-up — treatment villages&lt;br/&gt;Lost: Not reported&lt;br/&gt;19% attrition reported; n absent&quot;]
+  AC --&gt; FC[&quot;Follow-up — control group&lt;br/&gt;Lost: Not reported&lt;br/&gt;15% attrition reported; n absent&quot;]
+  FT --&gt; XT[&quot;Analysis — treatment villages&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded/reasons: Not reported&quot;]
+  FC --&gt; XC[&quot;Analysis — control group&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded/reasons: Not reported&quot;]
+  click E &quot;#ev-eligibility&quot; &quot;View evidence&quot;
+  click R &quot;#ev-randomized&quot; &quot;View evidence&quot;
+  click AT &quot;#ev-allocation-treatment&quot; &quot;View evidence&quot;
+  click AC &quot;#ev-allocation-control&quot; &quot;View evidence&quot;
+  click FT &quot;#ev-follow-up-treatment&quot; &quot;View evidence&quot;
+  click FC &quot;#ev-follow-up-control&quot; &quot;View evidence&quot;
+  click XT &quot;#ev-analysis-treatment&quot; &quot;View evidence&quot;
+  click XC &quot;#ev-analysis-control&quot; &quot;View evidence&quot;</pre></details>
+</section>
+<section id="evidence">
+<h3>Block-level evidence</h3>
+<div class="table-scroll"><table>
+<thead><tr><th scope="col">Block / arm</th><th scope="col">Fields</th><th scope="col">Direct evidence and locator</th></tr></thead>
+<tbody><tr id="ev-eligibility"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a> Eligibility<span class="arm">Shared</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><span class="field-name">eligibility criteria:</span> <span class="status missing">Not reported</span><span class="detail">Criteria used to determine which villages were eligible for the original RCT randomization. The article identifies the setting and forest owners but gives no village-selection eligibility criteria.</span></li></ul></td><td><p><strong>No supporting passage for the required field.</strong> The full main article (PDF pp. 1–8, including all displays and notes) was reviewed; no criteria for selecting villages into the original randomization were stated.</p></td></tr><tr id="ev-randomized"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a> Randomized<span class="arm">Shared</span><span class="pill complete-pill">Complete</span></th><td><ul><li><span class="field-name">total randomized:</span> 122 villages</li></ul></td><td><blockquote>“PES were assigned to 60 randomly selected villages (i.e., the treatment villages), while the 62 remaining villages served as the control group.”</blockquote><p class="locator">PDF p. 6; printed p. 6 of 8; Materials and Methods, ‘Intervention and Study Design.’ Total 122 is 60 + 62.</p></td></tr><tr id="ev-allocation-treatment"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a> Allocation<span class="arm">treatment villages</span><span class="pill complete-pill">Complete</span></th><td><ul><li><span class="field-name">number allocated:</span> 60 villages</li><li><span class="field-name">number received allocated intervention:</span> 133 landowners participating in the PES program</li></ul></td><td><blockquote>“PES were assigned to 60 randomly selected villages (i.e., the treatment villages), while the 62 remaining villages served as the control group.”</blockquote><p class="locator">PDF p. 6; printed p. 6 of 8; Materials and Methods, ‘Intervention and Study Design.’</p><blockquote>“Overall, 133 landowners in the treatment villages participated in the program.”</blockquote><p class="locator">PDF p. 6; printed p. 6 of 8; Materials and Methods, ‘Intervention and Study Design.’</p></td></tr><tr id="ev-allocation-control"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a> Allocation<span class="arm">control group</span><span class="pill complete-pill">Complete</span></th><td><ul><li><span class="field-name">number allocated:</span> 62 villages</li><li><span class="field-name">number received allocated intervention:</span> 62 villages serving as control</li></ul></td><td><blockquote>“PES were assigned to 60 randomly selected villages (i.e., the treatment villages), while the 62 remaining villages served as the control group.”</blockquote><p class="locator">PDF p. 6; printed p. 6 of 8; Materials and Methods, ‘Intervention and Study Design.’</p></td></tr><tr id="ev-follow-up-treatment"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a> Follow Up<span class="arm">treatment villages</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><span class="field-name">number lost to follow up for primary outcome:</span> <span class="status missing">Not reported</span><span class="detail">Exact arm-specific number lost. The article reports 19% attrition in treatment villages, but not the corresponding count.</span></li><li><span class="field-name">reasons for losses:</span> <span class="status missing">Not reported</span><span class="detail">Arm-specific reasons. The article gives overall examples (could not be tracked or refused), not treatment-arm counts by reason.</span></li><li><span class="field-name">village level follow up accounting:</span> <span class="status missing">Unclear</span><span class="detail">The randomized counts total 122 villages, while interviewed villages total 119; the article attributes exclusion to only two villages and does not account for the remaining one-village difference.</span></li></ul></td><td><blockquote>“Overall, 753 households from 58 treatment villages (n = 363) and 61 control villages (n = 390) were interviewed.”</blockquote><p class="locator">PDF p. 6; printed p. 6 of 8; Materials and Methods, ‘Data Collection.’</p><blockquote>“Two villages had to be excluded from the study because we did not receive permission to conduct interviews from the village leaders due to land-tenure security concerns.”</blockquote><p class="locator">PDF p. 6; printed p. 6 of 8; Materials and Methods, ‘Data Collection.’ This leaves one village unaccounted for when compared with 122 randomized and 119 interviewed villages.</p><blockquote>“The attrition rate was 17%—out of 910 sampled households (including the replacements), 157 could not be interviewed. The attrition was slightly higher in the treatment (19%) than in the control (15%) villages”</blockquote><p class="locator">PDF p. 7; printed p. 7 of 8; Materials and Methods, ‘Sampling Strategy and Attrition.’</p><blockquote>“if a sampled household could not be interviewed, either because it could not be tracked (e.g., due to migration) or because it refused to be interviewed, the enumerators replaced the household with another random household from the same village.”</blockquote><p class="locator">PDF p. 7; printed p. 7 of 8; Materials and Methods, ‘Sampling Strategy and Attrition.’ Reasons are reported overall, not by arm.</p></td></tr><tr id="ev-follow-up-control"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a> Follow Up<span class="arm">control group</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><span class="field-name">number lost to follow up for primary outcome:</span> <span class="status missing">Not reported</span><span class="detail">Exact arm-specific number lost. The article reports 15% attrition in control villages, but not the corresponding count.</span></li><li><span class="field-name">reasons for losses:</span> <span class="status missing">Not reported</span><span class="detail">Arm-specific reasons. The article gives overall examples (could not be tracked or refused), not control-arm counts by reason.</span></li><li><span class="field-name">village level follow up accounting:</span> <span class="status missing">Unclear</span><span class="detail">The randomized counts total 122 villages, while interviewed villages total 119; the article attributes exclusion to only two villages and does not account for the remaining one-village difference.</span></li></ul></td><td><blockquote>“Overall, 753 households from 58 treatment villages (n = 363) and 61 control villages (n = 390) were interviewed.”</blockquote><p class="locator">PDF p. 6; printed p. 6 of 8; Materials and Methods, ‘Data Collection.’</p><blockquote>“Two villages had to be excluded from the study because we did not receive permission to conduct interviews from the village leaders due to land-tenure security concerns.”</blockquote><p class="locator">PDF p. 6; printed p. 6 of 8; Materials and Methods, ‘Data Collection.’ This leaves one village unaccounted for when compared with 122 randomized and 119 interviewed villages.</p><blockquote>“The attrition rate was 17%—out of 910 sampled households (including the replacements), 157 could not be interviewed. The attrition was slightly higher in the treatment (19%) than in the control (15%) villages”</blockquote><p class="locator">PDF p. 7; printed p. 7 of 8; Materials and Methods, ‘Sampling Strategy and Attrition.’</p><blockquote>“if a sampled household could not be interviewed, either because it could not be tracked (e.g., due to migration) or because it refused to be interviewed, the enumerators replaced the household with another random household from the same village.”</blockquote><p class="locator">PDF p. 7; printed p. 7 of 8; Materials and Methods, ‘Sampling Strategy and Attrition.’ Reasons are reported overall, not by arm.</p></td></tr><tr id="ev-analysis-treatment"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a> Analysis<span class="arm">treatment villages</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><span class="field-name">number analyzed for primary outcome:</span> <span class="status missing">Not reported</span><span class="detail">Treatment-arm analysis count for the primary outcome. Table 1 reports only the pooled Model 1 N = 751.</span></li><li><span class="field-name">number excluded from analysis:</span> <span class="status missing">Not reported</span><span class="detail">Treatment-arm number excluded from the primary analysis.</span></li><li><span class="field-name">reasons for analysis exclusions:</span> <span class="status missing">Not reported</span><span class="detail">Treatment-arm reasons for any primary-analysis exclusions.</span></li></ul></td><td><blockquote>“N 751”</blockquote><p class="locator">PDF p. 4; printed p. 4 of 8; Table 1, row ‘N,’ Model 1 column ‘Native seedlings (rel.).’ This is pooled across arms; no arm-specific N or exclusions are given.</p></td></tr><tr id="ev-analysis-control"><th scope="row"><a class="back" href="#diagram" aria-label="Back to diagram">↥</a> Analysis<span class="arm">control group</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><span class="field-name">number analyzed for primary outcome:</span> <span class="status missing">Not reported</span><span class="detail">Control-arm analysis count for the primary outcome. Table 1 reports only the pooled Model 1 N = 751.</span></li><li><span class="field-name">number excluded from analysis:</span> <span class="status missing">Not reported</span><span class="detail">Control-arm number excluded from the primary analysis.</span></li><li><span class="field-name">reasons for analysis exclusions:</span> <span class="status missing">Not reported</span><span class="detail">Control-arm reasons for any primary-analysis exclusions.</span></li></ul></td><td><blockquote>“N 751”</blockquote><p class="locator">PDF p. 4; printed p. 4 of 8; Table 1, row ‘N,’ Model 1 column ‘Native seedlings (rel.).’ This is pooled across arms; no arm-specific N or exclusions are given.</p></td></tr></tbody>
+</table></div>
+</section>
+<section id="scope">
+<h2>Scope and review method</h2>
+<p>Reviewed source: <code>article.pdf</code>, one-based PDF pages 1–8, matching printed pages 1 of 8–8 of 8. All main-article prose, Tables 1–3 and their notes, Figure 1 and its note, and footnotes were reviewed. References were inspected only to establish the article boundary.</p>
+<p>Excluded: every linked or cited SI Appendix item, preregistration, registry record, dataset, code or replication package, and external reference. A main-article pointer to any excluded source was not treated as supplying evidence.</p>
+<p>The allocation block uses the article’s directly stated receiving units: 133 landowners participated in PES within 60 allocated treatment villages, while 62 villages served as controls. Follow-up percentages could not be converted to exact arm counts because they are rounded and the arm-specific sampled denominators are not reported.</p>
+</section>
+</main>
+<footer><div class="shell">Prepared from the published main article only. Human verification pending.</div></footer>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP096",
+  "paper_title": "Payments for ecosystem services did not crowd out pro-environmental behavior: Long-term experimental evidence from Uganda",
+  "source_scope": "Published main article only, including its tables, figures, notes, and footnotes. Linked or cited SI Appendix, preregistration, registry, data, code, replication materials, and external references were excluded and were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "main-article",
+      "file": "article.pdf",
+      "reviewed_page_ranges": "one-based PDF pages 1–8; printed pages 1 of 8–8 of 8",
+      "reviewed_paragraph_ranges": "All main-article sections, Tables 1–3 and notes, Figure 1 and note, and footnotes. Reference list inspected only to establish the main-article boundary; cited external works were not consulted."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "pes-rct",
+      "name": "Village-level randomized controlled trial of payments for ecosystem services (PES), with 2019 long-term follow-up",
+      "mermaid": "flowchart TD\n  E[\"Eligibility<br/>Village-selection criteria: Not reported\"] --> R[\"Randomized<br/>122 villages\"]\n  R --> AT[\"Allocation — treatment villages<br/>60 villages allocated<br/>133 landowners participated in PES\"]\n  R --> AC[\"Allocation — control group<br/>62 villages allocated<br/>62 villages served as control\"]\n  AT --> FT[\"Follow-up — treatment villages<br/>Lost: Not reported<br/>19% attrition reported; n absent\"]\n  AC --> FC[\"Follow-up — control group<br/>Lost: Not reported<br/>15% attrition reported; n absent\"]\n  FT --> XT[\"Analysis — treatment villages<br/>Analyzed: Not reported<br/>Excluded/reasons: Not reported\"]\n  FC --> XC[\"Analysis — control group<br/>Analyzed: Not reported<br/>Excluded/reasons: Not reported\"]\n  click E \"#ev-eligibility\" \"View evidence\"\n  click R \"#ev-randomized\" \"View evidence\"\n  click AT \"#ev-allocation-treatment\" \"View evidence\"\n  click AC \"#ev-allocation-control\" \"View evidence\"\n  click FT \"#ev-follow-up-treatment\" \"View evidence\"\n  click FC \"#ev-follow-up-control\" \"View evidence\"\n  click XT \"#ev-analysis-treatment\" \"View evidence\"\n  click XC \"#ev-analysis-control\" \"View evidence\"",
+      "arms": [
+        "treatment villages",
+        "control group"
+      ],
+      "blocks": [
+        {
+          "block_id": "eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Criteria used to determine which villages were eligible for the original RCT randomization. The article identifies the setting and forest owners but gives no village-selection eligibility criteria."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 122,
+              "status": "reported",
+              "missing_information": null,
+              "unit": "villages"
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "PES were assigned to 60 randomly selected villages (i.e., the treatment villages), while the 62 remaining villages served as the control group.",
+              "locator": "PDF p. 6; printed p. 6 of 8; Materials and Methods, ‘Intervention and Study Design.’ Total 122 is 60 + 62."
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-treatment",
+          "type": "allocation",
+          "arm": "treatment villages",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 60,
+              "status": "reported",
+              "missing_information": null,
+              "unit": "villages"
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 133,
+              "status": "reported",
+              "missing_information": null,
+              "unit": "landowners participating in the PES program"
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "PES were assigned to 60 randomly selected villages (i.e., the treatment villages), while the 62 remaining villages served as the control group.",
+              "locator": "PDF p. 6; printed p. 6 of 8; Materials and Methods, ‘Intervention and Study Design.’"
+            },
+            {
+              "source_id": "main-article",
+              "quote": "Overall, 133 landowners in the treatment villages participated in the program.",
+              "locator": "PDF p. 6; printed p. 6 of 8; Materials and Methods, ‘Intervention and Study Design.’"
+            }
+          ]
+        },
+        {
+          "block_id": "allocation-control",
+          "type": "allocation",
+          "arm": "control group",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 62,
+              "status": "reported",
+              "missing_information": null,
+              "unit": "villages"
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 62,
+              "status": "reported",
+              "missing_information": null,
+              "unit": "villages serving as control"
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "PES were assigned to 60 randomly selected villages (i.e., the treatment villages), while the 62 remaining villages served as the control group.",
+              "locator": "PDF p. 6; printed p. 6 of 8; Materials and Methods, ‘Intervention and Study Design.’"
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-treatment",
+          "type": "follow_up",
+          "arm": "treatment villages",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact arm-specific number lost. The article reports 19% attrition in treatment villages, but not the corresponding count."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Arm-specific reasons. The article gives overall examples (could not be tracked or refused), not treatment-arm counts by reason."
+            },
+            {
+              "name": "village_level_follow_up_accounting",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The randomized counts total 122 villages, while interviewed villages total 119; the article attributes exclusion to only two villages and does not account for the remaining one-village difference."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "Overall, 753 households from 58 treatment villages (n = 363) and 61 control villages (n = 390) were interviewed.",
+              "locator": "PDF p. 6; printed p. 6 of 8; Materials and Methods, ‘Data Collection.’"
+            },
+            {
+              "source_id": "main-article",
+              "quote": "Two villages had to be excluded from the study because we did not receive permission to conduct interviews from the village leaders due to land-tenure security concerns.",
+              "locator": "PDF p. 6; printed p. 6 of 8; Materials and Methods, ‘Data Collection.’ This leaves one village unaccounted for when compared with 122 randomized and 119 interviewed villages."
+            },
+            {
+              "source_id": "main-article",
+              "quote": "The attrition rate was 17%—out of 910 sampled households (including the replacements), 157 could not be interviewed. The attrition was slightly higher in the treatment (19%) than in the control (15%) villages",
+              "locator": "PDF p. 7; printed p. 7 of 8; Materials and Methods, ‘Sampling Strategy and Attrition.’"
+            },
+            {
+              "source_id": "main-article",
+              "quote": "if a sampled household could not be interviewed, either because it could not be tracked (e.g., due to migration) or because it refused to be interviewed, the enumerators replaced the household with another random household from the same village.",
+              "locator": "PDF p. 7; printed p. 7 of 8; Materials and Methods, ‘Sampling Strategy and Attrition.’ Reasons are reported overall, not by arm."
+            }
+          ]
+        },
+        {
+          "block_id": "follow-up-control",
+          "type": "follow_up",
+          "arm": "control group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Exact arm-specific number lost. The article reports 15% attrition in control villages, but not the corresponding count."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Arm-specific reasons. The article gives overall examples (could not be tracked or refused), not control-arm counts by reason."
+            },
+            {
+              "name": "village_level_follow_up_accounting",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The randomized counts total 122 villages, while interviewed villages total 119; the article attributes exclusion to only two villages and does not account for the remaining one-village difference."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "Overall, 753 households from 58 treatment villages (n = 363) and 61 control villages (n = 390) were interviewed.",
+              "locator": "PDF p. 6; printed p. 6 of 8; Materials and Methods, ‘Data Collection.’"
+            },
+            {
+              "source_id": "main-article",
+              "quote": "Two villages had to be excluded from the study because we did not receive permission to conduct interviews from the village leaders due to land-tenure security concerns.",
+              "locator": "PDF p. 6; printed p. 6 of 8; Materials and Methods, ‘Data Collection.’ This leaves one village unaccounted for when compared with 122 randomized and 119 interviewed villages."
+            },
+            {
+              "source_id": "main-article",
+              "quote": "The attrition rate was 17%—out of 910 sampled households (including the replacements), 157 could not be interviewed. The attrition was slightly higher in the treatment (19%) than in the control (15%) villages",
+              "locator": "PDF p. 7; printed p. 7 of 8; Materials and Methods, ‘Sampling Strategy and Attrition.’"
+            },
+            {
+              "source_id": "main-article",
+              "quote": "if a sampled household could not be interviewed, either because it could not be tracked (e.g., due to migration) or because it refused to be interviewed, the enumerators replaced the household with another random household from the same village.",
+              "locator": "PDF p. 7; printed p. 7 of 8; Materials and Methods, ‘Sampling Strategy and Attrition.’ Reasons are reported overall, not by arm."
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-treatment",
+          "type": "analysis",
+          "arm": "treatment villages",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Treatment-arm analysis count for the primary outcome. Table 1 reports only the pooled Model 1 N = 751."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Treatment-arm number excluded from the primary analysis."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Treatment-arm reasons for any primary-analysis exclusions."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "N 751",
+              "locator": "PDF p. 4; printed p. 4 of 8; Table 1, row ‘N,’ Model 1 column ‘Native seedlings (rel.).’ This is pooled across arms; no arm-specific N or exclusions are given."
+            }
+          ]
+        },
+        {
+          "block_id": "analysis-control",
+          "type": "analysis",
+          "arm": "control group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Control-arm analysis count for the primary outcome. Table 1 reports only the pooled Model 1 N = 751."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Control-arm number excluded from the primary analysis."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Control-arm reasons for any primary-analysis exclusions."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "N 751",
+              "locator": "PDF p. 4; printed p. 4 of 8; Table 1, row ‘N,’ Model 1 column ‘Native seedlings (rel.).’ This is pooled across arms; no arm-specific N or exclusions are given."
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 3,
+        "denominator": 8,
+        "percentage": 37.5,
+        "missing_fields": [
+          "Eligibility: village-selection eligibility criteria.",
+          "Follow-up, treatment villages: exact number lost for the primary outcome and arm-specific reasons.",
+          "Follow-up, control group: exact number lost for the primary outcome and arm-specific reasons.",
+          "Analysis, treatment villages: number analyzed, number excluded, and reasons for any exclusions.",
+          "Analysis, control group: number analyzed, number excluded, and reasons for any exclusions."
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function() {
+  const button = document.getElementById('download-json');
+  button.addEventListener('click', function() {
+    const raw = document.getElementById('report-data').textContent;
+    const parsed = JSON.parse(raw);
+    const blob = new Blob([JSON.stringify(parsed, null, 2) + '\n'], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'EXP096.json'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P129 participant-flow review</title>
+<style>
+:root{--ink:#172033;--muted:#586477;--paper:#fff;--wash:#f4f7fb;--line:#cad2df;--blue:#2457a7;--blue-soft:#eaf2ff;--amber:#8a4b08;--amber-soft:#fff3df;--green:#146c43;--green-soft:#e8f6ee;--red:#9c2d25;--shadow:0 12px 32px rgba(23,32,51,.08)}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--wash);color:var(--ink);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif} a{color:var(--blue)} .shell{max-width:1440px;margin:auto;background:var(--paper);min-height:100vh;box-shadow:var(--shadow)} header{padding:2rem clamp(1rem,4vw,4rem);background:linear-gradient(135deg,#16213b,#244978);color:#fff} header p{max-width:78ch} .eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:.78rem;font-weight:750;color:#c8dbff} h1{font-family:Georgia,serif;font-size:clamp(1.9rem,4vw,3.25rem);line-height:1.1;margin:.35rem 0 1rem} h2{font-family:Georgia,serif;font-size:clamp(1.55rem,3vw,2.25rem);line-height:1.2} h3{font-size:1.08rem} .notice{margin-top:1.25rem;padding:1rem 1.15rem;border:2px solid #ffd179;background:#49310b;color:#fff7e7;border-radius:.55rem;font-weight:750} nav{position:sticky;top:0;z-index:10;display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;padding:.75rem clamp(1rem,4vw,4rem);background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)} nav a{font-weight:700;text-decoration:none} nav button{margin-left:auto} button,.button{border:1px solid #17417f;background:var(--blue);color:#fff;border-radius:.4rem;padding:.55rem .8rem;font:inherit;font-weight:700;cursor:pointer} main{padding:1rem clamp(1rem,4vw,4rem) 4rem} section{scroll-margin-top:5rem} .scope,.summary{border:1px solid var(--line);border-radius:.7rem;padding:1rem 1.2rem;background:#fff} .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.75rem;margin:1rem 0 2rem} .meta div{padding:.8rem;background:var(--wash);border-radius:.5rem} .meta strong{display:block} .diagram-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:.7rem;padding:.75rem;background:#fbfdff} .flow-svg{display:block;min-width:980px;width:100%;height:auto} .edge{stroke:#65748b;stroke-width:2;fill:none} marker path{fill:#65748b} .node{stroke-width:2} .node.complete{fill:var(--green-soft);stroke:var(--green)} .node.incomplete{fill:var(--amber-soft);stroke:#b46816} .flow-svg text{font:14px system-ui,sans-serif;fill:var(--ink)} .flow-svg .node-title{font-weight:800;font-size:15px} .flow-svg .evidence-link{font-size:12px;fill:var(--blue);font-weight:700} .legend{display:flex;gap:1rem;flex-wrap:wrap;margin:.65rem 0 0;color:var(--muted)} .dot{display:inline-block;width:.8rem;height:.8rem;border-radius:.2rem;margin-right:.3rem;vertical-align:-.05rem} .dot.complete{background:var(--green-soft);border:2px solid var(--green)} .dot.incomplete{background:var(--amber-soft);border:2px solid #b46816} details{margin-top:1rem;border:1px solid var(--line);border-radius:.6rem;padding:.75rem} summary{font-weight:750;cursor:pointer} pre{white-space:pre-wrap;word-break:break-word;background:#101828;color:#e6edf7;padding:1rem;border-radius:.45rem;font-size:.8rem;overflow:auto} .score{font-size:1.35rem;font-weight:850;color:var(--blue)} .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:.7rem} table{width:100%;border-collapse:collapse;min-width:960px} th,td{text-align:left;vertical-align:top;padding:.85rem;border-bottom:1px solid var(--line)} thead th{background:#eaf0f8;position:sticky;top:3.5rem;z-index:2} tbody th{width:19%;background:#f8fafc} tbody td:nth-child(2){width:32%} ul{margin:.35rem 0;padding-left:1.2rem} li+li{margin-top:.35rem} .arm-label{display:block;color:var(--muted);font-weight:500;margin:.15rem 0} .completion{display:inline-block;border-radius:99px;padding:.12rem .5rem;font-size:.75rem} .completion.complete{background:var(--green-soft);color:var(--green)} .completion.incomplete{background:var(--amber-soft);color:var(--amber)} .status{font-weight:800} .status-not-reported,.status-unclear{color:var(--red)} .field-name{font-weight:750} blockquote{margin:.2rem 0 1rem;padding:.65rem .8rem;border-left:4px solid #83a7dc;background:#f7faff} cite{display:block;margin-top:.45rem;color:var(--muted);font-size:.86rem;font-style:normal} .back{text-decoration:none} footer{padding:1.5rem clamp(1rem,4vw,4rem);border-top:1px solid var(--line);color:var(--muted)}
+@media(max-width:700px){body{font-size:14px} header{padding-top:1.35rem} nav{position:static} nav button{margin-left:0;width:100%} main{padding-top:.5rem} .diagram-wrap{margin-inline:-.3rem}}
+@media print{body{background:#fff;font-size:10pt} .shell{box-shadow:none;max-width:none} header{background:#fff;color:#000;padding:0 0 1rem} .eyebrow{color:#000} .notice{background:#fff;color:#000;border-color:#000} nav,button{display:none!important} main{padding:0} section{break-before:page} #scope{break-before:auto} .diagram-wrap,.table-wrap{overflow:visible;border-color:#777} .flow-svg{min-width:0} table{min-width:0;font-size:8pt} thead th{position:static} tr{break-inside:avoid} details{display:block} details>summary{display:none} details:not([open])>*:not(summary){display:block} a{color:#000;text-decoration:none}}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="shell">
+<header>
+  <div class="eyebrow">Independent experimental-reporting review · Paper P129</div>
+  <h1>The Psychology of State Repression: Fear and Dissent Decisions in Zimbabwe</h1>
+  <p>Participant-flow reporting assessment using a uniform block-level evidentiary standard.</p>
+  <div class="notice" role="note">AI-generated review — awaits human verification before use or citation.</div>
+</header>
+<nav aria-label="Report navigation">
+  <a href="#scope">Scope</a>
+  <a href="#exp1">Experiment 1</a>
+  <a href="#evidence-exp1">Evidence</a>
+  <button id="download-json" type="button">Download report.json</button>
+</nav>
+<main>
+<section id="scope">
+  <h2>Source scope</h2>
+  <div class="scope"><p>Published main article only (article.pdf), including its tables, figures, notes, and footnotes. No appendices, supplements, preregistrations, registries, replication files, code, web sources, external references, prior reviews, or prior conversations were consulted. Pointers to excluded materials were not treated as evidence.</p><p><strong>Reviewed source:</strong> article.pdf, PDF pages 1–16, printed pages 140–155. All main-article body text, tables, figures, notes, and footnotes were reviewed.</p></div>
+  <div class="meta"><div><strong>Experiments identified</strong>1 lab-in-the-field experiment</div><div><strong>Randomized arms</strong>3 supported arms</div><div><strong>Main-article page span</strong>PDF 1–16 / printed 140–155</div></div>
+</section>
+<section id="exp1">
+  <h2>Experiment 1: Lab-in-the-field fear-induction experiment in Zimbabwe</h2>
+  <p>The article supports three randomized conditions: relaxation control, general fear, and political fear. Counts refer to participants.</p>
+  <div class="diagram-wrap" id="diagram-exp1"><svg class="flow-svg" viewBox="0 0 1340 750" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant flow for the lab-in-the-field fear-induction experiment</title><desc id="flow-desc">Eligibility leads to 671 randomized participants and three arms. Most arm-level allocation, follow-up, and analysis counts were not reported.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><path class="edge" d="M600,118 L600,150" marker-end="url(#arrow)"/><path class="edge" d="M840,68 L870,68" stroke-dasharray="8 7" marker-end="url(#arrow)"/><path class="edge" d="M600,222 L220,280" marker-end="url(#arrow)"/><path class="edge" d="M600,222 L670,280" marker-end="url(#arrow)"/><path class="edge" d="M600,222 L1120,280" marker-end="url(#arrow)"/><path class="edge" d="M220,384 L220,450" marker-end="url(#arrow)"/><path class="edge" d="M670,384 L670,450" marker-end="url(#arrow)"/><path class="edge" d="M1120,384 L1120,450" marker-end="url(#arrow)"/><path class="edge" d="M220,538 L220,610" marker-end="url(#arrow)"/><path class="edge" d="M670,538 L670,610" marker-end="url(#arrow)"/><path class="edge" d="M1120,538 L1120,610" marker-end="url(#arrow)"/><a href="#ev-exp1-eligibility" aria-label="Open evidence for exp1-eligibility"><rect class="node complete" x="360" y="20" width="480" height="98" rx="10"/><text x="374" y="45"><tspan class="node-title" x="374" dy="0">Eligibility</tspan><tspan x="374" dy="21">Opposition activists/supporters</tspan><tspan x="374" dy="21">Six study communities in Zimbabwe</tspan></text><text class="evidence-link" x="826" y="108" text-anchor="end">Evidence ↘</text></a><a href="#ev-exp1-exclusions-pre" aria-label="Open evidence for exp1-exclusions-pre"><rect class="node incomplete" x="870" y="20" width="470" height="98" rx="10"/><text x="884" y="45"><tspan class="node-title" x="884" dy="0">Exclusions before randomization (optional)</tspan><tspan x="884" dy="21">Number excluded: Unclear</tspan><tspan x="884" dy="21">3 regime supporters mentioned; disposition unclear</tspan></text><text class="evidence-link" x="1326" y="108" text-anchor="end">Evidence ↘</text></a><a href="#ev-exp1-randomized" aria-label="Open evidence for exp1-randomized"><rect class="node complete" x="480" y="150" width="240" height="72" rx="10"/><text x="494" y="175"><tspan class="node-title" x="494" dy="0">Randomized</tspan><tspan x="494" dy="21">Total randomized: 671 participants</tspan></text><text class="evidence-link" x="706" y="212" text-anchor="end">Evidence ↘</text></a><a href="#ev-exp1-arm1-allocation" aria-label="Open evidence for exp1-arm1-allocation"><rect class="node incomplete" x="10" y="280" width="420" height="104" rx="10"/><text x="24" y="305"><tspan class="node-title" x="24" dy="0">Allocation — relaxation control condition</tspan><tspan x="24" dy="21">Allocated: Not reported</tspan><tspan x="24" dy="21">Received: Not reported</tspan></text><text class="evidence-link" x="416" y="374" text-anchor="end">Evidence ↘</text></a><a href="#ev-exp1-arm2-allocation" aria-label="Open evidence for exp1-arm2-allocation"><rect class="node incomplete" x="460" y="280" width="420" height="104" rx="10"/><text x="474" y="305"><tspan class="node-title" x="474" dy="0">Allocation — general fear condition</tspan><tspan x="474" dy="21">Allocated: Not reported</tspan><tspan x="474" dy="21">Received: Not reported</tspan></text><text class="evidence-link" x="866" y="374" text-anchor="end">Evidence ↘</text></a><a href="#ev-exp1-arm3-allocation" aria-label="Open evidence for exp1-arm3-allocation"><rect class="node incomplete" x="910" y="280" width="420" height="104" rx="10"/><text x="924" y="305"><tspan class="node-title" x="924" dy="0">Allocation — political fear condition</tspan><tspan x="924" dy="21">Allocated: Not reported</tspan><tspan x="924" dy="21">Received: Not reported</tspan></text><text class="evidence-link" x="1316" y="374" text-anchor="end">Evidence ↘</text></a><a href="#ev-exp1-arm1-follow-up" aria-label="Open evidence for exp1-arm1-follow-up"><rect class="node incomplete" x="10" y="450" width="420" height="88" rx="10"/><text x="24" y="475"><tspan class="node-title" x="24" dy="0">Follow-up — relaxation control condition</tspan><tspan x="24" dy="21">Lost for primary outcome: Not reported</tspan></text><text class="evidence-link" x="416" y="528" text-anchor="end">Evidence ↘</text></a><a href="#ev-exp1-arm2-follow-up" aria-label="Open evidence for exp1-arm2-follow-up"><rect class="node incomplete" x="460" y="450" width="420" height="88" rx="10"/><text x="474" y="475"><tspan class="node-title" x="474" dy="0">Follow-up — general fear condition</tspan><tspan x="474" dy="21">Lost for primary outcome: Not reported</tspan></text><text class="evidence-link" x="866" y="528" text-anchor="end">Evidence ↘</text></a><a href="#ev-exp1-arm3-follow-up" aria-label="Open evidence for exp1-arm3-follow-up"><rect class="node incomplete" x="910" y="450" width="420" height="88" rx="10"/><text x="924" y="475"><tspan class="node-title" x="924" dy="0">Follow-up — political fear condition</tspan><tspan x="924" dy="21">Lost for primary outcome: Not reported</tspan></text><text class="evidence-link" x="1316" y="528" text-anchor="end">Evidence ↘</text></a><a href="#ev-exp1-arm1-analysis" aria-label="Open evidence for exp1-arm1-analysis"><rect class="node incomplete" x="10" y="610" width="420" height="120" rx="10"/><text x="24" y="635"><tspan class="node-title" x="24" dy="0">Analysis — relaxation control condition</tspan><tspan x="24" dy="21">Analyzed: Unclear</tspan><tspan x="24" dy="21">Excluded: Not reported</tspan></text><text class="evidence-link" x="416" y="720" text-anchor="end">Evidence ↘</text></a><a href="#ev-exp1-arm2-analysis" aria-label="Open evidence for exp1-arm2-analysis"><rect class="node incomplete" x="460" y="610" width="420" height="120" rx="10"/><text x="474" y="635"><tspan class="node-title" x="474" dy="0">Analysis — general fear condition</tspan><tspan x="474" dy="21">Analyzed: Unclear</tspan><tspan x="474" dy="21">Excluded: Not reported</tspan></text><text class="evidence-link" x="866" y="720" text-anchor="end">Evidence ↘</text></a><a href="#ev-exp1-arm3-analysis" aria-label="Open evidence for exp1-arm3-analysis"><rect class="node incomplete" x="910" y="610" width="420" height="120" rx="10"/><text x="924" y="635"><tspan class="node-title" x="924" dy="0">Analysis — political fear condition</tspan><tspan x="924" dy="21">Analyzed: Unclear</tspan><tspan x="924" dy="21">Excluded: Not reported</tspan></text><text class="evidence-link" x="1316" y="720" text-anchor="end">Evidence ↘</text></a></svg></div>
+  <p class="legend"><span><span class="dot complete"></span>Complete required block</span><span><span class="dot incomplete"></span>Incomplete or unclear block</span><span>Every block is a link to its evidence row.</span></p>
+  <details><summary>Mermaid source for reproducibility</summary><pre>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;Opposition activists/supporters&lt;br/&gt;Six study communities in Zimbabwe&quot;]
+  X[&quot;Exclusions before randomization (optional)&lt;br/&gt;Unclear: 3 regime supporters mistakenly recruited&lt;br/&gt;Disposition/timing not reported&quot;]
+  R[&quot;Randomized&lt;br/&gt;671 participants&quot;]
+  E -.-&gt; X
+  E --&gt; R
+  R --&gt; A1[&quot;Allocation — relaxation control condition&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  R --&gt; A2[&quot;Allocation — general fear condition&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  R --&gt; A3[&quot;Allocation — political fear condition&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  A1 --&gt; F1[&quot;Follow-up — relaxation control condition&lt;br/&gt;Lost for primary outcome: Not reported&quot;]
+  A2 --&gt; F2[&quot;Follow-up — general fear condition&lt;br/&gt;Lost for primary outcome: Not reported&quot;]
+  A3 --&gt; F3[&quot;Follow-up — political fear condition&lt;br/&gt;Lost for primary outcome: Not reported&quot;]
+  F1 --&gt; N1[&quot;Analysis — relaxation control condition&lt;br/&gt;Analyzed: Unclear&lt;br/&gt;Excluded: Not reported&quot;]
+  F2 --&gt; N2[&quot;Analysis — general fear condition&lt;br/&gt;Analyzed: Unclear&lt;br/&gt;Excluded: Not reported&quot;]
+  F3 --&gt; N3[&quot;Analysis — political fear condition&lt;br/&gt;Analyzed: Unclear&lt;br/&gt;Excluded: Not reported&quot;]
+  click E &quot;#ev-exp1-eligibility&quot; &quot;Evidence: eligibility&quot;
+  click X &quot;#ev-exp1-exclusions-pre&quot; &quot;Evidence: pre-randomization exclusions&quot;
+  click R &quot;#ev-exp1-randomized&quot; &quot;Evidence: randomized&quot;
+  click A1 &quot;#ev-exp1-arm1-allocation&quot; &quot;Evidence: relaxation control allocation&quot;
+  click A2 &quot;#ev-exp1-arm2-allocation&quot; &quot;Evidence: general fear allocation&quot;
+  click A3 &quot;#ev-exp1-arm3-allocation&quot; &quot;Evidence: political fear allocation&quot;
+  click F1 &quot;#ev-exp1-arm1-follow-up&quot; &quot;Evidence: relaxation control follow-up&quot;
+  click F2 &quot;#ev-exp1-arm2-follow-up&quot; &quot;Evidence: general fear follow-up&quot;
+  click F3 &quot;#ev-exp1-arm3-follow-up&quot; &quot;Evidence: political fear follow-up&quot;
+  click N1 &quot;#ev-exp1-arm1-analysis&quot; &quot;Evidence: relaxation control analysis&quot;
+  click N2 &quot;#ev-exp1-arm2-analysis&quot; &quot;Evidence: general fear analysis&quot;
+  click N3 &quot;#ev-exp1-arm3-analysis&quot; &quot;Evidence: political fear analysis&quot;
+</pre></details>
+  <div class="summary">
+    <h3>Completion summary</h3>
+    <p class="score">2 of 11 required blocks complete (18.2%)</p>
+    <p>Denominator: eligibility + randomization + allocation, follow-up, and analysis for each of 3 arms = 2 + (3 × 3) = 11. The optional exclusions-before-randomization block is displayed but not scored.</p>
+    <p><strong>Fields preventing full completion:</strong></p><ul><li>Allocation (each of 3 arms): number allocated and number receiving the allocated intervention.</li><li>Follow-up (each of 3 arms): number lost to follow-up for the primary outcome (including an explicit zero if none).</li><li>Analysis (each of 3 arms): arm-level number analyzed for a designated primary outcome and number excluded; reasons if exclusions were positive.</li></ul>
+    <p><strong>Conservative inference rule:</strong> Table 3’s comparison-specific Ns (484, 486, 329, and 326) were not algebraically converted into arm-level counts because the article does not directly establish the necessary missingness and shared-control assumptions.</p>
+  </div>
+</section>
+<section id="evidence-exp1">
+  <h2>Experiment 1 evidence table</h2>
+  <p>Exact quotations and verbatim table entries are reproduced below. “Not reported” means no directly supporting main-article passage was found; “Unclear” marks ambiguity that prevents a supported field value.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">Block / arm / status</th><th scope="col">Fields</th><th scope="col">Direct evidence and locator</th></tr></thead>
+    <tbody><tr id="ev-exp1-eligibility"><th scope="row"><a class="back" href="#diagram-exp1" aria-label="Back to diagram">↖</a> Eligibility<span class="arm-label">Shared</span><span class="completion complete">Complete</span></th><td><ul><li><span class="field-name">eligibility criteria:</span> Opposition activists and supporters recruited through Voice for Democracy networks in six Zimbabwean communities affected by state-sponsored violence since 2000.</li></ul></td><td><blockquote>“I recruited 671 participants from six communities in Zimbabwe where VfD has a network of mobilizers and informants and which have also been affected by state-sponsored violence since 2000.”<cite>article — PDF p. 7; printed p. 146; Participant Recruitment and Randomization</cite></blockquote><blockquote>“The recruitment strategy produced a mix of opposition activists and sympathizers. The surveyors started by interviewing the activists who were working as VfD mobilizers so that they understood the sensitive content of the study, and then asked them to recruit opposition supporters, including those who were afraid to openly participate in opposition politics.”<cite>article — PDF p. 8; printed p. 147; Participant Recruitment and Randomization</cite></blockquote></td></tr><tr id="ev-exp1-exclusions-pre"><th scope="row"><a class="back" href="#diagram-exp1" aria-label="Back to diagram">↖</a> Exclusions before randomization (optional)<span class="arm-label">Shared</span><span class="completion incomplete">Incomplete</span></th><td><ul><li><span class="field-name">number excluded before randomization:</span> <span class="status status-unclear">Unclear</span>  — Three regime supporters were mistakenly recruited, but the article does not state whether they were excluded before randomization, randomized and omitted from sensitive questions, or included in reported totals.</li><li><span class="field-name">number not meeting inclusion criteria:</span> <span class="status status-not-reported">Not reported</span>  — Not reported as a pre-randomization count.</li><li><span class="field-name">number declining to participate:</span> <span class="status status-not-reported">Not reported</span>  — No count reported.</li><li><span class="field-name">number excluded for other reasons:</span> <span class="status status-not-reported">Not reported</span>  — No count reported.</li></ul></td><td><blockquote>“Finally, the questionnaire asked participants about their party identification early on to identify regime supporters who had mistakenly been recruited into the study. In these cases, surveyors were trained to skip all sensitive questions. Out of the target of 700, three recruited participants ended up being regime supporters, and in all cases the surveyors followed the protocol appropriately.”<cite>article — PDF p. 7; printed p. 146; Implementation and Ethics</cite></blockquote></td></tr><tr id="ev-exp1-randomized"><th scope="row"><a class="back" href="#diagram-exp1" aria-label="Back to diagram">↖</a> Randomized<span class="arm-label">Shared</span><span class="completion complete">Complete</span></th><td><ul><li><span class="field-name">total randomized:</span> 671</li></ul></td><td><blockquote>“I test the effects of emotions on dissent in autocracy by running a lab-in-the-field experiment with 671 opposition supporters in Zimbabwe that randomly assigns some participants to an exercise that induces a mild state of fear, whereas others complete a neutral placebo.”<cite>article — PDF p. 1; printed p. 140; Abstract</cite></blockquote><blockquote>“I recruited 671 participants from six communities in Zimbabwe where VfD has a network of mobilizers and informants and which have also been affected by state-sponsored violence since 2000.”<cite>article — PDF p. 7; printed p. 146; Participant Recruitment and Randomization</cite></blockquote><blockquote>“Participants were randomly assigned into one of the three treatment groups using ‘survey dictionaries’, or sheets that indicated which treatment assignment the surveyor should enter into the tablet for the n-th participant of k gender on a given day of surveying.”<cite>article — PDF p. 8; printed p. 147; Participant Recruitment and Randomization</cite></blockquote></td></tr><tr id="ev-exp1-arm1-allocation"><th scope="row"><a class="back" href="#diagram-exp1" aria-label="Back to diagram">↖</a> Allocation<span class="arm-label">relaxation control condition</span><span class="completion incomplete">Incomplete</span></th><td><ul><li><span class="field-name">number allocated:</span> <span class="status status-not-reported">Not reported</span>  — No arm-level allocation count is reported.</li><li><span class="field-name">number received allocated intervention:</span> <span class="status status-not-reported">Not reported</span>  — No arm-level receipt count is reported.</li></ul></td><td><blockquote>“Participants were randomly assigned into one of the three treatment groups using ‘survey dictionaries’, or sheets that indicated which treatment assignment the surveyor should enter into the tablet for the n-th participant of k gender on a given day of surveying.”<cite>article — PDF p. 8; printed p. 147; Participant Recruitment and Randomization</cite></blockquote><blockquote>“Participants were asked by the enumerator to describe a situation that makes her relaxed (control), or afraid (treatment), in detail and in a way that would also make another person feel the emotion.”<cite>article — PDF p. 5; printed p. 144; Treatment: Inducing Emotions</cite></blockquote></td></tr><tr id="ev-exp1-arm1-follow-up"><th scope="row"><a class="back" href="#diagram-exp1" aria-label="Back to diagram">↖</a> Follow-up<span class="arm-label">relaxation control condition</span><span class="completion incomplete">Incomplete</span></th><td><ul><li><span class="field-name">number lost to follow up for primary outcome:</span> <span class="status status-not-reported">Not reported</span>  — The article does not report an arm-level loss-to-follow-up count (including an explicit zero) for a designated primary outcome.</li><li><span class="field-name">reasons for losses:</span> <span class="status status-not-reported">Not reported</span>  — No arm-level losses or reasons are reported; reasons would be required if losses were positive.</li></ul></td><td><p><span class="status status-not-reported">Not reported</span> No supporting passage in the main article. Reviewed article.pdf, PDF pp. 1–16 (printed pp. 140–155), including all main-text displays and notes.</p></td></tr><tr id="ev-exp1-arm1-analysis"><th scope="row"><a class="back" href="#diagram-exp1" aria-label="Back to diagram">↖</a> Analysis<span class="arm-label">relaxation control condition</span><span class="completion incomplete">Incomplete</span></th><td><ul><li><span class="field-name">number analyzed for primary outcome:</span> <span class="status status-unclear">Unclear</span>  — No arm-level analyzed count is directly reported, and the article does not designate one primary outcome. Table 3 reports comparison-specific Ns, not arm-level Ns; these are not converted into arm counts.</li><li><span class="field-name">number excluded from analysis:</span> <span class="status status-not-reported">Not reported</span>  — No arm-level analysis-exclusion count is reported.</li><li><span class="field-name">reasons for analysis exclusions:</span> <span class="status status-not-reported">Not reported</span>  — No arm-level analysis exclusions or reasons are reported; reasons would be required if exclusions were positive.</li></ul></td><td><blockquote>“N 484 486 329 326”<cite>article — PDF p. 9; printed p. 148; Table 3, row ‘N’; columns Hypothetical—General fear (1), Hypothetical—Political fear (2), Behavioral—General fear (3), Behavioral—Political fear (4)</cite></blockquote><blockquote>“The estimate of the treatment effect on the wristband measure comes from the subset of the sample respondents who were offered a choice between two real wristbands. Results are similar for the full sample.”<cite>article — PDF p. 9; printed p. 148; Table 3, note 4</cite></blockquote><blockquote>“Five main outcomes were measured.”<cite>article — PDF p. 6; printed p. 145; Measurement</cite></blockquote></td></tr><tr id="ev-exp1-arm2-allocation"><th scope="row"><a class="back" href="#diagram-exp1" aria-label="Back to diagram">↖</a> Allocation<span class="arm-label">general fear condition</span><span class="completion incomplete">Incomplete</span></th><td><ul><li><span class="field-name">number allocated:</span> <span class="status status-not-reported">Not reported</span>  — No arm-level allocation count is reported.</li><li><span class="field-name">number received allocated intervention:</span> <span class="status status-not-reported">Not reported</span>  — No arm-level receipt count is reported.</li></ul></td><td><blockquote>“Participants were randomly assigned into one of the three treatment groups using ‘survey dictionaries’, or sheets that indicated which treatment assignment the surveyor should enter into the tablet for the n-th participant of k gender on a given day of surveying.”<cite>article — PDF p. 8; printed p. 147; Participant Recruitment and Randomization</cite></blockquote><blockquote>“In the general fear condition, participants reflected on things like snakes, witchcraft, and walking in the dark that have nothing to do with the decision about political risk that they were then asked to make.”<cite>article — PDF p. 5; printed p. 144; Treatment: Inducing Emotions</cite></blockquote></td></tr><tr id="ev-exp1-arm2-follow-up"><th scope="row"><a class="back" href="#diagram-exp1" aria-label="Back to diagram">↖</a> Follow-up<span class="arm-label">general fear condition</span><span class="completion incomplete">Incomplete</span></th><td><ul><li><span class="field-name">number lost to follow up for primary outcome:</span> <span class="status status-not-reported">Not reported</span>  — The article does not report an arm-level loss-to-follow-up count (including an explicit zero) for a designated primary outcome.</li><li><span class="field-name">reasons for losses:</span> <span class="status status-not-reported">Not reported</span>  — No arm-level losses or reasons are reported; reasons would be required if losses were positive.</li></ul></td><td><p><span class="status status-not-reported">Not reported</span> No supporting passage in the main article. Reviewed article.pdf, PDF pp. 1–16 (printed pp. 140–155), including all main-text displays and notes.</p></td></tr><tr id="ev-exp1-arm2-analysis"><th scope="row"><a class="back" href="#diagram-exp1" aria-label="Back to diagram">↖</a> Analysis<span class="arm-label">general fear condition</span><span class="completion incomplete">Incomplete</span></th><td><ul><li><span class="field-name">number analyzed for primary outcome:</span> <span class="status status-unclear">Unclear</span>  — No arm-level analyzed count is directly reported, and the article does not designate one primary outcome. Table 3 reports comparison-specific Ns, not arm-level Ns; these are not converted into arm counts.</li><li><span class="field-name">number excluded from analysis:</span> <span class="status status-not-reported">Not reported</span>  — No arm-level analysis-exclusion count is reported.</li><li><span class="field-name">reasons for analysis exclusions:</span> <span class="status status-not-reported">Not reported</span>  — No arm-level analysis exclusions or reasons are reported; reasons would be required if exclusions were positive.</li></ul></td><td><blockquote>“N 484 486 329 326”<cite>article — PDF p. 9; printed p. 148; Table 3, row ‘N’; columns Hypothetical—General fear (1), Hypothetical—Political fear (2), Behavioral—General fear (3), Behavioral—Political fear (4)</cite></blockquote><blockquote>“The estimate of the treatment effect on the wristband measure comes from the subset of the sample respondents who were offered a choice between two real wristbands. Results are similar for the full sample.”<cite>article — PDF p. 9; printed p. 148; Table 3, note 4</cite></blockquote><blockquote>“Five main outcomes were measured.”<cite>article — PDF p. 6; printed p. 145; Measurement</cite></blockquote></td></tr><tr id="ev-exp1-arm3-allocation"><th scope="row"><a class="back" href="#diagram-exp1" aria-label="Back to diagram">↖</a> Allocation<span class="arm-label">political fear condition</span><span class="completion incomplete">Incomplete</span></th><td><ul><li><span class="field-name">number allocated:</span> <span class="status status-not-reported">Not reported</span>  — No arm-level allocation count is reported.</li><li><span class="field-name">number received allocated intervention:</span> <span class="status status-not-reported">Not reported</span>  — No arm-level receipt count is reported.</li></ul></td><td><blockquote>“Participants were randomly assigned into one of the three treatment groups using ‘survey dictionaries’, or sheets that indicated which treatment assignment the surveyor should enter into the tablet for the n-th participant of k gender on a given day of surveying.”<cite>article — PDF p. 8; printed p. 147; Participant Recruitment and Randomization</cite></blockquote><blockquote>“In the political fear condition, participants reflected on frightening things related to the dissent decision.”<cite>article — PDF p. 5; printed p. 144; Treatment: Inducing Emotions</cite></blockquote></td></tr><tr id="ev-exp1-arm3-follow-up"><th scope="row"><a class="back" href="#diagram-exp1" aria-label="Back to diagram">↖</a> Follow-up<span class="arm-label">political fear condition</span><span class="completion incomplete">Incomplete</span></th><td><ul><li><span class="field-name">number lost to follow up for primary outcome:</span> <span class="status status-not-reported">Not reported</span>  — The article does not report an arm-level loss-to-follow-up count (including an explicit zero) for a designated primary outcome.</li><li><span class="field-name">reasons for losses:</span> <span class="status status-not-reported">Not reported</span>  — No arm-level losses or reasons are reported; reasons would be required if losses were positive.</li></ul></td><td><p><span class="status status-not-reported">Not reported</span> No supporting passage in the main article. Reviewed article.pdf, PDF pp. 1–16 (printed pp. 140–155), including all main-text displays and notes.</p></td></tr><tr id="ev-exp1-arm3-analysis"><th scope="row"><a class="back" href="#diagram-exp1" aria-label="Back to diagram">↖</a> Analysis<span class="arm-label">political fear condition</span><span class="completion incomplete">Incomplete</span></th><td><ul><li><span class="field-name">number analyzed for primary outcome:</span> <span class="status status-unclear">Unclear</span>  — No arm-level analyzed count is directly reported, and the article does not designate one primary outcome. Table 3 reports comparison-specific Ns, not arm-level Ns; these are not converted into arm counts.</li><li><span class="field-name">number excluded from analysis:</span> <span class="status status-not-reported">Not reported</span>  — No arm-level analysis-exclusion count is reported.</li><li><span class="field-name">reasons for analysis exclusions:</span> <span class="status status-not-reported">Not reported</span>  — No arm-level analysis exclusions or reasons are reported; reasons would be required if exclusions were positive.</li></ul></td><td><blockquote>“N 484 486 329 326”<cite>article — PDF p. 9; printed p. 148; Table 3, row ‘N’; columns Hypothetical—General fear (1), Hypothetical—Political fear (2), Behavioral—General fear (3), Behavioral—Political fear (4)</cite></blockquote><blockquote>“The estimate of the treatment effect on the wristband measure comes from the subset of the sample respondents who were offered a choice between two real wristbands. Results are similar for the full sample.”<cite>article — PDF p. 9; printed p. 148; Table 3, note 4</cite></blockquote><blockquote>“Five main outcomes were measured.”<cite>article — PDF p. 6; printed p. 145; Measurement</cite></blockquote></td></tr></tbody>
+  </table></div>
+</section>
+</main>
+<footer>Prepared from the published main article only. AI-generated review; human verification pending.</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "P129",
+  "paper_title": "The Psychology of State Repression: Fear and Dissent Decisions in Zimbabwe",
+  "source_scope": "Published main article only (article.pdf), including its tables, figures, notes, and footnotes. No appendices, supplements, preregistrations, registries, replication files, code, web sources, external references, prior reviews, or prior conversations were consulted. Pointers to excluded materials were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "article",
+      "file": "article.pdf",
+      "pdf_page_range": "1–16",
+      "printed_page_range": "140–155",
+      "paragraph_range": "All main-article body paragraphs, tables, figures, table notes, figure notes, and footnotes on PDF pages 1–16."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "Lab-in-the-field fear-induction experiment in Zimbabwe",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>Opposition activists/supporters<br/>Six study communities in Zimbabwe\"]\n  X[\"Exclusions before randomization (optional)<br/>Unclear: 3 regime supporters mistakenly recruited<br/>Disposition/timing not reported\"]\n  R[\"Randomized<br/>671 participants\"]\n  E -.-> X\n  E --> R\n  R --> A1[\"Allocation — relaxation control condition<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  R --> A2[\"Allocation — general fear condition<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  R --> A3[\"Allocation — political fear condition<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  A1 --> F1[\"Follow-up — relaxation control condition<br/>Lost for primary outcome: Not reported\"]\n  A2 --> F2[\"Follow-up — general fear condition<br/>Lost for primary outcome: Not reported\"]\n  A3 --> F3[\"Follow-up — political fear condition<br/>Lost for primary outcome: Not reported\"]\n  F1 --> N1[\"Analysis — relaxation control condition<br/>Analyzed: Unclear<br/>Excluded: Not reported\"]\n  F2 --> N2[\"Analysis — general fear condition<br/>Analyzed: Unclear<br/>Excluded: Not reported\"]\n  F3 --> N3[\"Analysis — political fear condition<br/>Analyzed: Unclear<br/>Excluded: Not reported\"]\n  click E \"#ev-exp1-eligibility\" \"Evidence: eligibility\"\n  click X \"#ev-exp1-exclusions-pre\" \"Evidence: pre-randomization exclusions\"\n  click R \"#ev-exp1-randomized\" \"Evidence: randomized\"\n  click A1 \"#ev-exp1-arm1-allocation\" \"Evidence: relaxation control allocation\"\n  click A2 \"#ev-exp1-arm2-allocation\" \"Evidence: general fear allocation\"\n  click A3 \"#ev-exp1-arm3-allocation\" \"Evidence: political fear allocation\"\n  click F1 \"#ev-exp1-arm1-follow-up\" \"Evidence: relaxation control follow-up\"\n  click F2 \"#ev-exp1-arm2-follow-up\" \"Evidence: general fear follow-up\"\n  click F3 \"#ev-exp1-arm3-follow-up\" \"Evidence: political fear follow-up\"\n  click N1 \"#ev-exp1-arm1-analysis\" \"Evidence: relaxation control analysis\"\n  click N2 \"#ev-exp1-arm2-analysis\" \"Evidence: general fear analysis\"\n  click N3 \"#ev-exp1-arm3-analysis\" \"Evidence: political fear analysis\"\n",
+      "arms": [
+        "relaxation control condition",
+        "general fear condition",
+        "political fear condition"
+      ],
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Opposition activists and supporters recruited through Voice for Democracy networks in six Zimbabwean communities affected by state-sponsored violence since 2000.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "I recruited 671 participants from six communities in Zimbabwe where VfD has a network of mobilizers and informants and which have also been affected by state-sponsored violence since 2000.",
+              "locator": "PDF p. 7; printed p. 146; Participant Recruitment and Randomization"
+            },
+            {
+              "source_id": "article",
+              "quote": "The recruitment strategy produced a mix of opposition activists and sympathizers. The surveyors started by interviewing the activists who were working as VfD mobilizers so that they understood the sensitive content of the study, and then asked them to recruit opposition supporters, including those who were afraid to openly participate in opposition politics.",
+              "locator": "PDF p. 8; printed p. 147; Participant Recruitment and Randomization"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-exclusions-pre",
+          "type": "exclusions_before_randomization",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_excluded_before_randomization",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Three regime supporters were mistakenly recruited, but the article does not state whether they were excluded before randomization, randomized and omitted from sensitive questions, or included in reported totals."
+            },
+            {
+              "name": "number_not_meeting_inclusion_criteria",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Not reported as a pre-randomization count."
+            },
+            {
+              "name": "number_declining_to_participate",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No count reported."
+            },
+            {
+              "name": "number_excluded_for_other_reasons",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No count reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Finally, the questionnaire asked participants about their party identification early on to identify regime supporters who had mistakenly been recruited into the study. In these cases, surveyors were trained to skip all sensitive questions. Out of the target of 700, three recruited participants ended up being regime supporters, and in all cases the surveyors followed the protocol appropriately.",
+              "locator": "PDF p. 7; printed p. 146; Implementation and Ethics"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 671,
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "I test the effects of emotions on dissent in autocracy by running a lab-in-the-field experiment with 671 opposition supporters in Zimbabwe that randomly assigns some participants to an exercise that induces a mild state of fear, whereas others complete a neutral placebo.",
+              "locator": "PDF p. 1; printed p. 140; Abstract"
+            },
+            {
+              "source_id": "article",
+              "quote": "I recruited 671 participants from six communities in Zimbabwe where VfD has a network of mobilizers and informants and which have also been affected by state-sponsored violence since 2000.",
+              "locator": "PDF p. 7; printed p. 146; Participant Recruitment and Randomization"
+            },
+            {
+              "source_id": "article",
+              "quote": "Participants were randomly assigned into one of the three treatment groups using ‘survey dictionaries’, or sheets that indicated which treatment assignment the surveyor should enter into the tablet for the n-th participant of k gender on a given day of surveying.",
+              "locator": "PDF p. 8; printed p. 147; Participant Recruitment and Randomization"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm1-allocation",
+          "type": "allocation",
+          "arm": "relaxation control condition",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level allocation count is reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level receipt count is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Participants were randomly assigned into one of the three treatment groups using ‘survey dictionaries’, or sheets that indicated which treatment assignment the surveyor should enter into the tablet for the n-th participant of k gender on a given day of surveying.",
+              "locator": "PDF p. 8; printed p. 147; Participant Recruitment and Randomization"
+            },
+            {
+              "source_id": "article",
+              "quote": "Participants were asked by the enumerator to describe a situation that makes her relaxed (control), or afraid (treatment), in detail and in a way that would also make another person feel the emotion.",
+              "locator": "PDF p. 5; printed p. 144; Treatment: Inducing Emotions"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm1-follow-up",
+          "type": "follow_up",
+          "arm": "relaxation control condition",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article does not report an arm-level loss-to-follow-up count (including an explicit zero) for a designated primary outcome."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level losses or reasons are reported; reasons would be required if losses were positive."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp1-arm1-analysis",
+          "type": "analysis",
+          "arm": "relaxation control condition",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "No arm-level analyzed count is directly reported, and the article does not designate one primary outcome. Table 3 reports comparison-specific Ns, not arm-level Ns; these are not converted into arm counts."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level analysis exclusions or reasons are reported; reasons would be required if exclusions were positive."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "N 484 486 329 326",
+              "locator": "PDF p. 9; printed p. 148; Table 3, row ‘N’; columns Hypothetical—General fear (1), Hypothetical—Political fear (2), Behavioral—General fear (3), Behavioral—Political fear (4)"
+            },
+            {
+              "source_id": "article",
+              "quote": "The estimate of the treatment effect on the wristband measure comes from the subset of the sample respondents who were offered a choice between two real wristbands. Results are similar for the full sample.",
+              "locator": "PDF p. 9; printed p. 148; Table 3, note 4"
+            },
+            {
+              "source_id": "article",
+              "quote": "Five main outcomes were measured.",
+              "locator": "PDF p. 6; printed p. 145; Measurement"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm2-allocation",
+          "type": "allocation",
+          "arm": "general fear condition",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level allocation count is reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level receipt count is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Participants were randomly assigned into one of the three treatment groups using ‘survey dictionaries’, or sheets that indicated which treatment assignment the surveyor should enter into the tablet for the n-th participant of k gender on a given day of surveying.",
+              "locator": "PDF p. 8; printed p. 147; Participant Recruitment and Randomization"
+            },
+            {
+              "source_id": "article",
+              "quote": "In the general fear condition, participants reflected on things like snakes, witchcraft, and walking in the dark that have nothing to do with the decision about political risk that they were then asked to make.",
+              "locator": "PDF p. 5; printed p. 144; Treatment: Inducing Emotions"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm2-follow-up",
+          "type": "follow_up",
+          "arm": "general fear condition",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article does not report an arm-level loss-to-follow-up count (including an explicit zero) for a designated primary outcome."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level losses or reasons are reported; reasons would be required if losses were positive."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp1-arm2-analysis",
+          "type": "analysis",
+          "arm": "general fear condition",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "No arm-level analyzed count is directly reported, and the article does not designate one primary outcome. Table 3 reports comparison-specific Ns, not arm-level Ns; these are not converted into arm counts."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level analysis exclusions or reasons are reported; reasons would be required if exclusions were positive."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "N 484 486 329 326",
+              "locator": "PDF p. 9; printed p. 148; Table 3, row ‘N’; columns Hypothetical—General fear (1), Hypothetical—Political fear (2), Behavioral—General fear (3), Behavioral—Political fear (4)"
+            },
+            {
+              "source_id": "article",
+              "quote": "The estimate of the treatment effect on the wristband measure comes from the subset of the sample respondents who were offered a choice between two real wristbands. Results are similar for the full sample.",
+              "locator": "PDF p. 9; printed p. 148; Table 3, note 4"
+            },
+            {
+              "source_id": "article",
+              "quote": "Five main outcomes were measured.",
+              "locator": "PDF p. 6; printed p. 145; Measurement"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm3-allocation",
+          "type": "allocation",
+          "arm": "political fear condition",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level allocation count is reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level receipt count is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "Participants were randomly assigned into one of the three treatment groups using ‘survey dictionaries’, or sheets that indicated which treatment assignment the surveyor should enter into the tablet for the n-th participant of k gender on a given day of surveying.",
+              "locator": "PDF p. 8; printed p. 147; Participant Recruitment and Randomization"
+            },
+            {
+              "source_id": "article",
+              "quote": "In the political fear condition, participants reflected on frightening things related to the dissent decision.",
+              "locator": "PDF p. 5; printed p. 144; Treatment: Inducing Emotions"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-arm3-follow-up",
+          "type": "follow_up",
+          "arm": "political fear condition",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article does not report an arm-level loss-to-follow-up count (including an explicit zero) for a designated primary outcome."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level losses or reasons are reported; reasons would be required if losses were positive."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp1-arm3-analysis",
+          "type": "analysis",
+          "arm": "political fear condition",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "No arm-level analyzed count is directly reported, and the article does not designate one primary outcome. Table 3 reports comparison-specific Ns, not arm-level Ns; these are not converted into arm counts."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-level analysis exclusions or reasons are reported; reasons would be required if exclusions were positive."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article",
+              "quote": "N 484 486 329 326",
+              "locator": "PDF p. 9; printed p. 148; Table 3, row ‘N’; columns Hypothetical—General fear (1), Hypothetical—Political fear (2), Behavioral—General fear (3), Behavioral—Political fear (4)"
+            },
+            {
+              "source_id": "article",
+              "quote": "The estimate of the treatment effect on the wristband measure comes from the subset of the sample respondents who were offered a choice between two real wristbands. Results are similar for the full sample.",
+              "locator": "PDF p. 9; printed p. 148; Table 3, note 4"
+            },
+            {
+              "source_id": "article",
+              "quote": "Five main outcomes were measured.",
+              "locator": "PDF p. 6; printed p. 145; Measurement"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 2,
+        "denominator": 11,
+        "percentage": 18.2,
+        "missing_fields": [
+          "Allocation (each of 3 arms): number allocated and number receiving the allocated intervention.",
+          "Follow-up (each of 3 arms): number lost to follow-up for the primary outcome (including an explicit zero if none).",
+          "Analysis (each of 3 arms): arm-level number analyzed for a designated primary outcome and number excluded; reasons if exclusions were positive."
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function(){
+  const button=document.getElementById('download-json');
+  button.addEventListener('click',function(){
+    const text=document.getElementById('report-data').textContent;
+    const blob=new Blob([text],{type:'application/json;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url; a.download='P129.json';
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  });
+})();
+</script>
+</body>
+</html>

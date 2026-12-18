@@ -1,0 +1,1190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Participant-flow review — AJPS089</title>
+<style>
+:root { --ink:#172033; --muted:#5d677b; --paper:#fff; --wash:#f3f6fa; --line:#cbd3df; --blue:#1d4ed8; --green:#166534; --green-bg:#dcfce7; --amber:#9a3412; --amber-bg:#fff7ed; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:var(--wash); font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+a { color:var(--blue); }
+header, main, footer { width:min(1240px, calc(100% - 32px)); margin:auto; }
+header { padding:42px 0 22px; }
+.eyebrow,.section-kicker { color:var(--blue); font-weight:750; letter-spacing:.08em; text-transform:uppercase; font-size:.78rem; }
+h1 { max-width:920px; margin:.25rem 0 .75rem; font-size:clamp(2rem,5vw,3.35rem); line-height:1.08; letter-spacing:-.035em; }
+h2 { margin:.25rem 0 1rem; font-size:clamp(1.55rem,3vw,2.25rem); line-height:1.15; }
+h3 { margin:2rem 0 .65rem; }
+p { margin:.45rem 0; }
+.notice { margin:20px 0; border:3px solid #9a3412; background:#fff7ed; padding:16px 18px; font-weight:800; font-size:1.05rem; }
+.scope { max-width:980px; color:var(--muted); }
+nav { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; }
+nav a, .download { display:inline-block; padding:8px 12px; border:1px solid var(--line); border-radius:999px; background:var(--paper); text-decoration:none; font-weight:650; }
+.download { border-color:var(--blue); }
+.experiment { background:var(--paper); border:1px solid var(--line); border-radius:18px; padding:clamp(18px,4vw,38px); margin:18px 0 34px; box-shadow:0 12px 34px rgba(23,32,51,.06); }
+.summary { display:grid; grid-template-columns:minmax(220px,360px) 1fr; gap:24px; align-items:center; padding:14px 0 6px; }
+.summary>div:first-child { display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; }
+.score { font-size:2rem; font-weight:850; letter-spacing:-.04em; }
+.meter { height:12px; border-radius:999px; overflow:hidden; background:#e6eaf0; }
+.meter span { display:block; height:100%; background:var(--blue); }
+.diagram-note { color:var(--muted); }
+.legend { display:inline-block; width:12px; height:12px; border-radius:3px; margin:0 5px 0 12px; vertical-align:-1px; }
+.legend:first-child { margin-left:0; }
+.complete-key { background:var(--green-bg); border:1px solid var(--green); }
+.incomplete-key { background:var(--amber-bg); border:1px solid var(--amber); }
+.diagram-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:#fbfcfe; }
+.flow-svg { display:block; min-width:740px; width:100%; height:auto; }
+.flow-svg .node rect { stroke-width:2; }
+.flow-svg .node.complete rect { fill:var(--green-bg); stroke:var(--green); }
+.flow-svg .node.incomplete rect { fill:var(--amber-bg); stroke:var(--amber); }
+.flow-svg text { fill:var(--ink); font:600 14px system-ui,sans-serif; pointer-events:none; }
+.flow-svg .edge { fill:none; stroke:#64748b; stroke-width:2; }
+.flow-svg .arrowhead { fill:#64748b; }
+.flow-svg a:focus .node rect, .flow-svg a:hover .node rect { stroke-width:4; }
+details { margin-top:12px; }
+summary { font-weight:700; color:var(--blue); }
+pre { max-height:360px; overflow:auto; padding:14px; border-radius:9px; background:#111827; color:#e5e7eb; font-size:.82rem; }
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; min-width:860px; }
+caption { text-align:left; font-weight:800; padding:0 0 8px; }
+th,td { border-top:1px solid var(--line); padding:12px; text-align:left; vertical-align:top; }
+thead th { background:#eef2f7; }
+tbody th { width:190px; }
+td:nth-child(2) { width:34%; }
+ul,ol { margin:0; padding-left:1.25rem; }
+li+li { margin-top:.55rem; }
+.arm,.locator,.missing { display:block; margin-top:4px; color:var(--muted); font-size:.88rem; font-weight:500; }
+.locator { margin-top:5px; }
+.status { color:var(--amber); font-weight:800; }
+.pill { display:inline-block; margin-top:8px; padding:2px 7px; border-radius:999px; font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.04em; }
+.complete-pill { background:var(--green-bg); color:var(--green); }
+.incomplete-pill { background:var(--amber-bg); color:var(--amber); }
+.completion { margin-top:24px; border-left:5px solid var(--blue); padding:1px 0 1px 18px; }
+.completion h3 { margin-top:.4rem; }
+.back { color:var(--ink); }
+footer { padding:0 0 42px; color:var(--muted); }
+@media (max-width:700px) { header,main,footer { width:min(100% - 20px,1240px); } header { padding-top:24px; } .experiment { padding:16px; border-radius:12px; } .summary { grid-template-columns:1fr; gap:8px; } nav { flex-direction:column; } nav a,.download { border-radius:8px; } }
+@media print { body { background:#fff; font-size:10pt; } header,main,footer { width:100%; } nav,.download { display:none; } .experiment { border:0; box-shadow:none; padding:0; break-before:page; } .experiment:first-child { break-before:auto; } details { display:none; } .diagram-wrap,.table-wrap { overflow:visible; border:0; } .flow-svg { min-width:0; } table { min-width:0; font-size:8.5pt; } a { color:inherit; text-decoration:none; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<header>
+  <div class="eyebrow">Independent experimental-reporting review · AJPS089</div>
+  <h1>Greater Expectations: A Field Experiment to Improve Accountability in Mali</h1>
+  <div class="notice" role="alert">AI-generated review — awaits human verification before use.</div>
+  <p class="scope"><strong>Source scope.</strong> Published main article only, including its tables, figures, notes, and footnotes. Supporting information, appendices, preregistrations, registries, replication files, code, external references, and the web were excluded. The complete 15-page main article (printed pp. 143–157) was reviewed. Main-article pointers to supporting information were not treated as evidence.</p>
+  <nav aria-label="Experiments"><a href="#field">1. Commune-level civics-course field experiment</a><a href="#simulation-order">2. Randomized order of the two voting simulations</a><a href="#candidate-description">3. Candidate-description survey experiment</a><a class="download" href="AJPS089.json" download="AJPS089-participant-flow.json">Download JSON</a></nav>
+</header>
+<main><section class="experiment" id="field">
+      <div class="section-kicker">Experiment 1</div>
+      <h2>Commune-level civics-course field experiment</h2>
+      <div class="summary"><div><span class="score">5 of 11</span><span>required blocks complete (45.5%)</span></div><div class="meter" role="meter" aria-label="Completion percentage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="45.5"><span style="width:45.5%"></span></div></div>
+      <h3>Participant flow</h3>
+      <p class="diagram-note"><span class="legend complete-key"></span>Complete <span class="legend incomplete-key"></span>Incomplete. Select any block to jump to its evidence row. Counts retain their reported units.</p>
+      <div class="diagram-wrap" id="diagram-field"><svg class="flow-svg" viewBox="0 0 1020 790" role="img" aria-labelledby="svg-title-field svg-desc-field" xmlns="http://www.w3.org/2000/svg"><title id="svg-title-field">Commune-level civics-course field experiment participant flow</title><desc id="svg-desc-field">Eligibility and randomization followed by allocation, follow-up, and analysis for each randomized arm. Green blocks are complete; amber blocks contain missing information.</desc><defs><marker id="arrow-field" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowhead"/></marker></defs><path class="edge" d="M 510.0 128 V 162" marker-end="url(#arrow-field)"/><a href="#ev-field-eligibility" aria-label="View evidence for Eligibility; Rural communes in Kati, Koulikoro, Segou, Macina, and Baraoueli, selected to coincide with the GIZ intervention zone."><g class="node complete"><rect x="200.0" y="24" width="620" height="104" rx="10"/><text x="510" y="52" text-anchor="middle">Eligibility</text><text x="510" y="70" text-anchor="middle">Rural communes in Kati, Koulikoro, Segou,</text><text x="510" y="88" text-anchor="middle">Macina, and Baraoueli, selected to coincide with</text><text x="510" y="106" text-anchor="middle">the GIZ intervention zone.</text></g></a><a href="#ev-field-randomized" aria-label="View evidence for Randomized; 95 communes"><g class="node complete"><rect x="200.0" y="162" width="620" height="104" rx="10"/><text x="510" y="190" text-anchor="middle">Randomized</text><text x="510" y="208" text-anchor="middle">95 communes</text></g></a><path class="edge" d="M 510.0 266 V 292 H 182.0 V 320" marker-end="url(#arrow-field)"/><path class="edge" d="M 182.0 432 V 474" marker-end="url(#arrow-field)"/><path class="edge" d="M 182.0 586 V 628" marker-end="url(#arrow-field)"/><a href="#ev-field-alloc-control" aria-label="View evidence for Allocation — Control group (T0); Allocated: 31; Received: 31"><g class="node complete"><rect x="32" y="320" width="300" height="112" rx="10"/><text x="182" y="348" text-anchor="middle">Allocation — Control group (T0)</text><text x="182" y="366" text-anchor="middle">Allocated: 31</text><text x="182" y="384" text-anchor="middle">Received: 31</text></g></a><a href="#ev-field-follow-control" aria-label="View evidence for Follow-up — Control group (T0); Lost: Not reported"><g class="node incomplete"><rect x="32" y="474" width="300" height="112" rx="10"/><text x="182" y="502" text-anchor="middle">Follow-up — Control group (T0)</text><text x="182" y="520" text-anchor="middle">Lost: Not reported</text></g></a><a href="#ev-field-analysis-control" aria-label="View evidence for Analysis — Control group (T0); Analyzed: Not reported; Excluded: Not reported"><g class="node incomplete"><rect x="32" y="628" width="300" height="126" rx="10"/><text x="182" y="656" text-anchor="middle">Analysis — Control group (T0)</text><text x="182" y="674" text-anchor="middle">Analyzed: Not reported</text><text x="182" y="692" text-anchor="middle">Excluded: Not reported</text></g></a><path class="edge" d="M 510.0 266 V 292 H 510.0 V 320" marker-end="url(#arrow-field)"/><path class="edge" d="M 510.0 432 V 474" marker-end="url(#arrow-field)"/><path class="edge" d="M 510.0 586 V 628" marker-end="url(#arrow-field)"/><a href="#ev-field-alloc-capacity" aria-label="View evidence for Allocation — Capacity treatment condition (T1); Allocated: 32; Received: 32"><g class="node complete"><rect x="360" y="320" width="300" height="112" rx="10"/><text x="510" y="348" text-anchor="middle">Allocation — Capacity treatment condition (T1)</text><text x="510" y="366" text-anchor="middle">Allocated: 32</text><text x="510" y="384" text-anchor="middle">Received: 32</text></g></a><a href="#ev-field-follow-capacity" aria-label="View evidence for Follow-up — Capacity treatment condition (T1); Lost: Not reported"><g class="node incomplete"><rect x="360" y="474" width="300" height="112" rx="10"/><text x="510" y="502" text-anchor="middle">Follow-up — Capacity treatment condition (T1)</text><text x="510" y="520" text-anchor="middle">Lost: Not reported</text></g></a><a href="#ev-field-analysis-capacity" aria-label="View evidence for Analysis — Capacity treatment condition (T1); Analyzed: Not reported; Excluded: Not reported"><g class="node incomplete"><rect x="360" y="628" width="300" height="126" rx="10"/><text x="510" y="656" text-anchor="middle">Analysis — Capacity treatment condition (T1)</text><text x="510" y="674" text-anchor="middle">Analyzed: Not reported</text><text x="510" y="692" text-anchor="middle">Excluded: Not reported</text></g></a><path class="edge" d="M 510.0 266 V 292 H 838.0 V 320" marker-end="url(#arrow-field)"/><path class="edge" d="M 838.0 432 V 474" marker-end="url(#arrow-field)"/><path class="edge" d="M 838.0 586 V 628" marker-end="url(#arrow-field)"/><a href="#ev-field-alloc-capperf" aria-label="View evidence for Allocation — Capacity + Performance treatment condition (T2); Allocated: 32; Received: 32"><g class="node complete"><rect x="688" y="320" width="300" height="112" rx="10"/><text x="838" y="348" text-anchor="middle">Allocation — Capacity + Performance treatment</text><text x="838" y="366" text-anchor="middle">condition (T2)</text><text x="838" y="384" text-anchor="middle">Allocated: 32</text><text x="838" y="402" text-anchor="middle">Received: 32</text></g></a><a href="#ev-field-follow-capperf" aria-label="View evidence for Follow-up — Capacity + Performance treatment condition (T2); Lost: Not reported"><g class="node incomplete"><rect x="688" y="474" width="300" height="112" rx="10"/><text x="838" y="502" text-anchor="middle">Follow-up — Capacity + Performance treatment</text><text x="838" y="520" text-anchor="middle">condition (T2)</text><text x="838" y="538" text-anchor="middle">Lost: Not reported</text></g></a><a href="#ev-field-analysis-capperf" aria-label="View evidence for Analysis — Capacity + Performance treatment condition (T2); Analyzed: Not reported; Excluded: Not reported"><g class="node incomplete"><rect x="688" y="628" width="300" height="126" rx="10"/><text x="838" y="656" text-anchor="middle">Analysis — Capacity + Performance treatment</text><text x="838" y="674" text-anchor="middle">condition (T2)</text><text x="838" y="692" text-anchor="middle">Analyzed: Not reported</text><text x="838" y="710" text-anchor="middle">Excluded: Not reported</text></g></a></svg></div>
+      <details><summary>Mermaid source</summary><pre><code>flowchart TB
+  EL[&quot;Eligibility&lt;br/&gt;Rural communes in Kati, Koulikoro, Segou, Macina, and Baraoueli, selected to coincide with the GIZ intervention zone.&quot;]
+  R[&quot;Randomized&lt;br/&gt;95 communes&quot;]
+  EL --&gt; R
+  A0[&quot;Allocation — Control group (T0)&lt;br/&gt;Allocated: 31&lt;br/&gt;Received: 31&quot;]
+  F0[&quot;Follow-up — Control group (T0)&lt;br/&gt;Lost: Not reported&quot;]
+  N0[&quot;Analysis — Control group (T0)&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; A0
+  A0 --&gt; F0
+  F0 --&gt; N0
+  click A0 href &quot;#ev-field-alloc-control&quot; &quot;View evidence&quot;
+  click F0 href &quot;#ev-field-follow-control&quot; &quot;View evidence&quot;
+  click N0 href &quot;#ev-field-analysis-control&quot; &quot;View evidence&quot;
+  A1[&quot;Allocation — Capacity treatment condition (T1)&lt;br/&gt;Allocated: 32&lt;br/&gt;Received: 32&quot;]
+  F1[&quot;Follow-up — Capacity treatment condition (T1)&lt;br/&gt;Lost: Not reported&quot;]
+  N1[&quot;Analysis — Capacity treatment condition (T1)&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; A1
+  A1 --&gt; F1
+  F1 --&gt; N1
+  click A1 href &quot;#ev-field-alloc-capacity&quot; &quot;View evidence&quot;
+  click F1 href &quot;#ev-field-follow-capacity&quot; &quot;View evidence&quot;
+  click N1 href &quot;#ev-field-analysis-capacity&quot; &quot;View evidence&quot;
+  A2[&quot;Allocation — Capacity + Performance treatment condition (T2)&lt;br/&gt;Allocated: 32&lt;br/&gt;Received: 32&quot;]
+  F2[&quot;Follow-up — Capacity + Performance treatment condition (T2)&lt;br/&gt;Lost: Not reported&quot;]
+  N2[&quot;Analysis — Capacity + Performance treatment condition (T2)&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; A2
+  A2 --&gt; F2
+  F2 --&gt; N2
+  click A2 href &quot;#ev-field-alloc-capperf&quot; &quot;View evidence&quot;
+  click F2 href &quot;#ev-field-follow-capperf&quot; &quot;View evidence&quot;
+  click N2 href &quot;#ev-field-analysis-capperf&quot; &quot;View evidence&quot;
+  click EL href &quot;#ev-field-eligibility&quot; &quot;View evidence&quot;
+  click R href &quot;#ev-field-randomized&quot; &quot;View evidence&quot;
+  classDef complete fill:#dcfce7,stroke:#166534,color:#052e16
+  classDef incomplete fill:#fff7ed,stroke:#c2410c,color:#431407
+  class EL,R,A0,A1,A2 complete
+  class F0,N0,F1,N1,F2,N2 incomplete</code></pre></details>
+      <h3>Evidence</h3>
+      <div class="table-wrap"><table><caption>Evidence by displayed block</caption><thead><tr><th>Block</th><th>Fields</th><th>Direct evidence and locator</th></tr></thead><tbody><tr id="ev-field-eligibility"><th scope="row"><a class="back" href="#diagram-field">Eligibility</a><span class="arm">Shared</span><span class="pill complete-pill">Complete</span></th><td><ul><li><strong>Eligibility criteria</strong>: Rural communes in Kati, Koulikoro, Segou, Macina, and Baraoueli, selected to coincide with the GIZ intervention zone.</li></ul></td><td><ol><li><q>The experimental sample consists of the 95 rural communes in five cercles or districts: Kati, Koulikoro, Segou, Macina and Baraoueli (see Figure 1). The sample was chosen to coincide with the intervention zone of the German aid agency (GIZ), which finances democracy programs such as annual town hall meetings.</q><span class="locator">article.pdf — PDF p. 6; printed p. 148; Research Design — Sample and Timeline</span></li></ol></td></tr><tr id="ev-field-randomized"><th scope="row"><a class="back" href="#diagram-field">Randomized</a><span class="arm">Shared</span><span class="pill complete-pill">Complete</span></th><td><ul><li><strong>Total randomized</strong>: 95</li><li><strong>Units</strong>: communes</li></ul></td><td><ol><li><q>A field experiment in 95 rural communes in Mali tests whether and how a randomly assigned information intervention that improves voter expectations affects electoral behavior.</q><span class="locator">article.pdf — PDF p. 5; printed p. 147; Research Design</span></li><li><q>Each commune in the sample is randomly assigned to one of three groups: the Control group (T0), the Capacity treatment condition (T1), or the Capacity + Performance treatment condition (T2).</q><span class="locator">article.pdf — PDF p. 7; printed p. 149; Sample and Timeline</span></li></ol></td></tr><tr id="ev-field-alloc-control"><th scope="row"><a class="back" href="#diagram-field">Allocation</a><span class="arm">Control group (T0)</span><span class="pill complete-pill">Complete</span></th><td><ul><li><strong>Allocated</strong>: 31</li><li><strong>Received allocated intervention</strong>: 31</li><li><strong>Units</strong>: communes</li><li><strong>Intervention</strong>: No intervention</li></ul></td><td><ol><li><q>By chance, 32 communes were assigned to the two treatment conditions and 31 to control.</q><span class="locator">article.pdf — PDF p. 7; printed p. 149; Sample and Timeline</span></li><li><q>The control group receives no intervention and is visited for the first time during the survey.</q><span class="locator">article.pdf — PDF p. 7; printed p. 149; Sample and Timeline</span></li></ol></td></tr><tr id="ev-field-follow-control"><th scope="row"><a class="back" href="#diagram-field">Follow Up</a><span class="arm">Control group (T0)</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><strong>Lost to follow-up for primary outcome</strong>: <span class="status">Not reported</span><span class="missing">The number lost to follow-up for the primary outcome is not reported; consequently, zero loss cannot be assumed.</span></li><li><strong>Reasons for losses</strong>: <span class="status">Not reported</span><span class="missing">No per-arm loss count or reasons are supplied.</span></li></ul></td><td><ol><li><span class="status">No supporting passage.</span> The complete main article (PDF pp. 1–15; printed pp. 143–157), including Tables 1–4, Figures 1–2, notes, and footnotes, was reviewed.</li></ol></td></tr><tr id="ev-field-analysis-control"><th scope="row"><a class="back" href="#diagram-field">Analysis</a><span class="arm">Control group (T0)</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><strong>Analyzed for primary outcome</strong>: <span class="status">Not reported</span><span class="missing">The per-arm number analyzed for the primary outcome, the number excluded, and reasons for any exclusions are not reported.</span></li><li><strong>Excluded from analysis</strong>: <span class="status">Not reported</span><span class="missing">No per-arm exclusion count is supplied.</span></li><li><strong>Reasons for exclusions</strong>: <span class="status">Not reported</span><span class="missing">No per-arm exclusion reasons are supplied.</span></li></ul></td><td><ol><li><q>N 5545</q><span class="locator">article.pdf — PDF p. 9; printed p. 151; Table 1, row ‘N’, columns (1) and (2) — aggregate analysis count only, not arm-specific</span></li><li><q>Survey experiments among individuals in treated and control communities (N = 5,560)</q><span class="locator">article.pdf — PDF p. 1; printed p. 143; abstract — aggregate survey count only; no stage-to-stage or arm-specific link</span></li></ol></td></tr><tr id="ev-field-alloc-capacity"><th scope="row"><a class="back" href="#diagram-field">Allocation</a><span class="arm">Capacity treatment condition (T1)</span><span class="pill complete-pill">Complete</span></th><td><ul><li><strong>Allocated</strong>: 32</li><li><strong>Received allocated intervention</strong>: 32</li><li><strong>Units</strong>: communes</li></ul></td><td><ol><li><q>Two information treatments in the form of a civics course were conducted in 32 communes each in early 2011.</q><span class="locator">article.pdf — PDF p. 5; printed p. 147; Treatments: ‘Capacity’ and ‘Capacity + Performance’</span></li><li><q>By chance, 32 communes were assigned to the two treatment conditions and 31 to control.</q><span class="locator">article.pdf — PDF p. 7; printed p. 149; Sample and Timeline</span></li></ol></td></tr><tr id="ev-field-follow-capacity"><th scope="row"><a class="back" href="#diagram-field">Follow Up</a><span class="arm">Capacity treatment condition (T1)</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><strong>Lost to follow-up for primary outcome</strong>: <span class="status">Not reported</span><span class="missing">The number lost to follow-up for the primary outcome is not reported; consequently, zero loss cannot be assumed.</span></li><li><strong>Reasons for losses</strong>: <span class="status">Not reported</span><span class="missing">No per-arm loss count or reasons are supplied.</span></li></ul></td><td><ol><li><span class="status">No supporting passage.</span> The complete main article (PDF pp. 1–15; printed pp. 143–157), including Tables 1–4, Figures 1–2, notes, and footnotes, was reviewed.</li></ol></td></tr><tr id="ev-field-analysis-capacity"><th scope="row"><a class="back" href="#diagram-field">Analysis</a><span class="arm">Capacity treatment condition (T1)</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><strong>Analyzed for primary outcome</strong>: <span class="status">Not reported</span><span class="missing">The per-arm number analyzed for the primary outcome, the number excluded, and reasons for any exclusions are not reported.</span></li><li><strong>Excluded from analysis</strong>: <span class="status">Not reported</span><span class="missing">No per-arm exclusion count is supplied.</span></li><li><strong>Reasons for exclusions</strong>: <span class="status">Not reported</span><span class="missing">No per-arm exclusion reasons are supplied.</span></li></ul></td><td><ol><li><q>N 5545</q><span class="locator">article.pdf — PDF p. 9; printed p. 151; Table 1, row ‘N’, columns (1) and (2) — aggregate analysis count only, not arm-specific</span></li></ol></td></tr><tr id="ev-field-alloc-capperf"><th scope="row"><a class="back" href="#diagram-field">Allocation</a><span class="arm">Capacity + Performance treatment condition (T2)</span><span class="pill complete-pill">Complete</span></th><td><ul><li><strong>Allocated</strong>: 32</li><li><strong>Received allocated intervention</strong>: 32</li><li><strong>Units</strong>: communes</li></ul></td><td><ol><li><q>Two information treatments in the form of a civics course were conducted in 32 communes each in early 2011.</q><span class="locator">article.pdf — PDF p. 5; printed p. 147; Treatments: ‘Capacity’ and ‘Capacity + Performance’</span></li><li><q>By chance, 32 communes were assigned to the two treatment conditions and 31 to control.</q><span class="locator">article.pdf — PDF p. 7; printed p. 149; Sample and Timeline</span></li></ol></td></tr><tr id="ev-field-follow-capperf"><th scope="row"><a class="back" href="#diagram-field">Follow Up</a><span class="arm">Capacity + Performance treatment condition (T2)</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><strong>Lost to follow-up for primary outcome</strong>: <span class="status">Not reported</span><span class="missing">The number lost to follow-up for the primary outcome is not reported; consequently, zero loss cannot be assumed.</span></li><li><strong>Reasons for losses</strong>: <span class="status">Not reported</span><span class="missing">No per-arm loss count or reasons are supplied.</span></li></ul></td><td><ol><li><span class="status">No supporting passage.</span> The complete main article (PDF pp. 1–15; printed pp. 143–157), including Tables 1–4, Figures 1–2, notes, and footnotes, was reviewed.</li></ol></td></tr><tr id="ev-field-analysis-capperf"><th scope="row"><a class="back" href="#diagram-field">Analysis</a><span class="arm">Capacity + Performance treatment condition (T2)</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><strong>Analyzed for primary outcome</strong>: <span class="status">Not reported</span><span class="missing">The per-arm number analyzed for the primary outcome, the number excluded, and reasons for any exclusions are not reported.</span></li><li><strong>Excluded from analysis</strong>: <span class="status">Not reported</span><span class="missing">No per-arm exclusion count is supplied.</span></li><li><strong>Reasons for exclusions</strong>: <span class="status">Not reported</span><span class="missing">No per-arm exclusion reasons are supplied.</span></li></ul></td><td><ol><li><q>N 5545</q><span class="locator">article.pdf — PDF p. 9; printed p. 151; Table 1, row ‘N’, columns (1) and (2) — aggregate analysis count only, not arm-specific</span></li></ol></td></tr></tbody></table></div>
+      <div class="completion"><h3>Completion summary</h3><p><strong>5 of 11 required blocks complete (45.5%).</strong></p><p>Fields preventing full completion:</p><ul><li>Per-arm number lost to follow-up for the primary outcome (and reasons if positive)</li><li>Per-arm number analyzed for the primary outcome</li><li>Per-arm analysis exclusions and reasons if positive</li></ul></div>
+    </section><section class="experiment" id="simulation-order">
+      <div class="section-kicker">Experiment 2</div>
+      <h2>Randomized order of the two voting simulations</h2>
+      <div class="summary"><div><span class="score">0 of 8</span><span>required blocks complete (0%)</span></div><div class="meter" role="meter" aria-label="Completion percentage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0.0"><span style="width:0.0%"></span></div></div>
+      <h3>Participant flow</h3>
+      <p class="diagram-note"><span class="legend complete-key"></span>Complete <span class="legend incomplete-key"></span>Incomplete. Select any block to jump to its evidence row. Counts retain their reported units.</p>
+      <div class="diagram-wrap" id="diagram-simulation-order"><svg class="flow-svg" viewBox="0 0 760 790" role="img" aria-labelledby="svg-title-simulation-order svg-desc-simulation-order" xmlns="http://www.w3.org/2000/svg"><title id="svg-title-simulation-order">Randomized order of the two voting simulations participant flow</title><desc id="svg-desc-simulation-order">Eligibility and randomization followed by allocation, follow-up, and analysis for each randomized arm. Green blocks are complete; amber blocks contain missing information.</desc><defs><marker id="arrow-simulation-order" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowhead"/></marker></defs><path class="edge" d="M 380.0 128 V 162" marker-end="url(#arrow-simulation-order)"/><a href="#ev-simulation-order-eligibility" aria-label="View evidence for Eligibility; Unclear"><g class="node incomplete"><rect x="70.0" y="24" width="620" height="104" rx="10"/><text x="380" y="52" text-anchor="middle">Eligibility</text><text x="380" y="70" text-anchor="middle">Unclear</text></g></a><a href="#ev-simulation-order-randomized" aria-label="View evidence for Randomized; Not reported"><g class="node incomplete"><rect x="70.0" y="162" width="620" height="104" rx="10"/><text x="380" y="190" text-anchor="middle">Randomized</text><text x="380" y="208" text-anchor="middle">Not reported</text></g></a><path class="edge" d="M 380.0 266 V 292 H 182.0 V 320" marker-end="url(#arrow-simulation-order)"/><path class="edge" d="M 182.0 432 V 474" marker-end="url(#arrow-simulation-order)"/><path class="edge" d="M 182.0 586 V 628" marker-end="url(#arrow-simulation-order)"/><a href="#ev-simulation-order-alloc-beginning-of-survey" aria-label="View evidence for Allocation — Beginning of survey; Allocated: Not reported; Received: Not reported"><g class="node incomplete"><rect x="32" y="320" width="300" height="112" rx="10"/><text x="182" y="348" text-anchor="middle">Allocation — Beginning of survey</text><text x="182" y="366" text-anchor="middle">Allocated: Not reported</text><text x="182" y="384" text-anchor="middle">Received: Not reported</text></g></a><a href="#ev-simulation-order-follow-beginning-of-survey" aria-label="View evidence for Follow-up — Beginning of survey; Lost: Not reported"><g class="node incomplete"><rect x="32" y="474" width="300" height="112" rx="10"/><text x="182" y="502" text-anchor="middle">Follow-up — Beginning of survey</text><text x="182" y="520" text-anchor="middle">Lost: Not reported</text></g></a><a href="#ev-simulation-order-analysis-beginning-of-survey" aria-label="View evidence for Analysis — Beginning of survey; Analyzed: Not reported; Excluded: Not reported"><g class="node incomplete"><rect x="32" y="628" width="300" height="126" rx="10"/><text x="182" y="656" text-anchor="middle">Analysis — Beginning of survey</text><text x="182" y="674" text-anchor="middle">Analyzed: Not reported</text><text x="182" y="692" text-anchor="middle">Excluded: Not reported</text></g></a><path class="edge" d="M 380.0 266 V 292 H 510.0 V 320" marker-end="url(#arrow-simulation-order)"/><path class="edge" d="M 510.0 432 V 474" marker-end="url(#arrow-simulation-order)"/><path class="edge" d="M 510.0 586 V 628" marker-end="url(#arrow-simulation-order)"/><a href="#ev-simulation-order-alloc-end-of-survey" aria-label="View evidence for Allocation — End of survey; Allocated: Not reported; Received: Not reported"><g class="node incomplete"><rect x="360" y="320" width="300" height="112" rx="10"/><text x="510" y="348" text-anchor="middle">Allocation — End of survey</text><text x="510" y="366" text-anchor="middle">Allocated: Not reported</text><text x="510" y="384" text-anchor="middle">Received: Not reported</text></g></a><a href="#ev-simulation-order-follow-end-of-survey" aria-label="View evidence for Follow-up — End of survey; Lost: Not reported"><g class="node incomplete"><rect x="360" y="474" width="300" height="112" rx="10"/><text x="510" y="502" text-anchor="middle">Follow-up — End of survey</text><text x="510" y="520" text-anchor="middle">Lost: Not reported</text></g></a><a href="#ev-simulation-order-analysis-end-of-survey" aria-label="View evidence for Analysis — End of survey; Analyzed: Not reported; Excluded: Not reported"><g class="node incomplete"><rect x="360" y="628" width="300" height="126" rx="10"/><text x="510" y="656" text-anchor="middle">Analysis — End of survey</text><text x="510" y="674" text-anchor="middle">Analyzed: Not reported</text><text x="510" y="692" text-anchor="middle">Excluded: Not reported</text></g></a></svg></div>
+      <details><summary>Mermaid source</summary><pre><code>flowchart TB
+  EL[&quot;Eligibility&lt;br/&gt;Unclear&quot;]
+  R[&quot;Randomized&lt;br/&gt;Not reported&quot;]
+  EL --&gt; R
+  A0[&quot;Allocation — Beginning of survey&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F0[&quot;Follow-up — Beginning of survey&lt;br/&gt;Lost: Not reported&quot;]
+  N0[&quot;Analysis — Beginning of survey&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; A0
+  A0 --&gt; F0
+  F0 --&gt; N0
+  click A0 href &quot;#ev-simulation-order-alloc-beginning-of-survey&quot; &quot;View evidence&quot;
+  click F0 href &quot;#ev-simulation-order-follow-beginning-of-survey&quot; &quot;View evidence&quot;
+  click N0 href &quot;#ev-simulation-order-analysis-beginning-of-survey&quot; &quot;View evidence&quot;
+  A1[&quot;Allocation — End of survey&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F1[&quot;Follow-up — End of survey&lt;br/&gt;Lost: Not reported&quot;]
+  N1[&quot;Analysis — End of survey&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; A1
+  A1 --&gt; F1
+  F1 --&gt; N1
+  click A1 href &quot;#ev-simulation-order-alloc-end-of-survey&quot; &quot;View evidence&quot;
+  click F1 href &quot;#ev-simulation-order-follow-end-of-survey&quot; &quot;View evidence&quot;
+  click N1 href &quot;#ev-simulation-order-analysis-end-of-survey&quot; &quot;View evidence&quot;
+  click EL href &quot;#ev-simulation-order-eligibility&quot; &quot;View evidence&quot;
+  click R href &quot;#ev-simulation-order-randomized&quot; &quot;View evidence&quot;
+  classDef complete fill:#dcfce7,stroke:#166534,color:#052e16
+  classDef incomplete fill:#fff7ed,stroke:#c2410c,color:#431407
+  class EL,R,A0,F0,N0,A1,F1,N1 incomplete</code></pre></details>
+      <h3>Evidence</h3>
+      <div class="table-wrap"><table><caption>Evidence by displayed block</caption><thead><tr><th>Block</th><th>Fields</th><th>Direct evidence and locator</th></tr></thead><tbody><tr id="ev-simulation-order-eligibility"><th scope="row"><a class="back" href="#diagram-simulation-order">Eligibility</a><span class="arm">Shared</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><strong>Eligibility criteria</strong>: <span class="status">Unclear</span><span class="missing">The article describes the household survey sample but does not explicitly state eligibility criteria for this nested randomization or confirm that every surveyed respondent was eligible.</span></li></ul></td><td><ol><li><q>The survey is conducted with 10 different households, six of which are randomly selected. Stratifying on gender, individuals within these households are randomly selected. The remaining four surveys are conducted with targeted local leaders: the women’s leader, the youth leader, the head of the village association, and the village assistant elected during the civics course.</q><span class="locator">article.pdf — PDF p. 8; printed p. 150; Measurement Strategy</span></li></ol></td></tr><tr id="ev-simulation-order-randomized"><th scope="row"><a class="back" href="#diagram-simulation-order">Randomized</a><span class="arm">Shared</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><strong>Total randomized</strong>: <span class="status">Not reported</span><span class="missing">The article states that assignment was random but does not report the total number randomized.</span></li><li><strong>Units</strong>: survey respondents</li></ul></td><td><ol><li><q>The order of the two voting simulations was randomly assigned to the beginning or end of the survey.</q><span class="locator">article.pdf — PDF p. 10; printed p. 152; footnote 12</span></li></ol></td></tr><tr id="ev-simulation-order-alloc-beginning-of-survey"><th scope="row"><a class="back" href="#diagram-simulation-order">Allocation</a><span class="arm">Beginning of survey</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><strong>Allocated</strong>: <span class="status">Not reported</span><span class="missing">The number allocated to Beginning of survey is not reported.</span></li><li><strong>Received allocated intervention</strong>: <span class="status">Not reported</span><span class="missing">The number receiving Beginning of survey is not reported.</span></li><li><strong>Units</strong>: survey respondents</li></ul></td><td><ol><li><q>The order of the two voting simulations was randomly assigned to the beginning or end of the survey.</q><span class="locator">article.pdf — PDF p. 10; printed p. 152; footnote 12</span></li></ol></td></tr><tr id="ev-simulation-order-follow-beginning-of-survey"><th scope="row"><a class="back" href="#diagram-simulation-order">Follow Up</a><span class="arm">Beginning of survey</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><strong>Lost to follow-up for primary outcome</strong>: <span class="status">Not reported</span><span class="missing">The number lost to follow-up for the primary outcome is not reported; consequently, zero loss cannot be assumed.</span></li><li><strong>Reasons for losses</strong>: <span class="status">Not reported</span><span class="missing">No arm-specific loss count or reasons are supplied.</span></li></ul></td><td><ol><li><span class="status">No supporting passage.</span> The complete main article (PDF pp. 1–15; printed pp. 143–157), including Tables 1–4, Figures 1–2, notes, and footnotes, was reviewed.</li></ol></td></tr><tr id="ev-simulation-order-analysis-beginning-of-survey"><th scope="row"><a class="back" href="#diagram-simulation-order">Analysis</a><span class="arm">Beginning of survey</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><strong>Analyzed for primary outcome</strong>: <span class="status">Not reported</span><span class="missing">The per-arm number analyzed for the primary outcome, the number excluded, and reasons for any exclusions are not reported.</span></li><li><strong>Excluded from analysis</strong>: <span class="status">Not reported</span><span class="missing">No arm-specific exclusion count is supplied.</span></li><li><strong>Reasons for exclusions</strong>: <span class="status">Not reported</span><span class="missing">No arm-specific exclusion reasons are supplied.</span></li></ul></td><td><ol><li><q>I thus analyze the half of the respondents who receive this voting simulation first.</q><span class="locator">article.pdf — PDF p. 10; printed p. 152; footnote 12 — no arm-specific count</span></li><li><q>N 2005</q><span class="locator">article.pdf — PDF p. 10; printed p. 152; Table 2, row ‘N’, column (1) — aggregate conditional analysis count, not an order-arm count</span></li></ol></td></tr><tr id="ev-simulation-order-alloc-end-of-survey"><th scope="row"><a class="back" href="#diagram-simulation-order">Allocation</a><span class="arm">End of survey</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><strong>Allocated</strong>: <span class="status">Not reported</span><span class="missing">The number allocated to End of survey is not reported.</span></li><li><strong>Received allocated intervention</strong>: <span class="status">Not reported</span><span class="missing">The number receiving End of survey is not reported.</span></li><li><strong>Units</strong>: survey respondents</li></ul></td><td><ol><li><q>The order of the two voting simulations was randomly assigned to the beginning or end of the survey.</q><span class="locator">article.pdf — PDF p. 10; printed p. 152; footnote 12</span></li></ol></td></tr><tr id="ev-simulation-order-follow-end-of-survey"><th scope="row"><a class="back" href="#diagram-simulation-order">Follow Up</a><span class="arm">End of survey</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><strong>Lost to follow-up for primary outcome</strong>: <span class="status">Not reported</span><span class="missing">The number lost to follow-up for the primary outcome is not reported; consequently, zero loss cannot be assumed.</span></li><li><strong>Reasons for losses</strong>: <span class="status">Not reported</span><span class="missing">No arm-specific loss count or reasons are supplied.</span></li></ul></td><td><ol><li><span class="status">No supporting passage.</span> The complete main article (PDF pp. 1–15; printed pp. 143–157), including Tables 1–4, Figures 1–2, notes, and footnotes, was reviewed.</li></ol></td></tr><tr id="ev-simulation-order-analysis-end-of-survey"><th scope="row"><a class="back" href="#diagram-simulation-order">Analysis</a><span class="arm">End of survey</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><strong>Analyzed for primary outcome</strong>: <span class="status">Not reported</span><span class="missing">The per-arm number analyzed for the primary outcome, the number excluded, and reasons for any exclusions are not reported.</span></li><li><strong>Excluded from analysis</strong>: <span class="status">Not reported</span><span class="missing">No arm-specific exclusion count is supplied.</span></li><li><strong>Reasons for exclusions</strong>: <span class="status">Not reported</span><span class="missing">No arm-specific exclusion reasons are supplied.</span></li></ul></td><td><ol><li><q>I thus analyze the half of the respondents who receive this voting simulation first.</q><span class="locator">article.pdf — PDF p. 10; printed p. 152; footnote 12 — no arm-specific count</span></li><li><q>N 2005</q><span class="locator">article.pdf — PDF p. 10; printed p. 152; Table 2, row ‘N’, column (1) — aggregate conditional analysis count, not an order-arm count</span></li></ol></td></tr></tbody></table></div>
+      <div class="completion"><h3>Completion summary</h3><p><strong>0 of 8 required blocks complete (0%).</strong></p><p>Fields preventing full completion:</p><ul><li>Eligibility criteria specific to the nested randomization</li><li>Total randomized</li><li>Per-arm allocated and received counts</li><li>Per-arm primary-outcome follow-up losses (and reasons if positive)</li><li>Per-arm primary-outcome analysis and exclusion counts (and reasons if positive)</li></ul></div>
+    </section><section class="experiment" id="candidate-description">
+      <div class="section-kicker">Experiment 3</div>
+      <h2>Candidate-description survey experiment</h2>
+      <div class="summary"><div><span class="score">0 of 11</span><span>required blocks complete (0%)</span></div><div class="meter" role="meter" aria-label="Completion percentage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0.0"><span style="width:0.0%"></span></div></div>
+      <h3>Participant flow</h3>
+      <p class="diagram-note"><span class="legend complete-key"></span>Complete <span class="legend incomplete-key"></span>Incomplete. Select any block to jump to its evidence row. Counts retain their reported units.</p>
+      <div class="diagram-wrap" id="diagram-candidate-description"><svg class="flow-svg" viewBox="0 0 1020 790" role="img" aria-labelledby="svg-title-candidate-description svg-desc-candidate-description" xmlns="http://www.w3.org/2000/svg"><title id="svg-title-candidate-description">Candidate-description survey experiment participant flow</title><desc id="svg-desc-candidate-description">Eligibility and randomization followed by allocation, follow-up, and analysis for each randomized arm. Green blocks are complete; amber blocks contain missing information.</desc><defs><marker id="arrow-candidate-description" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowhead"/></marker></defs><path class="edge" d="M 510.0 128 V 162" marker-end="url(#arrow-candidate-description)"/><a href="#ev-candidate-description-eligibility" aria-label="View evidence for Eligibility; Unclear"><g class="node incomplete"><rect x="200.0" y="24" width="620" height="104" rx="10"/><text x="510" y="52" text-anchor="middle">Eligibility</text><text x="510" y="70" text-anchor="middle">Unclear</text></g></a><a href="#ev-candidate-description-randomized" aria-label="View evidence for Randomized; Not reported"><g class="node incomplete"><rect x="200.0" y="162" width="620" height="104" rx="10"/><text x="510" y="190" text-anchor="middle">Randomized</text><text x="510" y="208" text-anchor="middle">Not reported</text></g></a><path class="edge" d="M 510.0 266 V 292 H 182.0 V 320" marker-end="url(#arrow-candidate-description)"/><path class="edge" d="M 182.0 432 V 474" marker-end="url(#arrow-candidate-description)"/><path class="edge" d="M 182.0 586 V 628" marker-end="url(#arrow-candidate-description)"/><a href="#ev-candidate-description-alloc-baseline" aria-label="View evidence for Allocation — Baseline; Allocated: Not reported; Received: Not reported"><g class="node incomplete"><rect x="32" y="320" width="300" height="112" rx="10"/><text x="182" y="348" text-anchor="middle">Allocation — Baseline</text><text x="182" y="366" text-anchor="middle">Allocated: Not reported</text><text x="182" y="384" text-anchor="middle">Received: Not reported</text></g></a><a href="#ev-candidate-description-follow-baseline" aria-label="View evidence for Follow-up — Baseline; Lost: Not reported"><g class="node incomplete"><rect x="32" y="474" width="300" height="112" rx="10"/><text x="182" y="502" text-anchor="middle">Follow-up — Baseline</text><text x="182" y="520" text-anchor="middle">Lost: Not reported</text></g></a><a href="#ev-candidate-description-analysis-baseline" aria-label="View evidence for Analysis — Baseline; Analyzed: Not reported; Excluded: Not reported"><g class="node incomplete"><rect x="32" y="628" width="300" height="126" rx="10"/><text x="182" y="656" text-anchor="middle">Analysis — Baseline</text><text x="182" y="674" text-anchor="middle">Analyzed: Not reported</text><text x="182" y="692" text-anchor="middle">Excluded: Not reported</text></g></a><path class="edge" d="M 510.0 266 V 292 H 510.0 V 320" marker-end="url(#arrow-candidate-description)"/><path class="edge" d="M 510.0 432 V 474" marker-end="url(#arrow-candidate-description)"/><path class="edge" d="M 510.0 586 V 628" marker-end="url(#arrow-candidate-description)"/><a href="#ev-candidate-description-alloc-kin" aria-label="View evidence for Allocation — Kin; Allocated: Not reported; Received: Not reported"><g class="node incomplete"><rect x="360" y="320" width="300" height="112" rx="10"/><text x="510" y="348" text-anchor="middle">Allocation — Kin</text><text x="510" y="366" text-anchor="middle">Allocated: Not reported</text><text x="510" y="384" text-anchor="middle">Received: Not reported</text></g></a><a href="#ev-candidate-description-follow-kin" aria-label="View evidence for Follow-up — Kin; Lost: Not reported"><g class="node incomplete"><rect x="360" y="474" width="300" height="112" rx="10"/><text x="510" y="502" text-anchor="middle">Follow-up — Kin</text><text x="510" y="520" text-anchor="middle">Lost: Not reported</text></g></a><a href="#ev-candidate-description-analysis-kin" aria-label="View evidence for Analysis — Kin; Analyzed: Not reported; Excluded: Not reported"><g class="node incomplete"><rect x="360" y="628" width="300" height="126" rx="10"/><text x="510" y="656" text-anchor="middle">Analysis — Kin</text><text x="510" y="674" text-anchor="middle">Analyzed: Not reported</text><text x="510" y="692" text-anchor="middle">Excluded: Not reported</text></g></a><path class="edge" d="M 510.0 266 V 292 H 838.0 V 320" marker-end="url(#arrow-candidate-description)"/><path class="edge" d="M 838.0 432 V 474" marker-end="url(#arrow-candidate-description)"/><path class="edge" d="M 838.0 586 V 628" marker-end="url(#arrow-candidate-description)"/><a href="#ev-candidate-description-alloc-chief" aria-label="View evidence for Allocation — Chief; Allocated: Not reported; Received: Not reported"><g class="node incomplete"><rect x="688" y="320" width="300" height="112" rx="10"/><text x="838" y="348" text-anchor="middle">Allocation — Chief</text><text x="838" y="366" text-anchor="middle">Allocated: Not reported</text><text x="838" y="384" text-anchor="middle">Received: Not reported</text></g></a><a href="#ev-candidate-description-follow-chief" aria-label="View evidence for Follow-up — Chief; Lost: Not reported"><g class="node incomplete"><rect x="688" y="474" width="300" height="112" rx="10"/><text x="838" y="502" text-anchor="middle">Follow-up — Chief</text><text x="838" y="520" text-anchor="middle">Lost: Not reported</text></g></a><a href="#ev-candidate-description-analysis-chief" aria-label="View evidence for Analysis — Chief; Analyzed: Not reported; Excluded: Not reported"><g class="node incomplete"><rect x="688" y="628" width="300" height="126" rx="10"/><text x="838" y="656" text-anchor="middle">Analysis — Chief</text><text x="838" y="674" text-anchor="middle">Analyzed: Not reported</text><text x="838" y="692" text-anchor="middle">Excluded: Not reported</text></g></a></svg></div>
+      <details><summary>Mermaid source</summary><pre><code>flowchart TB
+  EL[&quot;Eligibility&lt;br/&gt;Unclear&quot;]
+  R[&quot;Randomized&lt;br/&gt;Not reported&quot;]
+  EL --&gt; R
+  A0[&quot;Allocation — Baseline&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F0[&quot;Follow-up — Baseline&lt;br/&gt;Lost: Not reported&quot;]
+  N0[&quot;Analysis — Baseline&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; A0
+  A0 --&gt; F0
+  F0 --&gt; N0
+  click A0 href &quot;#ev-candidate-description-alloc-baseline&quot; &quot;View evidence&quot;
+  click F0 href &quot;#ev-candidate-description-follow-baseline&quot; &quot;View evidence&quot;
+  click N0 href &quot;#ev-candidate-description-analysis-baseline&quot; &quot;View evidence&quot;
+  A1[&quot;Allocation — Kin&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F1[&quot;Follow-up — Kin&lt;br/&gt;Lost: Not reported&quot;]
+  N1[&quot;Analysis — Kin&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; A1
+  A1 --&gt; F1
+  F1 --&gt; N1
+  click A1 href &quot;#ev-candidate-description-alloc-kin&quot; &quot;View evidence&quot;
+  click F1 href &quot;#ev-candidate-description-follow-kin&quot; &quot;View evidence&quot;
+  click N1 href &quot;#ev-candidate-description-analysis-kin&quot; &quot;View evidence&quot;
+  A2[&quot;Allocation — Chief&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F2[&quot;Follow-up — Chief&lt;br/&gt;Lost: Not reported&quot;]
+  N2[&quot;Analysis — Chief&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; A2
+  A2 --&gt; F2
+  F2 --&gt; N2
+  click A2 href &quot;#ev-candidate-description-alloc-chief&quot; &quot;View evidence&quot;
+  click F2 href &quot;#ev-candidate-description-follow-chief&quot; &quot;View evidence&quot;
+  click N2 href &quot;#ev-candidate-description-analysis-chief&quot; &quot;View evidence&quot;
+  click EL href &quot;#ev-candidate-description-eligibility&quot; &quot;View evidence&quot;
+  click R href &quot;#ev-candidate-description-randomized&quot; &quot;View evidence&quot;
+  classDef complete fill:#dcfce7,stroke:#166534,color:#052e16
+  classDef incomplete fill:#fff7ed,stroke:#c2410c,color:#431407
+  class EL,R,A0,F0,N0,A1,F1,N1,A2,F2,N2 incomplete</code></pre></details>
+      <h3>Evidence</h3>
+      <div class="table-wrap"><table><caption>Evidence by displayed block</caption><thead><tr><th>Block</th><th>Fields</th><th>Direct evidence and locator</th></tr></thead><tbody><tr id="ev-candidate-description-eligibility"><th scope="row"><a class="back" href="#diagram-candidate-description">Eligibility</a><span class="arm">Shared</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><strong>Eligibility criteria</strong>: <span class="status">Unclear</span><span class="missing">The article describes the household survey sample but does not explicitly state eligibility criteria for this nested randomization or confirm that every surveyed respondent was eligible.</span></li></ul></td><td><ol><li><q>The survey is conducted with 10 different households, six of which are randomly selected. Stratifying on gender, individuals within these households are randomly selected. The remaining four surveys are conducted with targeted local leaders: the women’s leader, the youth leader, the head of the village association, and the village assistant elected during the civics course.</q><span class="locator">article.pdf — PDF p. 8; printed p. 150; Measurement Strategy</span></li></ol></td></tr><tr id="ev-candidate-description-randomized"><th scope="row"><a class="back" href="#diagram-candidate-description">Randomized</a><span class="arm">Shared</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><strong>Total randomized</strong>: <span class="status">Not reported</span><span class="missing">The article states that assignment was random but does not report the total number randomized.</span></li><li><strong>Units</strong>: survey respondents</li></ul></td><td><ol><li><q>To minimize the effect of social desirability bias, a survey experiment randomly assigns respondents to receive one of three versions of the candidate descriptions: Baseline, Kin, and Chief.</q><span class="locator">article.pdf — PDF p. 11; printed p. 153; Hypothesis 2 / second simulated election</span></li></ol></td></tr><tr id="ev-candidate-description-alloc-baseline"><th scope="row"><a class="back" href="#diagram-candidate-description">Allocation</a><span class="arm">Baseline</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><strong>Allocated</strong>: <span class="status">Not reported</span><span class="missing">The number allocated to Baseline is not reported.</span></li><li><strong>Received allocated intervention</strong>: <span class="status">Not reported</span><span class="missing">The number receiving Baseline is not reported.</span></li><li><strong>Units</strong>: survey respondents</li></ul></td><td><ol><li><q>To minimize the effect of social desirability bias, a survey experiment randomly assigns respondents to receive one of three versions of the candidate descriptions: Baseline, Kin, and Chief.</q><span class="locator">article.pdf — PDF p. 11; printed p. 153; Hypothesis 2 / second simulated election</span></li></ol></td></tr><tr id="ev-candidate-description-follow-baseline"><th scope="row"><a class="back" href="#diagram-candidate-description">Follow Up</a><span class="arm">Baseline</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><strong>Lost to follow-up for primary outcome</strong>: <span class="status">Not reported</span><span class="missing">The number lost to follow-up for the primary outcome is not reported; consequently, zero loss cannot be assumed.</span></li><li><strong>Reasons for losses</strong>: <span class="status">Not reported</span><span class="missing">No arm-specific loss count or reasons are supplied.</span></li></ul></td><td><ol><li><span class="status">No supporting passage.</span> The complete main article (PDF pp. 1–15; printed pp. 143–157), including Tables 1–4, Figures 1–2, notes, and footnotes, was reviewed.</li></ol></td></tr><tr id="ev-candidate-description-analysis-baseline"><th scope="row"><a class="back" href="#diagram-candidate-description">Analysis</a><span class="arm">Baseline</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><strong>Analyzed for primary outcome</strong>: <span class="status">Not reported</span><span class="missing">The per-arm number analyzed for the primary outcome, the number excluded, and reasons for any exclusions are not reported.</span></li><li><strong>Excluded from analysis</strong>: <span class="status">Not reported</span><span class="missing">No arm-specific exclusion count is supplied.</span></li><li><strong>Reasons for exclusions</strong>: <span class="status">Not reported</span><span class="missing">No arm-specific exclusion reasons are supplied.</span></li></ul></td><td><ol><li><q>Table 3A analyzes the vote share for Candidate A (the candidate who was manipulated) across groups.</q><span class="locator">article.pdf — PDF p. 11; printed p. 153; text following Table 3 — analysis described, but no arm-specific N</span></li><li><q>A. First Differences: Mean Vote Share for Candidate A</q><span class="locator">article.pdf — PDF p. 11; printed p. 153; Table 3A — no N row and no candidate-description-arm counts</span></li></ol></td></tr><tr id="ev-candidate-description-alloc-kin"><th scope="row"><a class="back" href="#diagram-candidate-description">Allocation</a><span class="arm">Kin</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><strong>Allocated</strong>: <span class="status">Not reported</span><span class="missing">The number allocated to Kin is not reported.</span></li><li><strong>Received allocated intervention</strong>: <span class="status">Not reported</span><span class="missing">The number receiving Kin is not reported.</span></li><li><strong>Units</strong>: survey respondents</li></ul></td><td><ol><li><q>To minimize the effect of social desirability bias, a survey experiment randomly assigns respondents to receive one of three versions of the candidate descriptions: Baseline, Kin, and Chief.</q><span class="locator">article.pdf — PDF p. 11; printed p. 153; Hypothesis 2 / second simulated election</span></li></ol></td></tr><tr id="ev-candidate-description-follow-kin"><th scope="row"><a class="back" href="#diagram-candidate-description">Follow Up</a><span class="arm">Kin</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><strong>Lost to follow-up for primary outcome</strong>: <span class="status">Not reported</span><span class="missing">The number lost to follow-up for the primary outcome is not reported; consequently, zero loss cannot be assumed.</span></li><li><strong>Reasons for losses</strong>: <span class="status">Not reported</span><span class="missing">No arm-specific loss count or reasons are supplied.</span></li></ul></td><td><ol><li><span class="status">No supporting passage.</span> The complete main article (PDF pp. 1–15; printed pp. 143–157), including Tables 1–4, Figures 1–2, notes, and footnotes, was reviewed.</li></ol></td></tr><tr id="ev-candidate-description-analysis-kin"><th scope="row"><a class="back" href="#diagram-candidate-description">Analysis</a><span class="arm">Kin</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><strong>Analyzed for primary outcome</strong>: <span class="status">Not reported</span><span class="missing">The per-arm number analyzed for the primary outcome, the number excluded, and reasons for any exclusions are not reported.</span></li><li><strong>Excluded from analysis</strong>: <span class="status">Not reported</span><span class="missing">No arm-specific exclusion count is supplied.</span></li><li><strong>Reasons for exclusions</strong>: <span class="status">Not reported</span><span class="missing">No arm-specific exclusion reasons are supplied.</span></li></ul></td><td><ol><li><q>Table 3A analyzes the vote share for Candidate A (the candidate who was manipulated) across groups.</q><span class="locator">article.pdf — PDF p. 11; printed p. 153; text following Table 3 — analysis described, but no arm-specific N</span></li><li><q>A. First Differences: Mean Vote Share for Candidate A</q><span class="locator">article.pdf — PDF p. 11; printed p. 153; Table 3A — no N row and no candidate-description-arm counts</span></li></ol></td></tr><tr id="ev-candidate-description-alloc-chief"><th scope="row"><a class="back" href="#diagram-candidate-description">Allocation</a><span class="arm">Chief</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><strong>Allocated</strong>: <span class="status">Not reported</span><span class="missing">The number allocated to Chief is not reported.</span></li><li><strong>Received allocated intervention</strong>: <span class="status">Not reported</span><span class="missing">The number receiving Chief is not reported.</span></li><li><strong>Units</strong>: survey respondents</li></ul></td><td><ol><li><q>To minimize the effect of social desirability bias, a survey experiment randomly assigns respondents to receive one of three versions of the candidate descriptions: Baseline, Kin, and Chief.</q><span class="locator">article.pdf — PDF p. 11; printed p. 153; Hypothesis 2 / second simulated election</span></li></ol></td></tr><tr id="ev-candidate-description-follow-chief"><th scope="row"><a class="back" href="#diagram-candidate-description">Follow Up</a><span class="arm">Chief</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><strong>Lost to follow-up for primary outcome</strong>: <span class="status">Not reported</span><span class="missing">The number lost to follow-up for the primary outcome is not reported; consequently, zero loss cannot be assumed.</span></li><li><strong>Reasons for losses</strong>: <span class="status">Not reported</span><span class="missing">No arm-specific loss count or reasons are supplied.</span></li></ul></td><td><ol><li><span class="status">No supporting passage.</span> The complete main article (PDF pp. 1–15; printed pp. 143–157), including Tables 1–4, Figures 1–2, notes, and footnotes, was reviewed.</li></ol></td></tr><tr id="ev-candidate-description-analysis-chief"><th scope="row"><a class="back" href="#diagram-candidate-description">Analysis</a><span class="arm">Chief</span><span class="pill incomplete-pill">Incomplete</span></th><td><ul><li><strong>Analyzed for primary outcome</strong>: <span class="status">Not reported</span><span class="missing">The per-arm number analyzed for the primary outcome, the number excluded, and reasons for any exclusions are not reported.</span></li><li><strong>Excluded from analysis</strong>: <span class="status">Not reported</span><span class="missing">No arm-specific exclusion count is supplied.</span></li><li><strong>Reasons for exclusions</strong>: <span class="status">Not reported</span><span class="missing">No arm-specific exclusion reasons are supplied.</span></li></ul></td><td><ol><li><q>Table 3A analyzes the vote share for Candidate A (the candidate who was manipulated) across groups.</q><span class="locator">article.pdf — PDF p. 11; printed p. 153; text following Table 3 — analysis described, but no arm-specific N</span></li><li><q>A. First Differences: Mean Vote Share for Candidate A</q><span class="locator">article.pdf — PDF p. 11; printed p. 153; Table 3A — no N row and no candidate-description-arm counts</span></li></ol></td></tr></tbody></table></div>
+      <div class="completion"><h3>Completion summary</h3><p><strong>0 of 11 required blocks complete (0%).</strong></p><p>Fields preventing full completion:</p><ul><li>Eligibility criteria specific to the nested randomization</li><li>Total randomized</li><li>Per-arm allocated and received counts</li><li>Per-arm primary-outcome follow-up losses (and reasons if positive)</li><li>Per-arm primary-outcome analysis and exclusion counts (and reasons if positive)</li></ul></div>
+    </section></main>
+<footer>Prepared from <code>article.pdf</code> only. Exact quotations retain the article’s wording; line-break hyphenation introduced by PDF layout extraction was removed.</footer>
+<script id="report-data" type="application/json">{
+  "paper_id": "AJPS089",
+  "source_scope": "Published main article only, including its tables, figures, notes, and footnotes. Supporting information, appendices, preregistrations, registries, replication files, code, external references, and the web were excluded.",
+  "reviewed_sources": [
+    {
+      "source_id": "article.pdf",
+      "reviewed_page_ranges": "PDF pp. 1–15 (printed pp. 143–157), complete main article",
+      "reviewed_paragraph_ranges": "All main-text sections, abstract, Tables 1–4 and notes, Figures 1–2 and notes, and footnotes 1–17. Pointers to SI A–H were noted but the SI was not consulted."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "field",
+      "name": "Commune-level civics-course field experiment",
+      "arms": [
+        "Control group (T0)",
+        "Capacity treatment condition (T1)",
+        "Capacity + Performance treatment condition (T2)"
+      ],
+      "blocks": [
+        {
+          "block_id": "field-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "Eligibility criteria",
+              "value": "Rural communes in Kati, Koulikoro, Segou, Macina, and Baraoueli, selected to coincide with the GIZ intervention zone.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "The experimental sample consists of the 95 rural communes in five cercles or districts: Kati, Koulikoro, Segou, Macina and Baraoueli (see Figure 1). The sample was chosen to coincide with the intervention zone of the German aid agency (GIZ), which finances democracy programs such as annual town hall meetings.",
+              "locator": "PDF p. 6; printed p. 148; Research Design — Sample and Timeline"
+            }
+          ]
+        },
+        {
+          "block_id": "field-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "Total randomized",
+              "value": 95,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Units",
+              "value": "communes",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "A field experiment in 95 rural communes in Mali tests whether and how a randomly assigned information intervention that improves voter expectations affects electoral behavior.",
+              "locator": "PDF p. 5; printed p. 147; Research Design"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Each commune in the sample is randomly assigned to one of three groups: the Control group (T0), the Capacity treatment condition (T1), or the Capacity + Performance treatment condition (T2).",
+              "locator": "PDF p. 7; printed p. 149; Sample and Timeline"
+            }
+          ]
+        },
+        {
+          "block_id": "field-alloc-control",
+          "type": "allocation",
+          "arm": "Control group (T0)",
+          "complete": true,
+          "fields": [
+            {
+              "name": "Allocated",
+              "value": 31,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Received allocated intervention",
+              "value": 31,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Units",
+              "value": "communes",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Intervention",
+              "value": "No intervention",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "By chance, 32 communes were assigned to the two treatment conditions and 31 to control.",
+              "locator": "PDF p. 7; printed p. 149; Sample and Timeline"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "The control group receives no intervention and is visited for the first time during the survey.",
+              "locator": "PDF p. 7; printed p. 149; Sample and Timeline"
+            }
+          ]
+        },
+        {
+          "block_id": "field-follow-control",
+          "type": "follow_up",
+          "arm": "Control group (T0)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Lost to follow-up for primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number lost to follow-up for the primary outcome is not reported; consequently, zero loss cannot be assumed."
+            },
+            {
+              "name": "Reasons for losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No per-arm loss count or reasons are supplied."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "field-analysis-control",
+          "type": "analysis",
+          "arm": "Control group (T0)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Analyzed for primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The per-arm number analyzed for the primary outcome, the number excluded, and reasons for any exclusions are not reported."
+            },
+            {
+              "name": "Excluded from analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No per-arm exclusion count is supplied."
+            },
+            {
+              "name": "Reasons for exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No per-arm exclusion reasons are supplied."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "N 5545",
+              "locator": "PDF p. 9; printed p. 151; Table 1, row ‘N’, columns (1) and (2) — aggregate analysis count only, not arm-specific"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Survey experiments among individuals in treated and control communities (N = 5,560)",
+              "locator": "PDF p. 1; printed p. 143; abstract — aggregate survey count only; no stage-to-stage or arm-specific link"
+            }
+          ]
+        },
+        {
+          "block_id": "field-alloc-capacity",
+          "type": "allocation",
+          "arm": "Capacity treatment condition (T1)",
+          "complete": true,
+          "fields": [
+            {
+              "name": "Allocated",
+              "value": 32,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Received allocated intervention",
+              "value": 32,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Units",
+              "value": "communes",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Two information treatments in the form of a civics course were conducted in 32 communes each in early 2011.",
+              "locator": "PDF p. 5; printed p. 147; Treatments: ‘Capacity’ and ‘Capacity + Performance’"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "By chance, 32 communes were assigned to the two treatment conditions and 31 to control.",
+              "locator": "PDF p. 7; printed p. 149; Sample and Timeline"
+            }
+          ]
+        },
+        {
+          "block_id": "field-follow-capacity",
+          "type": "follow_up",
+          "arm": "Capacity treatment condition (T1)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Lost to follow-up for primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number lost to follow-up for the primary outcome is not reported; consequently, zero loss cannot be assumed."
+            },
+            {
+              "name": "Reasons for losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No per-arm loss count or reasons are supplied."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "field-analysis-capacity",
+          "type": "analysis",
+          "arm": "Capacity treatment condition (T1)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Analyzed for primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The per-arm number analyzed for the primary outcome, the number excluded, and reasons for any exclusions are not reported."
+            },
+            {
+              "name": "Excluded from analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No per-arm exclusion count is supplied."
+            },
+            {
+              "name": "Reasons for exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No per-arm exclusion reasons are supplied."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "N 5545",
+              "locator": "PDF p. 9; printed p. 151; Table 1, row ‘N’, columns (1) and (2) — aggregate analysis count only, not arm-specific"
+            }
+          ]
+        },
+        {
+          "block_id": "field-alloc-capperf",
+          "type": "allocation",
+          "arm": "Capacity + Performance treatment condition (T2)",
+          "complete": true,
+          "fields": [
+            {
+              "name": "Allocated",
+              "value": 32,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Received allocated intervention",
+              "value": 32,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "Units",
+              "value": "communes",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Two information treatments in the form of a civics course were conducted in 32 communes each in early 2011.",
+              "locator": "PDF p. 5; printed p. 147; Treatments: ‘Capacity’ and ‘Capacity + Performance’"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "By chance, 32 communes were assigned to the two treatment conditions and 31 to control.",
+              "locator": "PDF p. 7; printed p. 149; Sample and Timeline"
+            }
+          ]
+        },
+        {
+          "block_id": "field-follow-capperf",
+          "type": "follow_up",
+          "arm": "Capacity + Performance treatment condition (T2)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Lost to follow-up for primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number lost to follow-up for the primary outcome is not reported; consequently, zero loss cannot be assumed."
+            },
+            {
+              "name": "Reasons for losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No per-arm loss count or reasons are supplied."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "field-analysis-capperf",
+          "type": "analysis",
+          "arm": "Capacity + Performance treatment condition (T2)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Analyzed for primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The per-arm number analyzed for the primary outcome, the number excluded, and reasons for any exclusions are not reported."
+            },
+            {
+              "name": "Excluded from analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No per-arm exclusion count is supplied."
+            },
+            {
+              "name": "Reasons for exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No per-arm exclusion reasons are supplied."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "N 5545",
+              "locator": "PDF p. 9; printed p. 151; Table 1, row ‘N’, columns (1) and (2) — aggregate analysis count only, not arm-specific"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 5,
+        "denominator": 11,
+        "percentage": 45.5,
+        "missing_fields": [
+          "Per-arm number lost to follow-up for the primary outcome (and reasons if positive)",
+          "Per-arm number analyzed for the primary outcome",
+          "Per-arm analysis exclusions and reasons if positive"
+        ]
+      },
+      "mermaid": "flowchart TB\n  EL[\"Eligibility<br/>Rural communes in Kati, Koulikoro, Segou, Macina, and Baraoueli, selected to coincide with the GIZ intervention zone.\"]\n  R[\"Randomized<br/>95 communes\"]\n  EL --> R\n  A0[\"Allocation — Control group (T0)<br/>Allocated: 31<br/>Received: 31\"]\n  F0[\"Follow-up — Control group (T0)<br/>Lost: Not reported\"]\n  N0[\"Analysis — Control group (T0)<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  R --> A0\n  A0 --> F0\n  F0 --> N0\n  click A0 href \"#ev-field-alloc-control\" \"View evidence\"\n  click F0 href \"#ev-field-follow-control\" \"View evidence\"\n  click N0 href \"#ev-field-analysis-control\" \"View evidence\"\n  A1[\"Allocation — Capacity treatment condition (T1)<br/>Allocated: 32<br/>Received: 32\"]\n  F1[\"Follow-up — Capacity treatment condition (T1)<br/>Lost: Not reported\"]\n  N1[\"Analysis — Capacity treatment condition (T1)<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  R --> A1\n  A1 --> F1\n  F1 --> N1\n  click A1 href \"#ev-field-alloc-capacity\" \"View evidence\"\n  click F1 href \"#ev-field-follow-capacity\" \"View evidence\"\n  click N1 href \"#ev-field-analysis-capacity\" \"View evidence\"\n  A2[\"Allocation — Capacity + Performance treatment condition (T2)<br/>Allocated: 32<br/>Received: 32\"]\n  F2[\"Follow-up — Capacity + Performance treatment condition (T2)<br/>Lost: Not reported\"]\n  N2[\"Analysis — Capacity + Performance treatment condition (T2)<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  R --> A2\n  A2 --> F2\n  F2 --> N2\n  click A2 href \"#ev-field-alloc-capperf\" \"View evidence\"\n  click F2 href \"#ev-field-follow-capperf\" \"View evidence\"\n  click N2 href \"#ev-field-analysis-capperf\" \"View evidence\"\n  click EL href \"#ev-field-eligibility\" \"View evidence\"\n  click R href \"#ev-field-randomized\" \"View evidence\"\n  classDef complete fill:#dcfce7,stroke:#166534,color:#052e16\n  classDef incomplete fill:#fff7ed,stroke:#c2410c,color:#431407\n  class EL,R,A0,A1,A2 complete\n  class F0,N0,F1,N1,F2,N2 incomplete"
+    },
+    {
+      "experiment_id": "simulation-order",
+      "name": "Randomized order of the two voting simulations",
+      "arms": [
+        "Beginning of survey",
+        "End of survey"
+      ],
+      "blocks": [
+        {
+          "block_id": "simulation-order-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "Eligibility criteria",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article describes the household survey sample but does not explicitly state eligibility criteria for this nested randomization or confirm that every surveyed respondent was eligible."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "The survey is conducted with 10 different households, six of which are randomly selected. Stratifying on gender, individuals within these households are randomly selected. The remaining four surveys are conducted with targeted local leaders: the women’s leader, the youth leader, the head of the village association, and the village assistant elected during the civics course.",
+              "locator": "PDF p. 8; printed p. 150; Measurement Strategy"
+            }
+          ]
+        },
+        {
+          "block_id": "simulation-order-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "Total randomized",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article states that assignment was random but does not report the total number randomized."
+            },
+            {
+              "name": "Units",
+              "value": "survey respondents",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "The order of the two voting simulations was randomly assigned to the beginning or end of the survey.",
+              "locator": "PDF p. 10; printed p. 152; footnote 12"
+            }
+          ]
+        },
+        {
+          "block_id": "simulation-order-alloc-beginning-of-survey",
+          "type": "allocation",
+          "arm": "Beginning of survey",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number allocated to Beginning of survey is not reported."
+            },
+            {
+              "name": "Received allocated intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number receiving Beginning of survey is not reported."
+            },
+            {
+              "name": "Units",
+              "value": "survey respondents",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "The order of the two voting simulations was randomly assigned to the beginning or end of the survey.",
+              "locator": "PDF p. 10; printed p. 152; footnote 12"
+            }
+          ]
+        },
+        {
+          "block_id": "simulation-order-follow-beginning-of-survey",
+          "type": "follow_up",
+          "arm": "Beginning of survey",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Lost to follow-up for primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number lost to follow-up for the primary outcome is not reported; consequently, zero loss cannot be assumed."
+            },
+            {
+              "name": "Reasons for losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific loss count or reasons are supplied."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "simulation-order-analysis-beginning-of-survey",
+          "type": "analysis",
+          "arm": "Beginning of survey",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Analyzed for primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The per-arm number analyzed for the primary outcome, the number excluded, and reasons for any exclusions are not reported."
+            },
+            {
+              "name": "Excluded from analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific exclusion count is supplied."
+            },
+            {
+              "name": "Reasons for exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific exclusion reasons are supplied."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "I thus analyze the half of the respondents who receive this voting simulation first.",
+              "locator": "PDF p. 10; printed p. 152; footnote 12 — no arm-specific count"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "N 2005",
+              "locator": "PDF p. 10; printed p. 152; Table 2, row ‘N’, column (1) — aggregate conditional analysis count, not an order-arm count"
+            }
+          ]
+        },
+        {
+          "block_id": "simulation-order-alloc-end-of-survey",
+          "type": "allocation",
+          "arm": "End of survey",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number allocated to End of survey is not reported."
+            },
+            {
+              "name": "Received allocated intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number receiving End of survey is not reported."
+            },
+            {
+              "name": "Units",
+              "value": "survey respondents",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "The order of the two voting simulations was randomly assigned to the beginning or end of the survey.",
+              "locator": "PDF p. 10; printed p. 152; footnote 12"
+            }
+          ]
+        },
+        {
+          "block_id": "simulation-order-follow-end-of-survey",
+          "type": "follow_up",
+          "arm": "End of survey",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Lost to follow-up for primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number lost to follow-up for the primary outcome is not reported; consequently, zero loss cannot be assumed."
+            },
+            {
+              "name": "Reasons for losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific loss count or reasons are supplied."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "simulation-order-analysis-end-of-survey",
+          "type": "analysis",
+          "arm": "End of survey",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Analyzed for primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The per-arm number analyzed for the primary outcome, the number excluded, and reasons for any exclusions are not reported."
+            },
+            {
+              "name": "Excluded from analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific exclusion count is supplied."
+            },
+            {
+              "name": "Reasons for exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific exclusion reasons are supplied."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "I thus analyze the half of the respondents who receive this voting simulation first.",
+              "locator": "PDF p. 10; printed p. 152; footnote 12 — no arm-specific count"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "N 2005",
+              "locator": "PDF p. 10; printed p. 152; Table 2, row ‘N’, column (1) — aggregate conditional analysis count, not an order-arm count"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 0,
+        "denominator": 8,
+        "percentage": 0.0,
+        "missing_fields": [
+          "Eligibility criteria specific to the nested randomization",
+          "Total randomized",
+          "Per-arm allocated and received counts",
+          "Per-arm primary-outcome follow-up losses (and reasons if positive)",
+          "Per-arm primary-outcome analysis and exclusion counts (and reasons if positive)"
+        ]
+      },
+      "mermaid": "flowchart TB\n  EL[\"Eligibility<br/>Unclear\"]\n  R[\"Randomized<br/>Not reported\"]\n  EL --> R\n  A0[\"Allocation — Beginning of survey<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F0[\"Follow-up — Beginning of survey<br/>Lost: Not reported\"]\n  N0[\"Analysis — Beginning of survey<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  R --> A0\n  A0 --> F0\n  F0 --> N0\n  click A0 href \"#ev-simulation-order-alloc-beginning-of-survey\" \"View evidence\"\n  click F0 href \"#ev-simulation-order-follow-beginning-of-survey\" \"View evidence\"\n  click N0 href \"#ev-simulation-order-analysis-beginning-of-survey\" \"View evidence\"\n  A1[\"Allocation — End of survey<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F1[\"Follow-up — End of survey<br/>Lost: Not reported\"]\n  N1[\"Analysis — End of survey<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  R --> A1\n  A1 --> F1\n  F1 --> N1\n  click A1 href \"#ev-simulation-order-alloc-end-of-survey\" \"View evidence\"\n  click F1 href \"#ev-simulation-order-follow-end-of-survey\" \"View evidence\"\n  click N1 href \"#ev-simulation-order-analysis-end-of-survey\" \"View evidence\"\n  click EL href \"#ev-simulation-order-eligibility\" \"View evidence\"\n  click R href \"#ev-simulation-order-randomized\" \"View evidence\"\n  classDef complete fill:#dcfce7,stroke:#166534,color:#052e16\n  classDef incomplete fill:#fff7ed,stroke:#c2410c,color:#431407\n  class EL,R,A0,F0,N0,A1,F1,N1 incomplete"
+    },
+    {
+      "experiment_id": "candidate-description",
+      "name": "Candidate-description survey experiment",
+      "arms": [
+        "Baseline",
+        "Kin",
+        "Chief"
+      ],
+      "blocks": [
+        {
+          "block_id": "candidate-description-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "Eligibility criteria",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article describes the household survey sample but does not explicitly state eligibility criteria for this nested randomization or confirm that every surveyed respondent was eligible."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "The survey is conducted with 10 different households, six of which are randomly selected. Stratifying on gender, individuals within these households are randomly selected. The remaining four surveys are conducted with targeted local leaders: the women’s leader, the youth leader, the head of the village association, and the village assistant elected during the civics course.",
+              "locator": "PDF p. 8; printed p. 150; Measurement Strategy"
+            }
+          ]
+        },
+        {
+          "block_id": "candidate-description-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "Total randomized",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The article states that assignment was random but does not report the total number randomized."
+            },
+            {
+              "name": "Units",
+              "value": "survey respondents",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "To minimize the effect of social desirability bias, a survey experiment randomly assigns respondents to receive one of three versions of the candidate descriptions: Baseline, Kin, and Chief.",
+              "locator": "PDF p. 11; printed p. 153; Hypothesis 2 / second simulated election"
+            }
+          ]
+        },
+        {
+          "block_id": "candidate-description-alloc-baseline",
+          "type": "allocation",
+          "arm": "Baseline",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number allocated to Baseline is not reported."
+            },
+            {
+              "name": "Received allocated intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number receiving Baseline is not reported."
+            },
+            {
+              "name": "Units",
+              "value": "survey respondents",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "To minimize the effect of social desirability bias, a survey experiment randomly assigns respondents to receive one of three versions of the candidate descriptions: Baseline, Kin, and Chief.",
+              "locator": "PDF p. 11; printed p. 153; Hypothesis 2 / second simulated election"
+            }
+          ]
+        },
+        {
+          "block_id": "candidate-description-follow-baseline",
+          "type": "follow_up",
+          "arm": "Baseline",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Lost to follow-up for primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number lost to follow-up for the primary outcome is not reported; consequently, zero loss cannot be assumed."
+            },
+            {
+              "name": "Reasons for losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific loss count or reasons are supplied."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "candidate-description-analysis-baseline",
+          "type": "analysis",
+          "arm": "Baseline",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Analyzed for primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The per-arm number analyzed for the primary outcome, the number excluded, and reasons for any exclusions are not reported."
+            },
+            {
+              "name": "Excluded from analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific exclusion count is supplied."
+            },
+            {
+              "name": "Reasons for exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific exclusion reasons are supplied."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Table 3A analyzes the vote share for Candidate A (the candidate who was manipulated) across groups.",
+              "locator": "PDF p. 11; printed p. 153; text following Table 3 — analysis described, but no arm-specific N"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "A. First Differences: Mean Vote Share for Candidate A",
+              "locator": "PDF p. 11; printed p. 153; Table 3A — no N row and no candidate-description-arm counts"
+            }
+          ]
+        },
+        {
+          "block_id": "candidate-description-alloc-kin",
+          "type": "allocation",
+          "arm": "Kin",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number allocated to Kin is not reported."
+            },
+            {
+              "name": "Received allocated intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number receiving Kin is not reported."
+            },
+            {
+              "name": "Units",
+              "value": "survey respondents",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "To minimize the effect of social desirability bias, a survey experiment randomly assigns respondents to receive one of three versions of the candidate descriptions: Baseline, Kin, and Chief.",
+              "locator": "PDF p. 11; printed p. 153; Hypothesis 2 / second simulated election"
+            }
+          ]
+        },
+        {
+          "block_id": "candidate-description-follow-kin",
+          "type": "follow_up",
+          "arm": "Kin",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Lost to follow-up for primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number lost to follow-up for the primary outcome is not reported; consequently, zero loss cannot be assumed."
+            },
+            {
+              "name": "Reasons for losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific loss count or reasons are supplied."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "candidate-description-analysis-kin",
+          "type": "analysis",
+          "arm": "Kin",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Analyzed for primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The per-arm number analyzed for the primary outcome, the number excluded, and reasons for any exclusions are not reported."
+            },
+            {
+              "name": "Excluded from analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific exclusion count is supplied."
+            },
+            {
+              "name": "Reasons for exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific exclusion reasons are supplied."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Table 3A analyzes the vote share for Candidate A (the candidate who was manipulated) across groups.",
+              "locator": "PDF p. 11; printed p. 153; text following Table 3 — analysis described, but no arm-specific N"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "A. First Differences: Mean Vote Share for Candidate A",
+              "locator": "PDF p. 11; printed p. 153; Table 3A — no N row and no candidate-description-arm counts"
+            }
+          ]
+        },
+        {
+          "block_id": "candidate-description-alloc-chief",
+          "type": "allocation",
+          "arm": "Chief",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number allocated to Chief is not reported."
+            },
+            {
+              "name": "Received allocated intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number receiving Chief is not reported."
+            },
+            {
+              "name": "Units",
+              "value": "survey respondents",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "To minimize the effect of social desirability bias, a survey experiment randomly assigns respondents to receive one of three versions of the candidate descriptions: Baseline, Kin, and Chief.",
+              "locator": "PDF p. 11; printed p. 153; Hypothesis 2 / second simulated election"
+            }
+          ]
+        },
+        {
+          "block_id": "candidate-description-follow-chief",
+          "type": "follow_up",
+          "arm": "Chief",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Lost to follow-up for primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number lost to follow-up for the primary outcome is not reported; consequently, zero loss cannot be assumed."
+            },
+            {
+              "name": "Reasons for losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific loss count or reasons are supplied."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "candidate-description-analysis-chief",
+          "type": "analysis",
+          "arm": "Chief",
+          "complete": false,
+          "fields": [
+            {
+              "name": "Analyzed for primary outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The per-arm number analyzed for the primary outcome, the number excluded, and reasons for any exclusions are not reported."
+            },
+            {
+              "name": "Excluded from analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific exclusion count is supplied."
+            },
+            {
+              "name": "Reasons for exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No arm-specific exclusion reasons are supplied."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Table 3A analyzes the vote share for Candidate A (the candidate who was manipulated) across groups.",
+              "locator": "PDF p. 11; printed p. 153; text following Table 3 — analysis described, but no arm-specific N"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "A. First Differences: Mean Vote Share for Candidate A",
+              "locator": "PDF p. 11; printed p. 153; Table 3A — no N row and no candidate-description-arm counts"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 0,
+        "denominator": 11,
+        "percentage": 0.0,
+        "missing_fields": [
+          "Eligibility criteria specific to the nested randomization",
+          "Total randomized",
+          "Per-arm allocated and received counts",
+          "Per-arm primary-outcome follow-up losses (and reasons if positive)",
+          "Per-arm primary-outcome analysis and exclusion counts (and reasons if positive)"
+        ]
+      },
+      "mermaid": "flowchart TB\n  EL[\"Eligibility<br/>Unclear\"]\n  R[\"Randomized<br/>Not reported\"]\n  EL --> R\n  A0[\"Allocation — Baseline<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F0[\"Follow-up — Baseline<br/>Lost: Not reported\"]\n  N0[\"Analysis — Baseline<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  R --> A0\n  A0 --> F0\n  F0 --> N0\n  click A0 href \"#ev-candidate-description-alloc-baseline\" \"View evidence\"\n  click F0 href \"#ev-candidate-description-follow-baseline\" \"View evidence\"\n  click N0 href \"#ev-candidate-description-analysis-baseline\" \"View evidence\"\n  A1[\"Allocation — Kin<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F1[\"Follow-up — Kin<br/>Lost: Not reported\"]\n  N1[\"Analysis — Kin<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  R --> A1\n  A1 --> F1\n  F1 --> N1\n  click A1 href \"#ev-candidate-description-alloc-kin\" \"View evidence\"\n  click F1 href \"#ev-candidate-description-follow-kin\" \"View evidence\"\n  click N1 href \"#ev-candidate-description-analysis-kin\" \"View evidence\"\n  A2[\"Allocation — Chief<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F2[\"Follow-up — Chief<br/>Lost: Not reported\"]\n  N2[\"Analysis — Chief<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  R --> A2\n  A2 --> F2\n  F2 --> N2\n  click A2 href \"#ev-candidate-description-alloc-chief\" \"View evidence\"\n  click F2 href \"#ev-candidate-description-follow-chief\" \"View evidence\"\n  click N2 href \"#ev-candidate-description-analysis-chief\" \"View evidence\"\n  click EL href \"#ev-candidate-description-eligibility\" \"View evidence\"\n  click R href \"#ev-candidate-description-randomized\" \"View evidence\"\n  classDef complete fill:#dcfce7,stroke:#166534,color:#052e16\n  classDef incomplete fill:#fff7ed,stroke:#c2410c,color:#431407\n  class EL,R,A0,F0,N0,A1,F1,N1,A2,F2,N2 incomplete"
+    }
+  ]
+}</script>
+</body>
+</html>

@@ -1,0 +1,875 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP399 participant-flow review</title>
+<style>
+:root{--ink:#17212b;--muted:#52606d;--paper:#f6f4ef;--panel:#fff;--line:#c9d1d8;--navy:#173b57;--green:#166534;--green-bg:#ecfdf3;--amber:#9a5b00;--amber-bg:#fff7e6;--red:#9f1d20;--red-bg:#fff1f2;--blue-bg:#eef6fb}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:#075985} a:focus-visible{outline:3px solid #0ea5e9;outline-offset:3px} .shell{max-width:1280px;margin:auto;padding:28px}
+.masthead{background:linear-gradient(135deg,#14364f,#245d7c);color:#fff;padding:34px;border-radius:18px} .kicker,.eyebrow{letter-spacing:.12em;text-transform:uppercase;font-weight:750;font-size:.78rem}
+h1{font:700 clamp(2rem,5vw,3.6rem)/1.05 Georgia,serif;max-width:1000px;margin:.35rem 0 1rem} h2{font:700 2rem/1.15 Georgia,serif;margin:.1rem 0} h3{font:700 1.25rem/1.25 Georgia,serif;margin:1.5rem 0 .35rem}
+.notice{margin:20px 0 0;padding:14px 16px;background:#fff3cd;color:#5b4100;border-left:6px solid #f0ad00;font-weight:750;border-radius:8px}
+.scope{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:start;background:var(--panel);padding:22px;border-radius:14px;margin:20px 0} .scope p{margin:.2rem 0} .download{display:inline-block;background:var(--navy);color:#fff;text-decoration:none;font-weight:750;padding:10px 15px;border-radius:8px;white-space:nowrap}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0} nav a{background:#fff;border:1px solid var(--line);padding:9px 12px;border-radius:999px;text-decoration:none;font-weight:650}
+.experiment{background:var(--panel);padding:28px;margin:28px 0;border-radius:18px;box-shadow:0 8px 30px rgba(23,33,43,.08)} .experiment-head{border-bottom:2px solid var(--navy);padding-bottom:16px} .hint{color:var(--muted);margin:.25rem 0 .75rem}
+.diagram-wrap{overflow-x:auto;background:var(--blue-bg);border:1px solid #b7d6e8;border-radius:14px;padding:12px} .flow-svg{display:block;width:100%;min-width:900px;height:auto} .flow-svg.compact{min-width:560px;max-width:820px;margin:auto}
+.node rect{stroke-width:2} .node.complete rect{fill:var(--green-bg);stroke:var(--green)} .node.incomplete rect{fill:var(--amber-bg);stroke:var(--amber)} .node text{font-size:13px;fill:var(--ink)} .node .node-title{font-weight:750;font-size:14px} .node:hover rect{stroke-width:4} .arrow{stroke:#5d7180;stroke-width:2;fill:none} #arrowhead path{fill:#5d7180} .legend-text{font-size:14px;fill:var(--muted)}
+details{margin-top:10px} summary{font-weight:700;color:#075985} pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101820;color:#e5edf3;padding:16px;border-radius:10px;font-size:.8rem}
+.completion{background:#f8fafc;border-left:6px solid var(--navy);padding:2px 18px 12px;margin:24px 0} .completion p{margin:.45rem 0} .completion ul{margin-top:.3rem}
+.table-wrap{overflow-x:auto} table{width:100%;border-collapse:collapse;min-width:850px} th,td{vertical-align:top;text-align:left;border-bottom:1px solid var(--line);padding:14px} thead th{background:#e9eef2;color:#243747} tbody th{width:20%} tbody td:nth-child(2){width:34%} .block-name{display:block} .status{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:999px;font-size:.75rem} .status.ok{background:var(--green-bg);color:var(--green)} .status.miss{background:var(--amber-bg);color:var(--amber)}
+.fields{margin:0} .fields div+div{margin-top:10px} dt{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:750} dd{margin:2px 0} .nr{color:var(--red)} .unclear{color:var(--amber)} blockquote{margin:0 0 12px;border-left:4px solid #8ab6d1;padding:2px 0 2px 12px} cite{display:block;color:var(--muted);font-size:.83rem;margin-top:6px;font-style:normal} .no-evidence{color:var(--red);font-weight:600} .back{text-align:right}
+.method-note{font-size:.92rem;color:var(--muted)} footer{color:var(--muted);font-size:.9rem;padding:10px 0 30px}
+@media(max-width:700px){.shell{padding:12px}.masthead,.experiment{padding:20px;border-radius:12px}.scope{grid-template-columns:1fr}h2{font-size:1.6rem}.flow-svg{min-width:820px}}
+@media print{@page{size:landscape;margin:11mm}body{background:#fff;font-size:10pt}.shell{max-width:none;padding:0}.masthead{background:#fff;color:#000;padding:0;border-radius:0}.notice{border:2px solid #8a6200}nav,.download,.back{display:none}.scope,.experiment{box-shadow:none;border:1px solid #aaa;margin:12px 0;break-inside:avoid;padding:14px}.experiment{break-before:page}.diagram-wrap{overflow:visible}.flow-svg,.flow-svg.compact{min-width:0}details{display:none}table{min-width:0;font-size:8pt}th,td{padding:6px}a{color:inherit;text-decoration:none}}
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div><main class="shell" id="top">
+<header class="masthead"><p class="kicker">Independent experimental-reporting review · EXP399</p><h1>THE WELFARE EFFECTS OF ENCOURAGING RURAL–URBAN MIGRATION</h1><p>Participant-flow evidence available in the published main article</p></header>
+<aside class="notice" role="note">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION. Check every transcription, inference, diagram link, and completion judgment against the published article before use.</aside>
+<section class="scope" aria-labelledby="scope-title"><div><h2 id="scope-title">Source scope</h2><p>Published main article only, including its tables, figures, notes, and footnotes. Appendices, online supplementary material, cited source articles, preregistrations, registries, replication files, code, external references, the web, and prior reviews were excluded. A citation or pointer to excluded material was not treated as evidence.</p><p class="method-note"><strong>Reviewed:</strong> PDF pp. 2–36 (printed pp. 803–837), including all main-article displays and notes. Participant-flow details were concentrated on PDF pp. 5–6 and 24 (printed pp. 806–807 and 825). PDF p. 1 is a JSTOR cover page.</p></div><a class="download" id="download-json" href="#" download="report.json">Download JSON</a></section>
+<nav aria-label="Experiments"><a href="#exp1">First migration-subsidy experiment (2008)</a><a href="#exp2">Second, larger-scale migration-offer experiment (2014)</a><a href="#exp3">Unconditional-transfer component of the original experiment</a></nav>
+
+    <article class="experiment" id="exp1">
+      <header class="experiment-head"><p class="eyebrow">EXP1</p><h2>First migration-subsidy experiment (2008)</h2></header>
+      <section aria-labelledby="diagram-exp1">
+        <h3 id="diagram-exp1">Participant flow</h3>
+        <p class="hint">Select a diagram block to jump to its evidence row.</p>
+        <div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1200 720" role="img" aria-label="First migration-subsidy experiment participant flow"><title>First migration-subsidy experiment participant flow</title><desc>Participant flow diagram. Every block is a link to its evidence-table row.</desc><defs><marker id="arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z"/></marker></defs><a href="#ev-exp1-eligibility" aria-label="Eligibility; open evidence"><g class="node complete"><rect x="390" y="20" width="420" height="76" rx="12"/><text x="600.0" y="43" class="node-title" text-anchor="middle">Eligibility</text><text x="600.0" y="65" text-anchor="middle">Poor: &lt;50 decimals land + missed meals</text><text x="600.0" y="82" text-anchor="middle">1,900 sampled households</text></g></a><a href="#ev-exp1-randomized" aria-label="Randomized; open evidence"><g class="node complete"><rect x="420" y="130" width="360" height="68" rx="12"/><text x="600.0" y="153" class="node-title" text-anchor="middle">Randomized</text><text x="600.0" y="175" text-anchor="middle">100 villages · 1,900 households</text></g></a><path class="arrow" d="M600,96 L600,130" marker-end="url(#arrowhead)"/><path class="arrow" d="M600,198 L157.5,252" marker-end="url(#arrowhead)"/><a href="#ev-exp1-allocation-pure-control" aria-label="Allocation — Pure control; open evidence"><g class="node incomplete"><rect x="20" y="252" width="275" height="90" rx="12"/><text x="157.5" y="275" class="node-title" text-anchor="middle">Allocation — Pure control</text><text x="157.5" y="297" text-anchor="middle">16 villages · 304 households</text><text x="157.5" y="314" text-anchor="middle">Received: Not reported</text></g></a><path class="arrow" d="M157.5,342 L157.5,390" marker-end="url(#arrowhead)"/><a href="#ev-exp1-follow-up-pure-control" aria-label="Follow-up — Pure control; open evidence"><g class="node complete"><rect x="20" y="390" width="275" height="76" rx="12"/><text x="157.5" y="413" class="node-title" text-anchor="middle">Follow-up — Pure control</text><text x="157.5" y="435" text-anchor="middle">Lost: 0 households</text></g></a><path class="arrow" d="M157.5,466 L157.5,514" marker-end="url(#arrowhead)"/><a href="#ev-exp1-analysis-pure-control" aria-label="Analysis — Pure control; open evidence"><g class="node incomplete"><rect x="20" y="514" width="275" height="102" rx="12"/><text x="157.5" y="537" class="node-title" text-anchor="middle">Analysis — Pure control</text><text x="157.5" y="559" text-anchor="middle">Analyzed: Not reported</text><text x="157.5" y="576" text-anchor="middle">Excluded/reasons: Not reported</text></g></a><path class="arrow" d="M600,198 L452.5,252" marker-end="url(#arrowhead)"/><a href="#ev-exp1-allocation-information" aria-label="Allocation — Information treatment; open evidence"><g class="node incomplete"><rect x="315" y="252" width="275" height="90" rx="12"/><text x="452.5" y="275" class="node-title" text-anchor="middle">Allocation — Information treatment</text><text x="452.5" y="297" text-anchor="middle">16 villages · 304 households</text><text x="452.5" y="314" text-anchor="middle">Received: Not reported</text></g></a><path class="arrow" d="M452.5,342 L452.5,390" marker-end="url(#arrowhead)"/><a href="#ev-exp1-follow-up-information" aria-label="Follow-up — Information treatment; open evidence"><g class="node complete"><rect x="315" y="390" width="275" height="76" rx="12"/><text x="452.5" y="413" class="node-title" text-anchor="middle">Follow-up — Information treatment</text><text x="452.5" y="435" text-anchor="middle">Lost: 0 households</text></g></a><path class="arrow" d="M452.5,466 L452.5,514" marker-end="url(#arrowhead)"/><a href="#ev-exp1-analysis-information" aria-label="Analysis — Information treatment; open evidence"><g class="node incomplete"><rect x="315" y="514" width="275" height="102" rx="12"/><text x="452.5" y="537" class="node-title" text-anchor="middle">Analysis — Information treatment</text><text x="452.5" y="559" text-anchor="middle">Analyzed: Not reported</text><text x="452.5" y="576" text-anchor="middle">Excluded/reasons: Not reported</text></g></a><path class="arrow" d="M600,198 L747.5,252" marker-end="url(#arrowhead)"/><a href="#ev-exp1-allocation-grant" aria-label="Allocation — Grant; open evidence"><g class="node incomplete"><rect x="610" y="252" width="275" height="90" rx="12"/><text x="747.5" y="275" class="node-title" text-anchor="middle">Allocation — Grant</text><text x="747.5" y="297" text-anchor="middle">37 villages · 703 households</text><text x="747.5" y="314" text-anchor="middle">Received: Not reported</text></g></a><path class="arrow" d="M747.5,342 L747.5,390" marker-end="url(#arrowhead)"/><a href="#ev-exp1-follow-up-grant" aria-label="Follow-up — Grant; open evidence"><g class="node complete"><rect x="610" y="390" width="275" height="76" rx="12"/><text x="747.5" y="413" class="node-title" text-anchor="middle">Follow-up — Grant</text><text x="747.5" y="435" text-anchor="middle">Lost: 0 households</text></g></a><path class="arrow" d="M747.5,466 L747.5,514" marker-end="url(#arrowhead)"/><a href="#ev-exp1-analysis-grant" aria-label="Analysis — Grant; open evidence"><g class="node incomplete"><rect x="610" y="514" width="275" height="102" rx="12"/><text x="747.5" y="537" class="node-title" text-anchor="middle">Analysis — Grant</text><text x="747.5" y="559" text-anchor="middle">Analyzed: Not reported</text><text x="747.5" y="576" text-anchor="middle">Excluded/reasons: Not reported</text></g></a><path class="arrow" d="M600,198 L1042.5,252" marker-end="url(#arrowhead)"/><a href="#ev-exp1-allocation-loan" aria-label="Allocation — Zero-interest loan; open evidence"><g class="node incomplete"><rect x="905" y="252" width="275" height="90" rx="12"/><text x="1042.5" y="275" class="node-title" text-anchor="middle">Allocation — Zero-interest loan</text><text x="1042.5" y="297" text-anchor="middle">31 villages · 589 households</text><text x="1042.5" y="314" text-anchor="middle">Received: Not reported</text></g></a><path class="arrow" d="M1042.5,342 L1042.5,390" marker-end="url(#arrowhead)"/><a href="#ev-exp1-follow-up-loan" aria-label="Follow-up — Zero-interest loan; open evidence"><g class="node complete"><rect x="905" y="390" width="275" height="76" rx="12"/><text x="1042.5" y="413" class="node-title" text-anchor="middle">Follow-up — Zero-interest loan</text><text x="1042.5" y="435" text-anchor="middle">Lost: 0 households</text></g></a><path class="arrow" d="M1042.5,466 L1042.5,514" marker-end="url(#arrowhead)"/><a href="#ev-exp1-analysis-loan" aria-label="Analysis — Zero-interest loan; open evidence"><g class="node incomplete"><rect x="905" y="514" width="275" height="102" rx="12"/><text x="1042.5" y="537" class="node-title" text-anchor="middle">Analysis — Zero-interest loan</text><text x="1042.5" y="559" text-anchor="middle">Analyzed: Not reported</text><text x="1042.5" y="576" text-anchor="middle">Excluded/reasons: Not reported</text></g></a><text x="600" y="678" text-anchor="middle" class="legend-text">Green = complete required block · Amber = incomplete required block · Select any block for evidence</text></svg></div>
+        <details><summary>Mermaid source</summary><pre><code>flowchart TD
+  E[&quot;Eligibility&lt;br/&gt;Poor: &amp;lt;50 decimals land + missed meals&quot;] --&gt; R[&quot;Randomized&lt;br/&gt;100 villages; 1,900 households&quot;]
+  R --&gt; APC[&quot;Allocation — Pure control&lt;br/&gt;16 villages; received: Not reported&quot;]
+  R --&gt; AI[&quot;Allocation — Information treatment&lt;br/&gt;16 villages; received: Not reported&quot;]
+  R --&gt; AG[&quot;Allocation — Grant&lt;br/&gt;37 villages; received: Not reported&quot;]
+  R --&gt; AL[&quot;Allocation — Zero-interest loan&lt;br/&gt;31 villages; received: Not reported&quot;]
+  APC --&gt; FPC[&quot;Follow-up — Pure control&lt;br/&gt;Lost: 0&quot;] --&gt; NPC[&quot;Analysis — Pure control&lt;br/&gt;Analyzed/excluded: Not reported&quot;]
+  AI --&gt; FI[&quot;Follow-up — Information treatment&lt;br/&gt;Lost: 0&quot;] --&gt; NI[&quot;Analysis — Information treatment&lt;br/&gt;Analyzed/excluded: Not reported&quot;]
+  AG --&gt; FG[&quot;Follow-up — Grant&lt;br/&gt;Lost: 0&quot;] --&gt; NG[&quot;Analysis — Grant&lt;br/&gt;Analyzed/excluded: Not reported&quot;]
+  AL --&gt; FL[&quot;Follow-up — Zero-interest loan&lt;br/&gt;Lost: 0&quot;] --&gt; NL[&quot;Analysis — Zero-interest loan&lt;br/&gt;Analyzed/excluded: Not reported&quot;]
+  click E &quot;#ev-exp1-eligibility&quot; &quot;View evidence&quot;
+  click R &quot;#ev-exp1-randomized&quot; &quot;View evidence&quot;
+  click APC &quot;#ev-exp1-allocation-pure-control&quot; &quot;View evidence&quot;
+  click AI &quot;#ev-exp1-allocation-information&quot; &quot;View evidence&quot;
+  click AG &quot;#ev-exp1-allocation-grant&quot; &quot;View evidence&quot;
+  click AL &quot;#ev-exp1-allocation-loan&quot; &quot;View evidence&quot;
+  click FPC &quot;#ev-exp1-follow-up-pure-control&quot; &quot;View evidence&quot;
+  click FI &quot;#ev-exp1-follow-up-information&quot; &quot;View evidence&quot;
+  click FG &quot;#ev-exp1-follow-up-grant&quot; &quot;View evidence&quot;
+  click FL &quot;#ev-exp1-follow-up-loan&quot; &quot;View evidence&quot;
+  click NPC &quot;#ev-exp1-analysis-pure-control&quot; &quot;View evidence&quot;
+  click NI &quot;#ev-exp1-analysis-information&quot; &quot;View evidence&quot;
+  click NG &quot;#ev-exp1-analysis-grant&quot; &quot;View evidence&quot;
+  click NL &quot;#ev-exp1-analysis-loan&quot; &quot;View evidence&quot;</code></pre></details>
+      </section>
+      <section class="completion" aria-labelledby="completion-exp1">
+        <h3 id="completion-exp1">Completion summary</h3>
+        <p><strong>6 of 14 required blocks complete (42.9%).</strong></p><p>Fields preventing full completion:</p><ul><li>Number that received the allocated condition in each of four arms</li><li>Number analyzed for the primary outcome in each arm</li><li>Number excluded from analysis and whether/reasons for exclusions in each arm</li></ul>
+      </section>
+      <section aria-labelledby="evidence-exp1">
+        <h3 id="evidence-exp1">Evidence table</h3>
+        <div class="table-wrap"><table><thead><tr><th>Block</th><th>Fields</th><th>Exact evidence and locator</th></tr></thead><tbody><tr id="ev-exp1-eligibility"><th scope="row"><span class="block-name">Eligibility</span><span class="status ok">Complete</span></th><td><dl class="fields"><div><dt>eligibility criteria</dt><dd>Poor households in rural, rice-growing Rangpur; almost no land (&lt;50 decimals) and missed meals in the previous lean season.</dd></div><div><dt>number assessed or sampled optional</dt><dd>1,900 households (19 from each of 100 villages)</dd></div></dl></td><td><blockquote>“The setting for both experiments are rural, rice-growing areas in the Rangpur region of Bangladesh, home to around ten million people.”<cite>PDF p. 5; printed p. 806; Section 2, first paragraph · source: main-article</cite></blockquote><blockquote>“In the first experiment, reported in Bryan, Chowdhury, and Mobarak (2014), 19 poor households were randomly sampled from each of 100 randomly selected villages in two districts in the Rangpur region. “Poor” was defined as households with almost no land holdings (less than 50 decimals of land) and that reported having missed meals during the previous lean season.”<cite>PDF p. 5; printed p. 806; Section 2, second paragraph · source: main-article</cite></blockquote></td></tr><tr id="ev-exp1-randomized"><th scope="row"><span class="block-name">Randomized</span><span class="status ok">Complete</span></th><td><dl class="fields"><div><dt>total randomized</dt><dd>100 villages (1,900 sampled households)</dd></div></dl></td><td><blockquote>“In August 2008, 68 villages were randomly assigned to treatment and 32 to control.”<cite>PDF p. 5; printed p. 806; Section 2, second paragraph · source: main-article</cite></blockquote><blockquote>“In the first experiment, reported in Bryan, Chowdhury, and Mobarak (2014), 19 poor households were randomly sampled from each of 100 randomly selected villages in two districts in the Rangpur region.”<cite>PDF p. 5; printed p. 806; Section 2, second paragraph · source: main-article</cite></blockquote></td></tr><tr id="ev-exp1-allocation-pure-control"><th scope="row"><span class="block-name">Allocation — Pure control</span><span class="status miss">Incomplete</span></th><td><dl class="fields"><div><dt>number allocated</dt><dd>16 villages (304 sampled households)</dd></div><div><dt>number received allocated intervention</dt><dd><strong class="nr">Not reported.</strong> No arm-specific count of villages or households confirmed to have received the assigned condition; offers, assignment, and arm composition do not establish receipt/adherence.</dd></div></dl></td><td><blockquote>“The 32-village control group comprises of a pure control (16 villages)”<cite>PDF p. 5; printed p. 806; Section 2, footnote 3 · source: main-article</cite></blockquote><blockquote>“19 poor households were randomly sampled from each of 100 randomly selected villages”<cite>PDF p. 5; printed p. 806; Section 2, second paragraph (supports the household count obtained as 19 × the reported arm-specific village count) · source: main-article</cite></blockquote></td></tr><tr id="ev-exp1-follow-up-pure-control"><th scope="row"><span class="block-name">Follow Up — Pure control</span><span class="status ok">Complete</span></th><td><dl class="fields"><div><dt>number lost to follow up for primary outcome</dt><dd>0</dd></div><div><dt>reasons for losses</dt><dd>Not applicable (zero losses)</dd></div></dl></td><td><blockquote>“All 1900 sample households were surveyed in December 2008 (post-treatment) and June 2009 about their migration and consumption during the 2008 lean season.”<cite>PDF p. 5; printed p. 806; Section 2, third paragraph (the universal ‘All 1900’ statement covers every randomized arm) · source: main-article</cite></blockquote></td></tr><tr id="ev-exp1-analysis-pure-control"><th scope="row"><span class="block-name">Analysis — Pure control</span><span class="status miss">Incomplete</span></th><td><dl class="fields"><div><dt>number analyzed for primary outcome</dt><dd><strong class="nr">Not reported.</strong> No arm-specific analysis denominator for migration or consumption is reported.</dd></div><div><dt>number excluded from analysis</dt><dd><strong class="nr">Not reported.</strong> No arm-specific count excluded from the primary-outcome analysis is reported.</dd></div><div><dt>reasons for analysis exclusions</dt><dd><strong class="nr">Not reported.</strong> Whether any analysis exclusions occurred, and their reasons, is not reported.</dd></div></dl></td><td><p class="no-evidence">No supporting passage in the main article. Reviewed Section 2 (PDF pp. 5–6; printed pp. 806–807), Section 4.1/Table II (PDF pp. 13–16; printed pp. 814–817), and Section 4.9/Table VII (PDF pp. 23–24; printed pp. 824–825).</p></td></tr><tr id="ev-exp1-allocation-information"><th scope="row"><span class="block-name">Allocation — Information treatment</span><span class="status miss">Incomplete</span></th><td><dl class="fields"><div><dt>number allocated</dt><dd>16 villages (304 sampled households)</dd></div><div><dt>number received allocated intervention</dt><dd><strong class="nr">Not reported.</strong> No arm-specific count of villages or households confirmed to have received the assigned condition; offers, assignment, and arm composition do not establish receipt/adherence.</dd></div></dl></td><td><blockquote>“an information treatment (16 villages in which general information about migration possibilities were offered, but without any travel subsidy)”<cite>PDF p. 5; printed p. 806; Section 2, footnote 3 · source: main-article</cite></blockquote><blockquote>“19 poor households were randomly sampled from each of 100 randomly selected villages”<cite>PDF p. 5; printed p. 806; Section 2, second paragraph (supports the household count obtained as 19 × the reported arm-specific village count) · source: main-article</cite></blockquote></td></tr><tr id="ev-exp1-follow-up-information"><th scope="row"><span class="block-name">Follow Up — Information treatment</span><span class="status ok">Complete</span></th><td><dl class="fields"><div><dt>number lost to follow up for primary outcome</dt><dd>0</dd></div><div><dt>reasons for losses</dt><dd>Not applicable (zero losses)</dd></div></dl></td><td><blockquote>“All 1900 sample households were surveyed in December 2008 (post-treatment) and June 2009 about their migration and consumption during the 2008 lean season.”<cite>PDF p. 5; printed p. 806; Section 2, third paragraph (the universal ‘All 1900’ statement covers every randomized arm) · source: main-article</cite></blockquote></td></tr><tr id="ev-exp1-analysis-information"><th scope="row"><span class="block-name">Analysis — Information treatment</span><span class="status miss">Incomplete</span></th><td><dl class="fields"><div><dt>number analyzed for primary outcome</dt><dd><strong class="nr">Not reported.</strong> No arm-specific analysis denominator for migration or consumption is reported.</dd></div><div><dt>number excluded from analysis</dt><dd><strong class="nr">Not reported.</strong> No arm-specific count excluded from the primary-outcome analysis is reported.</dd></div><div><dt>reasons for analysis exclusions</dt><dd><strong class="nr">Not reported.</strong> Whether any analysis exclusions occurred, and their reasons, is not reported.</dd></div></dl></td><td><p class="no-evidence">No supporting passage in the main article. Reviewed Section 2 (PDF pp. 5–6; printed pp. 806–807), Section 4.1/Table II (PDF pp. 13–16; printed pp. 814–817), and Section 4.9/Table VII (PDF pp. 23–24; printed pp. 824–825).</p></td></tr><tr id="ev-exp1-allocation-grant"><th scope="row"><span class="block-name">Allocation — Grant</span><span class="status miss">Incomplete</span></th><td><dl class="fields"><div><dt>number allocated</dt><dd>37 villages (703 sampled households)</dd></div><div><dt>number received allocated intervention</dt><dd><strong class="nr">Not reported.</strong> No arm-specific count of villages or households confirmed to have received the assigned condition; offers, assignment, and arm composition do not establish receipt/adherence.</dd></div></dl></td><td><blockquote>“The 68-village treatment group is composed of travel subsidies in the form of a grant (37 villages)”<cite>PDF p. 5; printed p. 806; Section 2, footnote 3 · source: main-article</cite></blockquote><blockquote>“19 poor households were randomly sampled from each of 100 randomly selected villages”<cite>PDF p. 5; printed p. 806; Section 2, second paragraph (supports the household count obtained as 19 × the reported arm-specific village count) · source: main-article</cite></blockquote></td></tr><tr id="ev-exp1-follow-up-grant"><th scope="row"><span class="block-name">Follow Up — Grant</span><span class="status ok">Complete</span></th><td><dl class="fields"><div><dt>number lost to follow up for primary outcome</dt><dd>0</dd></div><div><dt>reasons for losses</dt><dd>Not applicable (zero losses)</dd></div></dl></td><td><blockquote>“All 1900 sample households were surveyed in December 2008 (post-treatment) and June 2009 about their migration and consumption during the 2008 lean season.”<cite>PDF p. 5; printed p. 806; Section 2, third paragraph (the universal ‘All 1900’ statement covers every randomized arm) · source: main-article</cite></blockquote></td></tr><tr id="ev-exp1-analysis-grant"><th scope="row"><span class="block-name">Analysis — Grant</span><span class="status miss">Incomplete</span></th><td><dl class="fields"><div><dt>number analyzed for primary outcome</dt><dd><strong class="nr">Not reported.</strong> No arm-specific analysis denominator for migration or consumption is reported.</dd></div><div><dt>number excluded from analysis</dt><dd><strong class="nr">Not reported.</strong> No arm-specific count excluded from the primary-outcome analysis is reported.</dd></div><div><dt>reasons for analysis exclusions</dt><dd><strong class="nr">Not reported.</strong> Whether any analysis exclusions occurred, and their reasons, is not reported.</dd></div></dl></td><td><p class="no-evidence">No supporting passage in the main article. Reviewed Section 2 (PDF pp. 5–6; printed pp. 806–807), Section 4.1/Table II (PDF pp. 13–16; printed pp. 814–817), and Section 4.9/Table VII (PDF pp. 23–24; printed pp. 824–825).</p></td></tr><tr id="ev-exp1-allocation-loan"><th scope="row"><span class="block-name">Allocation — Zero-interest loan</span><span class="status miss">Incomplete</span></th><td><dl class="fields"><div><dt>number allocated</dt><dd>31 villages (589 sampled households)</dd></div><div><dt>number received allocated intervention</dt><dd><strong class="nr">Not reported.</strong> No arm-specific count of villages or households confirmed to have received the assigned condition; offers, assignment, and arm composition do not establish receipt/adherence.</dd></div></dl></td><td><blockquote>“or a zero-interest loan (31 villages).”<cite>PDF p. 5; printed p. 806; Section 2, footnote 3 · source: main-article</cite></blockquote><blockquote>“19 poor households were randomly sampled from each of 100 randomly selected villages”<cite>PDF p. 5; printed p. 806; Section 2, second paragraph (supports the household count obtained as 19 × the reported arm-specific village count) · source: main-article</cite></blockquote></td></tr><tr id="ev-exp1-follow-up-loan"><th scope="row"><span class="block-name">Follow Up — Zero-interest loan</span><span class="status ok">Complete</span></th><td><dl class="fields"><div><dt>number lost to follow up for primary outcome</dt><dd>0</dd></div><div><dt>reasons for losses</dt><dd>Not applicable (zero losses)</dd></div></dl></td><td><blockquote>“All 1900 sample households were surveyed in December 2008 (post-treatment) and June 2009 about their migration and consumption during the 2008 lean season.”<cite>PDF p. 5; printed p. 806; Section 2, third paragraph (the universal ‘All 1900’ statement covers every randomized arm) · source: main-article</cite></blockquote></td></tr><tr id="ev-exp1-analysis-loan"><th scope="row"><span class="block-name">Analysis — Zero-interest loan</span><span class="status miss">Incomplete</span></th><td><dl class="fields"><div><dt>number analyzed for primary outcome</dt><dd><strong class="nr">Not reported.</strong> No arm-specific analysis denominator for migration or consumption is reported.</dd></div><div><dt>number excluded from analysis</dt><dd><strong class="nr">Not reported.</strong> No arm-specific count excluded from the primary-outcome analysis is reported.</dd></div><div><dt>reasons for analysis exclusions</dt><dd><strong class="nr">Not reported.</strong> Whether any analysis exclusions occurred, and their reasons, is not reported.</dd></div></dl></td><td><p class="no-evidence">No supporting passage in the main article. Reviewed Section 2 (PDF pp. 5–6; printed pp. 806–807), Section 4.1/Table II (PDF pp. 13–16; printed pp. 814–817), and Section 4.9/Table VII (PDF pp. 23–24; printed pp. 824–825).</p></td></tr></tbody></table></div>
+      </section>
+      <p class="back"><a href="#top">Back to top</a></p>
+    </article>
+    <article class="experiment" id="exp2">
+      <header class="experiment-head"><p class="eyebrow">EXP2</p><h2>Second, larger-scale migration-offer experiment (2014)</h2></header>
+      <section aria-labelledby="diagram-exp2">
+        <h3 id="diagram-exp2">Participant flow</h3>
+        <p class="hint">Select a diagram block to jump to its evidence row.</p>
+        <div class="diagram-wrap"><svg class="flow-svg compact" viewBox="0 0 820 390" role="img" aria-label="Second experiment supported participant-flow portion"><title>Second experiment supported participant-flow portion</title><desc>Participant flow diagram. Every block is a link to its evidence-table row.</desc><defs><marker id="arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z"/></marker></defs><a href="#ev-exp2-eligibility" aria-label="Eligibility; open evidence"><g class="node complete"><rect x="190" y="30" width="440" height="88" rx="12"/><text x="410.0" y="53" class="node-title" text-anchor="middle">Eligibility</text><text x="410.0" y="75" text-anchor="middle">Poor, landless households</text><text x="410.0" y="92" text-anchor="middle">Offers extended to 5,792</text></g></a><path class="arrow" d="M410,118 L410,180" marker-end="url(#arrowhead)"/><a href="#ev-exp2-randomized" aria-label="Randomized; open evidence"><g class="node incomplete"><rect x="190" y="180" width="440" height="100" rx="12"/><text x="410.0" y="203" class="node-title" text-anchor="middle">Randomized</text><text x="410.0" y="225" text-anchor="middle">Total randomized: Unclear</text><text x="410.0" y="242" text-anchor="middle">Arms/saturation levels: Unclear</text></g></a><text x="410" y="340" text-anchor="middle" class="legend-text">Branches cannot be drawn because the randomized saturation arms are not enumerated.</text></svg></div>
+        <details><summary>Mermaid source</summary><pre><code>flowchart TD
+  E[&quot;Eligibility&lt;br/&gt;Poor, landless households; offers extended to 5,792&quot;] --&gt; R[&quot;Randomized&lt;br/&gt;Total: Unclear&lt;br/&gt;Arms/saturation levels: Unclear&quot;]
+  click E &quot;#ev-exp2-eligibility&quot; &quot;View evidence&quot;
+  click R &quot;#ev-exp2-randomized&quot; &quot;View evidence&quot;</code></pre></details>
+      </section>
+      <section class="completion" aria-labelledby="completion-exp2">
+        <h3 id="completion-exp2">Completion summary</h3>
+        <p><strong>Completion percentage cannot be calculated.</strong> Arm enumeration is unclear, so the required denominator cannot be established.</p><p>Fields preventing full completion:</p><ul><li>Total number randomized</li><li>Enumerated randomized arms/saturation levels and their counts</li></ul>
+      </section>
+      <section aria-labelledby="evidence-exp2">
+        <h3 id="evidence-exp2">Evidence table</h3>
+        <div class="table-wrap"><table><thead><tr><th>Block</th><th>Fields</th><th>Exact evidence and locator</th></tr></thead><tbody><tr id="ev-exp2-eligibility"><th scope="row"><span class="block-name">Eligibility</span><span class="status ok">Complete</span></th><td><dl class="fields"><div><dt>eligibility criteria</dt><dd>Poor, landless households in rural, rice-growing Rangpur</dd></div></dl></td><td><blockquote>“The setting for both experiments are rural, rice-growing areas in the Rangpur region of Bangladesh, home to around ten million people.”<cite>PDF p. 5; printed p. 806; Section 2, first paragraph · source: main-article</cite></blockquote><blockquote>“The second experiment (Akram, Chowdhury, and Mobarak (2017)) was conducted in 2014 on a larger scale, with migration offers extended to 5792 poor, landless households.”<cite>PDF p. 6; printed p. 807; Section 2, second paragraph · source: main-article</cite></blockquote></td></tr><tr id="ev-exp2-randomized"><th scope="row"><span class="block-name">Randomized</span><span class="status miss">Incomplete</span></th><td><dl class="fields"><div><dt>total randomized</dt><dd><strong class="unclear">Unclear.</strong> The article gives 5,792 households offered migration subsidies, but not the total randomized population or number of randomized villages.</dd></div><div><dt>randomized arm enumeration</dt><dd><strong class="unclear">Unclear.</strong> The article says treatment proportions varied randomly across villages but does not enumerate the saturation levels/arms or their counts.</dd></div></dl></td><td><blockquote>“The second experiment (Akram, Chowdhury, and Mobarak (2017)) was conducted in 2014 on a larger scale, with migration offers extended to 5792 poor, landless households.”<cite>PDF p. 6; printed p. 807; Section 2, second paragraph · source: main-article</cite></blockquote><blockquote>“this second experiment added random variation in the proportion of the landless population in the treatment villages that was provided migration subsidy offers simultaneously. This labor-market-level variation created labor supply shocks of different magnitudes in different villages”<cite>PDF p. 6; printed p. 807; Section 2, third paragraph · source: main-article</cite></blockquote></td></tr></tbody></table></div>
+      </section>
+      <p class="back"><a href="#top">Back to top</a></p>
+    </article>
+    <article class="experiment" id="exp3">
+      <header class="experiment-head"><p class="eyebrow">EXP3</p><h2>Unconditional-transfer component of the original experiment</h2></header>
+      <section aria-labelledby="diagram-exp3">
+        <h3 id="diagram-exp3">Participant flow</h3>
+        <p class="hint">Select a diagram block to jump to its evidence row.</p>
+        <div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 900 660" role="img" aria-label="Unconditional-transfer experiment participant flow"><title>Unconditional-transfer experiment participant flow</title><desc>Participant flow diagram. Every block is a link to its evidence-table row.</desc><defs><marker id="arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z"/></marker></defs><a href="#ev-exp3-eligibility" aria-label="Eligibility; open evidence"><g class="node complete"><rect x="230" y="20" width="440" height="82" rx="12"/><text x="450.0" y="43" class="node-title" text-anchor="middle">Eligibility</text><text x="450.0" y="65" text-anchor="middle">Original poor-household sample frame</text><text x="450.0" y="82" text-anchor="middle">Smaller subset of villages</text></g></a><path class="arrow" d="M450,102 L450,152" marker-end="url(#arrowhead)"/><a href="#ev-exp3-randomized" aria-label="Randomized; open evidence"><g class="node incomplete"><rect x="280" y="152" width="340" height="72" rx="12"/><text x="450.0" y="175" class="node-title" text-anchor="middle">Randomized</text><text x="450.0" y="197" text-anchor="middle">Total: Not reported</text></g></a><path class="arrow" d="M450,224 L235,275" marker-end="url(#arrowhead)"/><a href="#ev-exp3-allocation-control" aria-label="Allocation — Control; open evidence"><g class="node incomplete"><rect x="70" y="275" width="330" height="88" rx="12"/><text x="235.0" y="298" class="node-title" text-anchor="middle">Allocation — Control</text><text x="235.0" y="320" text-anchor="middle">Allocated: Not reported</text><text x="235.0" y="337" text-anchor="middle">Received: Not reported</text></g></a><path class="arrow" d="M235,363 L235,410" marker-end="url(#arrowhead)"/><a href="#ev-exp3-follow-up-control" aria-label="Follow-up — Control; open evidence"><g class="node incomplete"><rect x="70" y="410" width="330" height="78" rx="12"/><text x="235.0" y="433" class="node-title" text-anchor="middle">Follow-up — Control</text><text x="235.0" y="455" text-anchor="middle">Lost/reasons: Not reported</text></g></a><path class="arrow" d="M235,488 L235,535" marker-end="url(#arrowhead)"/><a href="#ev-exp3-analysis-control" aria-label="Analysis — Control; open evidence"><g class="node incomplete"><rect x="70" y="535" width="330" height="90" rx="12"/><text x="235.0" y="558" class="node-title" text-anchor="middle">Analysis — Control</text><text x="235.0" y="580" text-anchor="middle">Analyzed: Not reported</text><text x="235.0" y="597" text-anchor="middle">Excluded/reasons: Not reported</text></g></a><path class="arrow" d="M450,224 L665,275" marker-end="url(#arrowhead)"/><a href="#ev-exp3-allocation-treatment" aria-label="Allocation — Treatment; open evidence"><g class="node incomplete"><rect x="500" y="275" width="330" height="88" rx="12"/><text x="665.0" y="298" class="node-title" text-anchor="middle">Allocation — Treatment</text><text x="665.0" y="320" text-anchor="middle">Allocated: Not reported</text><text x="665.0" y="337" text-anchor="middle">Received: Not reported</text></g></a><path class="arrow" d="M665,363 L665,410" marker-end="url(#arrowhead)"/><a href="#ev-exp3-follow-up-treatment" aria-label="Follow-up — Treatment; open evidence"><g class="node incomplete"><rect x="500" y="410" width="330" height="78" rx="12"/><text x="665.0" y="433" class="node-title" text-anchor="middle">Follow-up — Treatment</text><text x="665.0" y="455" text-anchor="middle">Lost/reasons: Not reported</text></g></a><path class="arrow" d="M665,488 L665,535" marker-end="url(#arrowhead)"/><a href="#ev-exp3-analysis-treatment" aria-label="Analysis — Treatment; open evidence"><g class="node incomplete"><rect x="500" y="535" width="330" height="90" rx="12"/><text x="665.0" y="558" class="node-title" text-anchor="middle">Analysis — Treatment</text><text x="665.0" y="580" text-anchor="middle">Analyzed: Not reported</text><text x="665.0" y="597" text-anchor="middle">Excluded/reasons: Not reported</text></g></a></svg></div>
+        <details><summary>Mermaid source</summary><pre><code>flowchart TD
+  E[&quot;Eligibility&lt;br/&gt;Original poor-household sample; smaller village subset&quot;] --&gt; R[&quot;Randomized&lt;br/&gt;Total: Not reported&quot;]
+  R --&gt; AC[&quot;Allocation — Control&lt;br/&gt;Allocated/received: Not reported&quot;]
+  R --&gt; AT[&quot;Allocation — Treatment&lt;br/&gt;Allocated/received: Not reported&quot;]
+  AC --&gt; FC[&quot;Follow-up — Control&lt;br/&gt;Lost: Not reported&quot;] --&gt; NC[&quot;Analysis — Control&lt;br/&gt;Analyzed/excluded: Not reported&quot;]
+  AT --&gt; FT[&quot;Follow-up — Treatment&lt;br/&gt;Lost: Not reported&quot;] --&gt; NT[&quot;Analysis — Treatment&lt;br/&gt;Analyzed/excluded: Not reported&quot;]
+  click E &quot;#ev-exp3-eligibility&quot; &quot;View evidence&quot;
+  click R &quot;#ev-exp3-randomized&quot; &quot;View evidence&quot;
+  click AC &quot;#ev-exp3-allocation-control&quot; &quot;View evidence&quot;
+  click AT &quot;#ev-exp3-allocation-treatment&quot; &quot;View evidence&quot;
+  click FC &quot;#ev-exp3-follow-up-control&quot; &quot;View evidence&quot;
+  click FT &quot;#ev-exp3-follow-up-treatment&quot; &quot;View evidence&quot;
+  click NC &quot;#ev-exp3-analysis-control&quot; &quot;View evidence&quot;
+  click NT &quot;#ev-exp3-analysis-treatment&quot; &quot;View evidence&quot;</code></pre></details>
+      </section>
+      <section class="completion" aria-labelledby="completion-exp3">
+        <h3 id="completion-exp3">Completion summary</h3>
+        <p><strong>1 of 8 required blocks complete (12.5%).</strong></p><p>Fields preventing full completion:</p><ul><li>Total randomized</li><li>Allocated and received counts in both arms</li><li>Loss-to-follow-up counts and whether/reasons for losses in both arms</li><li>Analyzed counts, excluded counts, and whether/reasons for analysis exclusions in both arms</li></ul>
+      </section>
+      <section aria-labelledby="evidence-exp3">
+        <h3 id="evidence-exp3">Evidence table</h3>
+        <div class="table-wrap"><table><thead><tr><th>Block</th><th>Fields</th><th>Exact evidence and locator</th></tr></thead><tbody><tr id="ev-exp3-eligibility"><th scope="row"><span class="block-name">Eligibility</span><span class="status ok">Complete</span></th><td><dl class="fields"><div><dt>eligibility criteria</dt><dd>Same poor-household sample frame as the original experiment, restricted to a smaller subset of its villages: almost no land (&lt;50 decimals) and missed meals in the previous lean season.</dd></div></dl></td><td><blockquote>“‘Poor’ was defined as households with almost no land holdings (less than 50 decimals of land) and that reported having missed meals during the previous lean season.”<cite>PDF p. 5; printed p. 806; Section 2, second paragraph · source: main-article</cite></blockquote><blockquote>“an unconditional transfer that Bryan, Chowdhury, and Mobarak (2014) conducted as a component of the original experiment, on a smaller subset of villages.”<cite>PDF p. 24; printed p. 825; Section 4.9, paragraph following Table VII · source: main-article</cite></blockquote></td></tr><tr id="ev-exp3-randomized"><th scope="row"><span class="block-name">Randomized</span><span class="status miss">Incomplete</span></th><td><dl class="fields"><div><dt>total randomized</dt><dd><strong class="nr">Not reported.</strong> The number of randomized villages and households in this smaller subset is not reported.</dd></div></dl></td><td><blockquote>“an unconditional transfer that Bryan, Chowdhury, and Mobarak (2014) conducted as a component of the original experiment, on a smaller subset of villages.”<cite>PDF p. 24; printed p. 825; Section 4.9, paragraph following Table VII (establishes a subset, but supplies no count) · source: main-article</cite></blockquote></td></tr><tr id="ev-exp3-allocation-control"><th scope="row"><span class="block-name">Allocation — Control</span><span class="status miss">Incomplete</span></th><td><dl class="fields"><div><dt>number allocated</dt><dd><strong class="nr">Not reported.</strong> No number of villages or households allocated to the control arm is reported.</dd></div><div><dt>number received allocated intervention</dt><dd><strong class="nr">Not reported.</strong> No number confirmed to have received the assigned control condition is reported.</dd></div></dl></td><td><blockquote>“Panel B: Effects of an Unconditional Transfer on Migration — Data: Control 34; Treatment 44”<cite>PDF p. 24; printed p. 825; Table VII, Panel B, row ‘Data’ and columns ‘Control’ and ‘Treatment’ (identifies arms and outcome rates, not allocation or receipt counts) · source: main-article</cite></blockquote></td></tr><tr id="ev-exp3-follow-up-control"><th scope="row"><span class="block-name">Follow Up — Control</span><span class="status miss">Incomplete</span></th><td><dl class="fields"><div><dt>number lost to follow up for primary outcome</dt><dd><strong class="nr">Not reported.</strong> No loss-to-follow-up count for the control arm is reported.</dd></div><div><dt>reasons for losses</dt><dd><strong class="nr">Not reported.</strong> Whether losses occurred, and any reasons, is not reported.</dd></div></dl></td><td><p class="no-evidence">No supporting passage in the main article. Reviewed Section 2 (PDF pp. 5–6; printed pp. 806–807), Section 4.1/Table II (PDF pp. 13–16; printed pp. 814–817), and Section 4.9/Table VII (PDF pp. 23–24; printed pp. 824–825).</p></td></tr><tr id="ev-exp3-analysis-control"><th scope="row"><span class="block-name">Analysis — Control</span><span class="status miss">Incomplete</span></th><td><dl class="fields"><div><dt>number analyzed for primary outcome</dt><dd><strong class="nr">Not reported.</strong> No analysis denominator for the control arm is reported.</dd></div><div><dt>number excluded from analysis</dt><dd><strong class="nr">Not reported.</strong> No analysis-exclusion count for the control arm is reported.</dd></div><div><dt>reasons for analysis exclusions</dt><dd><strong class="nr">Not reported.</strong> Whether any analysis exclusions occurred, and their reasons, is not reported.</dd></div></dl></td><td><blockquote>“Panel B: Effects of an Unconditional Transfer on Migration — Data: Control 34; Treatment 44”<cite>PDF p. 24; printed p. 825; Table VII, Panel B, row ‘Data’ and columns ‘Control’ and ‘Treatment’ (reports percentages only; no analysis denominators) · source: main-article</cite></blockquote></td></tr><tr id="ev-exp3-allocation-treatment"><th scope="row"><span class="block-name">Allocation — Treatment</span><span class="status miss">Incomplete</span></th><td><dl class="fields"><div><dt>number allocated</dt><dd><strong class="nr">Not reported.</strong> No number of villages or households allocated to the treatment arm is reported.</dd></div><div><dt>number received allocated intervention</dt><dd><strong class="nr">Not reported.</strong> No number confirmed to have received the assigned treatment condition is reported.</dd></div></dl></td><td><blockquote>“Panel B: Effects of an Unconditional Transfer on Migration — Data: Control 34; Treatment 44”<cite>PDF p. 24; printed p. 825; Table VII, Panel B, row ‘Data’ and columns ‘Control’ and ‘Treatment’ (identifies arms and outcome rates, not allocation or receipt counts) · source: main-article</cite></blockquote></td></tr><tr id="ev-exp3-follow-up-treatment"><th scope="row"><span class="block-name">Follow Up — Treatment</span><span class="status miss">Incomplete</span></th><td><dl class="fields"><div><dt>number lost to follow up for primary outcome</dt><dd><strong class="nr">Not reported.</strong> No loss-to-follow-up count for the treatment arm is reported.</dd></div><div><dt>reasons for losses</dt><dd><strong class="nr">Not reported.</strong> Whether losses occurred, and any reasons, is not reported.</dd></div></dl></td><td><p class="no-evidence">No supporting passage in the main article. Reviewed Section 2 (PDF pp. 5–6; printed pp. 806–807), Section 4.1/Table II (PDF pp. 13–16; printed pp. 814–817), and Section 4.9/Table VII (PDF pp. 23–24; printed pp. 824–825).</p></td></tr><tr id="ev-exp3-analysis-treatment"><th scope="row"><span class="block-name">Analysis — Treatment</span><span class="status miss">Incomplete</span></th><td><dl class="fields"><div><dt>number analyzed for primary outcome</dt><dd><strong class="nr">Not reported.</strong> No analysis denominator for the treatment arm is reported.</dd></div><div><dt>number excluded from analysis</dt><dd><strong class="nr">Not reported.</strong> No analysis-exclusion count for the treatment arm is reported.</dd></div><div><dt>reasons for analysis exclusions</dt><dd><strong class="nr">Not reported.</strong> Whether any analysis exclusions occurred, and their reasons, is not reported.</dd></div></dl></td><td><blockquote>“Panel B: Effects of an Unconditional Transfer on Migration — Data: Control 34; Treatment 44”<cite>PDF p. 24; printed p. 825; Table VII, Panel B, row ‘Data’ and columns ‘Control’ and ‘Treatment’ (reports percentages only; no analysis denominators) · source: main-article</cite></blockquote></td></tr></tbody></table></div>
+      </section>
+      <p class="back"><a href="#top">Back to top</a></p>
+    </article>
+<footer><p><strong>Scoring rule:</strong> eligibility and randomization count once; allocation, follow-up, and analysis count once per enumerated arm. Optional assessed-for-eligibility and pre-randomization-exclusion information does not affect completion. A block is complete only when every required field has direct main-article support.</p><p>Generated from the same structured record embedded below and serialized as <code>report.json</code>.</p></footer>
+</main>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP399",
+  "paper_title": "THE WELFARE EFFECTS OF ENCOURAGING RURAL–URBAN MIGRATION",
+  "source_scope": "Published main article only, including its tables, figures, notes, and footnotes. Appendices, online supplementary material, cited source articles, preregistrations, registries, replication files, code, external references, the web, and prior reviews were excluded. A citation or pointer to excluded material was not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "main-article",
+      "description": "article.pdf — published Econometrica main article",
+      "reviewed_page_paragraph_ranges": "PDF pp. 2–36 (printed pp. 803–837), all main-article prose, tables, figures, notes, and footnotes; participant-flow evidence concentrated in Section 2 (PDF pp. 5–6; printed pp. 806–807), Section 4.1/Table II (PDF pp. 13–16; printed pp. 814–817), and Section 4.9/Table VII (PDF pp. 23–24; printed pp. 824–825). PDF p. 1 is the JSTOR cover page."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "First migration-subsidy experiment (2008)",
+      "mermaid": "flowchart TD\n  E[\"Eligibility<br/>Poor: &lt;50 decimals land + missed meals\"] --> R[\"Randomized<br/>100 villages; 1,900 households\"]\n  R --> APC[\"Allocation — Pure control<br/>16 villages; received: Not reported\"]\n  R --> AI[\"Allocation — Information treatment<br/>16 villages; received: Not reported\"]\n  R --> AG[\"Allocation — Grant<br/>37 villages; received: Not reported\"]\n  R --> AL[\"Allocation — Zero-interest loan<br/>31 villages; received: Not reported\"]\n  APC --> FPC[\"Follow-up — Pure control<br/>Lost: 0\"] --> NPC[\"Analysis — Pure control<br/>Analyzed/excluded: Not reported\"]\n  AI --> FI[\"Follow-up — Information treatment<br/>Lost: 0\"] --> NI[\"Analysis — Information treatment<br/>Analyzed/excluded: Not reported\"]\n  AG --> FG[\"Follow-up — Grant<br/>Lost: 0\"] --> NG[\"Analysis — Grant<br/>Analyzed/excluded: Not reported\"]\n  AL --> FL[\"Follow-up — Zero-interest loan<br/>Lost: 0\"] --> NL[\"Analysis — Zero-interest loan<br/>Analyzed/excluded: Not reported\"]\n  click E \"#ev-exp1-eligibility\" \"View evidence\"\n  click R \"#ev-exp1-randomized\" \"View evidence\"\n  click APC \"#ev-exp1-allocation-pure-control\" \"View evidence\"\n  click AI \"#ev-exp1-allocation-information\" \"View evidence\"\n  click AG \"#ev-exp1-allocation-grant\" \"View evidence\"\n  click AL \"#ev-exp1-allocation-loan\" \"View evidence\"\n  click FPC \"#ev-exp1-follow-up-pure-control\" \"View evidence\"\n  click FI \"#ev-exp1-follow-up-information\" \"View evidence\"\n  click FG \"#ev-exp1-follow-up-grant\" \"View evidence\"\n  click FL \"#ev-exp1-follow-up-loan\" \"View evidence\"\n  click NPC \"#ev-exp1-analysis-pure-control\" \"View evidence\"\n  click NI \"#ev-exp1-analysis-information\" \"View evidence\"\n  click NG \"#ev-exp1-analysis-grant\" \"View evidence\"\n  click NL \"#ev-exp1-analysis-loan\" \"View evidence\"",
+      "arms": [
+        "Pure control",
+        "Information treatment",
+        "Grant",
+        "Zero-interest loan"
+      ],
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Poor households in rural, rice-growing Rangpur; almost no land (<50 decimals) and missed meals in the previous lean season.",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_assessed_or_sampled_optional",
+              "value": "1,900 households (19 from each of 100 villages)",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "The setting for both experiments are rural, rice-growing areas in the Rangpur region of Bangladesh, home to around ten million people.",
+              "locator": "PDF p. 5; printed p. 806; Section 2, first paragraph"
+            },
+            {
+              "source_id": "main-article",
+              "quote": "In the first experiment, reported in Bryan, Chowdhury, and Mobarak (2014), 19 poor households were randomly sampled from each of 100 randomly selected villages in two districts in the Rangpur region. “Poor” was defined as households with almost no land holdings (less than 50 decimals of land) and that reported having missed meals during the previous lean season.",
+              "locator": "PDF p. 5; printed p. 806; Section 2, second paragraph"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": "100 villages (1,900 sampled households)",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "In August 2008, 68 villages were randomly assigned to treatment and 32 to control.",
+              "locator": "PDF p. 5; printed p. 806; Section 2, second paragraph"
+            },
+            {
+              "source_id": "main-article",
+              "quote": "In the first experiment, reported in Bryan, Chowdhury, and Mobarak (2014), 19 poor households were randomly sampled from each of 100 randomly selected villages in two districts in the Rangpur region.",
+              "locator": "PDF p. 5; printed p. 806; Section 2, second paragraph"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-pure-control",
+          "type": "allocation",
+          "arm": "Pure control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": "16 villages (304 sampled households)",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific count of villages or households confirmed to have received the assigned condition; offers, assignment, and arm composition do not establish receipt/adherence."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "The 32-village control group comprises of a pure control (16 villages)",
+              "locator": "PDF p. 5; printed p. 806; Section 2, footnote 3"
+            },
+            {
+              "source_id": "main-article",
+              "quote": "19 poor households were randomly sampled from each of 100 randomly selected villages",
+              "locator": "PDF p. 5; printed p. 806; Section 2, second paragraph (supports the household count obtained as 19 × the reported arm-specific village count)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-up-pure-control",
+          "type": "follow_up",
+          "arm": "Pure control",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "Not applicable (zero losses)",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "All 1900 sample households were surveyed in December 2008 (post-treatment) and June 2009 about their migration and consumption during the 2008 lean season.",
+              "locator": "PDF p. 5; printed p. 806; Section 2, third paragraph (the universal ‘All 1900’ statement covers every randomized arm)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-pure-control",
+          "type": "analysis",
+          "arm": "Pure control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific analysis denominator for migration or consumption is reported."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific count excluded from the primary-outcome analysis is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether any analysis exclusions occurred, and their reasons, is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp1-allocation-information",
+          "type": "allocation",
+          "arm": "Information treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": "16 villages (304 sampled households)",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific count of villages or households confirmed to have received the assigned condition; offers, assignment, and arm composition do not establish receipt/adherence."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "an information treatment (16 villages in which general information about migration possibilities were offered, but without any travel subsidy)",
+              "locator": "PDF p. 5; printed p. 806; Section 2, footnote 3"
+            },
+            {
+              "source_id": "main-article",
+              "quote": "19 poor households were randomly sampled from each of 100 randomly selected villages",
+              "locator": "PDF p. 5; printed p. 806; Section 2, second paragraph (supports the household count obtained as 19 × the reported arm-specific village count)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-up-information",
+          "type": "follow_up",
+          "arm": "Information treatment",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "Not applicable (zero losses)",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "All 1900 sample households were surveyed in December 2008 (post-treatment) and June 2009 about their migration and consumption during the 2008 lean season.",
+              "locator": "PDF p. 5; printed p. 806; Section 2, third paragraph (the universal ‘All 1900’ statement covers every randomized arm)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-information",
+          "type": "analysis",
+          "arm": "Information treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific analysis denominator for migration or consumption is reported."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific count excluded from the primary-outcome analysis is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether any analysis exclusions occurred, and their reasons, is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp1-allocation-grant",
+          "type": "allocation",
+          "arm": "Grant",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": "37 villages (703 sampled households)",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific count of villages or households confirmed to have received the assigned condition; offers, assignment, and arm composition do not establish receipt/adherence."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "The 68-village treatment group is composed of travel subsidies in the form of a grant (37 villages)",
+              "locator": "PDF p. 5; printed p. 806; Section 2, footnote 3"
+            },
+            {
+              "source_id": "main-article",
+              "quote": "19 poor households were randomly sampled from each of 100 randomly selected villages",
+              "locator": "PDF p. 5; printed p. 806; Section 2, second paragraph (supports the household count obtained as 19 × the reported arm-specific village count)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-up-grant",
+          "type": "follow_up",
+          "arm": "Grant",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "Not applicable (zero losses)",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "All 1900 sample households were surveyed in December 2008 (post-treatment) and June 2009 about their migration and consumption during the 2008 lean season.",
+              "locator": "PDF p. 5; printed p. 806; Section 2, third paragraph (the universal ‘All 1900’ statement covers every randomized arm)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-grant",
+          "type": "analysis",
+          "arm": "Grant",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific analysis denominator for migration or consumption is reported."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific count excluded from the primary-outcome analysis is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether any analysis exclusions occurred, and their reasons, is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp1-allocation-loan",
+          "type": "allocation",
+          "arm": "Zero-interest loan",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": "31 villages (589 sampled households)",
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific count of villages or households confirmed to have received the assigned condition; offers, assignment, and arm composition do not establish receipt/adherence."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "or a zero-interest loan (31 villages).",
+              "locator": "PDF p. 5; printed p. 806; Section 2, footnote 3"
+            },
+            {
+              "source_id": "main-article",
+              "quote": "19 poor households were randomly sampled from each of 100 randomly selected villages",
+              "locator": "PDF p. 5; printed p. 806; Section 2, second paragraph (supports the household count obtained as 19 × the reported arm-specific village count)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-up-loan",
+          "type": "follow_up",
+          "arm": "Zero-interest loan",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": 0,
+              "status": "reported",
+              "missing_information": null
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": "Not applicable (zero losses)",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "All 1900 sample households were surveyed in December 2008 (post-treatment) and June 2009 about their migration and consumption during the 2008 lean season.",
+              "locator": "PDF p. 5; printed p. 806; Section 2, third paragraph (the universal ‘All 1900’ statement covers every randomized arm)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-loan",
+          "type": "analysis",
+          "arm": "Zero-interest loan",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific analysis denominator for migration or consumption is reported."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No arm-specific count excluded from the primary-outcome analysis is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether any analysis exclusions occurred, and their reasons, is not reported."
+            }
+          ],
+          "evidence": []
+        }
+      ],
+      "completion": {
+        "numerator": 6,
+        "denominator": 14,
+        "percentage": 42.9,
+        "missing_fields": [
+          "Number that received the allocated condition in each of four arms",
+          "Number analyzed for the primary outcome in each arm",
+          "Number excluded from analysis and whether/reasons for exclusions in each arm"
+        ]
+      }
+    },
+    {
+      "experiment_id": "exp2",
+      "name": "Second, larger-scale migration-offer experiment (2014)",
+      "mermaid": "flowchart TD\n  E[\"Eligibility<br/>Poor, landless households; offers extended to 5,792\"] --> R[\"Randomized<br/>Total: Unclear<br/>Arms/saturation levels: Unclear\"]\n  click E \"#ev-exp2-eligibility\" \"View evidence\"\n  click R \"#ev-exp2-randomized\" \"View evidence\"",
+      "arms": null,
+      "blocks": [
+        {
+          "block_id": "exp2-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Poor, landless households in rural, rice-growing Rangpur",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "The setting for both experiments are rural, rice-growing areas in the Rangpur region of Bangladesh, home to around ten million people.",
+              "locator": "PDF p. 5; printed p. 806; Section 2, first paragraph"
+            },
+            {
+              "source_id": "main-article",
+              "quote": "The second experiment (Akram, Chowdhury, and Mobarak (2017)) was conducted in 2014 on a larger scale, with migration offers extended to 5792 poor, landless households.",
+              "locator": "PDF p. 6; printed p. 807; Section 2, second paragraph"
+            }
+          ]
+        },
+        {
+          "block_id": "exp2-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The article gives 5,792 households offered migration subsidies, but not the total randomized population or number of randomized villages."
+            },
+            {
+              "name": "randomized_arm_enumeration",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The article says treatment proportions varied randomly across villages but does not enumerate the saturation levels/arms or their counts."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "The second experiment (Akram, Chowdhury, and Mobarak (2017)) was conducted in 2014 on a larger scale, with migration offers extended to 5792 poor, landless households.",
+              "locator": "PDF p. 6; printed p. 807; Section 2, second paragraph"
+            },
+            {
+              "source_id": "main-article",
+              "quote": "this second experiment added random variation in the proportion of the landless population in the treatment villages that was provided migration subsidy offers simultaneously. This labor-market-level variation created labor supply shocks of different magnitudes in different villages",
+              "locator": "PDF p. 6; printed p. 807; Section 2, third paragraph"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": null,
+        "denominator": null,
+        "percentage": null,
+        "missing_fields": [
+          "Total number randomized",
+          "Enumerated randomized arms/saturation levels and their counts"
+        ]
+      }
+    },
+    {
+      "experiment_id": "exp3",
+      "name": "Unconditional-transfer component of the original experiment",
+      "mermaid": "flowchart TD\n  E[\"Eligibility<br/>Original poor-household sample; smaller village subset\"] --> R[\"Randomized<br/>Total: Not reported\"]\n  R --> AC[\"Allocation — Control<br/>Allocated/received: Not reported\"]\n  R --> AT[\"Allocation — Treatment<br/>Allocated/received: Not reported\"]\n  AC --> FC[\"Follow-up — Control<br/>Lost: Not reported\"] --> NC[\"Analysis — Control<br/>Analyzed/excluded: Not reported\"]\n  AT --> FT[\"Follow-up — Treatment<br/>Lost: Not reported\"] --> NT[\"Analysis — Treatment<br/>Analyzed/excluded: Not reported\"]\n  click E \"#ev-exp3-eligibility\" \"View evidence\"\n  click R \"#ev-exp3-randomized\" \"View evidence\"\n  click AC \"#ev-exp3-allocation-control\" \"View evidence\"\n  click AT \"#ev-exp3-allocation-treatment\" \"View evidence\"\n  click FC \"#ev-exp3-follow-up-control\" \"View evidence\"\n  click FT \"#ev-exp3-follow-up-treatment\" \"View evidence\"\n  click NC \"#ev-exp3-analysis-control\" \"View evidence\"\n  click NT \"#ev-exp3-analysis-treatment\" \"View evidence\"",
+      "arms": [
+        "Control",
+        "Treatment"
+      ],
+      "blocks": [
+        {
+          "block_id": "exp3-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Same poor-household sample frame as the original experiment, restricted to a smaller subset of its villages: almost no land (<50 decimals) and missed meals in the previous lean season.",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "‘Poor’ was defined as households with almost no land holdings (less than 50 decimals of land) and that reported having missed meals during the previous lean season.",
+              "locator": "PDF p. 5; printed p. 806; Section 2, second paragraph"
+            },
+            {
+              "source_id": "main-article",
+              "quote": "an unconditional transfer that Bryan, Chowdhury, and Mobarak (2014) conducted as a component of the original experiment, on a smaller subset of villages.",
+              "locator": "PDF p. 24; printed p. 825; Section 4.9, paragraph following Table VII"
+            }
+          ]
+        },
+        {
+          "block_id": "exp3-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The number of randomized villages and households in this smaller subset is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "an unconditional transfer that Bryan, Chowdhury, and Mobarak (2014) conducted as a component of the original experiment, on a smaller subset of villages.",
+              "locator": "PDF p. 24; printed p. 825; Section 4.9, paragraph following Table VII (establishes a subset, but supplies no count)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp3-allocation-control",
+          "type": "allocation",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No number of villages or households allocated to the control arm is reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No number confirmed to have received the assigned control condition is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "Panel B: Effects of an Unconditional Transfer on Migration — Data: Control 34; Treatment 44",
+              "locator": "PDF p. 24; printed p. 825; Table VII, Panel B, row ‘Data’ and columns ‘Control’ and ‘Treatment’ (identifies arms and outcome rates, not allocation or receipt counts)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp3-follow-up-control",
+          "type": "follow_up",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No loss-to-follow-up count for the control arm is reported."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether losses occurred, and any reasons, is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp3-analysis-control",
+          "type": "analysis",
+          "arm": "Control",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No analysis denominator for the control arm is reported."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No analysis-exclusion count for the control arm is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether any analysis exclusions occurred, and their reasons, is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "Panel B: Effects of an Unconditional Transfer on Migration — Data: Control 34; Treatment 44",
+              "locator": "PDF p. 24; printed p. 825; Table VII, Panel B, row ‘Data’ and columns ‘Control’ and ‘Treatment’ (reports percentages only; no analysis denominators)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp3-allocation-treatment",
+          "type": "allocation",
+          "arm": "Treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No number of villages or households allocated to the treatment arm is reported."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No number confirmed to have received the assigned treatment condition is reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "Panel B: Effects of an Unconditional Transfer on Migration — Data: Control 34; Treatment 44",
+              "locator": "PDF p. 24; printed p. 825; Table VII, Panel B, row ‘Data’ and columns ‘Control’ and ‘Treatment’ (identifies arms and outcome rates, not allocation or receipt counts)"
+            }
+          ]
+        },
+        {
+          "block_id": "exp3-follow-up-treatment",
+          "type": "follow_up",
+          "arm": "Treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No loss-to-follow-up count for the treatment arm is reported."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether losses occurred, and any reasons, is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp3-analysis-treatment",
+          "type": "analysis",
+          "arm": "Treatment",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No analysis denominator for the treatment arm is reported."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No analysis-exclusion count for the treatment arm is reported."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "Whether any analysis exclusions occurred, and their reasons, is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "main-article",
+              "quote": "Panel B: Effects of an Unconditional Transfer on Migration — Data: Control 34; Treatment 44",
+              "locator": "PDF p. 24; printed p. 825; Table VII, Panel B, row ‘Data’ and columns ‘Control’ and ‘Treatment’ (reports percentages only; no analysis denominators)"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 1,
+        "denominator": 8,
+        "percentage": 12.5,
+        "missing_fields": [
+          "Total randomized",
+          "Allocated and received counts in both arms",
+          "Loss-to-follow-up counts and whether/reasons for losses in both arms",
+          "Analyzed counts, excluded counts, and whether/reasons for analysis exclusions in both arms"
+        ]
+      }
+    }
+  ]
+}</script>
+<script>(function(){const data=document.getElementById('report-data').textContent;const blob=new Blob([data+'\n'],{type:'application/json'});document.getElementById('download-json').href=URL.createObjectURL(blob);})();</script>
+</body></html>

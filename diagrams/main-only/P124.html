@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P124 participant-flow review</title>
+  <style>
+    :root { --ink:#172033; --muted:#556274; --line:#d9e0e8; --paper:#fff; --wash:#f3f6fa; --blue:#1d4ed8; --amber:#9a3412; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; color:var(--ink); background:var(--wash); font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    a { color:#1746a2; text-underline-offset:2px; }
+    header.hero { background:linear-gradient(135deg,#11213d,#1f3a67); color:white; padding:3.5rem max(5vw,1.25rem) 3rem; }
+    .hero-inner, main, .scope, nav { width:min(1120px,100%); margin:auto; }
+    .kicker,.eyebrow { text-transform:uppercase; letter-spacing:.12em; font-weight:800; font-size:.78rem; }
+    h1 { font-family:Georgia,serif; max-width:980px; font-size:clamp(2rem,5vw,3.7rem); line-height:1.08; margin:.45rem 0 1rem; }
+    .subtitle { color:#dce8ff; max-width:820px; font-size:1.08rem; }
+    .notice { margin-top:1.5rem; padding:1rem 1.2rem; border:2px solid #fbbf24; background:#fffbeb; color:#713f12; font-weight:800; border-radius:10px; max-width:820px; }
+    .toolbar { display:flex; flex-wrap:wrap; gap:.75rem; margin-top:1.2rem; }
+    .button { display:inline-block; padding:.7rem 1rem; background:white; color:#163969; font-weight:750; text-decoration:none; border-radius:8px; border:1px solid #c8d4e6; }
+    nav { padding:1rem max(2vw,1rem); display:flex; gap:1rem; align-items:center; flex-wrap:wrap; }
+    nav strong { margin-right:.5rem; }
+    .scope { background:white; border:1px solid var(--line); border-left:5px solid #496685; border-radius:10px; padding:1.2rem 1.4rem; margin-top:1rem; }
+    .scope h2 { margin:0 0 .4rem; font-size:1.1rem; } .scope p { margin:.35rem 0; }
+    main { padding:1.25rem 1rem 4rem; }
+    .experiment { scroll-margin-top:1rem; }
+    .experiment-head { margin:2.2rem 0 1rem; }
+    .experiment-head h2 { font:700 clamp(1.7rem,3vw,2.4rem)/1.15 Georgia,serif; margin:.15rem 0 .5rem; }
+    .experiment-head p:last-child { max-width:850px; color:var(--muted); }
+    .panel { background:white; border:1px solid var(--line); border-radius:12px; margin:1rem 0; padding:1.25rem; box-shadow:0 4px 16px rgba(20,35,60,.06); }
+    .panel-title { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; flex-wrap:wrap; border-bottom:1px solid var(--line); margin-bottom:1rem; }
+    .panel-title h3 { margin:0 0 .75rem; } .panel-title p { margin:0 0 .75rem; color:var(--muted); }
+    .flow-svg { display:block; width:min(760px,100%); height:auto; margin:0 auto; }
+    .svg-node { cursor:pointer; transition:opacity .15s; } .svg-node:hover { opacity:.82; }
+    details { border-top:1px solid var(--line); padding-top:.8rem; } summary { cursor:pointer; font-weight:700; }
+    pre { overflow:auto; background:#111827; color:#e5edf8; padding:1rem; border-radius:8px; white-space:pre-wrap; }
+    .table-scroll { overflow-x:auto; } table { width:100%; border-collapse:collapse; min-width:820px; }
+    th,td { text-align:left; vertical-align:top; padding:1rem; border-bottom:1px solid var(--line); } thead th { background:#edf2f7; font-size:.88rem; }
+    tbody th { width:15%; } tbody th small { display:block; color:var(--muted); font-weight:500; margin-top:.25rem; }
+    td:nth-child(2) { width:35%; } blockquote { margin:.2rem 0 .45rem; padding-left:.9rem; border-left:3px solid #90a4bf; }
+    .evidence-list { padding-left:1.25rem; margin:0; } .evidence-list li+li { margin-top:1rem; } .evidence-list p { color:var(--muted); font-size:.92rem; margin:.2rem 0; }
+    .source-id { font-family:ui-monospace,monospace; color:#243b61; } .field { margin-top:.8rem; } .field p,.no-evidence { color:var(--muted); margin:.25rem 0 0; font-size:.93rem; }
+    .status { display:inline-block; border-radius:999px; padding:.12rem .55rem; font-weight:800; font-size:.8rem; } .status.missing { background:#fee2e2; color:#991b1b; } .status.unclear { background:#ffedd5; color:#9a3412; } .status.complete { background:#dcfce7; color:#166534; }
+    .backlink { text-decoration:none; }
+    .completion { background:#fff7ed; border:2px solid #fdba74; border-radius:12px; padding:1.25rem 1.4rem; margin-top:1rem; } .completion h3 { margin:0; color:#7c2d12; } .completion h4 { margin-bottom:.2rem; } .completion p:empty { display:none; }
+    .top-link { text-align:right; }
+    footer { text-align:center; padding:1.5rem; color:var(--muted); border-top:1px solid var(--line); }
+    @media (max-width:650px) { header.hero { padding-top:2rem; } .panel { padding:.8rem; } .scope { margin-inline:1rem; } .flow-svg text { font-size:17px; } }
+    @media print { body { background:white; font-size:10.5pt; } header.hero { background:white; color:black; padding:0; } .subtitle { color:#333; } .toolbar,nav,.top-link,details { display:none; } .notice,.scope,.panel,.completion { box-shadow:none; break-inside:avoid; } main { padding:0; } .experiment-head { margin-top:1rem; } a { color:inherit; text-decoration:none; } table { min-width:0; } th,td { padding:.5rem; } @page { margin:1.4cm; } }
+  </style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body id="top"><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="kicker">Independent experimental-reporting review · P124</p>
+      <h1>What Makes a Good Neighbor? Race, Place, and Norms of Political Participation – CORRIGENDUM</h1>
+      <p class="subtitle">Participant-flow reporting assessment of the supplied published main article.</p>
+      <div class="notice" role="alert">AI-generated review — awaits human verification before use.</div>
+      <div class="toolbar"><a class="button" id="download-json" href="#">Download report.json</a><a class="button" href="#exp1">View experiment</a></div>
+    </div>
+  </header>
+  <nav aria-label="Experiment navigation"><strong>Experiments</strong><a href="#exp1">exp1: Assigned Values in Experiment</a></nav>
+  <section class="scope" aria-labelledby="scope-title">
+    <h2 id="scope-title">Source scope</h2>
+    <p>Only the supplied published main article file, article.pdf, was reviewed. The supplied file is a one-page corrigendum. Its pointers to the underlying article (including the DOI, the reference to p. 499, and the reference entry for pp. 494–508) were not followed. No appendix, supplement, preregistration, registry, replication file, code, external reference, prior review, prior conversation, or web source was consulted.</p>
+    <p><strong>Reviewed source:</strong> article.pdf — PDF p. 1 of 1; printed p. 1125; the entire corrigendum, corrected Table 2, its note, and reference list.</p>
+  </section>
+  <main>
+      <section class="experiment" id="exp1">
+        <header class="experiment-head">
+          <p class="eyebrow">Experiment 1</p>
+          <h2>Assigned Values in Experiment</h2>
+          <p>The experiment is identified by corrected Table 2's title. The supplied corrigendum reports randomized profile entries, but not a participant allocation-arm structure.</p>
+        </header>
+        <div class="panel" id="diagram-exp1">
+          <div class="panel-title"><h3>Participant-flow diagram</h3><p>Select a block to jump to its evidence row.</p></div>
+          <svg class="flow-svg" viewBox="0 0 760 440" role="img" aria-labelledby="svg-title-exp1 svg-desc-exp1" xmlns="http://www.w3.org/2000/svg">
+      <title id="svg-title-exp1">Participant-flow diagram for Assigned Values in Experiment</title>
+      <desc id="svg-desc-exp1">Eligibility criteria and total randomized were not reported. Randomized arms are unclear, so no arm branches can be drawn.</desc>
+      <defs>
+        <marker id="arrow-exp1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/></marker>
+        <filter id="shadow-exp1" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-opacity=".14"/></filter>
+      </defs>
+      <path d="M380 158 L380 242" stroke="#334155" stroke-width="3" marker-end="url(#arrow-exp1)"/>
+      <a href="#evidence-exp1-eligibility" aria-label="Go to eligibility evidence">
+        <g class="svg-node" filter="url(#shadow-exp1)">
+          <rect x="150" y="45" width="460" height="110" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+          <text x="380" y="84" text-anchor="middle" font-size="22" font-weight="700" fill="#172554">Eligibility</text>
+          <text x="380" y="120" text-anchor="middle" font-size="18" fill="#1e3a8a">Eligibility criteria: Not reported</text>
+        </g>
+      </a>
+      <a href="#evidence-exp1-randomized" aria-label="Go to randomization evidence">
+        <g class="svg-node" filter="url(#shadow-exp1)">
+          <rect x="120" y="245" width="520" height="145" rx="14" fill="#fff7ed" stroke="#c2410c" stroke-width="2.5"/>
+          <text x="380" y="283" text-anchor="middle" font-size="22" font-weight="700" fill="#7c2d12">Randomized</text>
+          <text x="380" y="319" text-anchor="middle" font-size="18" fill="#7c2d12">Total randomized: Not reported</text>
+          <text x="380" y="353" text-anchor="middle" font-size="18" fill="#7c2d12">Randomized arms: Unclear</text>
+          <text x="380" y="378" text-anchor="middle" font-size="14" fill="#9a3412">No per-arm branches can be supported</text>
+        </g>
+      </a>
+    </svg>
+          <details><summary>Mermaid source</summary><pre><code>flowchart TD
+  E[&quot;Eligibility&lt;br/&gt;Eligibility criteria: Not reported&quot;] --&gt; R[&quot;Randomized&lt;br/&gt;Total randomized: Not reported&lt;br/&gt;Randomized arms: Unclear&quot;]
+  click E &quot;#evidence-exp1-eligibility&quot; &quot;Go to eligibility evidence&quot;
+  click R &quot;#evidence-exp1-randomized&quot; &quot;Go to randomization evidence&quot;</code></pre></details>
+        </div>
+        <div class="panel evidence-panel">
+          <div class="panel-title"><h3>Evidence table</h3><p>Exact quotations are reproduced only where the article directly supports a populated or unclear field.</p></div>
+          <div class="table-scroll"><table>
+            <thead><tr><th>Displayed block</th><th>Fields and assessment</th><th>Main-article evidence</th></tr></thead>
+            <tbody><tr id="evidence-exp1-eligibility"><th scope="row"><a class="backlink" href="#diagram-exp1" aria-label="Back to diagram">↥</a> Eligibility<small>Shared</small></th><td><span class="status missing">Incomplete</span><div class="field"><div><code>eligibility_criteria</code>: <span class="status missing">Not reported</span></div><p>Eligibility criteria are not stated. The entire supplied main article (PDF p. 1 / printed p. 1125), including corrected Table 2 and its note, was reviewed.</p></div></td><td><p class="no-evidence"><strong>No supporting passage.</strong> The entire supplied article (PDF p. 1 / printed p. 1125), including corrected Table 2 and its note, was reviewed.</p></td></tr><tr id="evidence-exp1-randomized"><th scope="row"><a class="backlink" href="#diagram-exp1" aria-label="Back to diagram">↥</a> Randomized<small>Shared</small></th><td><span class="status missing">Incomplete</span><div class="field"><div><code>total_randomized</code>: <span class="status missing">Not reported</span></div><p>The number of respondents or other units randomized is not stated. The entire supplied main article (PDF p. 1 / printed p. 1125), including corrected Table 2 and its note, was reviewed.</p></div><div class="field"><div><code>randomized_arms</code>: <span class="status unclear">Unclear</span></div><p>The article describes randomized profile entries and calls one community-activity value a control condition, but it does not define a set of participant allocation arms. Name, age, occupation, and community activity each have four listed values, and the control appeared last for all respondents; consequently these values cannot be assumed to be participant-flow arms.</p></div></td><td><ol class="evidence-list"><li><blockquote>“Respondents viewed a table of information about each individual on separate survey pages, which included randomized entries about the individual’s name, age, occupation, and community involvement treatments, with the control appearing last (see Table 2).”</blockquote><p><span class="source-id">article.pdf</span> — PDF p. 1; printed p. 1125; corrigendum body, corrected sentence following ‘It should read:’.</p></li><li><blockquote>Name — Louis, Anthony, Martin, David; Age — 34, 35, 37, 38; Occupation — X-ray Technician, High School Teacher, Physical Therapist, Legal Assistant; Community Activity — Votes in every presidential elections, Annually attends political rallies, Annually attends neighborhood potluck dinners, Annually attends charitable events</blockquote><p><span class="source-id">article.pdf</span> — PDF p. 1; printed p. 1125; Table 2, ‘Assigned Values in Experiment’; row labels and corresponding entries.</p></li><li><blockquote>Notes: The order of all values was randomly assigned except for the control condition, “Annually attends neighborhood potluck dinners,” which appeared last for all respondents.</blockquote><p><span class="source-id">article.pdf</span> — PDF p. 1; printed p. 1125; Table 2 note.</p></li></ol></td></tr></tbody>
+          </table></div>
+        </div>
+        <aside class="completion" aria-labelledby="completion-exp1">
+          <h3 id="completion-exp1">Completion percentage cannot be calculated</h3>
+          <p>The article does not clearly enumerate randomized participant arms. Under the specified rule, the numerator, denominator, and percentage are therefore null.</p>
+          <h4>Fields preventing full completion</h4>
+          <ul><li>Eligibility criteria are not reported.</li><li>Total number randomized is not reported.</li><li>Randomized participant arms are unclear, so the required per-arm allocation, follow-up, and analysis blocks cannot be enumerated or scored.</li><li>Per-arm numbers allocated and receiving the allocated intervention are not reported in the supplied article.</li><li>Per-arm primary-outcome follow-up losses and reasons are not reported in the supplied article.</li><li>Per-arm primary-outcome analysis counts, exclusions, and reasons are not reported in the supplied article.</li></ul>
+        </aside>
+        <p class="top-link"><a href="#top">Back to top ↑</a></p>
+      </section></main>
+  <footer>Generated from the same structured record embedded below and saved separately as report.json.</footer>
+  <script id="report-data" type="application/json">{
+  "paper_id": "P124",
+  "source_scope": "Only the supplied published main article file, article.pdf, was reviewed. The supplied file is a one-page corrigendum. Its pointers to the underlying article (including the DOI, the reference to p. 499, and the reference entry for pp. 494–508) were not followed. No appendix, supplement, preregistration, registry, replication file, code, external reference, prior review, prior conversation, or web source was consulted.",
+  "reviewed_sources": [
+    {
+      "source_id": "article.pdf",
+      "reviewed_page_ranges": "PDF p. 1 of 1; printed p. 1125",
+      "reviewed_paragraph_ranges": "Entire corrigendum: title and bibliographic header; all body paragraphs from the DOI/published-date line through ‘The author regrets this error’; corrected Table 2 and its Notes; reference list."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "Assigned Values in Experiment",
+      "mermaid": "flowchart TD\n  E[\"Eligibility<br/>Eligibility criteria: Not reported\"] --> R[\"Randomized<br/>Total randomized: Not reported<br/>Randomized arms: Unclear\"]\n  click E \"#evidence-exp1-eligibility\" \"Go to eligibility evidence\"\n  click R \"#evidence-exp1-randomized\" \"Go to randomization evidence\"",
+      "arms": null,
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Eligibility criteria are not stated. The entire supplied main article (PDF p. 1 / printed p. 1125), including corrected Table 2 and its note, was reviewed."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number of respondents or other units randomized is not stated. The entire supplied main article (PDF p. 1 / printed p. 1125), including corrected Table 2 and its note, was reviewed."
+            },
+            {
+              "name": "randomized_arms",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article describes randomized profile entries and calls one community-activity value a control condition, but it does not define a set of participant allocation arms. Name, age, occupation, and community activity each have four listed values, and the control appeared last for all respondents; consequently these values cannot be assumed to be participant-flow arms."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "“Respondents viewed a table of information about each individual on separate survey pages, which included randomized entries about the individual’s name, age, occupation, and community involvement treatments, with the control appearing last (see Table 2).”",
+              "locator": "PDF p. 1; printed p. 1125; corrigendum body, corrected sentence following ‘It should read:’."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Name — Louis, Anthony, Martin, David; Age — 34, 35, 37, 38; Occupation — X-ray Technician, High School Teacher, Physical Therapist, Legal Assistant; Community Activity — Votes in every presidential elections, Annually attends political rallies, Annually attends neighborhood potluck dinners, Annually attends charitable events",
+              "locator": "PDF p. 1; printed p. 1125; Table 2, ‘Assigned Values in Experiment’; row labels and corresponding entries."
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Notes: The order of all values was randomly assigned except for the control condition, “Annually attends neighborhood potluck dinners,” which appeared last for all respondents.",
+              "locator": "PDF p. 1; printed p. 1125; Table 2 note."
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": null,
+        "denominator": null,
+        "percentage": null,
+        "missing_fields": [
+          "Eligibility criteria are not reported.",
+          "Total number randomized is not reported.",
+          "Randomized participant arms are unclear, so the required per-arm allocation, follow-up, and analysis blocks cannot be enumerated or scored.",
+          "Per-arm numbers allocated and receiving the allocated intervention are not reported in the supplied article.",
+          "Per-arm primary-outcome follow-up losses and reasons are not reported in the supplied article.",
+          "Per-arm primary-outcome analysis counts, exclusions, and reasons are not reported in the supplied article."
+        ]
+      }
+    }
+  ]
+}</script>
+  <script>
+    (function () {
+      const payload = document.getElementById('report-data').textContent;
+      JSON.parse(payload);
+      const blob = new Blob([payload + '\n'], {type:'application/json'});
+      const link = document.getElementById('download-json');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'P124.json';
+    })();
+  </script>
+</body>
+</html>

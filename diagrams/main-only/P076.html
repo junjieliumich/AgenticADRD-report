@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P076 participant-flow review</title>
+<style>
+:root { --ink:#172033; --muted:#566177; --paper:#fff; --wash:#f3f6fa; --line:#cbd3df; --navy:#163e6d; --blue:#eaf2fb; --amber:#8a4d00; --amber-bg:#fff4df; --green:#17623b; --green-bg:#eaf7ef; --red:#9e2f2f; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:var(--wash); font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+a { color:var(--navy); }
+header, main, footer { max-width:1280px; margin:auto; }
+header { padding:2.2rem 1.4rem 1.3rem; }
+h1 { max-width:1000px; margin:0 0 .6rem; font-family:Georgia,serif; font-size:clamp(1.8rem,4vw,3rem); line-height:1.12; }
+.meta { color:var(--muted); margin:.2rem 0; }
+.notice { margin:1.2rem 0; padding:1rem 1.1rem; border:3px solid var(--amber); background:var(--amber-bg); font-size:1.05rem; font-weight:750; }
+.scope { padding:1rem 1.1rem; background:var(--paper); border-left:5px solid var(--navy); }
+nav { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:1rem; }
+nav a, .download { display:inline-block; padding:.55rem .8rem; border:1px solid var(--navy); border-radius:.4rem; text-decoration:none; background:var(--paper); font-weight:650; }
+.download { background:var(--navy); color:#fff; }
+main { padding:0 1.4rem 3rem; }
+.experiment { margin:1rem 0 2.5rem; padding:1.5rem; background:var(--paper); border:1px solid var(--line); border-radius:.7rem; box-shadow:0 4px 18px #1a2d4a12; }
+h2 { margin:0; font:700 clamp(1.5rem,3vw,2.1rem)/1.2 Georgia,serif; }
+h3 { margin:1.6rem 0 .55rem; font-size:1.18rem; }
+.primary-note { margin:.55rem 0 1rem; color:var(--muted); }
+.diagram-panel { padding:1rem; background:#f8fafc; border:1px solid var(--line); border-radius:.55rem; scroll-margin-top:1rem; }
+.flow-svg { display:block; width:100%; height:auto; min-width:760px; }
+.diagram-panel { overflow-x:auto; }
+.node { fill:var(--amber-bg); stroke:var(--amber); stroke-width:2; }
+.node.complete { fill:var(--green-bg); stroke:var(--green); }
+.node-title { fill:var(--ink); font-weight:750; font-size:15px; }
+.node-title-small { fill:var(--ink); font-weight:650; font-size:12px; }
+.node-text { fill:var(--ink); font-size:13px; }
+.node-note { fill:var(--muted); font-size:12px; }
+.edge { fill:none; stroke:#52647d; stroke-width:2; }
+marker path { fill:#52647d; }
+.flow-svg a:focus rect { stroke-width:5; }
+.diagram-help { margin:.25rem 0 .7rem; color:var(--muted); font-size:.9rem; }
+details { border-top:1px solid var(--line); padding-top:.65rem; }
+summary { color:var(--navy); font-weight:650; }
+pre { overflow:auto; padding:.8rem; background:#172033; color:#f8fafc; border-radius:.35rem; font-size:.82rem; }
+.completion { display:flex; gap:1rem; align-items:baseline; flex-wrap:wrap; padding:.85rem 1rem; background:var(--amber-bg); border-left:5px solid var(--amber); }
+.completion strong { font-size:1.1rem; }
+.completion span { color:var(--muted); }
+.missing-list { margin:.7rem 0 0; }
+.table-wrap { overflow-x:auto; }
+table { width:100%; min-width:850px; border-collapse:collapse; }
+th, td { padding:.8rem; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+thead th { background:#e9eef5; }
+tbody th { width:21%; background:#f8fafc; scroll-margin-top:1rem; }
+td:nth-child(2) { width:34%; }
+.status { display:inline-block; margin-top:.3rem; padding:.12rem .45rem; border-radius:999px; font-size:.78rem; }
+.status.ok { color:var(--green); background:var(--green-bg); }
+.status.miss { color:var(--red); background:#fff0f0; }
+.field-name { font-weight:650; }
+.detail { display:block; margin:.15rem 0 .55rem; color:var(--muted); font-size:.88rem; }
+blockquote { margin:0 0 .25rem; padding:.3rem 0 .3rem .75rem; border-left:3px solid var(--navy); }
+.locator { margin:0 0 .8rem; color:var(--muted); font-size:.85rem; }
+.locator span { font-weight:700; }
+.no-evidence { color:var(--red); font-weight:650; }
+.back { float:right; text-decoration:none; font-size:1.2rem; }
+footer { padding:1rem 1.4rem 2.5rem; color:var(--muted); }
+@media (max-width:700px) { header,main { padding-left:.8rem; padding-right:.8rem; } .experiment { padding:.85rem; } .flow-svg { min-width:700px; } }
+@media print { body { background:#fff; font-size:10.5pt; } header,main,footer { max-width:none; } nav,.download,.diagram-help,.back { display:none!important; } .experiment { border:0; box-shadow:none; padding:0; page-break-before:always; } .experiment:first-of-type { page-break-before:auto; } .diagram-panel { overflow:visible; border:0; padding:0; } .flow-svg { min-width:0; } details { display:block; } details > summary { display:none; } details > pre { white-space:pre-wrap; color:#111; background:#f4f4f4; } table { min-width:0; font-size:8.5pt; } th,td { padding:.35rem; } tr { break-inside:avoid; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<header>
+  <p class="meta"><strong>Paper P076 · Independent experimental-reporting review</strong></p>
+  <h1>Prejudiced When Climbing Up or When Falling Down? Why Some People of Color Express Anti-Black Racism</h1>
+  <div class="notice" role="alert">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION</div>
+  <p class="scope"><strong>Source scope.</strong> Only the published main article in article.pdf was used, including its tables, figures, notes, and footnotes. Supplements, appendices, preregistrations, replication files, code, external references, and linked materials were excluded; pointers to them were not treated as evidence.</p>
+  <p class="meta"><strong>Experiment scope.</strong> Studies 2, 3, and 4 are randomized experiments. Study 1 is excluded because the article describes its evidence as correlational.</p>
+  <nav aria-label="Report navigation"><a href="#study-2">Study 2</a><a href="#study-3">Study 3</a><a href="#study-4">Study 4</a><a class="download" id="json-download" href="#" download="report.json">Download JSON</a></nav>
+</header>
+<main>
+    <section class="experiment" id="study-2">
+      <h2>Study 2 (2020)</h2>
+      <p class="primary-note"><strong>Flow outcome used:</strong> racial resentment, the immediate posttreatment endpoint central to the experiment’s hypothesis. The article does not explicitly label an outcome “primary.”</p>
+      <div class="diagram-panel" id="study-2-diagram">
+        <svg class="flow-svg" viewBox="0 0 1120 700" role="img" aria-labelledby="study-2-svg-title study-2-svg-desc" xmlns="http://www.w3.org/2000/svg"><title id="study-2-svg-title">Participant flow for Study 2 (2020)</title><desc id="study-2-svg-desc">Eligibility and randomized blocks lead to 2 arm branches, each with allocation, follow-up, and analysis blocks. Each block links to its evidence row.</desc><defs><marker id="study-2-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z"/></marker></defs><a href="#evidence-study-2-eligibility" aria-label="View evidence for Eligibility"><rect class="node complete" x="260.0" y="20" width="600" height="86" rx="12"/><text class="node-title" x="560.0" y="47" text-anchor="middle">Eligibility</text><text class="node-text" x="560.0" y="68" text-anchor="middle">Adult Mexican Latinos in the US from Prolific’s panel</text></a><a href="#evidence-study-2-randomized" aria-label="View evidence for Randomized"><rect class="node missing" x="260.0" y="145" width="600" height="96" rx="12"/><text class="node-title" x="560.0" y="172" text-anchor="middle">Randomized</text><text class="node-text" x="560.0" y="193" text-anchor="middle">Total randomized: Unclear</text><text class="node-note" x="560.0" y="214" text-anchor="middle">Aggregate N reported; not explicitly tied to randomization</text></a><path class="edge" d="M560 106 L560 145" marker-end="url(#study-2-arrow)"/><path class="edge" d="M560 241 L560 260 L308.3 260 L308.3 285" marker-end="url(#study-2-arrow)"/><a href="#evidence-study-2-allocation-control" aria-label="View evidence for Allocation — Control group with no information"><rect class="node missing" x="113.3" y="285" width="390" height="108" rx="12"/><text class="node-title" x="308.3" y="312" text-anchor="middle">Allocation — Control group with no information</text><text class="node-text" x="308.3" y="333" text-anchor="middle">Allocated: Not reported</text><text class="node-text" x="308.3" y="354" text-anchor="middle">Received: Not reported</text></a><a href="#evidence-study-2-follow-up-control" aria-label="View evidence for Follow-up — Control group with no information"><rect class="node missing" x="113.3" y="430" width="390" height="88" rx="12"/><text class="node-title" x="308.3" y="457" text-anchor="middle">Follow-up — Control group with no information</text><text class="node-text" x="308.3" y="478" text-anchor="middle">Lost: Not reported</text></a><a href="#evidence-study-2-analysis-control" aria-label="View evidence for Analysis — Control group with no information"><rect class="node missing" x="113.3" y="560" width="390" height="108" rx="12"/><text class="node-title" x="308.3" y="587" text-anchor="middle">Analysis — Control group with no information</text><text class="node-text" x="308.3" y="608" text-anchor="middle">Analyzed: Not reported</text><text class="node-text" x="308.3" y="629" text-anchor="middle">Excluded: Not reported</text></a><path class="edge" d="M308.3 393 L308.3 430" marker-end="url(#study-2-arrow)"/><path class="edge" d="M308.3 518 L308.3 560" marker-end="url(#study-2-arrow)"/><path class="edge" d="M560 241 L560 260 L811.7 260 L811.7 285" marker-end="url(#study-2-arrow)"/><a href="#evidence-study-2-allocation-becoming-american" aria-label="View evidence for Allocation — Becoming American"><rect class="node missing" x="616.7" y="285" width="390" height="108" rx="12"/><text class="node-title" x="811.7" y="312" text-anchor="middle">Allocation — Becoming American</text><text class="node-text" x="811.7" y="333" text-anchor="middle">Allocated: Not reported</text><text class="node-text" x="811.7" y="354" text-anchor="middle">Received: Not reported</text></a><a href="#evidence-study-2-follow-up-becoming-american" aria-label="View evidence for Follow-up — Becoming American"><rect class="node missing" x="616.7" y="430" width="390" height="88" rx="12"/><text class="node-title" x="811.7" y="457" text-anchor="middle">Follow-up — Becoming American</text><text class="node-text" x="811.7" y="478" text-anchor="middle">Lost: Not reported</text></a><a href="#evidence-study-2-analysis-becoming-american" aria-label="View evidence for Analysis — Becoming American"><rect class="node missing" x="616.7" y="560" width="390" height="108" rx="12"/><text class="node-title" x="811.7" y="587" text-anchor="middle">Analysis — Becoming American</text><text class="node-text" x="811.7" y="608" text-anchor="middle">Analyzed: Not reported</text><text class="node-text" x="811.7" y="629" text-anchor="middle">Excluded: Not reported</text></a><path class="edge" d="M811.7 393 L811.7 430" marker-end="url(#study-2-arrow)"/><path class="edge" d="M811.7 518 L811.7 560" marker-end="url(#study-2-arrow)"/></svg>
+        <p class="diagram-help">Select any block to jump to its evidence row.</p>
+        <details><summary>Mermaid source</summary><pre><code>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;Adult Mexican Latinos in the US from Prolific’s panel&quot;]
+  R[&quot;Randomized&lt;br/&gt;Total randomized: Unclear&lt;br/&gt;Article sample N = 248; randomized total not explicit&quot;]
+  E --&gt; R
+  A1[&quot;Allocation — Control group with no information&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F1[&quot;Follow-up — Control group with no information&lt;br/&gt;Lost: Not reported&quot;]
+  N1[&quot;Analysis — Control group with no information&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; A1 --&gt; F1 --&gt; N1
+  A2[&quot;Allocation — Becoming American&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F2[&quot;Follow-up — Becoming American&lt;br/&gt;Lost: Not reported&quot;]
+  N2[&quot;Analysis — Becoming American&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; A2 --&gt; F2 --&gt; N2
+  click E &quot;#evidence-study-2-eligibility&quot; &quot;View evidence&quot;
+  click R &quot;#evidence-study-2-randomized&quot; &quot;View evidence&quot;
+  click A1 &quot;#evidence-study-2-allocation-control&quot; &quot;View evidence&quot;
+  click F1 &quot;#evidence-study-2-follow-up-control&quot; &quot;View evidence&quot;
+  click N1 &quot;#evidence-study-2-analysis-control&quot; &quot;View evidence&quot;
+  click A2 &quot;#evidence-study-2-allocation-becoming-american&quot; &quot;View evidence&quot;
+  click F2 &quot;#evidence-study-2-follow-up-becoming-american&quot; &quot;View evidence&quot;
+  click N2 &quot;#evidence-study-2-analysis-becoming-american&quot; &quot;View evidence&quot;</code></pre></details>
+      </div>
+      <h3>Completion</h3>
+      <div class="completion"><strong>1 of 8 required blocks complete (12.5%)</strong><span>Eligibility and randomization count once; allocation, follow-up, and analysis count separately for each arm.</span></div>
+      <ul class="missing-list"><li>Total randomized is unclear (aggregate sample N is not explicitly tied to randomization).</li><li>Per-arm numbers allocated and receiving the allocated intervention are not reported.</li><li>Per-arm primary-outcome follow-up losses are not reported.</li><li>Per-arm numbers analyzed and excluded are not reported; the screen-failure reason is reported, but not its count by arm.</li></ul>
+      <h3>Evidence by displayed block</h3>
+      <div class="table-wrap"><table><thead><tr><th>Block</th><th>Fields and assessment</th><th>Direct evidence</th></tr></thead><tbody><tr id="evidence-study-2-eligibility"><th scope="row"><a class="back" href="#study-2-diagram" aria-label="Back to diagram">↥</a>Eligibility<br><span class="status ok">Complete</span></th><td><div><span class="field-name">Eligibility criteria:</span> Adult Mexican Latinos in the US from Prolific’s panel</div></td><td><blockquote>“Study 2 (2020) sampled N = 248 Mexican Latinos in the US, and Study 3 (2020) sampled N = 330 Latinos of all national origins.”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 5; printed p. 172; Studies 2 and 3 design paragraph</div><blockquote>“In both studies, Latino adults from Prolific’s panel were invited to participate in our eight-minute survey in exchange for $1.60 (a rate recommended by Prolific).”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 5; printed p. 172; Studies 2 and 3 design paragraph</div></td></tr><tr id="evidence-study-2-randomized"><th scope="row"><a class="back" href="#study-2-diagram" aria-label="Back to diagram">↥</a>Randomized<br><span class="status miss">Incomplete</span></th><td><div><span class="field-name">Total randomized:</span> Unclear <span class="detail">The article reports an aggregate study/sample N of 248 and states that participants were randomly assigned, but it does not explicitly identify that N as the number randomized.</span></div></td><td><blockquote>“Study 2 (2020) sampled N = 248 Mexican Latinos in the US, and Study 3 (2020) sampled N = 330 Latinos of all national origins.”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 5; printed p. 172; Studies 2 and 3 design paragraph</div><blockquote>“After consenting to participate, individuals were randomly assigned to a control group with no information or a condition manipulating Latinos’ position as Americans.”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 5; printed p. 172; Studies 2 and 3 design paragraph</div></td></tr><tr id="evidence-study-2-allocation-control"><th scope="row"><a class="back" href="#study-2-diagram" aria-label="Back to diagram">↥</a>Allocation — Control group with no information<br><span class="status miss">Incomplete</span></th><td><div><span class="field-name">Number allocated:</span> Not reported <span class="detail">No allocated count for Control group with no information is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6.</span></div><div><span class="field-name">Number received allocated intervention:</span> Not reported <span class="detail">No received-intervention count for Control group with no information is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6.</span></div></td><td><blockquote>“a control group with no information”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 5; printed p. 172; Studies 2 and 3 design paragraph</div></td></tr><tr id="evidence-study-2-follow-up-control"><th scope="row"><a class="back" href="#study-2-diagram" aria-label="Back to diagram">↥</a>Follow-up — Control group with no information<br><span class="status miss">Incomplete</span></th><td><div><span class="field-name">Number lost to follow up primary outcome:</span> Not reported <span class="detail">No per-arm loss-to-follow-up count for racial resentment is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6.</span></div><div><span class="field-name">Reasons for losses:</span> Not assessable <span class="detail">Whether reasons are required cannot be determined because the loss count is not reported.</span></div></td><td><p class="no-evidence">No supporting passage reports the required participant-flow field(s); the reviewed locations are stated in the missing-information text.</p></td></tr><tr id="evidence-study-2-analysis-control"><th scope="row"><a class="back" href="#study-2-diagram" aria-label="Back to diagram">↥</a>Analysis — Control group with no information<br><span class="status miss">Incomplete</span></th><td><div><span class="field-name">Number analyzed primary outcome:</span> Not reported <span class="detail">No per-arm analyzed count for racial resentment is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6.</span></div><div><span class="field-name">Number excluded from analysis:</span> Not reported <span class="detail">No per-arm analysis-exclusion count is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6.</span></div><div><span class="field-name">Reasons for analysis exclusions:</span> Failed either of two attention checks (reported reason, count by arm not reported)</div></td><td><blockquote>“Study 2 included two attention checks, and Study 3 included a manipulation check. Our results remain substantively unchanged if we include participants who failed these screens.”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 6; printed p. 173; footnote 6</div><blockquote>“N 248”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 8; printed p. 175; Table 2, row N, column ‘Effect on mediator: Racial resentment’</div></td></tr><tr id="evidence-study-2-allocation-becoming-american"><th scope="row"><a class="back" href="#study-2-diagram" aria-label="Back to diagram">↥</a>Allocation — Becoming American<br><span class="status miss">Incomplete</span></th><td><div><span class="field-name">Number allocated:</span> Not reported <span class="detail">No allocated count for Becoming American is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6.</span></div><div><span class="field-name">Number received allocated intervention:</span> Not reported <span class="detail">No received-intervention count for Becoming American is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6.</span></div></td><td><blockquote>“Becoming American”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 8; printed p. 175; Table 2, row label</div></td></tr><tr id="evidence-study-2-follow-up-becoming-american"><th scope="row"><a class="back" href="#study-2-diagram" aria-label="Back to diagram">↥</a>Follow-up — Becoming American<br><span class="status miss">Incomplete</span></th><td><div><span class="field-name">Number lost to follow up primary outcome:</span> Not reported <span class="detail">No per-arm loss-to-follow-up count for racial resentment is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6.</span></div><div><span class="field-name">Reasons for losses:</span> Not assessable <span class="detail">Whether reasons are required cannot be determined because the loss count is not reported.</span></div></td><td><p class="no-evidence">No supporting passage reports the required participant-flow field(s); the reviewed locations are stated in the missing-information text.</p></td></tr><tr id="evidence-study-2-analysis-becoming-american"><th scope="row"><a class="back" href="#study-2-diagram" aria-label="Back to diagram">↥</a>Analysis — Becoming American<br><span class="status miss">Incomplete</span></th><td><div><span class="field-name">Number analyzed primary outcome:</span> Not reported <span class="detail">No per-arm analyzed count for racial resentment is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6.</span></div><div><span class="field-name">Number excluded from analysis:</span> Not reported <span class="detail">No per-arm analysis-exclusion count is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6.</span></div><div><span class="field-name">Reasons for analysis exclusions:</span> Failed either of two attention checks (reported reason, count by arm not reported)</div></td><td><blockquote>“Study 2 included two attention checks, and Study 3 included a manipulation check. Our results remain substantively unchanged if we include participants who failed these screens.”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 6; printed p. 173; footnote 6</div><blockquote>“N 248”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 8; printed p. 175; Table 2, row N, column ‘Effect on mediator: Racial resentment’</div></td></tr></tbody></table></div>
+    </section>
+    <section class="experiment" id="study-3">
+      <h2>Study 3 (2020)</h2>
+      <p class="primary-note"><strong>Flow outcome used:</strong> racial resentment, the immediate posttreatment endpoint central to the experiment’s hypothesis. The article does not explicitly label an outcome “primary.”</p>
+      <div class="diagram-panel" id="study-3-diagram">
+        <svg class="flow-svg" viewBox="0 0 1120 700" role="img" aria-labelledby="study-3-svg-title study-3-svg-desc" xmlns="http://www.w3.org/2000/svg"><title id="study-3-svg-title">Participant flow for Study 3 (2020)</title><desc id="study-3-svg-desc">Eligibility and randomized blocks lead to 2 arm branches, each with allocation, follow-up, and analysis blocks. Each block links to its evidence row.</desc><defs><marker id="study-3-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z"/></marker></defs><a href="#evidence-study-3-eligibility" aria-label="View evidence for Eligibility"><rect class="node complete" x="260.0" y="20" width="600" height="86" rx="12"/><text class="node-title" x="560.0" y="47" text-anchor="middle">Eligibility</text><text class="node-text" x="560.0" y="68" text-anchor="middle">Adult Latinos of all national origins from Prolific’s panel</text></a><a href="#evidence-study-3-randomized" aria-label="View evidence for Randomized"><rect class="node missing" x="260.0" y="145" width="600" height="96" rx="12"/><text class="node-title" x="560.0" y="172" text-anchor="middle">Randomized</text><text class="node-text" x="560.0" y="193" text-anchor="middle">Total randomized: Unclear</text><text class="node-note" x="560.0" y="214" text-anchor="middle">Aggregate N reported; not explicitly tied to randomization</text></a><path class="edge" d="M560 106 L560 145" marker-end="url(#study-3-arrow)"/><path class="edge" d="M560 241 L560 260 L308.3 260 L308.3 285" marker-end="url(#study-3-arrow)"/><a href="#evidence-study-3-allocation-control" aria-label="View evidence for Allocation — Control group with no information"><rect class="node missing" x="113.3" y="285" width="390" height="108" rx="12"/><text class="node-title" x="308.3" y="312" text-anchor="middle">Allocation — Control group with no information</text><text class="node-text" x="308.3" y="333" text-anchor="middle">Allocated: Not reported</text><text class="node-text" x="308.3" y="354" text-anchor="middle">Received: Not reported</text></a><a href="#evidence-study-3-follow-up-control" aria-label="View evidence for Follow-up — Control group with no information"><rect class="node missing" x="113.3" y="430" width="390" height="88" rx="12"/><text class="node-title" x="308.3" y="457" text-anchor="middle">Follow-up — Control group with no information</text><text class="node-text" x="308.3" y="478" text-anchor="middle">Lost: Not reported</text></a><a href="#evidence-study-3-analysis-control" aria-label="View evidence for Analysis — Control group with no information"><rect class="node missing" x="113.3" y="560" width="390" height="108" rx="12"/><text class="node-title" x="308.3" y="587" text-anchor="middle">Analysis — Control group with no information</text><text class="node-text" x="308.3" y="608" text-anchor="middle">Analyzed: Not reported</text><text class="node-text" x="308.3" y="629" text-anchor="middle">Excluded: Not reported</text></a><path class="edge" d="M308.3 393 L308.3 430" marker-end="url(#study-3-arrow)"/><path class="edge" d="M308.3 518 L308.3 560" marker-end="url(#study-3-arrow)"/><path class="edge" d="M560 241 L560 260 L811.7 260 L811.7 285" marker-end="url(#study-3-arrow)"/><a href="#evidence-study-3-allocation-becoming-american" aria-label="View evidence for Allocation — Becoming American"><rect class="node missing" x="616.7" y="285" width="390" height="108" rx="12"/><text class="node-title" x="811.7" y="312" text-anchor="middle">Allocation — Becoming American</text><text class="node-text" x="811.7" y="333" text-anchor="middle">Allocated: Not reported</text><text class="node-text" x="811.7" y="354" text-anchor="middle">Received: Not reported</text></a><a href="#evidence-study-3-follow-up-becoming-american" aria-label="View evidence for Follow-up — Becoming American"><rect class="node missing" x="616.7" y="430" width="390" height="88" rx="12"/><text class="node-title" x="811.7" y="457" text-anchor="middle">Follow-up — Becoming American</text><text class="node-text" x="811.7" y="478" text-anchor="middle">Lost: Not reported</text></a><a href="#evidence-study-3-analysis-becoming-american" aria-label="View evidence for Analysis — Becoming American"><rect class="node missing" x="616.7" y="560" width="390" height="108" rx="12"/><text class="node-title" x="811.7" y="587" text-anchor="middle">Analysis — Becoming American</text><text class="node-text" x="811.7" y="608" text-anchor="middle">Analyzed: Not reported</text><text class="node-text" x="811.7" y="629" text-anchor="middle">Excluded: Not reported</text></a><path class="edge" d="M811.7 393 L811.7 430" marker-end="url(#study-3-arrow)"/><path class="edge" d="M811.7 518 L811.7 560" marker-end="url(#study-3-arrow)"/></svg>
+        <p class="diagram-help">Select any block to jump to its evidence row.</p>
+        <details><summary>Mermaid source</summary><pre><code>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;Adult Latinos of all national origins from Prolific’s panel&quot;]
+  R[&quot;Randomized&lt;br/&gt;Total randomized: Unclear&lt;br/&gt;Article sample N = 330; randomized total not explicit&quot;]
+  E --&gt; R
+  A1[&quot;Allocation — Control group with no information&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F1[&quot;Follow-up — Control group with no information&lt;br/&gt;Lost: Not reported&quot;]
+  N1[&quot;Analysis — Control group with no information&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; A1 --&gt; F1 --&gt; N1
+  A2[&quot;Allocation — Becoming American&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F2[&quot;Follow-up — Becoming American&lt;br/&gt;Lost: Not reported&quot;]
+  N2[&quot;Analysis — Becoming American&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; A2 --&gt; F2 --&gt; N2
+  click E &quot;#evidence-study-3-eligibility&quot; &quot;View evidence&quot;
+  click R &quot;#evidence-study-3-randomized&quot; &quot;View evidence&quot;
+  click A1 &quot;#evidence-study-3-allocation-control&quot; &quot;View evidence&quot;
+  click F1 &quot;#evidence-study-3-follow-up-control&quot; &quot;View evidence&quot;
+  click N1 &quot;#evidence-study-3-analysis-control&quot; &quot;View evidence&quot;
+  click A2 &quot;#evidence-study-3-allocation-becoming-american&quot; &quot;View evidence&quot;
+  click F2 &quot;#evidence-study-3-follow-up-becoming-american&quot; &quot;View evidence&quot;
+  click N2 &quot;#evidence-study-3-analysis-becoming-american&quot; &quot;View evidence&quot;</code></pre></details>
+      </div>
+      <h3>Completion</h3>
+      <div class="completion"><strong>1 of 8 required blocks complete (12.5%)</strong><span>Eligibility and randomization count once; allocation, follow-up, and analysis count separately for each arm.</span></div>
+      <ul class="missing-list"><li>Total randomized is unclear (aggregate sample N is not explicitly tied to randomization).</li><li>Per-arm numbers allocated and receiving the allocated intervention are not reported.</li><li>Per-arm primary-outcome follow-up losses are not reported.</li><li>Per-arm numbers analyzed and excluded are not reported; the screen-failure reason is reported, but not its count by arm.</li></ul>
+      <h3>Evidence by displayed block</h3>
+      <div class="table-wrap"><table><thead><tr><th>Block</th><th>Fields and assessment</th><th>Direct evidence</th></tr></thead><tbody><tr id="evidence-study-3-eligibility"><th scope="row"><a class="back" href="#study-3-diagram" aria-label="Back to diagram">↥</a>Eligibility<br><span class="status ok">Complete</span></th><td><div><span class="field-name">Eligibility criteria:</span> Adult Latinos of all national origins from Prolific’s panel</div></td><td><blockquote>“Study 2 (2020) sampled N = 248 Mexican Latinos in the US, and Study 3 (2020) sampled N = 330 Latinos of all national origins.”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 5; printed p. 172; Studies 2 and 3 design paragraph</div><blockquote>“In both studies, Latino adults from Prolific’s panel were invited to participate in our eight-minute survey in exchange for $1.60 (a rate recommended by Prolific).”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 5; printed p. 172; Studies 2 and 3 design paragraph</div></td></tr><tr id="evidence-study-3-randomized"><th scope="row"><a class="back" href="#study-3-diagram" aria-label="Back to diagram">↥</a>Randomized<br><span class="status miss">Incomplete</span></th><td><div><span class="field-name">Total randomized:</span> Unclear <span class="detail">The article reports an aggregate study/sample N of 330 and states that participants were randomly assigned, but it does not explicitly identify that N as the number randomized.</span></div></td><td><blockquote>“Study 2 (2020) sampled N = 248 Mexican Latinos in the US, and Study 3 (2020) sampled N = 330 Latinos of all national origins.”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 5; printed p. 172; Studies 2 and 3 design paragraph</div><blockquote>“After consenting to participate, individuals were randomly assigned to a control group with no information or a condition manipulating Latinos’ position as Americans.”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 5; printed p. 172; Studies 2 and 3 design paragraph</div></td></tr><tr id="evidence-study-3-allocation-control"><th scope="row"><a class="back" href="#study-3-diagram" aria-label="Back to diagram">↥</a>Allocation — Control group with no information<br><span class="status miss">Incomplete</span></th><td><div><span class="field-name">Number allocated:</span> Not reported <span class="detail">No allocated count for Control group with no information is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6.</span></div><div><span class="field-name">Number received allocated intervention:</span> Not reported <span class="detail">No received-intervention count for Control group with no information is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6.</span></div></td><td><blockquote>“a control group with no information”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 5; printed p. 172; Studies 2 and 3 design paragraph</div></td></tr><tr id="evidence-study-3-follow-up-control"><th scope="row"><a class="back" href="#study-3-diagram" aria-label="Back to diagram">↥</a>Follow-up — Control group with no information<br><span class="status miss">Incomplete</span></th><td><div><span class="field-name">Number lost to follow up primary outcome:</span> Not reported <span class="detail">No per-arm loss-to-follow-up count for racial resentment is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6.</span></div><div><span class="field-name">Reasons for losses:</span> Not assessable <span class="detail">Whether reasons are required cannot be determined because the loss count is not reported.</span></div></td><td><p class="no-evidence">No supporting passage reports the required participant-flow field(s); the reviewed locations are stated in the missing-information text.</p></td></tr><tr id="evidence-study-3-analysis-control"><th scope="row"><a class="back" href="#study-3-diagram" aria-label="Back to diagram">↥</a>Analysis — Control group with no information<br><span class="status miss">Incomplete</span></th><td><div><span class="field-name">Number analyzed primary outcome:</span> Not reported <span class="detail">No per-arm analyzed count for racial resentment is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6.</span></div><div><span class="field-name">Number excluded from analysis:</span> Not reported <span class="detail">No per-arm analysis-exclusion count is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6.</span></div><div><span class="field-name">Reasons for analysis exclusions:</span> Failed the manipulation check (reported reason, count by arm not reported)</div></td><td><blockquote>“Study 2 included two attention checks, and Study 3 included a manipulation check. Our results remain substantively unchanged if we include participants who failed these screens.”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 6; printed p. 173; footnote 6</div><blockquote>“N 330”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 8; printed p. 175; Table 3, row N, column ‘Effect on mediator: Racial resentment’</div></td></tr><tr id="evidence-study-3-allocation-becoming-american"><th scope="row"><a class="back" href="#study-3-diagram" aria-label="Back to diagram">↥</a>Allocation — Becoming American<br><span class="status miss">Incomplete</span></th><td><div><span class="field-name">Number allocated:</span> Not reported <span class="detail">No allocated count for Becoming American is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6.</span></div><div><span class="field-name">Number received allocated intervention:</span> Not reported <span class="detail">No received-intervention count for Becoming American is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6.</span></div></td><td><blockquote>“Becoming American”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 8; printed p. 175; Table 3, row label</div></td></tr><tr id="evidence-study-3-follow-up-becoming-american"><th scope="row"><a class="back" href="#study-3-diagram" aria-label="Back to diagram">↥</a>Follow-up — Becoming American<br><span class="status miss">Incomplete</span></th><td><div><span class="field-name">Number lost to follow up primary outcome:</span> Not reported <span class="detail">No per-arm loss-to-follow-up count for racial resentment is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6.</span></div><div><span class="field-name">Reasons for losses:</span> Not assessable <span class="detail">Whether reasons are required cannot be determined because the loss count is not reported.</span></div></td><td><p class="no-evidence">No supporting passage reports the required participant-flow field(s); the reviewed locations are stated in the missing-information text.</p></td></tr><tr id="evidence-study-3-analysis-becoming-american"><th scope="row"><a class="back" href="#study-3-diagram" aria-label="Back to diagram">↥</a>Analysis — Becoming American<br><span class="status miss">Incomplete</span></th><td><div><span class="field-name">Number analyzed primary outcome:</span> Not reported <span class="detail">No per-arm analyzed count for racial resentment is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6.</span></div><div><span class="field-name">Number excluded from analysis:</span> Not reported <span class="detail">No per-arm analysis-exclusion count is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6.</span></div><div><span class="field-name">Reasons for analysis exclusions:</span> Failed the manipulation check (reported reason, count by arm not reported)</div></td><td><blockquote>“Study 2 included two attention checks, and Study 3 included a manipulation check. Our results remain substantively unchanged if we include participants who failed these screens.”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 6; printed p. 173; footnote 6</div><blockquote>“N 330”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 8; printed p. 175; Table 3, row N, column ‘Effect on mediator: Racial resentment’</div></td></tr></tbody></table></div>
+    </section>
+    <section class="experiment" id="study-4">
+      <h2>Study 4 (2021)</h2>
+      <p class="primary-note"><strong>Flow outcome used:</strong> racial resentment, the immediate posttreatment endpoint central to the experiment’s hypothesis. The article does not explicitly label an outcome “primary.”</p>
+      <div class="diagram-panel" id="study-4-diagram">
+        <svg class="flow-svg" viewBox="0 0 1120 700" role="img" aria-labelledby="study-4-svg-title study-4-svg-desc" xmlns="http://www.w3.org/2000/svg"><title id="study-4-svg-title">Participant flow for Study 4 (2021)</title><desc id="study-4-svg-desc">Eligibility and randomized blocks lead to 3 arm branches, each with allocation, follow-up, and analysis blocks. Each block links to its evidence row.</desc><defs><marker id="study-4-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z"/></marker></defs><a href="#evidence-study-4-eligibility" aria-label="View evidence for Eligibility"><rect class="node complete" x="260.0" y="20" width="600" height="86" rx="12"/><text class="node-title" x="560.0" y="47" text-anchor="middle">Eligibility</text><text class="node-text" x="560.0" y="68" text-anchor="middle">Latino adults from Dynata’s panel</text></a><a href="#evidence-study-4-randomized" aria-label="View evidence for Randomized"><rect class="node missing" x="260.0" y="145" width="600" height="96" rx="12"/><text class="node-title" x="560.0" y="172" text-anchor="middle">Randomized</text><text class="node-text" x="560.0" y="193" text-anchor="middle">Total randomized: Unclear</text><text class="node-note" x="560.0" y="214" text-anchor="middle">Aggregate N reported; not explicitly tied to randomization</text></a><path class="edge" d="M560 106 L560 145" marker-end="url(#study-4-arrow)"/><path class="edge" d="M560 241 L560 260 L202.5 260 L202.5 285" marker-end="url(#study-4-arrow)"/><a href="#evidence-study-4-allocation-control" aria-label="View evidence for Allocation — Control group with no information"><rect class="node missing" x="47.5" y="285" width="310" height="108" rx="12"/><text class="node-title" x="202.5" y="312" text-anchor="middle">Allocation</text><text class="node-title-small" x="202.5" y="333" text-anchor="middle">Control group with no information</text><text class="node-text" x="202.5" y="354" text-anchor="middle">Allocated: Not reported</text><text class="node-text" x="202.5" y="375" text-anchor="middle">Received: Not reported</text></a><a href="#evidence-study-4-follow-up-control" aria-label="View evidence for Follow-up — Control group with no information"><rect class="node missing" x="47.5" y="430" width="310" height="88" rx="12"/><text class="node-title" x="202.5" y="457" text-anchor="middle">Follow-up</text><text class="node-title-small" x="202.5" y="478" text-anchor="middle">Control group with no information</text><text class="node-text" x="202.5" y="499" text-anchor="middle">Lost: Not reported</text></a><a href="#evidence-study-4-analysis-control" aria-label="View evidence for Analysis — Control group with no information"><rect class="node missing" x="47.5" y="560" width="310" height="108" rx="12"/><text class="node-title" x="202.5" y="587" text-anchor="middle">Analysis</text><text class="node-title-small" x="202.5" y="608" text-anchor="middle">Control group with no information</text><text class="node-text" x="202.5" y="629" text-anchor="middle">Analyzed: Not reported</text><text class="node-text" x="202.5" y="650" text-anchor="middle">Excluded: Not reported</text></a><path class="edge" d="M202.5 393 L202.5 430" marker-end="url(#study-4-arrow)"/><path class="edge" d="M202.5 518 L202.5 560" marker-end="url(#study-4-arrow)"/><path class="edge" d="M560 241 L560 260 L560.0 260 L560.0 285" marker-end="url(#study-4-arrow)"/><a href="#evidence-study-4-allocation-downgraded-american" aria-label="View evidence for Allocation — Downgraded American"><rect class="node missing" x="405.0" y="285" width="310" height="108" rx="12"/><text class="node-title" x="560.0" y="312" text-anchor="middle">Allocation</text><text class="node-title-small" x="560.0" y="333" text-anchor="middle">Downgraded American</text><text class="node-text" x="560.0" y="354" text-anchor="middle">Allocated: Not reported</text><text class="node-text" x="560.0" y="375" text-anchor="middle">Received: Not reported</text></a><a href="#evidence-study-4-follow-up-downgraded-american" aria-label="View evidence for Follow-up — Downgraded American"><rect class="node missing" x="405.0" y="430" width="310" height="88" rx="12"/><text class="node-title" x="560.0" y="457" text-anchor="middle">Follow-up</text><text class="node-title-small" x="560.0" y="478" text-anchor="middle">Downgraded American</text><text class="node-text" x="560.0" y="499" text-anchor="middle">Lost: Not reported</text></a><a href="#evidence-study-4-analysis-downgraded-american" aria-label="View evidence for Analysis — Downgraded American"><rect class="node missing" x="405.0" y="560" width="310" height="108" rx="12"/><text class="node-title" x="560.0" y="587" text-anchor="middle">Analysis</text><text class="node-title-small" x="560.0" y="608" text-anchor="middle">Downgraded American</text><text class="node-text" x="560.0" y="629" text-anchor="middle">Analyzed: Not reported</text><text class="node-text" x="560.0" y="650" text-anchor="middle">Excluded: Not reported</text></a><path class="edge" d="M560.0 393 L560.0 430" marker-end="url(#study-4-arrow)"/><path class="edge" d="M560.0 518 L560.0 560" marker-end="url(#study-4-arrow)"/><path class="edge" d="M560 241 L560 260 L917.5 260 L917.5 285" marker-end="url(#study-4-arrow)"/><a href="#evidence-study-4-allocation-downgraded-american-blacks" aria-label="View evidence for Allocation — Downgraded American (Blacks)"><rect class="node missing" x="762.5" y="285" width="310" height="108" rx="12"/><text class="node-title" x="917.5" y="312" text-anchor="middle">Allocation</text><text class="node-title-small" x="917.5" y="333" text-anchor="middle">Downgraded American (Blacks)</text><text class="node-text" x="917.5" y="354" text-anchor="middle">Allocated: Not reported</text><text class="node-text" x="917.5" y="375" text-anchor="middle">Received: Not reported</text></a><a href="#evidence-study-4-follow-up-downgraded-american-blacks" aria-label="View evidence for Follow-up — Downgraded American (Blacks)"><rect class="node missing" x="762.5" y="430" width="310" height="88" rx="12"/><text class="node-title" x="917.5" y="457" text-anchor="middle">Follow-up</text><text class="node-title-small" x="917.5" y="478" text-anchor="middle">Downgraded American (Blacks)</text><text class="node-text" x="917.5" y="499" text-anchor="middle">Lost: Not reported</text></a><a href="#evidence-study-4-analysis-downgraded-american-blacks" aria-label="View evidence for Analysis — Downgraded American (Blacks)"><rect class="node missing" x="762.5" y="560" width="310" height="108" rx="12"/><text class="node-title" x="917.5" y="587" text-anchor="middle">Analysis</text><text class="node-title-small" x="917.5" y="608" text-anchor="middle">Downgraded American (Blacks)</text><text class="node-text" x="917.5" y="629" text-anchor="middle">Analyzed: Not reported</text><text class="node-text" x="917.5" y="650" text-anchor="middle">Excluded: Not reported</text></a><path class="edge" d="M917.5 393 L917.5 430" marker-end="url(#study-4-arrow)"/><path class="edge" d="M917.5 518 L917.5 560" marker-end="url(#study-4-arrow)"/></svg>
+        <p class="diagram-help">Select any block to jump to its evidence row.</p>
+        <details><summary>Mermaid source</summary><pre><code>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;Latino adults from Dynata’s panel&quot;]
+  R[&quot;Randomized&lt;br/&gt;Total randomized: Unclear&lt;br/&gt;Article experiment N = 1,200; randomized total not explicit&quot;]
+  E --&gt; R
+  A1[&quot;Allocation — Control group with no information&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F1[&quot;Follow-up — Control group with no information&lt;br/&gt;Lost: Not reported&quot;]
+  N1[&quot;Analysis — Control group with no information&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; A1 --&gt; F1 --&gt; N1
+  A2[&quot;Allocation — Downgraded American&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F2[&quot;Follow-up — Downgraded American&lt;br/&gt;Lost: Not reported&quot;]
+  N2[&quot;Analysis — Downgraded American&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; A2 --&gt; F2 --&gt; N2
+  A3[&quot;Allocation — Downgraded American (Blacks)&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F3[&quot;Follow-up — Downgraded American (Blacks)&lt;br/&gt;Lost: Not reported&quot;]
+  N3[&quot;Analysis — Downgraded American (Blacks)&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; A3 --&gt; F3 --&gt; N3
+  click E &quot;#evidence-study-4-eligibility&quot; &quot;View evidence&quot;
+  click R &quot;#evidence-study-4-randomized&quot; &quot;View evidence&quot;
+  click A1 &quot;#evidence-study-4-allocation-control&quot; &quot;View evidence&quot;
+  click F1 &quot;#evidence-study-4-follow-up-control&quot; &quot;View evidence&quot;
+  click N1 &quot;#evidence-study-4-analysis-control&quot; &quot;View evidence&quot;
+  click A2 &quot;#evidence-study-4-allocation-downgraded-american&quot; &quot;View evidence&quot;
+  click F2 &quot;#evidence-study-4-follow-up-downgraded-american&quot; &quot;View evidence&quot;
+  click N2 &quot;#evidence-study-4-analysis-downgraded-american&quot; &quot;View evidence&quot;
+  click A3 &quot;#evidence-study-4-allocation-downgraded-american-blacks&quot; &quot;View evidence&quot;
+  click F3 &quot;#evidence-study-4-follow-up-downgraded-american-blacks&quot; &quot;View evidence&quot;
+  click N3 &quot;#evidence-study-4-analysis-downgraded-american-blacks&quot; &quot;View evidence&quot;</code></pre></details>
+      </div>
+      <h3>Completion</h3>
+      <div class="completion"><strong>1 of 11 required blocks complete (9.1%)</strong><span>Eligibility and randomization count once; allocation, follow-up, and analysis count separately for each arm.</span></div>
+      <ul class="missing-list"><li>Total randomized is unclear (aggregate experiment N is not explicitly tied to randomization).</li><li>Per-arm numbers allocated and receiving the allocated intervention are not reported.</li><li>Per-arm primary-outcome follow-up losses are not reported.</li><li>Per-arm numbers analyzed, numbers excluded, and reasons for exclusions are not reported; Table 5 gives only aggregate model N = 1,191 for racial resentment.</li></ul>
+      <h3>Evidence by displayed block</h3>
+      <div class="table-wrap"><table><thead><tr><th>Block</th><th>Fields and assessment</th><th>Direct evidence</th></tr></thead><tbody><tr id="evidence-study-4-eligibility"><th scope="row"><a class="back" href="#study-4-diagram" aria-label="Back to diagram">↥</a>Eligibility<br><span class="status ok">Complete</span></th><td><div><span class="field-name">Eligibility criteria:</span> Latino adults from Dynata’s panel</div></td><td><blockquote>“we designed a preregistered experiment with Latino adults (N = 1,200), which we undertook through Dynata, an online survey platform”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 8; printed p. 175; Study 4 design paragraph</div><blockquote>“Eligible Latinos from Dynata’s panel were invited to participate in Study 4 in exchange for points through Dynata’s internal panelist reward system.”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 8; printed p. 175; Study 4 design paragraph</div></td></tr><tr id="evidence-study-4-randomized"><th scope="row"><a class="back" href="#study-4-diagram" aria-label="Back to diagram">↥</a>Randomized<br><span class="status miss">Incomplete</span></th><td><div><span class="field-name">Total randomized:</span> Unclear <span class="detail">The article reports an aggregate study/sample N of 1,200 and states that participants were randomly assigned, but it does not explicitly identify that N as the number randomized.</span></div></td><td><blockquote>“we designed a preregistered experiment with Latino adults (N = 1,200)”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 8; printed p. 175; Study 4 design paragraph</div><blockquote>“After consenting, Latino participants were randomly assigned to one of three conditions: a control group with no information or one of two treatment conditions.”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 8; printed p. 175; Study 4 design paragraph</div></td></tr><tr id="evidence-study-4-allocation-control"><th scope="row"><a class="back" href="#study-4-diagram" aria-label="Back to diagram">↥</a>Allocation — Control group with no information<br><span class="status miss">Incomplete</span></th><td><div><span class="field-name">Number allocated:</span> Not reported <span class="detail">No allocated count for Control group with no information is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7.</span></div><div><span class="field-name">Number received allocated intervention:</span> Not reported <span class="detail">No received-intervention count for Control group with no information is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7.</span></div></td><td><blockquote>“a control group with no information”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 8; printed p. 175; Study 4 design paragraph</div></td></tr><tr id="evidence-study-4-follow-up-control"><th scope="row"><a class="back" href="#study-4-diagram" aria-label="Back to diagram">↥</a>Follow-up — Control group with no information<br><span class="status miss">Incomplete</span></th><td><div><span class="field-name">Number lost to follow up primary outcome:</span> Not reported <span class="detail">No per-arm loss-to-follow-up count for racial resentment is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7.</span></div><div><span class="field-name">Reasons for losses:</span> Not assessable <span class="detail">Whether reasons are required cannot be determined because the loss count is not reported.</span></div></td><td><p class="no-evidence">No supporting passage reports the required participant-flow field(s); the reviewed locations are stated in the missing-information text.</p></td></tr><tr id="evidence-study-4-analysis-control"><th scope="row"><a class="back" href="#study-4-diagram" aria-label="Back to diagram">↥</a>Analysis — Control group with no information<br><span class="status miss">Incomplete</span></th><td><div><span class="field-name">Number analyzed primary outcome:</span> Not reported <span class="detail">No per-arm analyzed count for racial resentment is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7.</span></div><div><span class="field-name">Number excluded from analysis:</span> Not reported <span class="detail">No per-arm analysis-exclusion count is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7.</span></div><div><span class="field-name">Reasons for analysis exclusions:</span> Not reported <span class="detail">No reasons for any per-arm analysis exclusions are reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7.</span></div></td><td><blockquote>“N 1,191”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 9; printed p. 176; Table 5, row N, column ‘Effects on mediator: racial resentment’</div></td></tr><tr id="evidence-study-4-allocation-downgraded-american"><th scope="row"><a class="back" href="#study-4-diagram" aria-label="Back to diagram">↥</a>Allocation — Downgraded American<br><span class="status miss">Incomplete</span></th><td><div><span class="field-name">Number allocated:</span> Not reported <span class="detail">No allocated count for Downgraded American is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7.</span></div><div><span class="field-name">Number received allocated intervention:</span> Not reported <span class="detail">No received-intervention count for Downgraded American is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7.</span></div></td><td><blockquote>“Downgraded American”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 9; printed p. 176; Table 5, row label</div></td></tr><tr id="evidence-study-4-follow-up-downgraded-american"><th scope="row"><a class="back" href="#study-4-diagram" aria-label="Back to diagram">↥</a>Follow-up — Downgraded American<br><span class="status miss">Incomplete</span></th><td><div><span class="field-name">Number lost to follow up primary outcome:</span> Not reported <span class="detail">No per-arm loss-to-follow-up count for racial resentment is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7.</span></div><div><span class="field-name">Reasons for losses:</span> Not assessable <span class="detail">Whether reasons are required cannot be determined because the loss count is not reported.</span></div></td><td><p class="no-evidence">No supporting passage reports the required participant-flow field(s); the reviewed locations are stated in the missing-information text.</p></td></tr><tr id="evidence-study-4-analysis-downgraded-american"><th scope="row"><a class="back" href="#study-4-diagram" aria-label="Back to diagram">↥</a>Analysis — Downgraded American<br><span class="status miss">Incomplete</span></th><td><div><span class="field-name">Number analyzed primary outcome:</span> Not reported <span class="detail">No per-arm analyzed count for racial resentment is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7.</span></div><div><span class="field-name">Number excluded from analysis:</span> Not reported <span class="detail">No per-arm analysis-exclusion count is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7.</span></div><div><span class="field-name">Reasons for analysis exclusions:</span> Not reported <span class="detail">No reasons for any per-arm analysis exclusions are reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7.</span></div></td><td><blockquote>“N 1,191”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 9; printed p. 176; Table 5, row N, column ‘Effects on mediator: racial resentment’</div></td></tr><tr id="evidence-study-4-allocation-downgraded-american-blacks"><th scope="row"><a class="back" href="#study-4-diagram" aria-label="Back to diagram">↥</a>Allocation — Downgraded American (Blacks)<br><span class="status miss">Incomplete</span></th><td><div><span class="field-name">Number allocated:</span> Not reported <span class="detail">No allocated count for Downgraded American (Blacks) is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7.</span></div><div><span class="field-name">Number received allocated intervention:</span> Not reported <span class="detail">No received-intervention count for Downgraded American (Blacks) is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7.</span></div></td><td><blockquote>“Downgraded American (Blacks)”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 9; printed p. 176; Table 5, row label</div></td></tr><tr id="evidence-study-4-follow-up-downgraded-american-blacks"><th scope="row"><a class="back" href="#study-4-diagram" aria-label="Back to diagram">↥</a>Follow-up — Downgraded American (Blacks)<br><span class="status miss">Incomplete</span></th><td><div><span class="field-name">Number lost to follow up primary outcome:</span> Not reported <span class="detail">No per-arm loss-to-follow-up count for racial resentment is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7.</span></div><div><span class="field-name">Reasons for losses:</span> Not assessable <span class="detail">Whether reasons are required cannot be determined because the loss count is not reported.</span></div></td><td><p class="no-evidence">No supporting passage reports the required participant-flow field(s); the reviewed locations are stated in the missing-information text.</p></td></tr><tr id="evidence-study-4-analysis-downgraded-american-blacks"><th scope="row"><a class="back" href="#study-4-diagram" aria-label="Back to diagram">↥</a>Analysis — Downgraded American (Blacks)<br><span class="status miss">Incomplete</span></th><td><div><span class="field-name">Number analyzed primary outcome:</span> Not reported <span class="detail">No per-arm analyzed count for racial resentment is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7.</span></div><div><span class="field-name">Number excluded from analysis:</span> Not reported <span class="detail">No per-arm analysis-exclusion count is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7.</span></div><div><span class="field-name">Reasons for analysis exclusions:</span> Not reported <span class="detail">No reasons for any per-arm analysis exclusions are reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7.</span></div></td><td><blockquote>“N 1,191”</blockquote><div class="locator"><span>P076-main-article</span> · PDF p. 9; printed p. 176; Table 5, row N, column ‘Effects on mediator: racial resentment’</div></td></tr></tbody></table></div>
+    </section></main>
+<footer>Reviewed source: article.pdf, PDF pages 1–16 (printed pages 168–183). Generated from the same structured records as the embedded JSON.</footer>
+<script id="report-data" type="application/json">{
+  "paper_id": "P076",
+  "source_scope": "Only the published main article in article.pdf was used, including its tables, figures, notes, and footnotes. Supplements, appendices, preregistrations, replication files, code, external references, and linked materials were excluded; pointers to them were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "P076-main-article",
+      "description": "article.pdf — published main article only",
+      "reviewed_page_paragraph_ranges": "PDF pp. 1–16; printed pp. 168–183; complete article text and all main-article tables, figures, notes, and footnotes. Participant-flow evidence concentrated on PDF pp. 5–9 (printed pp. 172–176)."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "study-2",
+      "name": "Study 2 (2020)",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>Adult Mexican Latinos in the US from Prolific’s panel\"]\n  R[\"Randomized<br/>Total randomized: Unclear<br/>Article sample N = 248; randomized total not explicit\"]\n  E --> R\n  A1[\"Allocation — Control group with no information<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F1[\"Follow-up — Control group with no information<br/>Lost: Not reported\"]\n  N1[\"Analysis — Control group with no information<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  R --> A1 --> F1 --> N1\n  A2[\"Allocation — Becoming American<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F2[\"Follow-up — Becoming American<br/>Lost: Not reported\"]\n  N2[\"Analysis — Becoming American<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  R --> A2 --> F2 --> N2\n  click E \"#evidence-study-2-eligibility\" \"View evidence\"\n  click R \"#evidence-study-2-randomized\" \"View evidence\"\n  click A1 \"#evidence-study-2-allocation-control\" \"View evidence\"\n  click F1 \"#evidence-study-2-follow-up-control\" \"View evidence\"\n  click N1 \"#evidence-study-2-analysis-control\" \"View evidence\"\n  click A2 \"#evidence-study-2-allocation-becoming-american\" \"View evidence\"\n  click F2 \"#evidence-study-2-follow-up-becoming-american\" \"View evidence\"\n  click N2 \"#evidence-study-2-analysis-becoming-american\" \"View evidence\"",
+      "arms": [
+        "Control group with no information",
+        "Becoming American"
+      ],
+      "blocks": [
+        {
+          "block_id": "study-2-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Adult Mexican Latinos in the US from Prolific’s panel",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P076-main-article",
+              "quote": "Study 2 (2020) sampled N = 248 Mexican Latinos in the US, and Study 3 (2020) sampled N = 330 Latinos of all national origins.",
+              "locator": "PDF p. 5; printed p. 172; Studies 2 and 3 design paragraph"
+            },
+            {
+              "source_id": "P076-main-article",
+              "quote": "In both studies, Latino adults from Prolific’s panel were invited to participate in our eight-minute survey in exchange for $1.60 (a rate recommended by Prolific).",
+              "locator": "PDF p. 5; printed p. 172; Studies 2 and 3 design paragraph"
+            }
+          ]
+        },
+        {
+          "block_id": "study-2-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The article reports an aggregate study/sample N of 248 and states that participants were randomly assigned, but it does not explicitly identify that N as the number randomized."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P076-main-article",
+              "quote": "Study 2 (2020) sampled N = 248 Mexican Latinos in the US, and Study 3 (2020) sampled N = 330 Latinos of all national origins.",
+              "locator": "PDF p. 5; printed p. 172; Studies 2 and 3 design paragraph"
+            },
+            {
+              "source_id": "P076-main-article",
+              "quote": "After consenting to participate, individuals were randomly assigned to a control group with no information or a condition manipulating Latinos’ position as Americans.",
+              "locator": "PDF p. 5; printed p. 172; Studies 2 and 3 design paragraph"
+            }
+          ]
+        },
+        {
+          "block_id": "study-2-allocation-control",
+          "type": "allocation",
+          "arm": "Control group with no information",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No allocated count for Control group with no information is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No received-intervention count for Control group with no information is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P076-main-article",
+              "quote": "a control group with no information",
+              "locator": "PDF p. 5; printed p. 172; Studies 2 and 3 design paragraph"
+            }
+          ]
+        },
+        {
+          "block_id": "study-2-follow-up-control",
+          "type": "follow_up",
+          "arm": "Control group with no information",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm loss-to-follow-up count for racial resentment is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "conditional_not_assessable",
+              "missing_information": "Whether reasons are required cannot be determined because the loss count is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "study-2-analysis-control",
+          "type": "analysis",
+          "arm": "Control group with no information",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm analyzed count for racial resentment is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm analysis-exclusion count is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Failed either of two attention checks (reported reason, count by arm not reported)",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P076-main-article",
+              "quote": "Study 2 included two attention checks, and Study 3 included a manipulation check. Our results remain substantively unchanged if we include participants who failed these screens.",
+              "locator": "PDF p. 6; printed p. 173; footnote 6"
+            },
+            {
+              "source_id": "P076-main-article",
+              "quote": "N 248",
+              "locator": "PDF p. 8; printed p. 175; Table 2, row N, column ‘Effect on mediator: Racial resentment’"
+            }
+          ]
+        },
+        {
+          "block_id": "study-2-allocation-becoming-american",
+          "type": "allocation",
+          "arm": "Becoming American",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No allocated count for Becoming American is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No received-intervention count for Becoming American is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P076-main-article",
+              "quote": "Becoming American",
+              "locator": "PDF p. 8; printed p. 175; Table 2, row label"
+            }
+          ]
+        },
+        {
+          "block_id": "study-2-follow-up-becoming-american",
+          "type": "follow_up",
+          "arm": "Becoming American",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm loss-to-follow-up count for racial resentment is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "conditional_not_assessable",
+              "missing_information": "Whether reasons are required cannot be determined because the loss count is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "study-2-analysis-becoming-american",
+          "type": "analysis",
+          "arm": "Becoming American",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm analyzed count for racial resentment is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm analysis-exclusion count is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Failed either of two attention checks (reported reason, count by arm not reported)",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P076-main-article",
+              "quote": "Study 2 included two attention checks, and Study 3 included a manipulation check. Our results remain substantively unchanged if we include participants who failed these screens.",
+              "locator": "PDF p. 6; printed p. 173; footnote 6"
+            },
+            {
+              "source_id": "P076-main-article",
+              "quote": "N 248",
+              "locator": "PDF p. 8; printed p. 175; Table 2, row N, column ‘Effect on mediator: Racial resentment’"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 1,
+        "denominator": 8,
+        "percentage": 12.5,
+        "missing_fields": [
+          "Total randomized is unclear (aggregate sample N is not explicitly tied to randomization).",
+          "Per-arm numbers allocated and receiving the allocated intervention are not reported.",
+          "Per-arm primary-outcome follow-up losses are not reported.",
+          "Per-arm numbers analyzed and excluded are not reported; the screen-failure reason is reported, but not its count by arm."
+        ]
+      }
+    },
+    {
+      "experiment_id": "study-3",
+      "name": "Study 3 (2020)",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>Adult Latinos of all national origins from Prolific’s panel\"]\n  R[\"Randomized<br/>Total randomized: Unclear<br/>Article sample N = 330; randomized total not explicit\"]\n  E --> R\n  A1[\"Allocation — Control group with no information<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F1[\"Follow-up — Control group with no information<br/>Lost: Not reported\"]\n  N1[\"Analysis — Control group with no information<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  R --> A1 --> F1 --> N1\n  A2[\"Allocation — Becoming American<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F2[\"Follow-up — Becoming American<br/>Lost: Not reported\"]\n  N2[\"Analysis — Becoming American<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  R --> A2 --> F2 --> N2\n  click E \"#evidence-study-3-eligibility\" \"View evidence\"\n  click R \"#evidence-study-3-randomized\" \"View evidence\"\n  click A1 \"#evidence-study-3-allocation-control\" \"View evidence\"\n  click F1 \"#evidence-study-3-follow-up-control\" \"View evidence\"\n  click N1 \"#evidence-study-3-analysis-control\" \"View evidence\"\n  click A2 \"#evidence-study-3-allocation-becoming-american\" \"View evidence\"\n  click F2 \"#evidence-study-3-follow-up-becoming-american\" \"View evidence\"\n  click N2 \"#evidence-study-3-analysis-becoming-american\" \"View evidence\"",
+      "arms": [
+        "Control group with no information",
+        "Becoming American"
+      ],
+      "blocks": [
+        {
+          "block_id": "study-3-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Adult Latinos of all national origins from Prolific’s panel",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P076-main-article",
+              "quote": "Study 2 (2020) sampled N = 248 Mexican Latinos in the US, and Study 3 (2020) sampled N = 330 Latinos of all national origins.",
+              "locator": "PDF p. 5; printed p. 172; Studies 2 and 3 design paragraph"
+            },
+            {
+              "source_id": "P076-main-article",
+              "quote": "In both studies, Latino adults from Prolific’s panel were invited to participate in our eight-minute survey in exchange for $1.60 (a rate recommended by Prolific).",
+              "locator": "PDF p. 5; printed p. 172; Studies 2 and 3 design paragraph"
+            }
+          ]
+        },
+        {
+          "block_id": "study-3-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The article reports an aggregate study/sample N of 330 and states that participants were randomly assigned, but it does not explicitly identify that N as the number randomized."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P076-main-article",
+              "quote": "Study 2 (2020) sampled N = 248 Mexican Latinos in the US, and Study 3 (2020) sampled N = 330 Latinos of all national origins.",
+              "locator": "PDF p. 5; printed p. 172; Studies 2 and 3 design paragraph"
+            },
+            {
+              "source_id": "P076-main-article",
+              "quote": "After consenting to participate, individuals were randomly assigned to a control group with no information or a condition manipulating Latinos’ position as Americans.",
+              "locator": "PDF p. 5; printed p. 172; Studies 2 and 3 design paragraph"
+            }
+          ]
+        },
+        {
+          "block_id": "study-3-allocation-control",
+          "type": "allocation",
+          "arm": "Control group with no information",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No allocated count for Control group with no information is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No received-intervention count for Control group with no information is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P076-main-article",
+              "quote": "a control group with no information",
+              "locator": "PDF p. 5; printed p. 172; Studies 2 and 3 design paragraph"
+            }
+          ]
+        },
+        {
+          "block_id": "study-3-follow-up-control",
+          "type": "follow_up",
+          "arm": "Control group with no information",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm loss-to-follow-up count for racial resentment is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "conditional_not_assessable",
+              "missing_information": "Whether reasons are required cannot be determined because the loss count is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "study-3-analysis-control",
+          "type": "analysis",
+          "arm": "Control group with no information",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm analyzed count for racial resentment is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm analysis-exclusion count is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Failed the manipulation check (reported reason, count by arm not reported)",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P076-main-article",
+              "quote": "Study 2 included two attention checks, and Study 3 included a manipulation check. Our results remain substantively unchanged if we include participants who failed these screens.",
+              "locator": "PDF p. 6; printed p. 173; footnote 6"
+            },
+            {
+              "source_id": "P076-main-article",
+              "quote": "N 330",
+              "locator": "PDF p. 8; printed p. 175; Table 3, row N, column ‘Effect on mediator: Racial resentment’"
+            }
+          ]
+        },
+        {
+          "block_id": "study-3-allocation-becoming-american",
+          "type": "allocation",
+          "arm": "Becoming American",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No allocated count for Becoming American is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No received-intervention count for Becoming American is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P076-main-article",
+              "quote": "Becoming American",
+              "locator": "PDF p. 8; printed p. 175; Table 3, row label"
+            }
+          ]
+        },
+        {
+          "block_id": "study-3-follow-up-becoming-american",
+          "type": "follow_up",
+          "arm": "Becoming American",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm loss-to-follow-up count for racial resentment is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "conditional_not_assessable",
+              "missing_information": "Whether reasons are required cannot be determined because the loss count is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "study-3-analysis-becoming-american",
+          "type": "analysis",
+          "arm": "Becoming American",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm analyzed count for racial resentment is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm analysis-exclusion count is reported in PDF pp. 5–8 (printed pp. 172–175), the Studies 2 and 3 section, Tables 2–4, their notes, and footnote 6."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Failed the manipulation check (reported reason, count by arm not reported)",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P076-main-article",
+              "quote": "Study 2 included two attention checks, and Study 3 included a manipulation check. Our results remain substantively unchanged if we include participants who failed these screens.",
+              "locator": "PDF p. 6; printed p. 173; footnote 6"
+            },
+            {
+              "source_id": "P076-main-article",
+              "quote": "N 330",
+              "locator": "PDF p. 8; printed p. 175; Table 3, row N, column ‘Effect on mediator: Racial resentment’"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 1,
+        "denominator": 8,
+        "percentage": 12.5,
+        "missing_fields": [
+          "Total randomized is unclear (aggregate sample N is not explicitly tied to randomization).",
+          "Per-arm numbers allocated and receiving the allocated intervention are not reported.",
+          "Per-arm primary-outcome follow-up losses are not reported.",
+          "Per-arm numbers analyzed and excluded are not reported; the screen-failure reason is reported, but not its count by arm."
+        ]
+      }
+    },
+    {
+      "experiment_id": "study-4",
+      "name": "Study 4 (2021)",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>Latino adults from Dynata’s panel\"]\n  R[\"Randomized<br/>Total randomized: Unclear<br/>Article experiment N = 1,200; randomized total not explicit\"]\n  E --> R\n  A1[\"Allocation — Control group with no information<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F1[\"Follow-up — Control group with no information<br/>Lost: Not reported\"]\n  N1[\"Analysis — Control group with no information<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  R --> A1 --> F1 --> N1\n  A2[\"Allocation — Downgraded American<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F2[\"Follow-up — Downgraded American<br/>Lost: Not reported\"]\n  N2[\"Analysis — Downgraded American<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  R --> A2 --> F2 --> N2\n  A3[\"Allocation — Downgraded American (Blacks)<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F3[\"Follow-up — Downgraded American (Blacks)<br/>Lost: Not reported\"]\n  N3[\"Analysis — Downgraded American (Blacks)<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  R --> A3 --> F3 --> N3\n  click E \"#evidence-study-4-eligibility\" \"View evidence\"\n  click R \"#evidence-study-4-randomized\" \"View evidence\"\n  click A1 \"#evidence-study-4-allocation-control\" \"View evidence\"\n  click F1 \"#evidence-study-4-follow-up-control\" \"View evidence\"\n  click N1 \"#evidence-study-4-analysis-control\" \"View evidence\"\n  click A2 \"#evidence-study-4-allocation-downgraded-american\" \"View evidence\"\n  click F2 \"#evidence-study-4-follow-up-downgraded-american\" \"View evidence\"\n  click N2 \"#evidence-study-4-analysis-downgraded-american\" \"View evidence\"\n  click A3 \"#evidence-study-4-allocation-downgraded-american-blacks\" \"View evidence\"\n  click F3 \"#evidence-study-4-follow-up-downgraded-american-blacks\" \"View evidence\"\n  click N3 \"#evidence-study-4-analysis-downgraded-american-blacks\" \"View evidence\"",
+      "arms": [
+        "Control group with no information",
+        "Downgraded American",
+        "Downgraded American (Blacks)"
+      ],
+      "blocks": [
+        {
+          "block_id": "study-4-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Latino adults from Dynata’s panel",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P076-main-article",
+              "quote": "we designed a preregistered experiment with Latino adults (N = 1,200), which we undertook through Dynata, an online survey platform",
+              "locator": "PDF p. 8; printed p. 175; Study 4 design paragraph"
+            },
+            {
+              "source_id": "P076-main-article",
+              "quote": "Eligible Latinos from Dynata’s panel were invited to participate in Study 4 in exchange for points through Dynata’s internal panelist reward system.",
+              "locator": "PDF p. 8; printed p. 175; Study 4 design paragraph"
+            }
+          ]
+        },
+        {
+          "block_id": "study-4-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "unclear",
+              "missing_information": "The article reports an aggregate study/sample N of 1,200 and states that participants were randomly assigned, but it does not explicitly identify that N as the number randomized."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P076-main-article",
+              "quote": "we designed a preregistered experiment with Latino adults (N = 1,200)",
+              "locator": "PDF p. 8; printed p. 175; Study 4 design paragraph"
+            },
+            {
+              "source_id": "P076-main-article",
+              "quote": "After consenting, Latino participants were randomly assigned to one of three conditions: a control group with no information or one of two treatment conditions.",
+              "locator": "PDF p. 8; printed p. 175; Study 4 design paragraph"
+            }
+          ]
+        },
+        {
+          "block_id": "study-4-allocation-control",
+          "type": "allocation",
+          "arm": "Control group with no information",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No allocated count for Control group with no information is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No received-intervention count for Control group with no information is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P076-main-article",
+              "quote": "a control group with no information",
+              "locator": "PDF p. 8; printed p. 175; Study 4 design paragraph"
+            }
+          ]
+        },
+        {
+          "block_id": "study-4-follow-up-control",
+          "type": "follow_up",
+          "arm": "Control group with no information",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm loss-to-follow-up count for racial resentment is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "conditional_not_assessable",
+              "missing_information": "Whether reasons are required cannot be determined because the loss count is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "study-4-analysis-control",
+          "type": "analysis",
+          "arm": "Control group with no information",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm analyzed count for racial resentment is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm analysis-exclusion count is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No reasons for any per-arm analysis exclusions are reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P076-main-article",
+              "quote": "N 1,191",
+              "locator": "PDF p. 9; printed p. 176; Table 5, row N, column ‘Effects on mediator: racial resentment’"
+            }
+          ]
+        },
+        {
+          "block_id": "study-4-allocation-downgraded-american",
+          "type": "allocation",
+          "arm": "Downgraded American",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No allocated count for Downgraded American is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No received-intervention count for Downgraded American is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P076-main-article",
+              "quote": "Downgraded American",
+              "locator": "PDF p. 9; printed p. 176; Table 5, row label"
+            }
+          ]
+        },
+        {
+          "block_id": "study-4-follow-up-downgraded-american",
+          "type": "follow_up",
+          "arm": "Downgraded American",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm loss-to-follow-up count for racial resentment is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "conditional_not_assessable",
+              "missing_information": "Whether reasons are required cannot be determined because the loss count is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "study-4-analysis-downgraded-american",
+          "type": "analysis",
+          "arm": "Downgraded American",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm analyzed count for racial resentment is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm analysis-exclusion count is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No reasons for any per-arm analysis exclusions are reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P076-main-article",
+              "quote": "N 1,191",
+              "locator": "PDF p. 9; printed p. 176; Table 5, row N, column ‘Effects on mediator: racial resentment’"
+            }
+          ]
+        },
+        {
+          "block_id": "study-4-allocation-downgraded-american-blacks",
+          "type": "allocation",
+          "arm": "Downgraded American (Blacks)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No allocated count for Downgraded American (Blacks) is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No received-intervention count for Downgraded American (Blacks) is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P076-main-article",
+              "quote": "Downgraded American (Blacks)",
+              "locator": "PDF p. 9; printed p. 176; Table 5, row label"
+            }
+          ]
+        },
+        {
+          "block_id": "study-4-follow-up-downgraded-american-blacks",
+          "type": "follow_up",
+          "arm": "Downgraded American (Blacks)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm loss-to-follow-up count for racial resentment is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "conditional_not_assessable",
+              "missing_information": "Whether reasons are required cannot be determined because the loss count is not reported."
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "block_id": "study-4-analysis-downgraded-american-blacks",
+          "type": "analysis",
+          "arm": "Downgraded American (Blacks)",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm analyzed count for racial resentment is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-arm analysis-exclusion count is reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No reasons for any per-arm analysis exclusions are reported in PDF pp. 7–10 (printed pp. 174–177), the Study 4 section, Table 5, Figure 2, their notes, and footnote 7."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P076-main-article",
+              "quote": "N 1,191",
+              "locator": "PDF p. 9; printed p. 176; Table 5, row N, column ‘Effects on mediator: racial resentment’"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 1,
+        "denominator": 11,
+        "percentage": 9.1,
+        "missing_fields": [
+          "Total randomized is unclear (aggregate experiment N is not explicitly tied to randomization).",
+          "Per-arm numbers allocated and receiving the allocated intervention are not reported.",
+          "Per-arm primary-outcome follow-up losses are not reported.",
+          "Per-arm numbers analyzed, numbers excluded, and reasons for exclusions are not reported; Table 5 gives only aggregate model N = 1,191 for racial resentment."
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function() {
+  var link = document.getElementById('json-download');
+  var data = document.getElementById('report-data').textContent;
+  var blob = new Blob([data], {type:'application/json'});
+  var url = URL.createObjectURL(blob);
+  link.href = url;
+}());
+</script>
+</body>
+</html>

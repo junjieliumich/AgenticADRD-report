@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P118 participant-flow review</title>
+<style>
+:root { --ink:#182129; --muted:#5c6871; --paper:#fff; --wash:#f4f6f7; --rule:#ccd4d9; --navy:#173b57; --green:#176b3a; --green-bg:#e8f5ec; --orange:#9b4700; --orange-bg:#fff3e6; --red:#8f2525; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:var(--wash); font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+header, main, footer { max-width:1500px; margin:auto; }
+header { padding:2rem clamp(1rem,4vw,3rem) 1.25rem; background:var(--navy); color:#fff; }
+header p { max-width:80ch; margin:.45rem 0 0; }
+h1 { font-size:clamp(1.7rem,4vw,2.7rem); line-height:1.13; margin:0; }
+h2 { font-size:1.65rem; margin:0 0 .7rem; } h3 { font-size:1.15rem; margin:1.3rem 0 .5rem; }
+.notice { margin:0; padding:1rem clamp(1rem,4vw,3rem); background:#ffe89a; border-bottom:3px solid #a26900; color:#3d2a00; font-weight:800; text-align:center; letter-spacing:.01em; }
+nav { display:flex; gap:.7rem; flex-wrap:wrap; margin-top:1.25rem; }
+nav a, .download { color:inherit; border:1px solid currentColor; border-radius:.35rem; padding:.42rem .7rem; text-decoration:none; font-weight:700; }
+main { background:var(--paper); padding:clamp(1rem,4vw,3rem); }
+section { scroll-margin-top:1rem; margin-bottom:3rem; }
+.scope { border-left:5px solid var(--navy); padding:.2rem 1rem; max-width:100ch; }
+.diagram-wrap { overflow-x:auto; border:1px solid var(--rule); border-radius:.5rem; padding:.7rem; background:#fff; }
+.flow-svg { display:block; width:100%; min-width:1000px; height:auto; }
+.flow-svg .node rect { stroke-width:2.2; }
+.flow-svg .complete rect { fill:var(--green-bg); stroke:var(--green); }
+.flow-svg .incomplete rect { fill:var(--orange-bg); stroke:var(--orange); }
+.flow-svg .node-text { fill:var(--ink); font:600 15px system-ui,sans-serif; }
+.flow-svg .arrow,.flow-svg .branch { fill:none; stroke:#5e6b74; stroke-width:2.2; }
+.flow-svg marker path { fill:#5e6b74; }
+.flow-svg a:focus g rect { stroke:#005fcc; stroke-width:5; }
+.legend { display:flex; gap:1rem; flex-wrap:wrap; margin:.7rem 0; }
+.key::before { content:""; display:inline-block; width:.9rem; height:.9rem; margin-right:.35rem; vertical-align:-.1rem; border:2px solid; border-radius:.2rem; }
+.key.complete::before { background:var(--green-bg); border-color:var(--green); } .key.incomplete::before { background:var(--orange-bg); border-color:var(--orange); }
+details { margin-top:1rem; } pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:1rem; background:#eef1f3; border-radius:.35rem; font-size:.78rem; }
+.summary { display:grid; grid-template-columns:minmax(12rem,20rem) 1fr; gap:1rem; align-items:start; margin:1.2rem 0; }
+.score { background:var(--orange-bg); border-left:6px solid var(--orange); padding:1rem; font-size:1.15rem; }
+.score strong { font-size:1.6rem; display:block; }
+.missing-list { margin:.3rem 0; }
+.table-scroll { overflow-x:auto; } table { width:100%; border-collapse:collapse; min-width:980px; }
+caption { text-align:left; font-weight:700; margin-bottom:.5rem; } th,td { border-top:1px solid var(--rule); padding:.8rem; text-align:left; vertical-align:top; }
+thead th { background:#e9eef1; } tbody th { width:15rem; }
+.arm { display:block; font-weight:500; margin-top:.25rem; }
+.status { display:inline-block; border-radius:1rem; padding:.12rem .5rem; font-size:.75rem; text-transform:uppercase; letter-spacing:.04em; } .status.ok { color:var(--green); background:var(--green-bg); } .status.no { color:var(--orange); background:var(--orange-bg); }
+.fields { margin:0; } .fields dt { color:var(--muted); font-size:.78rem; text-transform:uppercase; letter-spacing:.04em; } .fields dd { margin:0 0 .7rem; }
+.field-note,.review-note { color:var(--muted); font-size:.88rem; margin:.2rem 0 0; } .review-note { border-top:1px dotted var(--rule); padding-top:.5rem; }
+.missing { color:var(--red); } .tag { font-size:.72rem; border-radius:1rem; padding:.1rem .4rem; text-transform:uppercase; } .tag.derived { background:#e5eef8; color:#174d78; } .tag.unclear { background:var(--orange-bg); color:var(--orange); }
+blockquote { margin:0 0 .7rem; padding:.1rem 0 .1rem .8rem; border-left:3px solid #70889a; } cite { display:block; color:var(--muted); font-size:.84rem; margin-top:.25rem; font-style:normal; }
+footer { padding:1rem 3rem 2rem; color:var(--muted); background:var(--paper); }
+@media (max-width:760px) { .summary { grid-template-columns:1fr; } header { padding-top:1.3rem; } main { padding:1rem; } }
+@media print { @page { size:landscape; margin:12mm; } body { background:#fff; font-size:10pt; } header { background:#fff; color:#000; padding:0 0 8mm; border-bottom:2px solid #000; } nav,.download { display:none; } main { padding:0; } section { break-before:page; margin:0; } section:first-child { break-before:auto; } .diagram-wrap { overflow:visible; border:0; } .flow-svg { min-width:0; } details { display:block; } details > summary { display:none; } details pre { display:block; } tr { break-inside:avoid; } a { color:inherit; text-decoration:none; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<p class="notice" role="status">AI-GENERATED REVIEW — AWAITS HUMAN VERIFICATION</p>
+<header>
+  <h1>What Makes a Good Neighbor? Race, Place, and Norms of Political Participation</h1>
+  <p>Independent participant-flow review · Paper P118</p>
+  <nav aria-label="Report navigation"><a href="#scope">Scope</a><a href="#exp1">Experiment 1</a><a href="#evidence-exp1">Evidence table</a><a class="download" id="download-json" download="report.json" href="P118.json">Download JSON</a></nav>
+</header>
+<main>
+<section id="scope">
+  <h2>Source scope</h2>
+  <p class="scope">Published main article only, including its tables, figures, table notes, figure notes, and footnotes. Appendices, online supplements, preregistrations, registries, replication files, code, external references, and linked materials were excluded; pointers to them were not treated as evidence.</p>
+  <p><strong>Reviewed:</strong> <em>article.pdf</em>, PDF pages 1–15, printed pages 494–508, in full. No bound appendix was present after printed page 508. External appendix pointers in footnotes 6 and 12 were excluded and did not supply evidence.</p>
+  <p><strong>Experiment inventory:</strong> One randomized study was identified: the within-subjects hypothetical-neighbor profile experiment. The earlier nationally representative survey analysis is observational and is not counted as an experiment.</p>
+</section>
+<section id="exp1">
+  <h2>Experiment 1: Within-subjects hypothetical-neighbor profile experiment</h2>
+  <p>Units are respondents at all displayed stages. Because this is a within-subjects design, each reported respondent received each of the four randomized community-activity values once.</p>
+  <div class="legend" aria-label="Diagram legend"><span class="key complete">Complete required block</span><span class="key incomplete">Incomplete required block</span></div>
+  <div class="diagram-wrap"><svg class="flow-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1010" role="img" aria-labelledby="flow-title flow-desc"><title id="flow-title">Participant flow for the within-subjects hypothetical-neighbor profile experiment</title><desc id="flow-desc">Eligibility leads to randomized, then four condition branches. Allocation is complete for all four branches; eligibility, randomized, follow-up, and analysis are incomplete.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><a href="#ev-exp1-eligibility" aria-label="Open evidence for Eligibility"><g class="node incomplete"><rect x="540.0" y="25" width="420" height="92" rx="12"/><text x="750.0" y="53" class="node-text" text-anchor="middle"><tspan x="750.0" dy="0">Eligibility</tspan><tspan x="750.0" dy="18">Criteria: Unclear</tspan><tspan x="750.0" dy="18">Complete criteria not reported</tspan></text></g></a><path class="arrow" d="M 750.0 117 L 750.0 157" marker-end="url(#arrow)"/><a href="#ev-exp1-randomized" aria-label="Open evidence for Randomized"><g class="node incomplete"><rect x="570.0" y="160" width="360" height="76" rx="12"/><text x="750.0" y="188" class="node-text" text-anchor="middle"><tspan x="750.0" dy="0">Randomized</tspan><tspan x="750.0" dy="18">Total: Not reported</tspan></text></g></a><path class="branch" d="M 750.0 236 L 750.0 290 L 187.5 290 M 750.0 290 L 1312.5 290"/><path class="arrow" d="M 187.5 290 L 187.5 340" marker-end="url(#arrow)"/><a href="#ev-exp1-allocation-1" aria-label="Open evidence for Allocation"><g class="node complete"><rect x="20" y="340" width="335" height="158" rx="12"/><text x="187.5" y="368" class="node-text" text-anchor="middle"><tspan x="187.5" dy="0">Allocation</tspan><tspan x="187.5" dy="18">Votes in every</tspan><tspan x="187.5" dy="18">presidential election</tspan><tspan x="187.5" dy="18">Allocated: 3,231 respondents</tspan><tspan x="187.5" dy="18">Received: 3,231 respondents</tspan></text></g></a><path class="arrow" d="M 187.5 498 L 187.5 570" marker-end="url(#arrow)"/><a href="#ev-exp1-follow-up-1" aria-label="Open evidence for Follow-up"><g class="node incomplete"><rect x="20" y="570" width="335" height="136" rx="12"/><text x="187.5" y="598" class="node-text" text-anchor="middle"><tspan x="187.5" dy="0">Follow-up</tspan><tspan x="187.5" dy="18">Votes in every</tspan><tspan x="187.5" dy="18">presidential election</tspan><tspan x="187.5" dy="18">Lost: Not reported</tspan></text></g></a><path class="arrow" d="M 187.5 706 L 187.5 790" marker-end="url(#arrow)"/><a href="#ev-exp1-analysis-1" aria-label="Open evidence for Analysis"><g class="node incomplete"><rect x="20" y="790" width="335" height="154" rx="12"/><text x="187.5" y="818" class="node-text" text-anchor="middle"><tspan x="187.5" dy="0">Analysis</tspan><tspan x="187.5" dy="18">Votes in every</tspan><tspan x="187.5" dy="18">presidential election</tspan><tspan x="187.5" dy="18">Analyzed: Not reported</tspan><tspan x="187.5" dy="18">Excluded: Not reported</tspan></text></g></a><path class="arrow" d="M 562.5 290 L 562.5 340" marker-end="url(#arrow)"/><a href="#ev-exp1-allocation-2" aria-label="Open evidence for Allocation"><g class="node complete"><rect x="395" y="340" width="335" height="158" rx="12"/><text x="562.5" y="368" class="node-text" text-anchor="middle"><tspan x="562.5" dy="0">Allocation</tspan><tspan x="562.5" dy="18">Annually attends</tspan><tspan x="562.5" dy="18">political rallies</tspan><tspan x="562.5" dy="18">Allocated: 3,231 respondents</tspan><tspan x="562.5" dy="18">Received: 3,231 respondents</tspan></text></g></a><path class="arrow" d="M 562.5 498 L 562.5 570" marker-end="url(#arrow)"/><a href="#ev-exp1-follow-up-2" aria-label="Open evidence for Follow-up"><g class="node incomplete"><rect x="395" y="570" width="335" height="136" rx="12"/><text x="562.5" y="598" class="node-text" text-anchor="middle"><tspan x="562.5" dy="0">Follow-up</tspan><tspan x="562.5" dy="18">Annually attends</tspan><tspan x="562.5" dy="18">political rallies</tspan><tspan x="562.5" dy="18">Lost: Not reported</tspan></text></g></a><path class="arrow" d="M 562.5 706 L 562.5 790" marker-end="url(#arrow)"/><a href="#ev-exp1-analysis-2" aria-label="Open evidence for Analysis"><g class="node incomplete"><rect x="395" y="790" width="335" height="154" rx="12"/><text x="562.5" y="818" class="node-text" text-anchor="middle"><tspan x="562.5" dy="0">Analysis</tspan><tspan x="562.5" dy="18">Annually attends</tspan><tspan x="562.5" dy="18">political rallies</tspan><tspan x="562.5" dy="18">Analyzed: Not reported</tspan><tspan x="562.5" dy="18">Excluded: Not reported</tspan></text></g></a><path class="arrow" d="M 937.5 290 L 937.5 340" marker-end="url(#arrow)"/><a href="#ev-exp1-allocation-3" aria-label="Open evidence for Allocation"><g class="node complete"><rect x="770" y="340" width="335" height="158" rx="12"/><text x="937.5" y="368" class="node-text" text-anchor="middle"><tspan x="937.5" dy="0">Allocation</tspan><tspan x="937.5" dy="18">Annually attends neighborhood</tspan><tspan x="937.5" dy="18">potluck dinners</tspan><tspan x="937.5" dy="18">Allocated: 3,231 respondents</tspan><tspan x="937.5" dy="18">Received: 3,231 respondents</tspan></text></g></a><path class="arrow" d="M 937.5 498 L 937.5 570" marker-end="url(#arrow)"/><a href="#ev-exp1-follow-up-3" aria-label="Open evidence for Follow-up"><g class="node incomplete"><rect x="770" y="570" width="335" height="136" rx="12"/><text x="937.5" y="598" class="node-text" text-anchor="middle"><tspan x="937.5" dy="0">Follow-up</tspan><tspan x="937.5" dy="18">Annually attends neighborhood</tspan><tspan x="937.5" dy="18">potluck dinners</tspan><tspan x="937.5" dy="18">Lost: Not reported</tspan></text></g></a><path class="arrow" d="M 937.5 706 L 937.5 790" marker-end="url(#arrow)"/><a href="#ev-exp1-analysis-3" aria-label="Open evidence for Analysis"><g class="node incomplete"><rect x="770" y="790" width="335" height="154" rx="12"/><text x="937.5" y="818" class="node-text" text-anchor="middle"><tspan x="937.5" dy="0">Analysis</tspan><tspan x="937.5" dy="18">Annually attends neighborhood</tspan><tspan x="937.5" dy="18">potluck dinners</tspan><tspan x="937.5" dy="18">Analyzed: Not reported</tspan><tspan x="937.5" dy="18">Excluded: Not reported</tspan></text></g></a><path class="arrow" d="M 1312.5 290 L 1312.5 340" marker-end="url(#arrow)"/><a href="#ev-exp1-allocation-4" aria-label="Open evidence for Allocation"><g class="node complete"><rect x="1145" y="340" width="335" height="158" rx="12"/><text x="1312.5" y="368" class="node-text" text-anchor="middle"><tspan x="1312.5" dy="0">Allocation</tspan><tspan x="1312.5" dy="18">Annually attends</tspan><tspan x="1312.5" dy="18">charitable events</tspan><tspan x="1312.5" dy="18">Allocated: 3,231 respondents</tspan><tspan x="1312.5" dy="18">Received: 3,231 respondents</tspan></text></g></a><path class="arrow" d="M 1312.5 498 L 1312.5 570" marker-end="url(#arrow)"/><a href="#ev-exp1-follow-up-4" aria-label="Open evidence for Follow-up"><g class="node incomplete"><rect x="1145" y="570" width="335" height="136" rx="12"/><text x="1312.5" y="598" class="node-text" text-anchor="middle"><tspan x="1312.5" dy="0">Follow-up</tspan><tspan x="1312.5" dy="18">Annually attends</tspan><tspan x="1312.5" dy="18">charitable events</tspan><tspan x="1312.5" dy="18">Lost: Not reported</tspan></text></g></a><path class="arrow" d="M 1312.5 706 L 1312.5 790" marker-end="url(#arrow)"/><a href="#ev-exp1-analysis-4" aria-label="Open evidence for Analysis"><g class="node incomplete"><rect x="1145" y="790" width="335" height="154" rx="12"/><text x="1312.5" y="818" class="node-text" text-anchor="middle"><tspan x="1312.5" dy="0">Analysis</tspan><tspan x="1312.5" dy="18">Annually attends</tspan><tspan x="1312.5" dy="18">charitable events</tspan><tspan x="1312.5" dy="18">Analyzed: Not reported</tspan><tspan x="1312.5" dy="18">Excluded: Not reported</tspan></text></g></a></svg></div>
+  <p class="review-note">Select any diagram block to jump to its evidence row. The 3,231 allocation/receipt counts are arithmetic totals of the three reported racial-group counts (1,254 + 1,229 + 748), combined with the article’s statement that all values appeared once.</p>
+  <details><summary>Mermaid source for reproducibility</summary><pre>flowchart TB
+    E[&quot;Eligibility&lt;br/&gt;Criteria: Unclear&lt;br/&gt;Complete criteria not reported&quot;]
+    R[&quot;Randomized&lt;br/&gt;Total: Not reported&quot;]
+    E --&gt; R
+    AL1[&quot;Allocation — Votes in every presidential election&lt;br/&gt;Allocated: 3,231 respondents&lt;br/&gt;Received: 3,231 respondents&quot;]
+    FU1[&quot;Follow-up — Votes in every presidential election&lt;br/&gt;Lost for primary outcome: Not reported&quot;]
+    AN1[&quot;Analysis — Votes in every presidential election&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+    R --&gt; AL1
+    AL1 --&gt; FU1
+    FU1 --&gt; AN1
+    AL2[&quot;Allocation — Annually attends political rallies&lt;br/&gt;Allocated: 3,231 respondents&lt;br/&gt;Received: 3,231 respondents&quot;]
+    FU2[&quot;Follow-up — Annually attends political rallies&lt;br/&gt;Lost for primary outcome: Not reported&quot;]
+    AN2[&quot;Analysis — Annually attends political rallies&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+    R --&gt; AL2
+    AL2 --&gt; FU2
+    FU2 --&gt; AN2
+    AL3[&quot;Allocation — Annually attends neighborhood potluck dinners&lt;br/&gt;Allocated: 3,231 respondents&lt;br/&gt;Received: 3,231 respondents&quot;]
+    FU3[&quot;Follow-up — Annually attends neighborhood potluck dinners&lt;br/&gt;Lost for primary outcome: Not reported&quot;]
+    AN3[&quot;Analysis — Annually attends neighborhood potluck dinners&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+    R --&gt; AL3
+    AL3 --&gt; FU3
+    FU3 --&gt; AN3
+    AL4[&quot;Allocation — Annually attends charitable events&lt;br/&gt;Allocated: 3,231 respondents&lt;br/&gt;Received: 3,231 respondents&quot;]
+    FU4[&quot;Follow-up — Annually attends charitable events&lt;br/&gt;Lost for primary outcome: Not reported&quot;]
+    AN4[&quot;Analysis — Annually attends charitable events&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+    R --&gt; AL4
+    AL4 --&gt; FU4
+    FU4 --&gt; AN4
+    classDef incomplete fill:#fff3e6,stroke:#a44a00,color:#301500,stroke-width:2px
+    classDef complete fill:#e8f5ec,stroke:#176b3a,color:#0d321e,stroke-width:2px
+    class E,R,FU1,FU2,FU3,FU4,AN1,AN2,AN3,AN4 incomplete
+    class AL1,AL2,AL3,AL4 complete
+    click E &quot;#ev-exp1-eligibility&quot; &quot;Evidence for eligibility&quot;
+    click R &quot;#ev-exp1-randomized&quot; &quot;Evidence for randomization&quot;
+    click AL1 &quot;#ev-exp1-allocation-1&quot; &quot;Evidence for allocation&quot;
+    click FU1 &quot;#ev-exp1-follow-up-1&quot; &quot;Evidence for follow-up&quot;
+    click AN1 &quot;#ev-exp1-analysis-1&quot; &quot;Evidence for analysis&quot;
+    click AL2 &quot;#ev-exp1-allocation-2&quot; &quot;Evidence for allocation&quot;
+    click FU2 &quot;#ev-exp1-follow-up-2&quot; &quot;Evidence for follow-up&quot;
+    click AN2 &quot;#ev-exp1-analysis-2&quot; &quot;Evidence for analysis&quot;
+    click AL3 &quot;#ev-exp1-allocation-3&quot; &quot;Evidence for allocation&quot;
+    click FU3 &quot;#ev-exp1-follow-up-3&quot; &quot;Evidence for follow-up&quot;
+    click AN3 &quot;#ev-exp1-analysis-3&quot; &quot;Evidence for analysis&quot;
+    click AL4 &quot;#ev-exp1-allocation-4&quot; &quot;Evidence for allocation&quot;
+    click FU4 &quot;#ev-exp1-follow-up-4&quot; &quot;Evidence for follow-up&quot;
+    click AN4 &quot;#ev-exp1-analysis-4&quot; &quot;Evidence for analysis&quot;</pre></details>
+  <div class="summary">
+    <div class="score"><strong>4 of 14</strong>required blocks complete (28.6%)</div>
+    <div><h3>Fields preventing full completion</h3><ul class="missing-list"><li>Eligibility: complete screening/inclusion criteria for all three omnibus samples</li><li>Randomized: total number of respondents randomized</li><li>Votes in every presidential election — follow-up: number lost for the primary outcome (and therefore whether reasons were required)</li><li>Votes in every presidential election — analysis: number analyzed for the primary outcome, number excluded, and exclusion reasons if exclusions occurred</li><li>Annually attends political rallies — follow-up: number lost for the primary outcome (and therefore whether reasons were required)</li><li>Annually attends political rallies — analysis: number analyzed for the primary outcome, number excluded, and exclusion reasons if exclusions occurred</li><li>Annually attends neighborhood potluck dinners — follow-up: number lost for the primary outcome (and therefore whether reasons were required)</li><li>Annually attends neighborhood potluck dinners — analysis: number analyzed for the primary outcome, number excluded, and exclusion reasons if exclusions occurred</li><li>Annually attends charitable events — follow-up: number lost for the primary outcome (and therefore whether reasons were required)</li><li>Annually attends charitable events — analysis: number analyzed for the primary outcome, number excluded, and exclusion reasons if exclusions occurred</li></ul></div>
+  </div>
+  <p>The denominator is 2 shared blocks + (3 stages × 4 arms) = 14. The optional pre-randomization exclusions branch was not shown and does not affect the score.</p>
+  <h3 id="evidence-exp1">Evidence by displayed block</h3>
+  <div class="table-scroll"><table><caption>Direct main-article support and missing information</caption><thead><tr><th scope="col">Block / arm</th><th scope="col">Fields</th><th scope="col">Exact evidence and review note</th></tr></thead><tbody><tr id='ev-exp1-eligibility'><th scope='row'><span class='status no'>Incomplete</span><br>Eligibility<span class='arm'>Shared</span></th><td><dl class='fields'><dt>eligibility criteria</dt><dd><strong>Partial description: an opt-in panel of U.S. adults plus two racial-minority-specific samples; analysis groups operationalized as self-identified non-Hispanic White, self-identified non-Hispanic Black, and Latino of any race.</strong> <span class='tag unclear'>Unclear</span><div class='field-note'>The complete screening/inclusion criteria for all three omnibus samples are not reported.</div></dd></dl></td><td><blockquote>“The first survey, conducted through YouGov/Polimetrix, yielded a nationally representative sample of 2,000 Americans drawn from an opt-in panel of U.S. adults.”<cite>PDF p. 6; printed p. 499; section ‘Social Rewards for Participation Vary by Race,’ right column; source: P118-main</cite></blockquote><blockquote>“To supplement the minority sample available in this pool, I joined this data with two racial minority-specific samples conducted through Latino Decisions and YouGov/Polimetrix.”<cite>PDF p. 6; printed p. 499; section ‘Social Rewards for Participation Vary by Race,’ right column; source: P118-main</cite></blockquote><blockquote>“For the purposes of this paper, I operationalize groups using three racial categories—self-identified non-Hispanic Whites, non-Hispanic Blacks, and Latinos of any race”<cite>PDF p. 1; printed p. 494; footnote 1; source: P118-main</cite></blockquote><p class='review-note'>The article describes the source populations and racial-group operationalization, but not a complete set of eligibility criteria. Reviewed PDF pp. 1–15 (printed pp. 494–508), especially footnote 1 and the experiment methods on PDF pp. 5–6.</p></td></tr><tr id='ev-exp1-randomized'><th scope='row'><span class='status no'>Incomplete</span><br>Randomized<span class='arm'>Shared</span></th><td><dl class='fields'><dt>total randomized</dt><dd><strong class='missing'>Not reported</strong><div class='field-note'>The number of respondents entering random assignment is not reported. The 3,231-person ‘resulting sample’ is not explicitly identified as the number randomized.</div></dd></dl></td><td><p class='missing'><strong>No supporting passage.</strong></p><p class='review-note'>No supporting main-article passage states the total number randomized. Reviewed PDF pp. 1–15 (printed pp. 494–508), including Table 2, footnotes 6–12, Figure 1, and the experiment methods and results on PDF pp. 5–9.</p></td></tr><tr id='ev-exp1-allocation-1'><th scope='row'><span class='status ok'>Complete</span><br>Allocation<span class='arm'>Votes in every presidential election</span></th><td><dl class='fields'><dt>number allocated</dt><dd><strong>3,231</strong> <span class='tag derived'>derived</span><div class='field-note'>Respondents; 1,254 + 1,229 + 748. In this within-subjects design, every reported respondent was assigned every value once.</div></dd><dt>number received allocated intervention</dt><dd><strong>3,231</strong> <span class='tag derived'>derived</span><div class='field-note'>Respondents; the article says respondents evaluated four profiles and all randomized values appeared once.</div></dd><dt>unit</dt><dd><strong>respondents</strong></dd></dl></td><td><blockquote>“I administered a within-subjects experiment that asked respondents to evaluate four different hypothetical individuals who are ‘interested in moving to your community.’”<cite>PDF pp. 5–6; printed pp. 498–499; section ‘Social Rewards for Participation Vary by Race’; source: P118-main</cite></blockquote><blockquote>“The resulting sample included 1,254 White respondents, 1,229 Black respondents, and 748 Latino respondents.”<cite>PDF p. 6; printed p. 499; section ‘Social Rewards for Participation Vary by Race,’ right column; source: P118-main</cite></blockquote><blockquote>“Furthermore, all values are randomized to appear once, canceling out any unexpected effects.”<cite>PDF p. 6; printed p. 499; footnote 8; source: P118-main</cite></blockquote><p class='review-note'>Complete: the within-subjects description, the three reported subgroup counts, and the statement that every value appeared once jointly support 3,231 respondents allocated to and receiving this condition.</p></td></tr><tr id='ev-exp1-follow-up-1'><th scope='row'><span class='status no'>Incomplete</span><br>Follow-up<span class='arm'>Votes in every presidential election</span></th><td><dl class='fields'><dt>number lost to follow up for primary outcome</dt><dd><strong class='missing'>Not reported</strong><div class='field-note'>No count of respondents lacking the likability/respectability outcome evaluations is reported for this condition.</div></dd><dt>reasons for losses</dt><dd><strong class='missing'>Not assessable</strong><div class='field-note'>Reasons cannot be assessed because the loss count is not reported.</div></dd></dl></td><td><p class='missing'><strong>No supporting passage.</strong></p><p class='review-note'>No supporting passage reports primary-outcome follow-up losses for this condition. Reviewed PDF pp. 1–15 (printed pp. 494–508), especially the experiment methods and results on PDF pp. 5–9. The immediate timing of the evaluation does not justify inferring zero losses.</p></td></tr><tr id='ev-exp1-analysis-1'><th scope='row'><span class='status no'>Incomplete</span><br>Analysis<span class='arm'>Votes in every presidential election</span></th><td><dl class='fields'><dt>number analyzed for primary outcome</dt><dd><strong class='missing'>Not reported</strong><div class='field-note'>No per-condition analysis count is reported; the article also does not designate one of likability or respectability as the primary outcome.</div></dd><dt>number excluded from analysis</dt><dd><strong class='missing'>Not reported</strong><div class='field-note'>No per-condition analysis-exclusion count is reported.</div></dd><dt>reasons for exclusions</dt><dd><strong class='missing'>Not assessable</strong><div class='field-note'>Reasons cannot be assessed because the exclusion count is not reported.</div></dd></dl></td><td><blockquote>“Immediately following the table, respondents were asked to evaluate the individual on two measures of social desirability: likability and respectability.”<cite>PDF p. 6; printed p. 499; section ‘Social Rewards for Participation Vary by Race,’ left column; source: P118-main</cite></blockquote><blockquote>“Figure 1 plots the effect of voting and rally attendance on likability and respectability among Black and Latino respondents compared to Whites.”<cite>PDF p. 6; printed p. 499; section ‘Social Rewards for Participation Vary by Race,’ right column; source: P118-main</cite></blockquote><p class='review-note'>The article reports outcome types and treatment-effect results, but not the number analyzed or excluded for this condition.</p></td></tr><tr id='ev-exp1-allocation-2'><th scope='row'><span class='status ok'>Complete</span><br>Allocation<span class='arm'>Annually attends political rallies</span></th><td><dl class='fields'><dt>number allocated</dt><dd><strong>3,231</strong> <span class='tag derived'>derived</span><div class='field-note'>Respondents; 1,254 + 1,229 + 748. In this within-subjects design, every reported respondent was assigned every value once.</div></dd><dt>number received allocated intervention</dt><dd><strong>3,231</strong> <span class='tag derived'>derived</span><div class='field-note'>Respondents; the article says respondents evaluated four profiles and all randomized values appeared once.</div></dd><dt>unit</dt><dd><strong>respondents</strong></dd></dl></td><td><blockquote>“I administered a within-subjects experiment that asked respondents to evaluate four different hypothetical individuals who are ‘interested in moving to your community.’”<cite>PDF pp. 5–6; printed pp. 498–499; section ‘Social Rewards for Participation Vary by Race’; source: P118-main</cite></blockquote><blockquote>“The resulting sample included 1,254 White respondents, 1,229 Black respondents, and 748 Latino respondents.”<cite>PDF p. 6; printed p. 499; section ‘Social Rewards for Participation Vary by Race,’ right column; source: P118-main</cite></blockquote><blockquote>“Furthermore, all values are randomized to appear once, canceling out any unexpected effects.”<cite>PDF p. 6; printed p. 499; footnote 8; source: P118-main</cite></blockquote><p class='review-note'>Complete: the within-subjects description, the three reported subgroup counts, and the statement that every value appeared once jointly support 3,231 respondents allocated to and receiving this condition.</p></td></tr><tr id='ev-exp1-follow-up-2'><th scope='row'><span class='status no'>Incomplete</span><br>Follow-up<span class='arm'>Annually attends political rallies</span></th><td><dl class='fields'><dt>number lost to follow up for primary outcome</dt><dd><strong class='missing'>Not reported</strong><div class='field-note'>No count of respondents lacking the likability/respectability outcome evaluations is reported for this condition.</div></dd><dt>reasons for losses</dt><dd><strong class='missing'>Not assessable</strong><div class='field-note'>Reasons cannot be assessed because the loss count is not reported.</div></dd></dl></td><td><p class='missing'><strong>No supporting passage.</strong></p><p class='review-note'>No supporting passage reports primary-outcome follow-up losses for this condition. Reviewed PDF pp. 1–15 (printed pp. 494–508), especially the experiment methods and results on PDF pp. 5–9. The immediate timing of the evaluation does not justify inferring zero losses.</p></td></tr><tr id='ev-exp1-analysis-2'><th scope='row'><span class='status no'>Incomplete</span><br>Analysis<span class='arm'>Annually attends political rallies</span></th><td><dl class='fields'><dt>number analyzed for primary outcome</dt><dd><strong class='missing'>Not reported</strong><div class='field-note'>No per-condition analysis count is reported; the article also does not designate one of likability or respectability as the primary outcome.</div></dd><dt>number excluded from analysis</dt><dd><strong class='missing'>Not reported</strong><div class='field-note'>No per-condition analysis-exclusion count is reported.</div></dd><dt>reasons for exclusions</dt><dd><strong class='missing'>Not assessable</strong><div class='field-note'>Reasons cannot be assessed because the exclusion count is not reported.</div></dd></dl></td><td><blockquote>“Immediately following the table, respondents were asked to evaluate the individual on two measures of social desirability: likability and respectability.”<cite>PDF p. 6; printed p. 499; section ‘Social Rewards for Participation Vary by Race,’ left column; source: P118-main</cite></blockquote><blockquote>“Figure 1 plots the effect of voting and rally attendance on likability and respectability among Black and Latino respondents compared to Whites.”<cite>PDF p. 6; printed p. 499; section ‘Social Rewards for Participation Vary by Race,’ right column; source: P118-main</cite></blockquote><p class='review-note'>The article reports outcome types and treatment-effect results, but not the number analyzed or excluded for this condition.</p></td></tr><tr id='ev-exp1-allocation-3'><th scope='row'><span class='status ok'>Complete</span><br>Allocation<span class='arm'>Annually attends neighborhood potluck dinners</span></th><td><dl class='fields'><dt>number allocated</dt><dd><strong>3,231</strong> <span class='tag derived'>derived</span><div class='field-note'>Respondents; 1,254 + 1,229 + 748. In this within-subjects design, every reported respondent was assigned every value once.</div></dd><dt>number received allocated intervention</dt><dd><strong>3,231</strong> <span class='tag derived'>derived</span><div class='field-note'>Respondents; the article says respondents evaluated four profiles and all randomized values appeared once.</div></dd><dt>unit</dt><dd><strong>respondents</strong></dd></dl></td><td><blockquote>“I administered a within-subjects experiment that asked respondents to evaluate four different hypothetical individuals who are ‘interested in moving to your community.’”<cite>PDF pp. 5–6; printed pp. 498–499; section ‘Social Rewards for Participation Vary by Race’; source: P118-main</cite></blockquote><blockquote>“The resulting sample included 1,254 White respondents, 1,229 Black respondents, and 748 Latino respondents.”<cite>PDF p. 6; printed p. 499; section ‘Social Rewards for Participation Vary by Race,’ right column; source: P118-main</cite></blockquote><blockquote>“Furthermore, all values are randomized to appear once, canceling out any unexpected effects.”<cite>PDF p. 6; printed p. 499; footnote 8; source: P118-main</cite></blockquote><p class='review-note'>Complete: the within-subjects description, the three reported subgroup counts, and the statement that every value appeared once jointly support 3,231 respondents allocated to and receiving this condition.</p></td></tr><tr id='ev-exp1-follow-up-3'><th scope='row'><span class='status no'>Incomplete</span><br>Follow-up<span class='arm'>Annually attends neighborhood potluck dinners</span></th><td><dl class='fields'><dt>number lost to follow up for primary outcome</dt><dd><strong class='missing'>Not reported</strong><div class='field-note'>No count of respondents lacking the likability/respectability outcome evaluations is reported for this condition.</div></dd><dt>reasons for losses</dt><dd><strong class='missing'>Not assessable</strong><div class='field-note'>Reasons cannot be assessed because the loss count is not reported.</div></dd></dl></td><td><p class='missing'><strong>No supporting passage.</strong></p><p class='review-note'>No supporting passage reports primary-outcome follow-up losses for this condition. Reviewed PDF pp. 1–15 (printed pp. 494–508), especially the experiment methods and results on PDF pp. 5–9. The immediate timing of the evaluation does not justify inferring zero losses.</p></td></tr><tr id='ev-exp1-analysis-3'><th scope='row'><span class='status no'>Incomplete</span><br>Analysis<span class='arm'>Annually attends neighborhood potluck dinners</span></th><td><dl class='fields'><dt>number analyzed for primary outcome</dt><dd><strong class='missing'>Not reported</strong><div class='field-note'>No per-condition analysis count is reported; the article also does not designate one of likability or respectability as the primary outcome.</div></dd><dt>number excluded from analysis</dt><dd><strong class='missing'>Not reported</strong><div class='field-note'>No per-condition analysis-exclusion count is reported.</div></dd><dt>reasons for exclusions</dt><dd><strong class='missing'>Not assessable</strong><div class='field-note'>Reasons cannot be assessed because the exclusion count is not reported.</div></dd></dl></td><td><blockquote>“Immediately following the table, respondents were asked to evaluate the individual on two measures of social desirability: likability and respectability.”<cite>PDF p. 6; printed p. 499; section ‘Social Rewards for Participation Vary by Race,’ left column; source: P118-main</cite></blockquote><blockquote>“Figure 1 plots the effect of voting and rally attendance on likability and respectability among Black and Latino respondents compared to Whites.”<cite>PDF p. 6; printed p. 499; section ‘Social Rewards for Participation Vary by Race,’ right column; source: P118-main</cite></blockquote><p class='review-note'>The article reports outcome types and treatment-effect results, but not the number analyzed or excluded for this condition.</p></td></tr><tr id='ev-exp1-allocation-4'><th scope='row'><span class='status ok'>Complete</span><br>Allocation<span class='arm'>Annually attends charitable events</span></th><td><dl class='fields'><dt>number allocated</dt><dd><strong>3,231</strong> <span class='tag derived'>derived</span><div class='field-note'>Respondents; 1,254 + 1,229 + 748. In this within-subjects design, every reported respondent was assigned every value once.</div></dd><dt>number received allocated intervention</dt><dd><strong>3,231</strong> <span class='tag derived'>derived</span><div class='field-note'>Respondents; the article says respondents evaluated four profiles and all randomized values appeared once.</div></dd><dt>unit</dt><dd><strong>respondents</strong></dd></dl></td><td><blockquote>“I administered a within-subjects experiment that asked respondents to evaluate four different hypothetical individuals who are ‘interested in moving to your community.’”<cite>PDF pp. 5–6; printed pp. 498–499; section ‘Social Rewards for Participation Vary by Race’; source: P118-main</cite></blockquote><blockquote>“The resulting sample included 1,254 White respondents, 1,229 Black respondents, and 748 Latino respondents.”<cite>PDF p. 6; printed p. 499; section ‘Social Rewards for Participation Vary by Race,’ right column; source: P118-main</cite></blockquote><blockquote>“Furthermore, all values are randomized to appear once, canceling out any unexpected effects.”<cite>PDF p. 6; printed p. 499; footnote 8; source: P118-main</cite></blockquote><p class='review-note'>Complete: the within-subjects description, the three reported subgroup counts, and the statement that every value appeared once jointly support 3,231 respondents allocated to and receiving this condition.</p></td></tr><tr id='ev-exp1-follow-up-4'><th scope='row'><span class='status no'>Incomplete</span><br>Follow-up<span class='arm'>Annually attends charitable events</span></th><td><dl class='fields'><dt>number lost to follow up for primary outcome</dt><dd><strong class='missing'>Not reported</strong><div class='field-note'>No count of respondents lacking the likability/respectability outcome evaluations is reported for this condition.</div></dd><dt>reasons for losses</dt><dd><strong class='missing'>Not assessable</strong><div class='field-note'>Reasons cannot be assessed because the loss count is not reported.</div></dd></dl></td><td><p class='missing'><strong>No supporting passage.</strong></p><p class='review-note'>No supporting passage reports primary-outcome follow-up losses for this condition. Reviewed PDF pp. 1–15 (printed pp. 494–508), especially the experiment methods and results on PDF pp. 5–9. The immediate timing of the evaluation does not justify inferring zero losses.</p></td></tr><tr id='ev-exp1-analysis-4'><th scope='row'><span class='status no'>Incomplete</span><br>Analysis<span class='arm'>Annually attends charitable events</span></th><td><dl class='fields'><dt>number analyzed for primary outcome</dt><dd><strong class='missing'>Not reported</strong><div class='field-note'>No per-condition analysis count is reported; the article also does not designate one of likability or respectability as the primary outcome.</div></dd><dt>number excluded from analysis</dt><dd><strong class='missing'>Not reported</strong><div class='field-note'>No per-condition analysis-exclusion count is reported.</div></dd><dt>reasons for exclusions</dt><dd><strong class='missing'>Not assessable</strong><div class='field-note'>Reasons cannot be assessed because the exclusion count is not reported.</div></dd></dl></td><td><blockquote>“Immediately following the table, respondents were asked to evaluate the individual on two measures of social desirability: likability and respectability.”<cite>PDF p. 6; printed p. 499; section ‘Social Rewards for Participation Vary by Race,’ left column; source: P118-main</cite></blockquote><blockquote>“Although a charitable events treatment was included in this design, for brevity and focus, it is not discussed in this paper.”<cite>PDF p. 6; printed p. 499; footnote 7; source: P118-main</cite></blockquote><p class='review-note'>The condition is identified as part of the design, but the article explicitly says it is not discussed and supplies no analysis or exclusion counts.</p></td></tr></tbody></table></div>
+</section>
+<section id="methods-note">
+  <h2>Scoring and interpretation notes</h2>
+  <p>A required block is complete only when every required field has direct main-article support. Positive loss or exclusion counts would also require reasons. No zero was inferred from silence. The post-assembly “resulting sample” was not relabeled as the randomized total because the article does not explicitly connect that count to entry into random assignment.</p>
+  <p>Allocation is complete because three main-article statements jointly establish the relevant count: the design was within-subjects with four profiles, the resulting sample contained 1,254 White + 1,229 Black + 748 Latino respondents, and every randomized value appeared once. The charitable-events arm remains an arm even though footnote 7 says it is not discussed.</p>
+</section>
+</main>
+<footer>Generated from one structured record shared by the diagram, evidence table, completion summary, embedded JSON, and downloadable JSON.</footer>
+<script id="report-data" type="application/json">{
+  "paper_id": "P118",
+  "paper_title": "What Makes a Good Neighbor? Race, Place, and Norms of Political Participation",
+  "source_scope": "Published main article only, including its tables, figures, table notes, figure notes, and footnotes. Appendices, online supplements, preregistrations, registries, replication files, code, external references, and linked materials were excluded; pointers to them were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "P118-main",
+      "file": "article.pdf",
+      "pdf_pages": "1–15",
+      "printed_pages": "494–508",
+      "paragraph_ranges": "Entire main article, including Tables 1–3, Figures 1–3, all notes, and footnotes 1–17. Experiment-flow evidence is concentrated on PDF pp. 5–9 (printed pp. 498–502), especially Table 2 and footnotes 6–12."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "Within-subjects hypothetical-neighbor profile experiment",
+      "mermaid": "flowchart TB\n    E[\"Eligibility<br/>Criteria: Unclear<br/>Complete criteria not reported\"]\n    R[\"Randomized<br/>Total: Not reported\"]\n    E --> R\n    AL1[\"Allocation — Votes in every presidential election<br/>Allocated: 3,231 respondents<br/>Received: 3,231 respondents\"]\n    FU1[\"Follow-up — Votes in every presidential election<br/>Lost for primary outcome: Not reported\"]\n    AN1[\"Analysis — Votes in every presidential election<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n    R --> AL1\n    AL1 --> FU1\n    FU1 --> AN1\n    AL2[\"Allocation — Annually attends political rallies<br/>Allocated: 3,231 respondents<br/>Received: 3,231 respondents\"]\n    FU2[\"Follow-up — Annually attends political rallies<br/>Lost for primary outcome: Not reported\"]\n    AN2[\"Analysis — Annually attends political rallies<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n    R --> AL2\n    AL2 --> FU2\n    FU2 --> AN2\n    AL3[\"Allocation — Annually attends neighborhood potluck dinners<br/>Allocated: 3,231 respondents<br/>Received: 3,231 respondents\"]\n    FU3[\"Follow-up — Annually attends neighborhood potluck dinners<br/>Lost for primary outcome: Not reported\"]\n    AN3[\"Analysis — Annually attends neighborhood potluck dinners<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n    R --> AL3\n    AL3 --> FU3\n    FU3 --> AN3\n    AL4[\"Allocation — Annually attends charitable events<br/>Allocated: 3,231 respondents<br/>Received: 3,231 respondents\"]\n    FU4[\"Follow-up — Annually attends charitable events<br/>Lost for primary outcome: Not reported\"]\n    AN4[\"Analysis — Annually attends charitable events<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n    R --> AL4\n    AL4 --> FU4\n    FU4 --> AN4\n    classDef incomplete fill:#fff3e6,stroke:#a44a00,color:#301500,stroke-width:2px\n    classDef complete fill:#e8f5ec,stroke:#176b3a,color:#0d321e,stroke-width:2px\n    class E,R,FU1,FU2,FU3,FU4,AN1,AN2,AN3,AN4 incomplete\n    class AL1,AL2,AL3,AL4 complete\n    click E \"#ev-exp1-eligibility\" \"Evidence for eligibility\"\n    click R \"#ev-exp1-randomized\" \"Evidence for randomization\"\n    click AL1 \"#ev-exp1-allocation-1\" \"Evidence for allocation\"\n    click FU1 \"#ev-exp1-follow-up-1\" \"Evidence for follow-up\"\n    click AN1 \"#ev-exp1-analysis-1\" \"Evidence for analysis\"\n    click AL2 \"#ev-exp1-allocation-2\" \"Evidence for allocation\"\n    click FU2 \"#ev-exp1-follow-up-2\" \"Evidence for follow-up\"\n    click AN2 \"#ev-exp1-analysis-2\" \"Evidence for analysis\"\n    click AL3 \"#ev-exp1-allocation-3\" \"Evidence for allocation\"\n    click FU3 \"#ev-exp1-follow-up-3\" \"Evidence for follow-up\"\n    click AN3 \"#ev-exp1-analysis-3\" \"Evidence for analysis\"\n    click AL4 \"#ev-exp1-allocation-4\" \"Evidence for allocation\"\n    click FU4 \"#ev-exp1-follow-up-4\" \"Evidence for follow-up\"\n    click AN4 \"#ev-exp1-analysis-4\" \"Evidence for analysis\"",
+      "arms": [
+        "Votes in every presidential election",
+        "Annually attends political rallies",
+        "Annually attends neighborhood potluck dinners",
+        "Annually attends charitable events"
+      ],
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Partial description: an opt-in panel of U.S. adults plus two racial-minority-specific samples; analysis groups operationalized as self-identified non-Hispanic White, self-identified non-Hispanic Black, and Latino of any race.",
+              "status": "unclear",
+              "missing_information": "The complete screening/inclusion criteria for all three omnibus samples are not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P118-main",
+              "quote": "The first survey, conducted through YouGov/Polimetrix, yielded a nationally representative sample of 2,000 Americans drawn from an opt-in panel of U.S. adults.",
+              "locator": "PDF p. 6; printed p. 499; section ‘Social Rewards for Participation Vary by Race,’ right column"
+            },
+            {
+              "source_id": "P118-main",
+              "quote": "To supplement the minority sample available in this pool, I joined this data with two racial minority-specific samples conducted through Latino Decisions and YouGov/Polimetrix.",
+              "locator": "PDF p. 6; printed p. 499; section ‘Social Rewards for Participation Vary by Race,’ right column"
+            },
+            {
+              "source_id": "P118-main",
+              "quote": "For the purposes of this paper, I operationalize groups using three racial categories—self-identified non-Hispanic Whites, non-Hispanic Blacks, and Latinos of any race",
+              "locator": "PDF p. 1; printed p. 494; footnote 1"
+            }
+          ],
+          "review_note": "The article describes the source populations and racial-group operationalization, but not a complete set of eligibility criteria. Reviewed PDF pp. 1–15 (printed pp. 494–508), especially footnote 1 and the experiment methods on PDF pp. 5–6."
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "The number of respondents entering random assignment is not reported. The 3,231-person ‘resulting sample’ is not explicitly identified as the number randomized."
+            }
+          ],
+          "evidence": [],
+          "review_note": "No supporting main-article passage states the total number randomized. Reviewed PDF pp. 1–15 (printed pp. 494–508), including Table 2, footnotes 6–12, Figure 1, and the experiment methods and results on PDF pp. 5–9."
+        },
+        {
+          "block_id": "exp1-allocation-1",
+          "type": "allocation",
+          "arm": "Votes in every presidential election",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 3231,
+              "status": "derived_from_reported_counts",
+              "missing_information": null,
+              "note": "Respondents; 1,254 + 1,229 + 748. In this within-subjects design, every reported respondent was assigned every value once."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 3231,
+              "status": "derived_from_reported_counts",
+              "missing_information": null,
+              "note": "Respondents; the article says respondents evaluated four profiles and all randomized values appeared once."
+            },
+            {
+              "name": "unit",
+              "value": "respondents",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P118-main",
+              "quote": "I administered a within-subjects experiment that asked respondents to evaluate four different hypothetical individuals who are ‘interested in moving to your community.’",
+              "locator": "PDF pp. 5–6; printed pp. 498–499; section ‘Social Rewards for Participation Vary by Race’"
+            },
+            {
+              "source_id": "P118-main",
+              "quote": "The resulting sample included 1,254 White respondents, 1,229 Black respondents, and 748 Latino respondents.",
+              "locator": "PDF p. 6; printed p. 499; section ‘Social Rewards for Participation Vary by Race,’ right column"
+            },
+            {
+              "source_id": "P118-main",
+              "quote": "Furthermore, all values are randomized to appear once, canceling out any unexpected effects.",
+              "locator": "PDF p. 6; printed p. 499; footnote 8"
+            }
+          ],
+          "review_note": "Complete: the within-subjects description, the three reported subgroup counts, and the statement that every value appeared once jointly support 3,231 respondents allocated to and receiving this condition."
+        },
+        {
+          "block_id": "exp1-follow-up-1",
+          "type": "follow_up",
+          "arm": "Votes in every presidential election",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No count of respondents lacking the likability/respectability outcome evaluations is reported for this condition."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_assessable",
+              "missing_information": "Reasons cannot be assessed because the loss count is not reported."
+            }
+          ],
+          "evidence": [],
+          "review_note": "No supporting passage reports primary-outcome follow-up losses for this condition. Reviewed PDF pp. 1–15 (printed pp. 494–508), especially the experiment methods and results on PDF pp. 5–9. The immediate timing of the evaluation does not justify inferring zero losses."
+        },
+        {
+          "block_id": "exp1-analysis-1",
+          "type": "analysis",
+          "arm": "Votes in every presidential election",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-condition analysis count is reported; the article also does not designate one of likability or respectability as the primary outcome."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-condition analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": null,
+              "status": "not_assessable",
+              "missing_information": "Reasons cannot be assessed because the exclusion count is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P118-main",
+              "quote": "Immediately following the table, respondents were asked to evaluate the individual on two measures of social desirability: likability and respectability.",
+              "locator": "PDF p. 6; printed p. 499; section ‘Social Rewards for Participation Vary by Race,’ left column"
+            },
+            {
+              "source_id": "P118-main",
+              "quote": "Figure 1 plots the effect of voting and rally attendance on likability and respectability among Black and Latino respondents compared to Whites.",
+              "locator": "PDF p. 6; printed p. 499; section ‘Social Rewards for Participation Vary by Race,’ right column"
+            }
+          ],
+          "review_note": "The article reports outcome types and treatment-effect results, but not the number analyzed or excluded for this condition."
+        },
+        {
+          "block_id": "exp1-allocation-2",
+          "type": "allocation",
+          "arm": "Annually attends political rallies",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 3231,
+              "status": "derived_from_reported_counts",
+              "missing_information": null,
+              "note": "Respondents; 1,254 + 1,229 + 748. In this within-subjects design, every reported respondent was assigned every value once."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 3231,
+              "status": "derived_from_reported_counts",
+              "missing_information": null,
+              "note": "Respondents; the article says respondents evaluated four profiles and all randomized values appeared once."
+            },
+            {
+              "name": "unit",
+              "value": "respondents",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P118-main",
+              "quote": "I administered a within-subjects experiment that asked respondents to evaluate four different hypothetical individuals who are ‘interested in moving to your community.’",
+              "locator": "PDF pp. 5–6; printed pp. 498–499; section ‘Social Rewards for Participation Vary by Race’"
+            },
+            {
+              "source_id": "P118-main",
+              "quote": "The resulting sample included 1,254 White respondents, 1,229 Black respondents, and 748 Latino respondents.",
+              "locator": "PDF p. 6; printed p. 499; section ‘Social Rewards for Participation Vary by Race,’ right column"
+            },
+            {
+              "source_id": "P118-main",
+              "quote": "Furthermore, all values are randomized to appear once, canceling out any unexpected effects.",
+              "locator": "PDF p. 6; printed p. 499; footnote 8"
+            }
+          ],
+          "review_note": "Complete: the within-subjects description, the three reported subgroup counts, and the statement that every value appeared once jointly support 3,231 respondents allocated to and receiving this condition."
+        },
+        {
+          "block_id": "exp1-follow-up-2",
+          "type": "follow_up",
+          "arm": "Annually attends political rallies",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No count of respondents lacking the likability/respectability outcome evaluations is reported for this condition."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_assessable",
+              "missing_information": "Reasons cannot be assessed because the loss count is not reported."
+            }
+          ],
+          "evidence": [],
+          "review_note": "No supporting passage reports primary-outcome follow-up losses for this condition. Reviewed PDF pp. 1–15 (printed pp. 494–508), especially the experiment methods and results on PDF pp. 5–9. The immediate timing of the evaluation does not justify inferring zero losses."
+        },
+        {
+          "block_id": "exp1-analysis-2",
+          "type": "analysis",
+          "arm": "Annually attends political rallies",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-condition analysis count is reported; the article also does not designate one of likability or respectability as the primary outcome."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-condition analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": null,
+              "status": "not_assessable",
+              "missing_information": "Reasons cannot be assessed because the exclusion count is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P118-main",
+              "quote": "Immediately following the table, respondents were asked to evaluate the individual on two measures of social desirability: likability and respectability.",
+              "locator": "PDF p. 6; printed p. 499; section ‘Social Rewards for Participation Vary by Race,’ left column"
+            },
+            {
+              "source_id": "P118-main",
+              "quote": "Figure 1 plots the effect of voting and rally attendance on likability and respectability among Black and Latino respondents compared to Whites.",
+              "locator": "PDF p. 6; printed p. 499; section ‘Social Rewards for Participation Vary by Race,’ right column"
+            }
+          ],
+          "review_note": "The article reports outcome types and treatment-effect results, but not the number analyzed or excluded for this condition."
+        },
+        {
+          "block_id": "exp1-allocation-3",
+          "type": "allocation",
+          "arm": "Annually attends neighborhood potluck dinners",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 3231,
+              "status": "derived_from_reported_counts",
+              "missing_information": null,
+              "note": "Respondents; 1,254 + 1,229 + 748. In this within-subjects design, every reported respondent was assigned every value once."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 3231,
+              "status": "derived_from_reported_counts",
+              "missing_information": null,
+              "note": "Respondents; the article says respondents evaluated four profiles and all randomized values appeared once."
+            },
+            {
+              "name": "unit",
+              "value": "respondents",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P118-main",
+              "quote": "I administered a within-subjects experiment that asked respondents to evaluate four different hypothetical individuals who are ‘interested in moving to your community.’",
+              "locator": "PDF pp. 5–6; printed pp. 498–499; section ‘Social Rewards for Participation Vary by Race’"
+            },
+            {
+              "source_id": "P118-main",
+              "quote": "The resulting sample included 1,254 White respondents, 1,229 Black respondents, and 748 Latino respondents.",
+              "locator": "PDF p. 6; printed p. 499; section ‘Social Rewards for Participation Vary by Race,’ right column"
+            },
+            {
+              "source_id": "P118-main",
+              "quote": "Furthermore, all values are randomized to appear once, canceling out any unexpected effects.",
+              "locator": "PDF p. 6; printed p. 499; footnote 8"
+            }
+          ],
+          "review_note": "Complete: the within-subjects description, the three reported subgroup counts, and the statement that every value appeared once jointly support 3,231 respondents allocated to and receiving this condition."
+        },
+        {
+          "block_id": "exp1-follow-up-3",
+          "type": "follow_up",
+          "arm": "Annually attends neighborhood potluck dinners",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No count of respondents lacking the likability/respectability outcome evaluations is reported for this condition."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_assessable",
+              "missing_information": "Reasons cannot be assessed because the loss count is not reported."
+            }
+          ],
+          "evidence": [],
+          "review_note": "No supporting passage reports primary-outcome follow-up losses for this condition. Reviewed PDF pp. 1–15 (printed pp. 494–508), especially the experiment methods and results on PDF pp. 5–9. The immediate timing of the evaluation does not justify inferring zero losses."
+        },
+        {
+          "block_id": "exp1-analysis-3",
+          "type": "analysis",
+          "arm": "Annually attends neighborhood potluck dinners",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-condition analysis count is reported; the article also does not designate one of likability or respectability as the primary outcome."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-condition analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": null,
+              "status": "not_assessable",
+              "missing_information": "Reasons cannot be assessed because the exclusion count is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P118-main",
+              "quote": "Immediately following the table, respondents were asked to evaluate the individual on two measures of social desirability: likability and respectability.",
+              "locator": "PDF p. 6; printed p. 499; section ‘Social Rewards for Participation Vary by Race,’ left column"
+            },
+            {
+              "source_id": "P118-main",
+              "quote": "Figure 1 plots the effect of voting and rally attendance on likability and respectability among Black and Latino respondents compared to Whites.",
+              "locator": "PDF p. 6; printed p. 499; section ‘Social Rewards for Participation Vary by Race,’ right column"
+            }
+          ],
+          "review_note": "The article reports outcome types and treatment-effect results, but not the number analyzed or excluded for this condition."
+        },
+        {
+          "block_id": "exp1-allocation-4",
+          "type": "allocation",
+          "arm": "Annually attends charitable events",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 3231,
+              "status": "derived_from_reported_counts",
+              "missing_information": null,
+              "note": "Respondents; 1,254 + 1,229 + 748. In this within-subjects design, every reported respondent was assigned every value once."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 3231,
+              "status": "derived_from_reported_counts",
+              "missing_information": null,
+              "note": "Respondents; the article says respondents evaluated four profiles and all randomized values appeared once."
+            },
+            {
+              "name": "unit",
+              "value": "respondents",
+              "status": "reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P118-main",
+              "quote": "I administered a within-subjects experiment that asked respondents to evaluate four different hypothetical individuals who are ‘interested in moving to your community.’",
+              "locator": "PDF pp. 5–6; printed pp. 498–499; section ‘Social Rewards for Participation Vary by Race’"
+            },
+            {
+              "source_id": "P118-main",
+              "quote": "The resulting sample included 1,254 White respondents, 1,229 Black respondents, and 748 Latino respondents.",
+              "locator": "PDF p. 6; printed p. 499; section ‘Social Rewards for Participation Vary by Race,’ right column"
+            },
+            {
+              "source_id": "P118-main",
+              "quote": "Furthermore, all values are randomized to appear once, canceling out any unexpected effects.",
+              "locator": "PDF p. 6; printed p. 499; footnote 8"
+            }
+          ],
+          "review_note": "Complete: the within-subjects description, the three reported subgroup counts, and the statement that every value appeared once jointly support 3,231 respondents allocated to and receiving this condition."
+        },
+        {
+          "block_id": "exp1-follow-up-4",
+          "type": "follow_up",
+          "arm": "Annually attends charitable events",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No count of respondents lacking the likability/respectability outcome evaluations is reported for this condition."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "not_assessable",
+              "missing_information": "Reasons cannot be assessed because the loss count is not reported."
+            }
+          ],
+          "evidence": [],
+          "review_note": "No supporting passage reports primary-outcome follow-up losses for this condition. Reviewed PDF pp. 1–15 (printed pp. 494–508), especially the experiment methods and results on PDF pp. 5–9. The immediate timing of the evaluation does not justify inferring zero losses."
+        },
+        {
+          "block_id": "exp1-analysis-4",
+          "type": "analysis",
+          "arm": "Annually attends charitable events",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-condition analysis count is reported; the article also does not designate one of likability or respectability as the primary outcome."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "not_reported",
+              "missing_information": "No per-condition analysis-exclusion count is reported."
+            },
+            {
+              "name": "reasons_for_exclusions",
+              "value": null,
+              "status": "not_assessable",
+              "missing_information": "Reasons cannot be assessed because the exclusion count is not reported."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P118-main",
+              "quote": "Immediately following the table, respondents were asked to evaluate the individual on two measures of social desirability: likability and respectability.",
+              "locator": "PDF p. 6; printed p. 499; section ‘Social Rewards for Participation Vary by Race,’ left column"
+            },
+            {
+              "source_id": "P118-main",
+              "quote": "Although a charitable events treatment was included in this design, for brevity and focus, it is not discussed in this paper.",
+              "locator": "PDF p. 6; printed p. 499; footnote 7"
+            }
+          ],
+          "review_note": "The condition is identified as part of the design, but the article explicitly says it is not discussed and supplies no analysis or exclusion counts."
+        }
+      ],
+      "completion": {
+        "numerator": 4,
+        "denominator": 14,
+        "percentage": 28.6,
+        "missing_fields": [
+          "Eligibility: complete screening/inclusion criteria for all three omnibus samples",
+          "Randomized: total number of respondents randomized",
+          "Votes in every presidential election — follow-up: number lost for the primary outcome (and therefore whether reasons were required)",
+          "Votes in every presidential election — analysis: number analyzed for the primary outcome, number excluded, and exclusion reasons if exclusions occurred",
+          "Annually attends political rallies — follow-up: number lost for the primary outcome (and therefore whether reasons were required)",
+          "Annually attends political rallies — analysis: number analyzed for the primary outcome, number excluded, and exclusion reasons if exclusions occurred",
+          "Annually attends neighborhood potluck dinners — follow-up: number lost for the primary outcome (and therefore whether reasons were required)",
+          "Annually attends neighborhood potluck dinners — analysis: number analyzed for the primary outcome, number excluded, and exclusion reasons if exclusions occurred",
+          "Annually attends charitable events — follow-up: number lost for the primary outcome (and therefore whether reasons were required)",
+          "Annually attends charitable events — analysis: number analyzed for the primary outcome, number excluded, and exclusion reasons if exclusions occurred"
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function() {
+  const el = document.getElementById('report-data');
+  const link = document.getElementById('download-json');
+  try {
+    const parsed = JSON.parse(el.textContent);
+    const blob = new Blob([JSON.stringify(parsed, null, 2)], {type:'application/json'});
+    link.href = URL.createObjectURL(blob);
+  } catch (err) {
+    link.href = 'P118.json';
+  }
+})();
+</script>
+</body>
+</html>

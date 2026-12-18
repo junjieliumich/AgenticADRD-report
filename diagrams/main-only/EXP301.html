@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP301 participant-flow review</title>
+<style>
+:root { --ink:#172033; --muted:#596579; --paper:#fff; --wash:#f3f6fa; --line:#cbd4e1; --blue:#175ea8; --blue-soft:#eaf3fc; --amber:#8a4b00; --amber-soft:#fff4dc; --green:#176b44; --green-soft:#eaf8f0; --red:#9b2c2c; --red-soft:#fff0f0; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; color:var(--ink); background:var(--wash); font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+a { color:var(--blue); }
+.shell { max-width:1280px; margin:auto; background:var(--paper); min-height:100vh; box-shadow:0 0 40px rgba(22,32,51,.08); }
+header { padding:34px clamp(20px,5vw,64px) 26px; border-bottom:1px solid var(--line); }
+.eyebrow { color:var(--blue); font-weight:750; letter-spacing:.08em; text-transform:uppercase; font-size:.78rem; }
+h1 { max-width:1000px; margin:.35rem 0 .8rem; font:700 clamp(1.7rem,4vw,2.65rem)/1.15 Georgia,serif; }
+h2 { margin:0 0 .75rem; font:700 1.55rem/1.25 Georgia,serif; }
+h3 { margin:0 0 .5rem; font-size:1.08rem; }
+p { margin:.35rem 0; }
+.notice { margin-top:20px; padding:15px 18px; border:2px solid var(--amber); background:var(--amber-soft); font-weight:800; font-size:1.03rem; }
+.scope { max-width:1000px; color:var(--muted); }
+nav { position:sticky; top:0; z-index:5; display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:12px clamp(20px,5vw,64px); background:rgba(255,255,255,.96); border-bottom:1px solid var(--line); }
+nav a { text-decoration:none; font-weight:700; }
+.download { margin-left:auto; display:inline-block; padding:8px 12px; border-radius:7px; background:var(--blue); color:#fff; }
+main { padding:28px clamp(20px,5vw,64px) 60px; }
+section { scroll-margin-top:75px; margin-bottom:42px; }
+.meta, .summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; margin:18px 0; }
+.card { padding:16px; border:1px solid var(--line); border-radius:10px; background:var(--paper); }
+.metric { font-size:1.45rem; font-weight:800; }
+.diagram-wrap { border:1px solid var(--line); border-radius:12px; padding:14px; overflow:hidden; background:#fbfdff; }
+.flow-svg { display:block; width:100%; height:auto; }
+.edge { stroke:#66758b; stroke-width:3; fill:none; } .arrowhead { fill:#66758b; }
+.node { stroke-width:2.5; } .node.complete { fill:var(--green-soft); stroke:var(--green); } .node.incomplete { fill:var(--amber-soft); stroke:var(--amber); }
+.node-title { font-size:17px; font-weight:800; fill:var(--ink); } .node-line { font-size:15px; fill:var(--ink); }
+.flow-svg a:hover rect, .flow-svg a:focus rect { stroke-width:5; }
+details { margin-top:14px; border:1px solid var(--line); border-radius:8px; padding:10px 14px; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:10px; }
+table { width:100%; min-width:960px; border-collapse:collapse; }
+th,td { vertical-align:top; text-align:left; padding:14px; border-bottom:1px solid var(--line); }
+thead th { background:#edf2f8; font-size:.82rem; text-transform:uppercase; letter-spacing:.04em; }
+tbody th { width:16%; } tbody th span { display:block; margin-top:4px; color:var(--muted); font-weight:500; }
+.back { text-decoration:none; }
+.field + .field { margin-top:12px; padding-top:12px; border-top:1px dashed var(--line); }
+code { font-size:.78rem; overflow-wrap:anywhere; }
+.field-value { margin-top:3px; font-weight:650; }
+.status,.completion { display:inline-block; padding:2px 7px; border-radius:999px; font-size:.73rem; font-weight:800; }
+.status.ok,.completion.yes { color:var(--green); background:var(--green-soft); } .status.warn,.completion.no { color:var(--red); background:var(--red-soft); }
+.missing { margin-top:4px; color:var(--red); font-size:.88rem; }
+.quote { margin:0 0 13px; } .quote:last-child { margin-bottom:0; } blockquote { margin:0; padding-left:12px; border-left:3px solid var(--blue); } figcaption { margin-top:5px; color:var(--muted); font-size:.82rem; }
+.warning-box { padding:15px 18px; background:var(--amber-soft); border-left:5px solid var(--amber); }
+.missing-list { margin:.5rem 0 0; }
+footer { padding:24px clamp(20px,5vw,64px); color:var(--muted); border-top:1px solid var(--line); }
+@media (max-width:700px) { nav { position:static; } .download { margin-left:0; } main { padding-top:20px; } .diagram-wrap { padding:4px; } .node-title { font-size:18px; } .node-line { font-size:16px; } }
+@media print { body,.shell { background:#fff; box-shadow:none; } nav { display:none; } main { padding:20px 0; } header,footer { padding-left:0; padding-right:0; } section { break-before:page; } section:first-child { break-before:auto; } .table-wrap { overflow:visible; border:0; } table { min-width:0; font-size:9pt; } th,td { padding:7px; } details { display:block; } details > summary { display:none; } details > pre { display:block; } .diagram-wrap { break-inside:avoid; } a { color:inherit; text-decoration:none; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<div class="shell">
+<header>
+  <div class="eyebrow">Independent experimental-reporting review · EXP301</div>
+  <h1>Identifying and Spurring High-Growth Entrepreneurship: Experimental Evidence from a Business Plan Competition</h1>
+  <p class="scope"><strong>Source scope:</strong> Published main article only, including its tables, figures, notes, and footnotes. Online appendices, additional materials, preregistrations, registries, replication files, code, and external references were excluded; pointers to them were not treated as evidence.</p>
+  <div class="notice" role="alert">AI-generated review — awaits human verification before use or citation.</div>
+</header>
+<nav aria-label="Report navigation">
+  <a href="#overview">Overview</a>
+  <a href="#experiment-exp1">Experiment 1</a>
+  <a href="#evidence-exp1">Evidence table</a>
+  <a id="json-download" class="download" href="#">Download report.json</a>
+</nav>
+<main>
+<section id="overview">
+  <h2>Review overview</h2>
+  <div class="meta">
+    <div class="card"><h3>Experiments identified</h3><div class="metric">1 randomized evaluation</div><p>Randomized selection of ordinary winners from the semifinalist experimental pool.</p></div>
+    <div class="card"><h3>Arm interpretation</h3><div class="metric">2 randomized arms</div><p>Ordinary winner treatment group and ordinary winner control group. “New” and “existing” firms are applicant strata, not randomized arms.</p></div>
+    <div class="card"><h3>Sources reviewed</h3><div class="metric">PDF pp. 2–31</div><p>Printed pp. 2278–2307, including all main-article displays, notes, and footnotes.</p></div>
+  </div>
+</section>
+<section id="experiment-exp1">
+  <div class="eyebrow">Experiment 1</div>
+  <h2>Randomized selection of ordinary winners from the semifinalist experimental pool</h2>
+  <p>The article says estimation is conducted separately for new- and existing-business applicants, but assignment is to ordinary-winner treatment versus control. The diagram therefore branches by those two randomized arms.</p>
+  <div class="summary">
+    <div class="card"><h3>Completion</h3><div class="metric">4 of 8 blocks · 50%</div><p>Eligibility, randomization, and both allocation blocks are complete.</p></div>
+    <div class="card"><h3>Evidentiary judgment</h3><div class="metric">Published conflict</div><p>Figure 1 and Table 2 do not agree on which follow-up round has totals of about 1,562 versus 1,686.</p></div>
+  </div>
+  <div class="warning-box"><strong>Primary-outcome convention used for assessment:</strong> the article does not explicitly name a single primary outcome. Firm operation at round 3 is assessed as the closest published participant-flow outcome because Figure 1 says its survey counts are for firm-operation data and Table 2 reports that outcome by round. This judgment does not resolve the display conflict, so follow-up and analysis remain incomplete.</div>
+  <h3 id="diagram-exp1" style="margin-top:24px">Participant flow</h3>
+  <p>Each block links to its evidence-table row. Green blocks are complete; amber blocks are incomplete.</p>
+  <div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1280 875" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant flow for the randomized ordinary-winner experiment</title><desc id="flow-desc">Eligibility leads to 1,841 randomized firms, then treatment and control allocation, follow-up, and analysis. Follow-up and analysis are unclear due to conflicting published counts.</desc><defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" class="arrowhead"/></marker></defs><path class="edge" marker-end="url(#arrow)" d="M640 135 L640 175"/><path class="edge" marker-end="url(#arrow)" d="M640 253 L312 310"/><path class="edge" marker-end="url(#arrow)" d="M640 253 L967 310"/><path class="edge" marker-end="url(#arrow)" d="M312 415 L312 500"/><path class="edge" marker-end="url(#arrow)" d="M967 415 L967 500"/><path class="edge" marker-end="url(#arrow)" d="M312 625 L312 710"/><path class="edge" marker-end="url(#arrow)" d="M967 625 L967 710"/><a href="#ev-exp1-eligibility" aria-label="Open evidence for Eligibility"><rect class="node complete" x="360" y="25" width="560" height="110" rx="14"/><text class="node-title" x="640.0" y="56" text-anchor="middle">Eligibility</text><text class="node-line" x="640.0" y="83" text-anchor="middle">Nigerian citizen; age ≤40; qualifying Nigerian venture</text><text class="node-line" x="640.0" y="106" text-anchor="middle">Excluded sectors specified; 23,844 applications</text></a><a href="#ev-exp1-randomized" aria-label="Open evidence for Randomized"><rect class="node complete" x="360" y="175" width="560" height="78" rx="14"/><text class="node-title" x="640.0" y="206" text-anchor="middle">Randomized</text><text class="node-line" x="640.0" y="233" text-anchor="middle">1,841 firms</text></a><a href="#ev-exp1-allocation-treatment" aria-label="Open evidence for Allocation — ordinary winner treatment group"><rect class="node complete" x="35" y="310" width="555" height="105" rx="14"/><text class="node-title" x="312.5" y="341" text-anchor="middle">Allocation — ordinary winner treatment group</text><text class="node-line" x="312.5" y="368" text-anchor="middle">729 allocated</text><text class="node-line" x="312.5" y="391" text-anchor="middle">716 received grant (729 − 13)</text></a><a href="#ev-exp1-allocation-control" aria-label="Open evidence for Allocation — ordinary winner control group"><rect class="node complete" x="690" y="310" width="555" height="105" rx="14"/><text class="node-title" x="967.5" y="341" text-anchor="middle">Allocation — ordinary winner control group</text><text class="node-line" x="967.5" y="368" text-anchor="middle">1,112 allocated</text><text class="node-line" x="967.5" y="391" text-anchor="middle">1,103 remained no-grant (1,112 − 9)</text></a><a href="#ev-exp1-followup-treatment" aria-label="Open evidence for Follow-up — treatment group"><rect class="node incomplete" x="35" y="500" width="555" height="125" rx="14"/><text class="node-title" x="312.5" y="531" text-anchor="middle">Follow-up — treatment group</text><text class="node-line" x="312.5" y="558" text-anchor="middle">Round-3 firm-operation count: Unclear</text><text class="node-line" x="312.5" y="581" text-anchor="middle">Lost and reasons: Unclear / Not reported</text></a><a href="#ev-exp1-followup-control" aria-label="Open evidence for Follow-up — control group"><rect class="node incomplete" x="690" y="500" width="555" height="125" rx="14"/><text class="node-title" x="967.5" y="531" text-anchor="middle">Follow-up — control group</text><text class="node-line" x="967.5" y="558" text-anchor="middle">Round-3 firm-operation count: Unclear</text><text class="node-line" x="967.5" y="581" text-anchor="middle">Lost and reasons: Unclear / Not reported</text></a><a href="#ev-exp1-analysis-treatment" aria-label="Open evidence for Analysis — treatment group"><rect class="node incomplete" x="35" y="710" width="555" height="125" rx="14"/><text class="node-title" x="312.5" y="741" text-anchor="middle">Analysis — treatment group</text><text class="node-line" x="312.5" y="768" text-anchor="middle">Analyzed/excluded: Unclear</text><text class="node-line" x="312.5" y="791" text-anchor="middle">Exclusion reasons: Not reported</text></a><a href="#ev-exp1-analysis-control" aria-label="Open evidence for Analysis — control group"><rect class="node incomplete" x="690" y="710" width="555" height="125" rx="14"/><text class="node-title" x="967.5" y="741" text-anchor="middle">Analysis — control group</text><text class="node-line" x="967.5" y="768" text-anchor="middle">Analyzed/excluded: Unclear</text><text class="node-line" x="967.5" y="791" text-anchor="middle">Exclusion reasons: Not reported</text></a></svg></div>
+  <details><summary>Mermaid source (reproducibility)</summary><pre>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;Nigerian citizen; age ≤40; new/expanded Nigerian venture employing Nigerians; excluded sectors listed&lt;br/&gt;23,844 applications received&quot;]
+  R[&quot;Randomized&lt;br/&gt;1,841 firms&quot;]
+  AT[&quot;Allocation — ordinary winner treatment group&lt;br/&gt;729 allocated; 716 received grant&lt;br/&gt;(729 − 13 disqualified)&quot;]
+  AC[&quot;Allocation — ordinary winner control group&lt;br/&gt;1,112 allocated; 1,103 remained no-grant&lt;br/&gt;(1,112 − 9 crossovers)&quot;]
+  FT[&quot;Follow-up — ordinary winner treatment group&lt;br/&gt;Round-3 firm-operation count: Unclear&lt;br/&gt;Loss count and reasons: Unclear / Not reported&quot;]
+  FC[&quot;Follow-up — ordinary winner control group&lt;br/&gt;Round-3 firm-operation count: Unclear&lt;br/&gt;Loss count and reasons: Unclear / Not reported&quot;]
+  ZT[&quot;Analysis — ordinary winner treatment group&lt;br/&gt;Primary-outcome analyzed/excluded: Unclear&lt;br/&gt;Exclusion reasons: Not reported&quot;]
+  ZC[&quot;Analysis — ordinary winner control group&lt;br/&gt;Primary-outcome analyzed/excluded: Unclear&lt;br/&gt;Exclusion reasons: Not reported&quot;]
+  E --&gt; R
+  R --&gt; AT
+  R --&gt; AC
+  AT --&gt; FT --&gt; ZT
+  AC --&gt; FC --&gt; ZC
+  click E href &quot;#ev-exp1-eligibility&quot; &quot;Evidence: eligibility&quot;
+  click R href &quot;#ev-exp1-randomized&quot; &quot;Evidence: randomized&quot;
+  click AT href &quot;#ev-exp1-allocation-treatment&quot; &quot;Evidence: treatment allocation&quot;
+  click AC href &quot;#ev-exp1-allocation-control&quot; &quot;Evidence: control allocation&quot;
+  click FT href &quot;#ev-exp1-followup-treatment&quot; &quot;Evidence: treatment follow-up&quot;
+  click FC href &quot;#ev-exp1-followup-control&quot; &quot;Evidence: control follow-up&quot;
+  click ZT href &quot;#ev-exp1-analysis-treatment&quot; &quot;Evidence: treatment analysis&quot;
+  click ZC href &quot;#ev-exp1-analysis-control&quot; &quot;Evidence: control analysis&quot;
+</pre></details>
+</section>
+<section id="evidence-exp1">
+  <h2>Evidence table</h2>
+  <p>Every quotation is from the published main article. Empty support is stated in the field-level missing-information text; pointers to online appendices are not treated as evidence.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Displayed block</th><th>Fields and assessment</th><th>Direct evidence</th><th>Block status</th></tr></thead>
+    <tbody><tr id="ev-exp1-eligibility"><th scope="row"><a class="back" href="#diagram-exp1" aria-label="Back to diagram">↩</a> Eligibility<span>Shared</span></th><td><div class="field"><div><code>eligibility_criteria</code> <span class="status ok">Reported</span></div><div class="field-value">Nigerian citizen aged 40 or younger; proposing a new business or expansion of an existing venture within Nigeria that would employ Nigerians; proposal not involving production or distribution of weapons, alcohol, tobacco, or gambling.</div></div><div class="field"><div><code>number_assessed_for_eligibility_optional</code> <span class="status ok">Reported</span></div><div class="field-value">23844</div></div></td><td><figure class="quote"><blockquote>“To be eligible for the program, applicants had to be a Nigerian citizen aged 40 or younger, proposing the creation of a new business or expansion of an existing venture within Nigeria that would employ Nigerians, and not involving the production or distribution of weapons, alcohol, tobacco, or gambling.”</blockquote><figcaption>article.pdf — PDF p. 6; printed p. 2282; Section I.A, ‘Eligibility and the First Stage Application’</figcaption></figure><figure class="quote"><blockquote>“In total 23,844 applications were received, of which 3,614 were for existing business expansions and 20,230 were for new businesses.”</blockquote><figcaption>article.pdf — PDF p. 6; printed p. 2282; Section I.A</figcaption></figure></td><td><span class="completion yes">Complete</span></td></tr><tr id="ev-exp1-randomized"><th scope="row"><a class="back" href="#diagram-exp1" aria-label="Back to diagram">↩</a> Randomized<span>Shared</span></th><td><div class="field"><div><code>total_randomized</code> <span class="status ok">Reported</span></div><div class="field-value">1841</div></div></td><td><figure class="quote"><blockquote>“Experimental Sample (randomly selected within strata defined by region, gender, and new/existing) 1,841 firms (541 existing, 1,300 new) 729 treatment (278 existing, 451 new) 1,112 control (263 existing, 849 new)”</blockquote><figcaption>article.pdf — PDF p. 7; printed p. 2283; Figure 1, ‘Competition Stages and Treatment Assignment’</figcaption></figure><figure class="quote"><blockquote>“This reduced the pool from 1,920 to 1,841 firms, and then a two-step stratified randomization was conducted by the author in STATA to select the ordinary winners”</blockquote><figcaption>article.pdf — PDF p. 9; printed p. 2285; Section I.F, ‘Randomization Algorithm’</figcaption></figure></td><td><span class="completion yes">Complete</span></td></tr><tr id="ev-exp1-allocation-treatment"><th scope="row"><a class="back" href="#diagram-exp1" aria-label="Back to diagram">↩</a> Allocation<span>ordinary winner treatment group</span></th><td><div class="field"><div><code>number_allocated</code> <span class="status ok">Reported</span></div><div class="field-value">729</div></div><div class="field"><div><code>number_received_allocated_intervention</code> <span class="status ok">Reported; arithmetic shown</span></div><div class="field-value">716</div></div></td><td><figure class="quote"><blockquote>“we have a treatment group of 729 randomly assigned to treatment (of which 13 were disqualified).”</blockquote><figcaption>article.pdf — PDF p. 9; printed p. 2285; Section I.F</figcaption></figure><figure class="quote"><blockquote>“Recall that 13 of the 729 winners were disqualified and so did not receive a grant”</blockquote><figcaption>article.pdf — PDF p. 15; printed p. 2291; Section III.B, ‘Experimental Estimation’; 716 is 729 − 13</figcaption></figure></td><td><span class="completion yes">Complete</span></td></tr><tr id="ev-exp1-allocation-control"><th scope="row"><a class="back" href="#diagram-exp1" aria-label="Back to diagram">↩</a> Allocation<span>ordinary winner control group</span></th><td><div class="field"><div><code>number_allocated</code> <span class="status ok">Reported</span></div><div class="field-value">1112</div></div><div class="field"><div><code>number_received_allocated_intervention</code> <span class="status ok">Reported; arithmetic shown</span></div><div class="field-value">1103</div></div></td><td><figure class="quote"><blockquote>“The control group consists of 1,112 firms randomly assigned to the control group (after the random replacement), of which 9 were nonrandomly selected to actually receive treatment.”</blockquote><figcaption>article.pdf — PDF p. 9; printed p. 2285; Section I.F; 1,103 is 1,112 − 9 and denotes receipt of the allocated no-grant condition</figcaption></figure><figure class="quote"><blockquote>“while 9 of the 1,112 control firms were nonrandomly selected to replace them.”</blockquote><figcaption>article.pdf — PDF p. 15; printed p. 2291; Section III.B</figcaption></figure></td><td><span class="completion yes">Complete</span></td></tr><tr id="ev-exp1-followup-treatment"><th scope="row"><a class="back" href="#diagram-exp1" aria-label="Back to diagram">↩</a> Follow Up<span>ordinary winner treatment group</span></th><td><div class="field"><div><code>primary_outcome</code> <span class="status warn">Unclear</span></div><div class="field-value">—</div><div class="missing">The main article does not explicitly designate one primary outcome. Firm operation at round 3 is used as the closest published flow outcome because Figure 1 says its survey numbers are for data on firm operation and Table 2 presents that outcome by round.</div></div><div class="field"><div><code>number_lost_to_follow_up_for_primary_outcome</code> <span class="status warn">Unclear</span></div><div class="field-value">—</div><div class="missing">Figure 1 implies 55 missing (729 − 674), but its round labels conflict with Table 2: Table 2 reports 1,562 total observations at round 3, exactly the total Figure 1 labels as follow-up 2. No arm-specific round-3 analysis counts are given in Table 2.</div></div><div class="field"><div><code>reasons_for_losses</code> <span class="status warn">Not reported</span></div><div class="field-value">—</div><div class="missing">The main article mentions attempts to contact nonrespondents/refusals and points to an excluded online appendix for attrition breakdowns, but gives no arm-specific reasons for the positive losses.</div></div></td><td><figure class="quote"><blockquote>“Follow-up 2: 645 treat, 917 control; Follow-up 3: 674 treat, 1011 control”</blockquote><figcaption>article.pdf — PDF p. 7; printed p. 2283; Figure 1, experimental-sample follow-up box</figcaption></figure><figure class="quote"><blockquote>“Survey numbers are for having data on firm operation. Online Appendix 8 provides other data on attrition.”</blockquote><figcaption>article.pdf — PDF p. 7; printed p. 2283; Figure 1 note (the appendix is excluded by the source restriction)</figcaption></figure><figure class="quote"><blockquote>“Sample size 1,181 1,085”</blockquote><figcaption>article.pdf — PDF p. 16; printed p. 2292; Table 2, Panel A ‘New firms’, row ‘Sample size’, columns ‘Operates a firm at time of survey—Round 2’ and ‘Round 3’</figcaption></figure><figure class="quote"><blockquote>“Sample size 505 477”</blockquote><figcaption>article.pdf — PDF p. 16; printed p. 2292; Table 2, Panel B ‘Existing firms’, row ‘Sample size’, columns ‘Operates a firm at time of survey—Round 2’ and ‘Round 3’; totals are 1,686 and 1,562, respectively</figcaption></figure><figure class="quote"><blockquote>“The response rate was 83.1 percent (87.0 percent for treatment, 80.5 percent for control).”</blockquote><figcaption>article.pdf — PDF p. 12; printed p. 2288; Section II.B, third follow-up prose</figcaption></figure></td><td><span class="completion no">Incomplete</span></td></tr><tr id="ev-exp1-followup-control"><th scope="row"><a class="back" href="#diagram-exp1" aria-label="Back to diagram">↩</a> Follow Up<span>ordinary winner control group</span></th><td><div class="field"><div><code>primary_outcome</code> <span class="status warn">Unclear</span></div><div class="field-value">—</div><div class="missing">The main article does not explicitly designate one primary outcome. Firm operation at round 3 is used as the closest published flow outcome because Figure 1 says its survey numbers are for data on firm operation and Table 2 presents that outcome by round.</div></div><div class="field"><div><code>number_lost_to_follow_up_for_primary_outcome</code> <span class="status warn">Unclear</span></div><div class="field-value">—</div><div class="missing">Figure 1 implies 101 missing (1,112 − 1,011), but its round labels conflict with Table 2: Table 2 reports 1,562 total observations at round 3, exactly the total Figure 1 labels as follow-up 2. No arm-specific round-3 analysis counts are given in Table 2.</div></div><div class="field"><div><code>reasons_for_losses</code> <span class="status warn">Not reported</span></div><div class="field-value">—</div><div class="missing">The main article mentions attempts to contact nonrespondents/refusals and points to an excluded online appendix for attrition breakdowns, but gives no arm-specific reasons for the positive losses.</div></div></td><td><figure class="quote"><blockquote>“Follow-up 2: 645 treat, 917 control; Follow-up 3: 674 treat, 1011 control”</blockquote><figcaption>article.pdf — PDF p. 7; printed p. 2283; Figure 1, experimental-sample follow-up box</figcaption></figure><figure class="quote"><blockquote>“Survey numbers are for having data on firm operation. Online Appendix 8 provides other data on attrition.”</blockquote><figcaption>article.pdf — PDF p. 7; printed p. 2283; Figure 1 note (the appendix is excluded by the source restriction)</figcaption></figure><figure class="quote"><blockquote>“Sample size 1,181 1,085”</blockquote><figcaption>article.pdf — PDF p. 16; printed p. 2292; Table 2, Panel A ‘New firms’, row ‘Sample size’, columns ‘Operates a firm at time of survey—Round 2’ and ‘Round 3’</figcaption></figure><figure class="quote"><blockquote>“Sample size 505 477”</blockquote><figcaption>article.pdf — PDF p. 16; printed p. 2292; Table 2, Panel B ‘Existing firms’, row ‘Sample size’, columns ‘Operates a firm at time of survey—Round 2’ and ‘Round 3’; totals are 1,686 and 1,562, respectively</figcaption></figure><figure class="quote"><blockquote>“The response rate was 83.1 percent (87.0 percent for treatment, 80.5 percent for control).”</blockquote><figcaption>article.pdf — PDF p. 12; printed p. 2288; Section II.B, third follow-up prose</figcaption></figure></td><td><span class="completion no">Incomplete</span></td></tr><tr id="ev-exp1-analysis-treatment"><th scope="row"><a class="back" href="#diagram-exp1" aria-label="Back to diagram">↩</a> Analysis<span>ordinary winner treatment group</span></th><td><div class="field"><div><code>number_analyzed_for_primary_outcome</code> <span class="status warn">Unclear</span></div><div class="field-value">—</div><div class="missing">The article does not designate a single primary outcome. For round-3 firm operation, Figure 1 gives an arm-specific data count that conflicts with Table 2’s round totals; Table 2 does not split sample size by randomized arm.</div></div><div class="field"><div><code>number_excluded_from_analysis</code> <span class="status warn">Unclear</span></div><div class="field-value">—</div><div class="missing">Cannot derive an arm-specific exclusion count from a non-conflicting arm-specific analyzed count.</div></div><div class="field"><div><code>reasons_for_analysis_exclusions</code> <span class="status warn">Not reported</span></div><div class="field-value">—</div><div class="missing">No main-article passage gives arm-specific reasons for analysis exclusions; the attrition details are deferred to excluded online Appendix 8.</div></div></td><td><figure class="quote"><blockquote>“Follow-up 3: 674 treat, 1011 control”</blockquote><figcaption>article.pdf — PDF p. 7; printed p. 2283; Figure 1, experimental-sample follow-up box; Figure note says counts are for data on firm operation</figcaption></figure><figure class="quote"><blockquote>“Sample size 1,085”</blockquote><figcaption>article.pdf — PDF p. 16; printed p. 2292; Table 2, Panel A ‘New firms’, row ‘Sample size’, ‘Operates a firm at time of survey—Round 3’</figcaption></figure><figure class="quote"><blockquote>“Sample size 477”</blockquote><figcaption>article.pdf — PDF p. 16; printed p. 2292; Table 2, Panel B ‘Existing firms’, row ‘Sample size’, ‘Operates a firm at time of survey—Round 3’; combined round-3 total 1,562 is not split by randomized arm</figcaption></figure></td><td><span class="completion no">Incomplete</span></td></tr><tr id="ev-exp1-analysis-control"><th scope="row"><a class="back" href="#diagram-exp1" aria-label="Back to diagram">↩</a> Analysis<span>ordinary winner control group</span></th><td><div class="field"><div><code>number_analyzed_for_primary_outcome</code> <span class="status warn">Unclear</span></div><div class="field-value">—</div><div class="missing">The article does not designate a single primary outcome. For round-3 firm operation, Figure 1 gives an arm-specific data count that conflicts with Table 2’s round totals; Table 2 does not split sample size by randomized arm.</div></div><div class="field"><div><code>number_excluded_from_analysis</code> <span class="status warn">Unclear</span></div><div class="field-value">—</div><div class="missing">Cannot derive an arm-specific exclusion count from a non-conflicting arm-specific analyzed count.</div></div><div class="field"><div><code>reasons_for_analysis_exclusions</code> <span class="status warn">Not reported</span></div><div class="field-value">—</div><div class="missing">No main-article passage gives arm-specific reasons for analysis exclusions; the attrition details are deferred to excluded online Appendix 8.</div></div></td><td><figure class="quote"><blockquote>“Follow-up 3: 674 treat, 1011 control”</blockquote><figcaption>article.pdf — PDF p. 7; printed p. 2283; Figure 1, experimental-sample follow-up box; Figure note says counts are for data on firm operation</figcaption></figure><figure class="quote"><blockquote>“Sample size 1,085”</blockquote><figcaption>article.pdf — PDF p. 16; printed p. 2292; Table 2, Panel A ‘New firms’, row ‘Sample size’, ‘Operates a firm at time of survey—Round 3’</figcaption></figure><figure class="quote"><blockquote>“Sample size 477”</blockquote><figcaption>article.pdf — PDF p. 16; printed p. 2292; Table 2, Panel B ‘Existing firms’, row ‘Sample size’, ‘Operates a firm at time of survey—Round 3’; combined round-3 total 1,562 is not split by randomized arm</figcaption></figure></td><td><span class="completion no">Incomplete</span></td></tr></tbody>
+  </table>
+  </div>
+</section>
+<section id="completion-exp1">
+  <h2>Completion summary</h2>
+  <div class="card">
+    <div class="metric">4 of 8 required blocks complete (50%)</div>
+    <p>Denominator: 2 shared blocks + 3 blocks × 2 randomized arms = 8. Optional eligibility counts and pre-randomization exclusions do not affect scoring.</p>
+    <h3 style="margin-top:14px">Fields preventing full completion</h3>
+    <ul class="missing-list"><li>The main article does not explicitly designate a single primary outcome.</li><li>Per-arm number lost to round-3 firm-operation follow-up is unclear because Figure 1 and Table 2 conflict on round totals.</li><li>Per-arm reasons for follow-up losses are not reported in the main article.</li><li>Per-arm number analyzed and number excluded for the primary outcome are unclear; Table 2 reports only sample sizes by applicant stratum, not randomized arm.</li><li>Per-arm reasons for analysis exclusions are not reported in the main article.</li></ul>
+  </div>
+</section>
+</main>
+<footer>Prepared from article.pdf only. AI-generated review; human verification pending.</footer>
+</div>
+<script id="report-data" type="application/json">{
+  "paper_id": "EXP301",
+  "paper_title": "Identifying and Spurring High-Growth Entrepreneurship: Experimental Evidence from a Business Plan Competition",
+  "source_scope": "Published main article only, including its tables, figures, notes, and footnotes. Online appendices, additional materials, preregistrations, registries, replication files, code, and external references were excluded; pointers to them were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "article.pdf",
+      "reviewed_page_ranges": "PDF pp. 2–31 (printed pp. 2278–2307), full main article",
+      "reviewed_paragraph_ranges": "All main-text sections, Tables 1–8 and their notes, Figures 1–3 and their notes, and footnotes on the reviewed pages. Original displays were inspected for Figure 1 and Table 2. PDF p. 1 is a JSTOR cover page and was not treated as article evidence."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "exp1",
+      "name": "Randomized selection of ordinary winners from the semifinalist experimental pool",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>Nigerian citizen; age ≤40; new/expanded Nigerian venture employing Nigerians; excluded sectors listed<br/>23,844 applications received\"]\n  R[\"Randomized<br/>1,841 firms\"]\n  AT[\"Allocation — ordinary winner treatment group<br/>729 allocated; 716 received grant<br/>(729 − 13 disqualified)\"]\n  AC[\"Allocation — ordinary winner control group<br/>1,112 allocated; 1,103 remained no-grant<br/>(1,112 − 9 crossovers)\"]\n  FT[\"Follow-up — ordinary winner treatment group<br/>Round-3 firm-operation count: Unclear<br/>Loss count and reasons: Unclear / Not reported\"]\n  FC[\"Follow-up — ordinary winner control group<br/>Round-3 firm-operation count: Unclear<br/>Loss count and reasons: Unclear / Not reported\"]\n  ZT[\"Analysis — ordinary winner treatment group<br/>Primary-outcome analyzed/excluded: Unclear<br/>Exclusion reasons: Not reported\"]\n  ZC[\"Analysis — ordinary winner control group<br/>Primary-outcome analyzed/excluded: Unclear<br/>Exclusion reasons: Not reported\"]\n  E --> R\n  R --> AT\n  R --> AC\n  AT --> FT --> ZT\n  AC --> FC --> ZC\n  click E href \"#ev-exp1-eligibility\" \"Evidence: eligibility\"\n  click R href \"#ev-exp1-randomized\" \"Evidence: randomized\"\n  click AT href \"#ev-exp1-allocation-treatment\" \"Evidence: treatment allocation\"\n  click AC href \"#ev-exp1-allocation-control\" \"Evidence: control allocation\"\n  click FT href \"#ev-exp1-followup-treatment\" \"Evidence: treatment follow-up\"\n  click FC href \"#ev-exp1-followup-control\" \"Evidence: control follow-up\"\n  click ZT href \"#ev-exp1-analysis-treatment\" \"Evidence: treatment analysis\"\n  click ZC href \"#ev-exp1-analysis-control\" \"Evidence: control analysis\"\n",
+      "arms": [
+        "ordinary winner treatment group",
+        "ordinary winner control group"
+      ],
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "Nigerian citizen aged 40 or younger; proposing a new business or expansion of an existing venture within Nigeria that would employ Nigerians; proposal not involving production or distribution of weapons, alcohol, tobacco, or gambling.",
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_assessed_for_eligibility_optional",
+              "value": 23844,
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "To be eligible for the program, applicants had to be a Nigerian citizen aged 40 or younger, proposing the creation of a new business or expansion of an existing venture within Nigeria that would employ Nigerians, and not involving the production or distribution of weapons, alcohol, tobacco, or gambling.",
+              "locator": "PDF p. 6; printed p. 2282; Section I.A, ‘Eligibility and the First Stage Application’"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "In total 23,844 applications were received, of which 3,614 were for existing business expansions and 20,230 were for new businesses.",
+              "locator": "PDF p. 6; printed p. 2282; Section I.A"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 1841,
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Experimental Sample (randomly selected within strata defined by region, gender, and new/existing) 1,841 firms (541 existing, 1,300 new) 729 treatment (278 existing, 451 new) 1,112 control (263 existing, 849 new)",
+              "locator": "PDF p. 7; printed p. 2283; Figure 1, ‘Competition Stages and Treatment Assignment’"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "This reduced the pool from 1,920 to 1,841 firms, and then a two-step stratified randomization was conducted by the author in STATA to select the ordinary winners",
+              "locator": "PDF p. 9; printed p. 2285; Section I.F, ‘Randomization Algorithm’"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-treatment",
+          "type": "allocation",
+          "arm": "ordinary winner treatment group",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 729,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 716,
+              "status": "Reported; arithmetic shown",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "we have a treatment group of 729 randomly assigned to treatment (of which 13 were disqualified).",
+              "locator": "PDF p. 9; printed p. 2285; Section I.F"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Recall that 13 of the 729 winners were disqualified and so did not receive a grant",
+              "locator": "PDF p. 15; printed p. 2291; Section III.B, ‘Experimental Estimation’; 716 is 729 − 13"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-control",
+          "type": "allocation",
+          "arm": "ordinary winner control group",
+          "complete": true,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": 1112,
+              "status": "Reported",
+              "missing_information": null
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": 1103,
+              "status": "Reported; arithmetic shown",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "The control group consists of 1,112 firms randomly assigned to the control group (after the random replacement), of which 9 were nonrandomly selected to actually receive treatment.",
+              "locator": "PDF p. 9; printed p. 2285; Section I.F; 1,103 is 1,112 − 9 and denotes receipt of the allocated no-grant condition"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "while 9 of the 1,112 control firms were nonrandomly selected to replace them.",
+              "locator": "PDF p. 15; printed p. 2291; Section III.B"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-followup-treatment",
+          "type": "follow_up",
+          "arm": "ordinary winner treatment group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The main article does not explicitly designate one primary outcome. Firm operation at round 3 is used as the closest published flow outcome because Figure 1 says its survey numbers are for data on firm operation and Table 2 presents that outcome by round."
+            },
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Figure 1 implies 55 missing (729 − 674), but its round labels conflict with Table 2: Table 2 reports 1,562 total observations at round 3, exactly the total Figure 1 labels as follow-up 2. No arm-specific round-3 analysis counts are given in Table 2."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The main article mentions attempts to contact nonrespondents/refusals and points to an excluded online appendix for attrition breakdowns, but gives no arm-specific reasons for the positive losses."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Follow-up 2: 645 treat, 917 control; Follow-up 3: 674 treat, 1011 control",
+              "locator": "PDF p. 7; printed p. 2283; Figure 1, experimental-sample follow-up box"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Survey numbers are for having data on firm operation. Online Appendix 8 provides other data on attrition.",
+              "locator": "PDF p. 7; printed p. 2283; Figure 1 note (the appendix is excluded by the source restriction)"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Sample size 1,181 1,085",
+              "locator": "PDF p. 16; printed p. 2292; Table 2, Panel A ‘New firms’, row ‘Sample size’, columns ‘Operates a firm at time of survey—Round 2’ and ‘Round 3’"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Sample size 505 477",
+              "locator": "PDF p. 16; printed p. 2292; Table 2, Panel B ‘Existing firms’, row ‘Sample size’, columns ‘Operates a firm at time of survey—Round 2’ and ‘Round 3’; totals are 1,686 and 1,562, respectively"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "The response rate was 83.1 percent (87.0 percent for treatment, 80.5 percent for control).",
+              "locator": "PDF p. 12; printed p. 2288; Section II.B, third follow-up prose"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-followup-control",
+          "type": "follow_up",
+          "arm": "ordinary winner control group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The main article does not explicitly designate one primary outcome. Firm operation at round 3 is used as the closest published flow outcome because Figure 1 says its survey numbers are for data on firm operation and Table 2 presents that outcome by round."
+            },
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Figure 1 implies 101 missing (1,112 − 1,011), but its round labels conflict with Table 2: Table 2 reports 1,562 total observations at round 3, exactly the total Figure 1 labels as follow-up 2. No arm-specific round-3 analysis counts are given in Table 2."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The main article mentions attempts to contact nonrespondents/refusals and points to an excluded online appendix for attrition breakdowns, but gives no arm-specific reasons for the positive losses."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Follow-up 2: 645 treat, 917 control; Follow-up 3: 674 treat, 1011 control",
+              "locator": "PDF p. 7; printed p. 2283; Figure 1, experimental-sample follow-up box"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Survey numbers are for having data on firm operation. Online Appendix 8 provides other data on attrition.",
+              "locator": "PDF p. 7; printed p. 2283; Figure 1 note (the appendix is excluded by the source restriction)"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Sample size 1,181 1,085",
+              "locator": "PDF p. 16; printed p. 2292; Table 2, Panel A ‘New firms’, row ‘Sample size’, columns ‘Operates a firm at time of survey—Round 2’ and ‘Round 3’"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Sample size 505 477",
+              "locator": "PDF p. 16; printed p. 2292; Table 2, Panel B ‘Existing firms’, row ‘Sample size’, columns ‘Operates a firm at time of survey—Round 2’ and ‘Round 3’; totals are 1,686 and 1,562, respectively"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "The response rate was 83.1 percent (87.0 percent for treatment, 80.5 percent for control).",
+              "locator": "PDF p. 12; printed p. 2288; Section II.B, third follow-up prose"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-treatment",
+          "type": "analysis",
+          "arm": "ordinary winner treatment group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article does not designate a single primary outcome. For round-3 firm operation, Figure 1 gives an arm-specific data count that conflicts with Table 2’s round totals; Table 2 does not split sample size by randomized arm."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Cannot derive an arm-specific exclusion count from a non-conflicting arm-specific analyzed count."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No main-article passage gives arm-specific reasons for analysis exclusions; the attrition details are deferred to excluded online Appendix 8."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Follow-up 3: 674 treat, 1011 control",
+              "locator": "PDF p. 7; printed p. 2283; Figure 1, experimental-sample follow-up box; Figure note says counts are for data on firm operation"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Sample size 1,085",
+              "locator": "PDF p. 16; printed p. 2292; Table 2, Panel A ‘New firms’, row ‘Sample size’, ‘Operates a firm at time of survey—Round 3’"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Sample size 477",
+              "locator": "PDF p. 16; printed p. 2292; Table 2, Panel B ‘Existing firms’, row ‘Sample size’, ‘Operates a firm at time of survey—Round 3’; combined round-3 total 1,562 is not split by randomized arm"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-control",
+          "type": "analysis",
+          "arm": "ordinary winner control group",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article does not designate a single primary outcome. For round-3 firm operation, Figure 1 gives an arm-specific data count that conflicts with Table 2’s round totals; Table 2 does not split sample size by randomized arm."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "Cannot derive an arm-specific exclusion count from a non-conflicting arm-specific analyzed count."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No main-article passage gives arm-specific reasons for analysis exclusions; the attrition details are deferred to excluded online Appendix 8."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "article.pdf",
+              "quote": "Follow-up 3: 674 treat, 1011 control",
+              "locator": "PDF p. 7; printed p. 2283; Figure 1, experimental-sample follow-up box; Figure note says counts are for data on firm operation"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Sample size 1,085",
+              "locator": "PDF p. 16; printed p. 2292; Table 2, Panel A ‘New firms’, row ‘Sample size’, ‘Operates a firm at time of survey—Round 3’"
+            },
+            {
+              "source_id": "article.pdf",
+              "quote": "Sample size 477",
+              "locator": "PDF p. 16; printed p. 2292; Table 2, Panel B ‘Existing firms’, row ‘Sample size’, ‘Operates a firm at time of survey—Round 3’; combined round-3 total 1,562 is not split by randomized arm"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 4,
+        "denominator": 8,
+        "percentage": 50.0,
+        "missing_fields": [
+          "The main article does not explicitly designate a single primary outcome.",
+          "Per-arm number lost to round-3 firm-operation follow-up is unclear because Figure 1 and Table 2 conflict on round totals.",
+          "Per-arm reasons for follow-up losses are not reported in the main article.",
+          "Per-arm number analyzed and number excluded for the primary outcome are unclear; Table 2 reports only sample sizes by applicant stratum, not randomized arm.",
+          "Per-arm reasons for analysis exclusions are not reported in the main article."
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function() {
+  const text = document.getElementById('report-data').textContent;
+  const blob = new Blob([text], {type:'application/json'});
+  const link = document.getElementById('json-download');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'EXP301.json';
+})();
+</script>
+</body>
+</html>

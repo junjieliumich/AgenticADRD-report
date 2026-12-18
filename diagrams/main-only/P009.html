@@ -1,0 +1,1836 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A New Measure of Affective Polarization — participant-flow review</title>
+<style>
+:root { color-scheme: light; --ink:#17202a; --muted:#52606d; --line:#c9d2dc; --panel:#f7f9fb; --blue:#1769aa; --blue-soft:#e8f2fb; --amber:#945d00; --amber-soft:#fff2cf; --red:#9c2f2f; --red-soft:#fdecec; --green:#1f6d45; --green-soft:#e8f6ee; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:#fff; }
+a { color:var(--blue); }
+.wrap { max-width:1440px; margin:auto; padding:24px; }
+header { border-bottom:2px solid var(--ink); padding-bottom:18px; }
+.kicker { margin:0 0 5px; color:var(--muted); font-weight:700; letter-spacing:.08em; text-transform:uppercase; font-size:.78rem; }
+h1 { margin:0; font:700 clamp(1.65rem,3vw,2.6rem)/1.15 Georgia,serif; }
+.notice { margin:18px 0; padding:14px 16px; border:2px solid var(--amber); background:var(--amber-soft); font-weight:750; }
+.scope { display:grid; grid-template-columns:1fr auto; gap:18px; align-items:start; padding:16px; background:var(--panel); border:1px solid var(--line); }
+.scope p { margin:0; }
+.download { display:inline-block; padding:9px 13px; border-radius:7px; color:#fff; background:var(--blue); text-decoration:none; font-weight:700; white-space:nowrap; }
+nav { margin:22px 0; display:flex; flex-wrap:wrap; gap:8px; }
+nav a { padding:7px 10px; border:1px solid var(--line); border-radius:999px; text-decoration:none; }
+h2 { margin:36px 0 6px; font-size:1.55rem; } h3 { margin:26px 0 8px; }
+.subtitle { color:var(--muted); margin:0 0 18px; }
+.summary { display:flex; flex-wrap:wrap; gap:12px; margin:16px 0; }
+.score { min-width:250px; padding:14px 16px; background:var(--green-soft); border-left:6px solid var(--green); }
+.score strong { font-size:1.25rem; display:block; }
+.diagram-shell { overflow-x:auto; border:1px solid var(--line); background:var(--panel); padding:10px; }
+.flow-svg { width:100%; min-width:1080px; height:auto; display:block; }
+.flow-svg .node rect { fill:#fff; stroke:var(--line); stroke-width:2; }
+.flow-svg .node.complete rect { fill:var(--green-soft); stroke:var(--green); }
+.flow-svg .node.incomplete rect { fill:var(--red-soft); stroke:var(--red); }
+.flow-svg .node.optional rect { fill:var(--amber-soft); stroke:var(--amber); stroke-dasharray:7 5; }
+.flow-svg .node-title { font-size:17px; font-weight:750; fill:var(--ink); }
+.flow-svg .node-text { font-size:14px; fill:var(--ink); }
+.flow-svg .connector { stroke:#546576; stroke-width:2.5; fill:none; }
+.flow-svg .no-arrow { marker-end:none; } .flow-svg .arrowhead { fill:#546576; }
+.flow-svg a:hover rect,.flow-svg a:focus rect { stroke-width:5; }
+.legend rect { fill:#fff; stroke:var(--line); } .legend text { font-size:17px; fill:var(--ink); } .legend-title { font-weight:750; } .link-hint { fill:var(--blue)!important; font-weight:700; }
+details { border:1px solid var(--line); padding:10px 14px; margin-top:12px; } summary { font-weight:700; } pre { white-space:pre-wrap; word-break:break-word; font:12px/1.45 ui-monospace,SFMono-Regular,monospace; }
+.table-wrap { overflow-x:auto; border:1px solid var(--line); } table { width:100%; min-width:980px; border-collapse:collapse; } th,td { padding:12px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); } thead th { background:#e9eef3; position:sticky; top:0; z-index:1; } tbody th { width:19%; background:#fafbfc; } td:nth-child(2) { width:31%; }
+.row-anchor { font-weight:750; } .completion-tag { display:block; margin-top:6px; font-size:.78rem; color:var(--muted); }
+.field { margin:0 0 10px; } .field:last-child { margin-bottom:0; } .field-name { display:block; font-size:.78rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:700; }
+.status { display:inline; } .missing { color:var(--red); font-weight:750; } .unclear { color:var(--amber); font-weight:750; } .reported { color:var(--ink); } .missing-detail { color:var(--muted); font-size:.9rem; margin-top:2px; }
+blockquote { margin:0 0 12px; padding:0 0 0 12px; border-left:3px solid var(--blue); } blockquote:last-child { margin-bottom:0; } cite { display:block; margin-top:4px; color:var(--muted); font-size:.86rem; font-style:normal; }
+.missing-list { columns:2; column-gap:32px; } .missing-list li { break-inside:avoid; margin-bottom:7px; }
+.review-note { padding:14px 16px; background:var(--blue-soft); border-left:5px solid var(--blue); }
+footer { margin-top:36px; padding-top:18px; border-top:1px solid var(--line); color:var(--muted); font-size:.88rem; }
+@media (max-width:720px) { .wrap { padding:14px; } .scope { grid-template-columns:1fr; } .download { text-align:center; } .missing-list { columns:1; } .diagram-shell::before { content:"Swipe horizontally to inspect all six arms."; display:block; color:var(--muted); font-size:.85rem; margin-bottom:8px; } }
+@media print { @page { size:landscape; margin:10mm; } body { font-size:10pt; } .wrap { max-width:none; padding:0; } nav,.download { display:none; } .diagram-shell { overflow:visible; } .flow-svg { min-width:0; } details { break-inside:avoid; } thead th { position:static; } tr { break-inside:avoid; } a { color:inherit; text-decoration:none; } }
+</style>
+<meta name="robots" content="noindex,nofollow,nosnippet"></head>
+<body><div style="padding:12px 24px;background:#f5f5f2;color:#253735"><a href="index.html">← Participant-flow reports</a></div>
+<main class="wrap">
+<header>
+  <p class="kicker">Independent experimental-reporting review · Paper P009</p>
+  <h1>A New Measure of Affective Polarization</h1>
+</header>
+<div class="notice" role="note">AI-generated review — awaits human verification before use or citation.</div>
+<section class="scope" aria-labelledby="scope-title">
+  <div><h2 id="scope-title" style="margin:0 0 6px">Source scope</h2><p>Published main article only. Appendices, supplementary material, preregistration, registry, replication data/code, external references, and linked material were excluded; pointers to them were not treated as evidence.</p><p style="margin-top:8px"><strong>Reviewed:</strong> article.pdf, PDF/printed pages 1–19, including Table 1, Figures 1–4, notes, and footnotes. The main article identifies one randomized experiment. Studies 1, 2, and 4 are not described as randomized-arm experiments; random ordering of APS items is not treated as a participant-allocation experiment.</p></div>
+  <a class="download" id="download-json" href="#">Download report.json</a>
+</section>
+<nav aria-label="Report navigation"><a href="#experiment-1">Study 3 experiment</a><a href="#diagram">Diagram</a><a href="#evidence">Evidence</a><a href="#completion">Completion</a><a href="#source-record">Embedded JSON</a></nav>
+
+<section id="experiment-1">
+<h2>Study 3 partisan-violence experiment</h2>
+<p class="subtitle">Six randomized crime conditions; experimental outcomes were sentencing length and support for a pardon. The article does not designate either as primary.</p>
+<div class="summary"><div class="score"><strong>2 of 20 required blocks complete (10%)</strong><span>Eligibility and randomization complete; all 18 arm-level blocks incomplete.</span></div></div>
+
+<h3 id="diagram">Participant-flow diagram</h3>
+<p class="review-note">Counts are participants/respondents at every stage. “Not reported” is not interpreted as zero. Select any block to jump to its evidence row.</p>
+<div class="diagram-shell"><svg class="flow-svg" viewBox="0 0 1580 1110" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="flow-title">Participant flow for the Study 3 partisan-violence experiment</title><desc id="flow-desc">Eligibility leads to 1,346 randomized respondents and six condition branches. Allocation, follow-up, and analysis counts are not reported for every arm.</desc><defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" class="arrowhead"/></marker></defs><a href="#ev-exp1-eligibility" aria-label="Eligibility; open evidence"><g class="node complete"><rect x="550" y="24" width="480" height="92" rx="14"/><text x="790.0" y="52" class="node-title" text-anchor="middle">Eligibility</text><text x="790.0" y="77" class="node-text" text-anchor="middle">U.S. adults via Lucid</text><text x="790.0" y="97" class="node-text" text-anchor="middle">Initial attention check passed</text></g></a><a href="#ev-exp1-exclusions-pre" aria-label="Excluded before randomization; open evidence"><g class="node optional"><rect x="1110" y="24" width="390" height="92" rx="14"/><text x="1305.0" y="52" class="node-title" text-anchor="middle">Excluded before randomization</text><text x="1305.0" y="77" class="node-text" text-anchor="middle">Count: Not reported</text><text x="1305.0" y="97" class="node-text" text-anchor="middle">Failed initial attention check</text></g></a><path d="M1030 70 L1110 70" class="connector" stroke-dasharray="8 7" marker-end="url(#arrow)"/><path d="M790 116 L790 160" class="connector" marker-end="url(#arrow)"/><a href="#ev-exp1-randomized" aria-label="Randomized; open evidence"><g class="node complete"><rect x="590" y="160" width="400" height="78" rx="14"/><text x="790.0" y="188" class="node-title" text-anchor="middle">Randomized</text><text x="790.0" y="213" class="node-text" text-anchor="middle">Study 3 respondents: 1,346</text></g></a><path d="M790 238 L790 278 L140 278 M790 278 L1440 278" class="connector no-arrow"/><path d="M140 278 L140 320" class="connector" marker-end="url(#arrow)"/><path d="M400 278 L400 320" class="connector" marker-end="url(#arrow)"/><path d="M660 278 L660 320" class="connector" marker-end="url(#arrow)"/><path d="M920 278 L920 320" class="connector" marker-end="url(#arrow)"/><path d="M1180 278 L1180 320" class="connector" marker-end="url(#arrow)"/><path d="M1440 278 L1440 320" class="connector" marker-end="url(#arrow)"/><a href="#ev-exp1-allocation-1" aria-label="Protesting without a permit; open evidence"><g class="node incomplete"><rect x="30" y="320" width="220" height="128" rx="14"/><text x="140.0" y="348" class="node-title" text-anchor="middle">Protesting without a permit</text><text x="140.0" y="373" class="node-text" text-anchor="middle">Allocated: Not reported</text><text x="140.0" y="393" class="node-text" text-anchor="middle">Received: Not reported</text></g></a><path d="M140 448 L140 496" class="connector" marker-end="url(#arrow)"/><a href="#ev-exp1-follow-up-1" aria-label="Follow-up; open evidence"><g class="node incomplete"><rect x="30" y="496" width="220" height="108" rx="14"/><text x="140.0" y="524" class="node-title" text-anchor="middle">Follow-up</text><text x="140.0" y="549" class="node-text" text-anchor="middle">Lost: Not reported</text><text x="140.0" y="569" class="node-text" text-anchor="middle">Primary outcome: Unclear</text></g></a><path d="M140 604 L140 652" class="connector" marker-end="url(#arrow)"/><a href="#ev-exp1-analysis-1" aria-label="Analysis; open evidence"><g class="node incomplete"><rect x="30" y="652" width="220" height="128" rx="14"/><text x="140.0" y="680" class="node-title" text-anchor="middle">Analysis</text><text x="140.0" y="705" class="node-text" text-anchor="middle">Analyzed: Not reported</text><text x="140.0" y="725" class="node-text" text-anchor="middle">Excluded: Not reported</text><text x="140.0" y="745" class="node-text" text-anchor="middle">Primary outcome: Unclear</text></g></a><a href="#ev-exp1-allocation-2" aria-label="Vandalism; open evidence"><g class="node incomplete"><rect x="290" y="320" width="220" height="128" rx="14"/><text x="400.0" y="348" class="node-title" text-anchor="middle">Vandalism</text><text x="400.0" y="373" class="node-text" text-anchor="middle">Allocated: Not reported</text><text x="400.0" y="393" class="node-text" text-anchor="middle">Received: Not reported</text></g></a><path d="M400 448 L400 496" class="connector" marker-end="url(#arrow)"/><a href="#ev-exp1-follow-up-2" aria-label="Follow-up; open evidence"><g class="node incomplete"><rect x="290" y="496" width="220" height="108" rx="14"/><text x="400.0" y="524" class="node-title" text-anchor="middle">Follow-up</text><text x="400.0" y="549" class="node-text" text-anchor="middle">Lost: Not reported</text><text x="400.0" y="569" class="node-text" text-anchor="middle">Primary outcome: Unclear</text></g></a><path d="M400 604 L400 652" class="connector" marker-end="url(#arrow)"/><a href="#ev-exp1-analysis-2" aria-label="Analysis; open evidence"><g class="node incomplete"><rect x="290" y="652" width="220" height="128" rx="14"/><text x="400.0" y="680" class="node-title" text-anchor="middle">Analysis</text><text x="400.0" y="705" class="node-text" text-anchor="middle">Analyzed: Not reported</text><text x="400.0" y="725" class="node-text" text-anchor="middle">Excluded: Not reported</text><text x="400.0" y="745" class="node-text" text-anchor="middle">Primary outcome: Unclear</text></g></a><a href="#ev-exp1-allocation-3" aria-label="Assault; open evidence"><g class="node incomplete"><rect x="550" y="320" width="220" height="128" rx="14"/><text x="660.0" y="348" class="node-title" text-anchor="middle">Assault</text><text x="660.0" y="373" class="node-text" text-anchor="middle">Allocated: Not reported</text><text x="660.0" y="393" class="node-text" text-anchor="middle">Received: Not reported</text></g></a><path d="M660 448 L660 496" class="connector" marker-end="url(#arrow)"/><a href="#ev-exp1-follow-up-3" aria-label="Follow-up; open evidence"><g class="node incomplete"><rect x="550" y="496" width="220" height="108" rx="14"/><text x="660.0" y="524" class="node-title" text-anchor="middle">Follow-up</text><text x="660.0" y="549" class="node-text" text-anchor="middle">Lost: Not reported</text><text x="660.0" y="569" class="node-text" text-anchor="middle">Primary outcome: Unclear</text></g></a><path d="M660 604 L660 652" class="connector" marker-end="url(#arrow)"/><a href="#ev-exp1-analysis-3" aria-label="Analysis; open evidence"><g class="node incomplete"><rect x="550" y="652" width="220" height="128" rx="14"/><text x="660.0" y="680" class="node-title" text-anchor="middle">Analysis</text><text x="660.0" y="705" class="node-text" text-anchor="middle">Analyzed: Not reported</text><text x="660.0" y="725" class="node-text" text-anchor="middle">Excluded: Not reported</text><text x="660.0" y="745" class="node-text" text-anchor="middle">Primary outcome: Unclear</text></g></a><a href="#ev-exp1-allocation-4" aria-label="Arson; open evidence"><g class="node incomplete"><rect x="810" y="320" width="220" height="128" rx="14"/><text x="920.0" y="348" class="node-title" text-anchor="middle">Arson</text><text x="920.0" y="373" class="node-text" text-anchor="middle">Allocated: Not reported</text><text x="920.0" y="393" class="node-text" text-anchor="middle">Received: Not reported</text></g></a><path d="M920 448 L920 496" class="connector" marker-end="url(#arrow)"/><a href="#ev-exp1-follow-up-4" aria-label="Follow-up; open evidence"><g class="node incomplete"><rect x="810" y="496" width="220" height="108" rx="14"/><text x="920.0" y="524" class="node-title" text-anchor="middle">Follow-up</text><text x="920.0" y="549" class="node-text" text-anchor="middle">Lost: Not reported</text><text x="920.0" y="569" class="node-text" text-anchor="middle">Primary outcome: Unclear</text></g></a><path d="M920 604 L920 652" class="connector" marker-end="url(#arrow)"/><a href="#ev-exp1-analysis-4" aria-label="Analysis; open evidence"><g class="node incomplete"><rect x="810" y="652" width="220" height="128" rx="14"/><text x="920.0" y="680" class="node-title" text-anchor="middle">Analysis</text><text x="920.0" y="705" class="node-text" text-anchor="middle">Analyzed: Not reported</text><text x="920.0" y="725" class="node-text" text-anchor="middle">Excluded: Not reported</text><text x="920.0" y="745" class="node-text" text-anchor="middle">Primary outcome: Unclear</text></g></a><a href="#ev-exp1-allocation-5" aria-label="Assault, DW; open evidence"><g class="node incomplete"><rect x="1070" y="320" width="220" height="128" rx="14"/><text x="1180.0" y="348" class="node-title" text-anchor="middle">Assault, DW</text><text x="1180.0" y="373" class="node-text" text-anchor="middle">Allocated: Not reported</text><text x="1180.0" y="393" class="node-text" text-anchor="middle">Received: Not reported</text></g></a><path d="M1180 448 L1180 496" class="connector" marker-end="url(#arrow)"/><a href="#ev-exp1-follow-up-5" aria-label="Follow-up; open evidence"><g class="node incomplete"><rect x="1070" y="496" width="220" height="108" rx="14"/><text x="1180.0" y="524" class="node-title" text-anchor="middle">Follow-up</text><text x="1180.0" y="549" class="node-text" text-anchor="middle">Lost: Not reported</text><text x="1180.0" y="569" class="node-text" text-anchor="middle">Primary outcome: Unclear</text></g></a><path d="M1180 604 L1180 652" class="connector" marker-end="url(#arrow)"/><a href="#ev-exp1-analysis-5" aria-label="Analysis; open evidence"><g class="node incomplete"><rect x="1070" y="652" width="220" height="128" rx="14"/><text x="1180.0" y="680" class="node-title" text-anchor="middle">Analysis</text><text x="1180.0" y="705" class="node-text" text-anchor="middle">Analyzed: Not reported</text><text x="1180.0" y="725" class="node-text" text-anchor="middle">Excluded: Not reported</text><text x="1180.0" y="745" class="node-text" text-anchor="middle">Primary outcome: Unclear</text></g></a><a href="#ev-exp1-allocation-6" aria-label="Murder; open evidence"><g class="node incomplete"><rect x="1330" y="320" width="220" height="128" rx="14"/><text x="1440.0" y="348" class="node-title" text-anchor="middle">Murder</text><text x="1440.0" y="373" class="node-text" text-anchor="middle">Allocated: Not reported</text><text x="1440.0" y="393" class="node-text" text-anchor="middle">Received: Not reported</text></g></a><path d="M1440 448 L1440 496" class="connector" marker-end="url(#arrow)"/><a href="#ev-exp1-follow-up-6" aria-label="Follow-up; open evidence"><g class="node incomplete"><rect x="1330" y="496" width="220" height="108" rx="14"/><text x="1440.0" y="524" class="node-title" text-anchor="middle">Follow-up</text><text x="1440.0" y="549" class="node-text" text-anchor="middle">Lost: Not reported</text><text x="1440.0" y="569" class="node-text" text-anchor="middle">Primary outcome: Unclear</text></g></a><path d="M1440 604 L1440 652" class="connector" marker-end="url(#arrow)"/><a href="#ev-exp1-analysis-6" aria-label="Analysis; open evidence"><g class="node incomplete"><rect x="1330" y="652" width="220" height="128" rx="14"/><text x="1440.0" y="680" class="node-title" text-anchor="middle">Analysis</text><text x="1440.0" y="705" class="node-text" text-anchor="middle">Analyzed: Not reported</text><text x="1440.0" y="725" class="node-text" text-anchor="middle">Excluded: Not reported</text><text x="1440.0" y="745" class="node-text" text-anchor="middle">Primary outcome: Unclear</text></g></a><g class="legend"><rect x="390" y="850" width="800" height="190" rx="14"/><text x="420" y="884" class="legend-title">Interpretive note</text><text x="420" y="916">Two outcomes are reported: sentencing length and support for a pardon.</text><text x="420" y="944">Neither is designated as primary. Failed additional attention checks were excluded,</text><text x="420" y="972">but the article gives no exclusion count or arm-specific analysis denominators.</text><text x="420" y="1012" class="link-hint">Every box links to its evidence-table row.</text></g></svg></div>
+<details><summary>Mermaid source (reproducibility)</summary><pre>flowchart TB
+  E[&quot;Eligibility&lt;br/&gt;U.S. adults via Lucid; initial attention check passed&quot;]
+  X[&quot;Excluded before randomization&lt;br/&gt;Count: Not reported&lt;br/&gt;Failed initial attention check&quot;]
+  R[&quot;Randomized&lt;br/&gt;Study 3 respondents: 1,346&quot;]
+  E -.-&gt; X
+  E --&gt; R
+  A1[&quot;Protesting without a permit&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F1[&quot;Follow-up&lt;br/&gt;Lost: Not reported&quot;]
+  N1[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; A1 --&gt; F1 --&gt; N1
+  A2[&quot;Vandalism&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F2[&quot;Follow-up&lt;br/&gt;Lost: Not reported&quot;]
+  N2[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; A2 --&gt; F2 --&gt; N2
+  A3[&quot;Assault&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F3[&quot;Follow-up&lt;br/&gt;Lost: Not reported&quot;]
+  N3[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; A3 --&gt; F3 --&gt; N3
+  A4[&quot;Arson&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F4[&quot;Follow-up&lt;br/&gt;Lost: Not reported&quot;]
+  N4[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; A4 --&gt; F4 --&gt; N4
+  A5[&quot;Assault, DW&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F5[&quot;Follow-up&lt;br/&gt;Lost: Not reported&quot;]
+  N5[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; A5 --&gt; F5 --&gt; N5
+  A6[&quot;Murder&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported&quot;]
+  F6[&quot;Follow-up&lt;br/&gt;Lost: Not reported&quot;]
+  N6[&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported&quot;]
+  R --&gt; A6 --&gt; F6 --&gt; N6
+  click E href &quot;#ev-exp1-eligibility&quot;
+  click X href &quot;#ev-exp1-exclusions-pre&quot;
+  click R href &quot;#ev-exp1-randomized&quot;
+  click A1 href &quot;#ev-exp1-allocation-1&quot;
+  click F1 href &quot;#ev-exp1-follow-up-1&quot;
+  click N1 href &quot;#ev-exp1-analysis-1&quot;
+  click A2 href &quot;#ev-exp1-allocation-2&quot;
+  click F2 href &quot;#ev-exp1-follow-up-2&quot;
+  click N2 href &quot;#ev-exp1-analysis-2&quot;
+  click A3 href &quot;#ev-exp1-allocation-3&quot;
+  click F3 href &quot;#ev-exp1-follow-up-3&quot;
+  click N3 href &quot;#ev-exp1-analysis-3&quot;
+  click A4 href &quot;#ev-exp1-allocation-4&quot;
+  click F4 href &quot;#ev-exp1-follow-up-4&quot;
+  click N4 href &quot;#ev-exp1-analysis-4&quot;
+  click A5 href &quot;#ev-exp1-allocation-5&quot;
+  click F5 href &quot;#ev-exp1-follow-up-5&quot;
+  click N5 href &quot;#ev-exp1-analysis-5&quot;
+  click A6 href &quot;#ev-exp1-allocation-6&quot;
+  click F6 href &quot;#ev-exp1-follow-up-6&quot;
+  click N6 href &quot;#ev-exp1-analysis-6&quot;</pre></details>
+
+<h3 id="evidence">Evidence table</h3>
+<p>The arm name shown in each allocation row is supported by the Figure 4 legend or note; an arm-name entry does not support an allocation, follow-up, or analysis count. Rows without a count explicitly state the missing information.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Block</th><th scope="col">Fields</th><th scope="col">Exact evidence and locator</th></tr></thead>
+<tbody><tr id="ev-exp1-eligibility">
+      <th scope="row"><a class="row-anchor" href="#diagram">Eligibility</a><span class="completion-tag">Complete</span></th>
+      <td><div class="field"><span class="field-name">eligibility criteria</span><span class="status reported">U.S. adults sampled through Lucid; respondents had to pass an initial attention check to take the survey.</span></div></td>
+      <td><blockquote>“Study 3 (N = 1,346) was preregistered and collected via online survey website Lucid, which approximates a nationally representative sample of U.S. adults.”<cite>PDF p. 5 (one-based); printed p. 5; Overview of Studies</cite></blockquote><blockquote>“Respondents who did not pass an initial attention check were not permitted to take the survey.”<cite>PDF p. 5 (one-based); printed p. 5; Overview of Studies</cite></blockquote></td>
+    </tr><tr id="ev-exp1-exclusions-pre">
+      <th scope="row"><a class="row-anchor" href="#diagram">Exclusions Before Randomization</a><span class="completion-tag">Optional; not scored</span></th>
+      <td><div class="field"><span class="field-name">number excluded</span><span class="status missing">Not reported</span><div class="missing-detail">The number failing the initial attention check was not reported.</div></div><div class="field"><span class="field-name">other reason</span><span class="status reported">Failed initial attention check and therefore was not permitted to take the survey.</span></div></td>
+      <td><blockquote>“Respondents who did not pass an initial attention check were not permitted to take the survey.”<cite>PDF p. 5 (one-based); printed p. 5; Overview of Studies</cite></blockquote></td>
+    </tr><tr id="ev-exp1-randomized">
+      <th scope="row"><a class="row-anchor" href="#diagram">Randomized</a><span class="completion-tag">Complete</span></th>
+      <td><div class="field"><span class="field-name">total randomized</span><span class="status reported">1,346</span></div></td>
+      <td><blockquote>“Study 3 (N = 1,346) was preregistered and collected via online survey website Lucid, which approximates a nationally representative sample of U.S. adults.”<cite>PDF p. 5 (one-based); printed p. 5; Overview of Studies</cite></blockquote><blockquote>“Respondents were randomly assigned to one of six conditions where they were told someone was recently arrested for committing a political crime.”<cite>PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes</cite></blockquote></td>
+    </tr><tr id="ev-exp1-allocation-1">
+      <th scope="row"><a class="row-anchor" href="#diagram">Allocation — Protesting without a permit</a><span class="completion-tag">Incomplete</span></th>
+      <td><div class="field"><span class="field-name">number allocated</span><span class="status missing">Not reported</span><div class="missing-detail">No allocation count was reported for Protesting without a permit.</div></div><div class="field"><span class="field-name">number received allocated intervention</span><span class="status missing">Not reported</span><div class="missing-detail">No count receiving the assigned condition was reported for Protesting without a permit.</div></div></td>
+      <td><blockquote>“The reference group for the condition variable is “protesting without a permit.””<cite>PDF p. 15 (one-based); printed p. 15; Figure 4 and figure note</cite></blockquote></td>
+    </tr><tr id="ev-exp1-follow-up-1">
+      <th scope="row"><a class="row-anchor" href="#diagram">Follow Up — Protesting without a permit</a><span class="completion-tag">Incomplete</span></th>
+      <td><div class="field"><span class="field-name">number lost to follow up for primary outcome</span><span class="status missing">Not reported</span><div class="missing-detail">No follow-up loss count was reported for Protesting without a permit; zero cannot be inferred.</div></div><div class="field"><span class="field-name">reasons for losses</span><span class="status missing">Not reported</span><div class="missing-detail">Whether losses occurred, and any reasons, were not reported.</div></div><div class="field"><span class="field-name">primary outcome</span><span class="status unclear">Unclear</span><div class="missing-detail">The article reports two experimental outcomes and does not identify one as primary.</div></div></td>
+      <td><blockquote>“To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.”<cite>PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes</cite></blockquote></td>
+    </tr><tr id="ev-exp1-analysis-1">
+      <th scope="row"><a class="row-anchor" href="#diagram">Analysis — Protesting without a permit</a><span class="completion-tag">Incomplete</span></th>
+      <td><div class="field"><span class="field-name">number analyzed for primary outcome</span><span class="status missing">Not reported</span><div class="missing-detail">No analyzed count was reported for Protesting without a permit, and no single primary outcome was designated.</div></div><div class="field"><span class="field-name">number excluded from analysis</span><span class="status missing">Not reported</span><div class="missing-detail">No analysis-exclusion count was reported for Protesting without a permit.</div></div><div class="field"><span class="field-name">reasons for analysis exclusions</span><span class="status unclear">Failure of an additional experiment-specific attention check was an overall reason for exclusion; Study 3 also excluded pure Independents overall.</span><div class="missing-detail">Reasons were reported overall, not by arm; no exclusion counts were supplied.</div></div><div class="field"><span class="field-name">primary outcome</span><span class="status unclear">Unclear</span><div class="missing-detail">The article reports sentencing length and pardon support without designating one as primary.</div></div></td>
+      <td><blockquote>“Per the recommendations of Westwood et al. (2022a), an attention check item was administered, with respondents who failed this additional check being excluded from the analyses.”<cite>PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes</cite></blockquote><blockquote>“Those who identified as pure Independents were also excluded from the analyses.”<cite>PDF p. 5 (one-based); printed p. 5; Overview of Studies</cite></blockquote><blockquote>“To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.”<cite>PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes</cite></blockquote></td>
+    </tr><tr id="ev-exp1-allocation-2">
+      <th scope="row"><a class="row-anchor" href="#diagram">Allocation — Vandalism</a><span class="completion-tag">Incomplete</span></th>
+      <td><div class="field"><span class="field-name">number allocated</span><span class="status missing">Not reported</span><div class="missing-detail">No allocation count was reported for Vandalism.</div></div><div class="field"><span class="field-name">number received allocated intervention</span><span class="status missing">Not reported</span><div class="missing-detail">No count receiving the assigned condition was reported for Vandalism.</div></div></td>
+      <td><blockquote>“Vandalism”<cite>PDF p. 15 (one-based); printed p. 15; Figure 4 and figure note</cite></blockquote></td>
+    </tr><tr id="ev-exp1-follow-up-2">
+      <th scope="row"><a class="row-anchor" href="#diagram">Follow Up — Vandalism</a><span class="completion-tag">Incomplete</span></th>
+      <td><div class="field"><span class="field-name">number lost to follow up for primary outcome</span><span class="status missing">Not reported</span><div class="missing-detail">No follow-up loss count was reported for Vandalism; zero cannot be inferred.</div></div><div class="field"><span class="field-name">reasons for losses</span><span class="status missing">Not reported</span><div class="missing-detail">Whether losses occurred, and any reasons, were not reported.</div></div><div class="field"><span class="field-name">primary outcome</span><span class="status unclear">Unclear</span><div class="missing-detail">The article reports two experimental outcomes and does not identify one as primary.</div></div></td>
+      <td><blockquote>“To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.”<cite>PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes</cite></blockquote></td>
+    </tr><tr id="ev-exp1-analysis-2">
+      <th scope="row"><a class="row-anchor" href="#diagram">Analysis — Vandalism</a><span class="completion-tag">Incomplete</span></th>
+      <td><div class="field"><span class="field-name">number analyzed for primary outcome</span><span class="status missing">Not reported</span><div class="missing-detail">No analyzed count was reported for Vandalism, and no single primary outcome was designated.</div></div><div class="field"><span class="field-name">number excluded from analysis</span><span class="status missing">Not reported</span><div class="missing-detail">No analysis-exclusion count was reported for Vandalism.</div></div><div class="field"><span class="field-name">reasons for analysis exclusions</span><span class="status unclear">Failure of an additional experiment-specific attention check was an overall reason for exclusion; Study 3 also excluded pure Independents overall.</span><div class="missing-detail">Reasons were reported overall, not by arm; no exclusion counts were supplied.</div></div><div class="field"><span class="field-name">primary outcome</span><span class="status unclear">Unclear</span><div class="missing-detail">The article reports sentencing length and pardon support without designating one as primary.</div></div></td>
+      <td><blockquote>“Per the recommendations of Westwood et al. (2022a), an attention check item was administered, with respondents who failed this additional check being excluded from the analyses.”<cite>PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes</cite></blockquote><blockquote>“Those who identified as pure Independents were also excluded from the analyses.”<cite>PDF p. 5 (one-based); printed p. 5; Overview of Studies</cite></blockquote><blockquote>“To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.”<cite>PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes</cite></blockquote></td>
+    </tr><tr id="ev-exp1-allocation-3">
+      <th scope="row"><a class="row-anchor" href="#diagram">Allocation — Assault</a><span class="completion-tag">Incomplete</span></th>
+      <td><div class="field"><span class="field-name">number allocated</span><span class="status missing">Not reported</span><div class="missing-detail">No allocation count was reported for Assault.</div></div><div class="field"><span class="field-name">number received allocated intervention</span><span class="status missing">Not reported</span><div class="missing-detail">No count receiving the assigned condition was reported for Assault.</div></div></td>
+      <td><blockquote>“Assault”<cite>PDF p. 15 (one-based); printed p. 15; Figure 4 and figure note</cite></blockquote></td>
+    </tr><tr id="ev-exp1-follow-up-3">
+      <th scope="row"><a class="row-anchor" href="#diagram">Follow Up — Assault</a><span class="completion-tag">Incomplete</span></th>
+      <td><div class="field"><span class="field-name">number lost to follow up for primary outcome</span><span class="status missing">Not reported</span><div class="missing-detail">No follow-up loss count was reported for Assault; zero cannot be inferred.</div></div><div class="field"><span class="field-name">reasons for losses</span><span class="status missing">Not reported</span><div class="missing-detail">Whether losses occurred, and any reasons, were not reported.</div></div><div class="field"><span class="field-name">primary outcome</span><span class="status unclear">Unclear</span><div class="missing-detail">The article reports two experimental outcomes and does not identify one as primary.</div></div></td>
+      <td><blockquote>“To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.”<cite>PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes</cite></blockquote></td>
+    </tr><tr id="ev-exp1-analysis-3">
+      <th scope="row"><a class="row-anchor" href="#diagram">Analysis — Assault</a><span class="completion-tag">Incomplete</span></th>
+      <td><div class="field"><span class="field-name">number analyzed for primary outcome</span><span class="status missing">Not reported</span><div class="missing-detail">No analyzed count was reported for Assault, and no single primary outcome was designated.</div></div><div class="field"><span class="field-name">number excluded from analysis</span><span class="status missing">Not reported</span><div class="missing-detail">No analysis-exclusion count was reported for Assault.</div></div><div class="field"><span class="field-name">reasons for analysis exclusions</span><span class="status unclear">Failure of an additional experiment-specific attention check was an overall reason for exclusion; Study 3 also excluded pure Independents overall.</span><div class="missing-detail">Reasons were reported overall, not by arm; no exclusion counts were supplied.</div></div><div class="field"><span class="field-name">primary outcome</span><span class="status unclear">Unclear</span><div class="missing-detail">The article reports sentencing length and pardon support without designating one as primary.</div></div></td>
+      <td><blockquote>“Per the recommendations of Westwood et al. (2022a), an attention check item was administered, with respondents who failed this additional check being excluded from the analyses.”<cite>PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes</cite></blockquote><blockquote>“Those who identified as pure Independents were also excluded from the analyses.”<cite>PDF p. 5 (one-based); printed p. 5; Overview of Studies</cite></blockquote><blockquote>“To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.”<cite>PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes</cite></blockquote></td>
+    </tr><tr id="ev-exp1-allocation-4">
+      <th scope="row"><a class="row-anchor" href="#diagram">Allocation — Arson</a><span class="completion-tag">Incomplete</span></th>
+      <td><div class="field"><span class="field-name">number allocated</span><span class="status missing">Not reported</span><div class="missing-detail">No allocation count was reported for Arson.</div></div><div class="field"><span class="field-name">number received allocated intervention</span><span class="status missing">Not reported</span><div class="missing-detail">No count receiving the assigned condition was reported for Arson.</div></div></td>
+      <td><blockquote>“Arson”<cite>PDF p. 15 (one-based); printed p. 15; Figure 4 and figure note</cite></blockquote></td>
+    </tr><tr id="ev-exp1-follow-up-4">
+      <th scope="row"><a class="row-anchor" href="#diagram">Follow Up — Arson</a><span class="completion-tag">Incomplete</span></th>
+      <td><div class="field"><span class="field-name">number lost to follow up for primary outcome</span><span class="status missing">Not reported</span><div class="missing-detail">No follow-up loss count was reported for Arson; zero cannot be inferred.</div></div><div class="field"><span class="field-name">reasons for losses</span><span class="status missing">Not reported</span><div class="missing-detail">Whether losses occurred, and any reasons, were not reported.</div></div><div class="field"><span class="field-name">primary outcome</span><span class="status unclear">Unclear</span><div class="missing-detail">The article reports two experimental outcomes and does not identify one as primary.</div></div></td>
+      <td><blockquote>“To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.”<cite>PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes</cite></blockquote></td>
+    </tr><tr id="ev-exp1-analysis-4">
+      <th scope="row"><a class="row-anchor" href="#diagram">Analysis — Arson</a><span class="completion-tag">Incomplete</span></th>
+      <td><div class="field"><span class="field-name">number analyzed for primary outcome</span><span class="status missing">Not reported</span><div class="missing-detail">No analyzed count was reported for Arson, and no single primary outcome was designated.</div></div><div class="field"><span class="field-name">number excluded from analysis</span><span class="status missing">Not reported</span><div class="missing-detail">No analysis-exclusion count was reported for Arson.</div></div><div class="field"><span class="field-name">reasons for analysis exclusions</span><span class="status unclear">Failure of an additional experiment-specific attention check was an overall reason for exclusion; Study 3 also excluded pure Independents overall.</span><div class="missing-detail">Reasons were reported overall, not by arm; no exclusion counts were supplied.</div></div><div class="field"><span class="field-name">primary outcome</span><span class="status unclear">Unclear</span><div class="missing-detail">The article reports sentencing length and pardon support without designating one as primary.</div></div></td>
+      <td><blockquote>“Per the recommendations of Westwood et al. (2022a), an attention check item was administered, with respondents who failed this additional check being excluded from the analyses.”<cite>PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes</cite></blockquote><blockquote>“Those who identified as pure Independents were also excluded from the analyses.”<cite>PDF p. 5 (one-based); printed p. 5; Overview of Studies</cite></blockquote><blockquote>“To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.”<cite>PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes</cite></blockquote></td>
+    </tr><tr id="ev-exp1-allocation-5">
+      <th scope="row"><a class="row-anchor" href="#diagram">Allocation — Assault, DW</a><span class="completion-tag">Incomplete</span></th>
+      <td><div class="field"><span class="field-name">number allocated</span><span class="status missing">Not reported</span><div class="missing-detail">No allocation count was reported for Assault, DW.</div></div><div class="field"><span class="field-name">number received allocated intervention</span><span class="status missing">Not reported</span><div class="missing-detail">No count receiving the assigned condition was reported for Assault, DW.</div></div></td>
+      <td><blockquote>“Assault, DW”<cite>PDF p. 15 (one-based); printed p. 15; Figure 4 and figure note</cite></blockquote></td>
+    </tr><tr id="ev-exp1-follow-up-5">
+      <th scope="row"><a class="row-anchor" href="#diagram">Follow Up — Assault, DW</a><span class="completion-tag">Incomplete</span></th>
+      <td><div class="field"><span class="field-name">number lost to follow up for primary outcome</span><span class="status missing">Not reported</span><div class="missing-detail">No follow-up loss count was reported for Assault, DW; zero cannot be inferred.</div></div><div class="field"><span class="field-name">reasons for losses</span><span class="status missing">Not reported</span><div class="missing-detail">Whether losses occurred, and any reasons, were not reported.</div></div><div class="field"><span class="field-name">primary outcome</span><span class="status unclear">Unclear</span><div class="missing-detail">The article reports two experimental outcomes and does not identify one as primary.</div></div></td>
+      <td><blockquote>“To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.”<cite>PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes</cite></blockquote></td>
+    </tr><tr id="ev-exp1-analysis-5">
+      <th scope="row"><a class="row-anchor" href="#diagram">Analysis — Assault, DW</a><span class="completion-tag">Incomplete</span></th>
+      <td><div class="field"><span class="field-name">number analyzed for primary outcome</span><span class="status missing">Not reported</span><div class="missing-detail">No analyzed count was reported for Assault, DW, and no single primary outcome was designated.</div></div><div class="field"><span class="field-name">number excluded from analysis</span><span class="status missing">Not reported</span><div class="missing-detail">No analysis-exclusion count was reported for Assault, DW.</div></div><div class="field"><span class="field-name">reasons for analysis exclusions</span><span class="status unclear">Failure of an additional experiment-specific attention check was an overall reason for exclusion; Study 3 also excluded pure Independents overall.</span><div class="missing-detail">Reasons were reported overall, not by arm; no exclusion counts were supplied.</div></div><div class="field"><span class="field-name">primary outcome</span><span class="status unclear">Unclear</span><div class="missing-detail">The article reports sentencing length and pardon support without designating one as primary.</div></div></td>
+      <td><blockquote>“Per the recommendations of Westwood et al. (2022a), an attention check item was administered, with respondents who failed this additional check being excluded from the analyses.”<cite>PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes</cite></blockquote><blockquote>“Those who identified as pure Independents were also excluded from the analyses.”<cite>PDF p. 5 (one-based); printed p. 5; Overview of Studies</cite></blockquote><blockquote>“To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.”<cite>PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes</cite></blockquote></td>
+    </tr><tr id="ev-exp1-allocation-6">
+      <th scope="row"><a class="row-anchor" href="#diagram">Allocation — Murder</a><span class="completion-tag">Incomplete</span></th>
+      <td><div class="field"><span class="field-name">number allocated</span><span class="status missing">Not reported</span><div class="missing-detail">No allocation count was reported for Murder.</div></div><div class="field"><span class="field-name">number received allocated intervention</span><span class="status missing">Not reported</span><div class="missing-detail">No count receiving the assigned condition was reported for Murder.</div></div></td>
+      <td><blockquote>“Murder”<cite>PDF p. 15 (one-based); printed p. 15; Figure 4 and figure note</cite></blockquote></td>
+    </tr><tr id="ev-exp1-follow-up-6">
+      <th scope="row"><a class="row-anchor" href="#diagram">Follow Up — Murder</a><span class="completion-tag">Incomplete</span></th>
+      <td><div class="field"><span class="field-name">number lost to follow up for primary outcome</span><span class="status missing">Not reported</span><div class="missing-detail">No follow-up loss count was reported for Murder; zero cannot be inferred.</div></div><div class="field"><span class="field-name">reasons for losses</span><span class="status missing">Not reported</span><div class="missing-detail">Whether losses occurred, and any reasons, were not reported.</div></div><div class="field"><span class="field-name">primary outcome</span><span class="status unclear">Unclear</span><div class="missing-detail">The article reports two experimental outcomes and does not identify one as primary.</div></div></td>
+      <td><blockquote>“To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.”<cite>PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes</cite></blockquote></td>
+    </tr><tr id="ev-exp1-analysis-6">
+      <th scope="row"><a class="row-anchor" href="#diagram">Analysis — Murder</a><span class="completion-tag">Incomplete</span></th>
+      <td><div class="field"><span class="field-name">number analyzed for primary outcome</span><span class="status missing">Not reported</span><div class="missing-detail">No analyzed count was reported for Murder, and no single primary outcome was designated.</div></div><div class="field"><span class="field-name">number excluded from analysis</span><span class="status missing">Not reported</span><div class="missing-detail">No analysis-exclusion count was reported for Murder.</div></div><div class="field"><span class="field-name">reasons for analysis exclusions</span><span class="status unclear">Failure of an additional experiment-specific attention check was an overall reason for exclusion; Study 3 also excluded pure Independents overall.</span><div class="missing-detail">Reasons were reported overall, not by arm; no exclusion counts were supplied.</div></div><div class="field"><span class="field-name">primary outcome</span><span class="status unclear">Unclear</span><div class="missing-detail">The article reports sentencing length and pardon support without designating one as primary.</div></div></td>
+      <td><blockquote>“Per the recommendations of Westwood et al. (2022a), an attention check item was administered, with respondents who failed this additional check being excluded from the analyses.”<cite>PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes</cite></blockquote><blockquote>“Those who identified as pure Independents were also excluded from the analyses.”<cite>PDF p. 5 (one-based); printed p. 5; Overview of Studies</cite></blockquote><blockquote>“To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.”<cite>PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes</cite></blockquote></td>
+    </tr></tbody>
+</table></div>
+
+<h3 id="completion">Completion summary</h3>
+<p><strong>2 of 20 required blocks complete (10%).</strong> Denominator: 2 shared blocks + (3 arm-level blocks × 6 arms) = 20. The optional pre-randomization exclusions branch is displayed but not scored.</p>
+<p>Fields preventing full completion:</p>
+<ul class="missing-list"><li>The article does not designate a single primary outcome; it reports sentencing length and support for a pardon.</li><li>Protesting without a permit: number allocated and number receiving the allocated condition.</li><li>Protesting without a permit: number lost to follow-up for the primary outcome (and reasons if any).</li><li>Protesting without a permit: number analyzed, number excluded from analysis, and arm-specific exclusion reasons for the primary outcome.</li><li>Vandalism: number allocated and number receiving the allocated condition.</li><li>Vandalism: number lost to follow-up for the primary outcome (and reasons if any).</li><li>Vandalism: number analyzed, number excluded from analysis, and arm-specific exclusion reasons for the primary outcome.</li><li>Assault: number allocated and number receiving the allocated condition.</li><li>Assault: number lost to follow-up for the primary outcome (and reasons if any).</li><li>Assault: number analyzed, number excluded from analysis, and arm-specific exclusion reasons for the primary outcome.</li><li>Arson: number allocated and number receiving the allocated condition.</li><li>Arson: number lost to follow-up for the primary outcome (and reasons if any).</li><li>Arson: number analyzed, number excluded from analysis, and arm-specific exclusion reasons for the primary outcome.</li><li>Assault, DW: number allocated and number receiving the allocated condition.</li><li>Assault, DW: number lost to follow-up for the primary outcome (and reasons if any).</li><li>Assault, DW: number analyzed, number excluded from analysis, and arm-specific exclusion reasons for the primary outcome.</li><li>Murder: number allocated and number receiving the allocated condition.</li><li>Murder: number lost to follow-up for the primary outcome (and reasons if any).</li><li>Murder: number analyzed, number excluded from analysis, and arm-specific exclusion reasons for the primary outcome.</li></ul>
+<p class="review-note"><strong>Randomized count interpretation:</strong> the main article states “Study 3 (N = 1,346)” and, in its description of the Study 3 experiment, that respondents were assigned to one of six conditions. This directly connects the Study 3 respondent count to the randomized experiment. The article does not provide per-arm denominators or clarify whether the stated N precedes the later experiment-specific attention-check exclusion.</p>
+</section>
+
+<details id="source-record"><summary>Embedded structured report data</summary><pre>{
+  &quot;paper_id&quot;: &quot;P009&quot;,
+  &quot;source_scope&quot;: &quot;Published main article only. Appendices, supplementary material, preregistration, registry, replication data/code, external references, and linked material were excluded; pointers to them were not treated as evidence.&quot;,
+  &quot;reviewed_sources&quot;: [
+    {
+      &quot;source_id&quot;: &quot;P009-main-article&quot;,
+      &quot;description&quot;: &quot;A New Measure of Affective Polarization, published main article in article.pdf&quot;,
+      &quot;reviewed_page_ranges&quot;: [
+        &quot;PDF pages 1–19 (one-based), corresponding to printed pages 1–19&quot;
+      ],
+      &quot;reviewed_paragraph_ranges&quot;: [
+        &quot;All main-text sections, tables, figures, notes, and footnotes on printed pages 1–19&quot;
+      ],
+      &quot;reviewed_displays&quot;: [
+        &quot;Table 1&quot;,
+        &quot;Figures 1–4&quot;,
+        &quot;table/figure notes&quot;,
+        &quot;footnotes 1–15&quot;
+      ],
+      &quot;excluded_bound_material&quot;: &quot;No appendix or supplement was present within the reviewed printed-page range; all external pointers were excluded.&quot;
+    }
+  ],
+  &quot;experiments&quot;: [
+    {
+      &quot;experiment_id&quot;: &quot;study-3-partisan-violence-experiment&quot;,
+      &quot;name&quot;: &quot;Study 3 partisan-violence experiment&quot;,
+      &quot;mermaid&quot;: &quot;flowchart TB\n  E[\&quot;Eligibility&lt;br/&gt;U.S. adults via Lucid; initial attention check passed\&quot;]\n  X[\&quot;Excluded before randomization&lt;br/&gt;Count: Not reported&lt;br/&gt;Failed initial attention check\&quot;]\n  R[\&quot;Randomized&lt;br/&gt;Study 3 respondents: 1,346\&quot;]\n  E -.-&gt; X\n  E --&gt; R\n  A1[\&quot;Protesting without a permit&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported\&quot;]\n  F1[\&quot;Follow-up&lt;br/&gt;Lost: Not reported\&quot;]\n  N1[\&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported\&quot;]\n  R --&gt; A1 --&gt; F1 --&gt; N1\n  A2[\&quot;Vandalism&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported\&quot;]\n  F2[\&quot;Follow-up&lt;br/&gt;Lost: Not reported\&quot;]\n  N2[\&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported\&quot;]\n  R --&gt; A2 --&gt; F2 --&gt; N2\n  A3[\&quot;Assault&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported\&quot;]\n  F3[\&quot;Follow-up&lt;br/&gt;Lost: Not reported\&quot;]\n  N3[\&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported\&quot;]\n  R --&gt; A3 --&gt; F3 --&gt; N3\n  A4[\&quot;Arson&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported\&quot;]\n  F4[\&quot;Follow-up&lt;br/&gt;Lost: Not reported\&quot;]\n  N4[\&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported\&quot;]\n  R --&gt; A4 --&gt; F4 --&gt; N4\n  A5[\&quot;Assault, DW&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported\&quot;]\n  F5[\&quot;Follow-up&lt;br/&gt;Lost: Not reported\&quot;]\n  N5[\&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported\&quot;]\n  R --&gt; A5 --&gt; F5 --&gt; N5\n  A6[\&quot;Murder&lt;br/&gt;Allocated: Not reported&lt;br/&gt;Received: Not reported\&quot;]\n  F6[\&quot;Follow-up&lt;br/&gt;Lost: Not reported\&quot;]\n  N6[\&quot;Analysis&lt;br/&gt;Analyzed: Not reported&lt;br/&gt;Excluded: Not reported\&quot;]\n  R --&gt; A6 --&gt; F6 --&gt; N6\n  click E href \&quot;#ev-exp1-eligibility\&quot;\n  click X href \&quot;#ev-exp1-exclusions-pre\&quot;\n  click R href \&quot;#ev-exp1-randomized\&quot;\n  click A1 href \&quot;#ev-exp1-allocation-1\&quot;\n  click F1 href \&quot;#ev-exp1-follow-up-1\&quot;\n  click N1 href \&quot;#ev-exp1-analysis-1\&quot;\n  click A2 href \&quot;#ev-exp1-allocation-2\&quot;\n  click F2 href \&quot;#ev-exp1-follow-up-2\&quot;\n  click N2 href \&quot;#ev-exp1-analysis-2\&quot;\n  click A3 href \&quot;#ev-exp1-allocation-3\&quot;\n  click F3 href \&quot;#ev-exp1-follow-up-3\&quot;\n  click N3 href \&quot;#ev-exp1-analysis-3\&quot;\n  click A4 href \&quot;#ev-exp1-allocation-4\&quot;\n  click F4 href \&quot;#ev-exp1-follow-up-4\&quot;\n  click N4 href \&quot;#ev-exp1-analysis-4\&quot;\n  click A5 href \&quot;#ev-exp1-allocation-5\&quot;\n  click F5 href \&quot;#ev-exp1-follow-up-5\&quot;\n  click N5 href \&quot;#ev-exp1-analysis-5\&quot;\n  click A6 href \&quot;#ev-exp1-allocation-6\&quot;\n  click F6 href \&quot;#ev-exp1-follow-up-6\&quot;\n  click N6 href \&quot;#ev-exp1-analysis-6\&quot;&quot;,
+      &quot;arms&quot;: [
+        &quot;Protesting without a permit&quot;,
+        &quot;Vandalism&quot;,
+        &quot;Assault&quot;,
+        &quot;Arson&quot;,
+        &quot;Assault, DW&quot;,
+        &quot;Murder&quot;
+      ],
+      &quot;blocks&quot;: [
+        {
+          &quot;block_id&quot;: &quot;exp1-eligibility&quot;,
+          &quot;type&quot;: &quot;eligibility&quot;,
+          &quot;arm&quot;: null,
+          &quot;complete&quot;: true,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;eligibility_criteria&quot;,
+              &quot;value&quot;: &quot;U.S. adults sampled through Lucid; respondents had to pass an initial attention check to take the survey.&quot;,
+              &quot;status&quot;: &quot;Reported&quot;,
+              &quot;missing_information&quot;: null
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;Study 3 (N = 1,346) was preregistered and collected via online survey website Lucid, which approximates a nationally representative sample of U.S. adults.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 5 (one-based); printed p. 5; Overview of Studies&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;Respondents who did not pass an initial attention check were not permitted to take the survey.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 5 (one-based); printed p. 5; Overview of Studies&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-exclusions-pre&quot;,
+          &quot;type&quot;: &quot;exclusions_before_randomization&quot;,
+          &quot;arm&quot;: null,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_excluded&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;The number failing the initial attention check was not reported.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;other_reason&quot;,
+              &quot;value&quot;: &quot;Failed initial attention check and therefore was not permitted to take the survey.&quot;,
+              &quot;status&quot;: &quot;Reported&quot;,
+              &quot;missing_information&quot;: null
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;Respondents who did not pass an initial attention check were not permitted to take the survey.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 5 (one-based); printed p. 5; Overview of Studies&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-randomized&quot;,
+          &quot;type&quot;: &quot;randomized&quot;,
+          &quot;arm&quot;: null,
+          &quot;complete&quot;: true,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;total_randomized&quot;,
+              &quot;value&quot;: 1346,
+              &quot;status&quot;: &quot;Reported&quot;,
+              &quot;missing_information&quot;: null
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;Study 3 (N = 1,346) was preregistered and collected via online survey website Lucid, which approximates a nationally representative sample of U.S. adults.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 5 (one-based); printed p. 5; Overview of Studies&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;Respondents were randomly assigned to one of six conditions where they were told someone was recently arrested for committing a political crime.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-allocation-1&quot;,
+          &quot;type&quot;: &quot;allocation&quot;,
+          &quot;arm&quot;: &quot;Protesting without a permit&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_allocated&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No allocation count was reported for Protesting without a permit.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_received_allocated_intervention&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No count receiving the assigned condition was reported for Protesting without a permit.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;The reference group for the condition variable is “protesting without a permit.”&quot;,
+              &quot;locator&quot;: &quot;PDF p. 15 (one-based); printed p. 15; Figure 4 and figure note&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-follow-up-1&quot;,
+          &quot;type&quot;: &quot;follow_up&quot;,
+          &quot;arm&quot;: &quot;Protesting without a permit&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_lost_to_follow_up_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No follow-up loss count was reported for Protesting without a permit; zero cannot be inferred.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_losses&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Whether losses occurred, and any reasons, were not reported.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Unclear&quot;,
+              &quot;missing_information&quot;: &quot;The article reports two experimental outcomes and does not identify one as primary.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-analysis-1&quot;,
+          &quot;type&quot;: &quot;analysis&quot;,
+          &quot;arm&quot;: &quot;Protesting without a permit&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_analyzed_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No analyzed count was reported for Protesting without a permit, and no single primary outcome was designated.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_excluded_from_analysis&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No analysis-exclusion count was reported for Protesting without a permit.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_analysis_exclusions&quot;,
+              &quot;value&quot;: &quot;Failure of an additional experiment-specific attention check was an overall reason for exclusion; Study 3 also excluded pure Independents overall.&quot;,
+              &quot;status&quot;: &quot;Unclear&quot;,
+              &quot;missing_information&quot;: &quot;Reasons were reported overall, not by arm; no exclusion counts were supplied.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Unclear&quot;,
+              &quot;missing_information&quot;: &quot;The article reports sentencing length and pardon support without designating one as primary.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;Per the recommendations of Westwood et al. (2022a), an attention check item was administered, with respondents who failed this additional check being excluded from the analyses.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;Those who identified as pure Independents were also excluded from the analyses.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 5 (one-based); printed p. 5; Overview of Studies&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-allocation-2&quot;,
+          &quot;type&quot;: &quot;allocation&quot;,
+          &quot;arm&quot;: &quot;Vandalism&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_allocated&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No allocation count was reported for Vandalism.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_received_allocated_intervention&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No count receiving the assigned condition was reported for Vandalism.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;Vandalism&quot;,
+              &quot;locator&quot;: &quot;PDF p. 15 (one-based); printed p. 15; Figure 4 and figure note&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-follow-up-2&quot;,
+          &quot;type&quot;: &quot;follow_up&quot;,
+          &quot;arm&quot;: &quot;Vandalism&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_lost_to_follow_up_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No follow-up loss count was reported for Vandalism; zero cannot be inferred.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_losses&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Whether losses occurred, and any reasons, were not reported.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Unclear&quot;,
+              &quot;missing_information&quot;: &quot;The article reports two experimental outcomes and does not identify one as primary.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-analysis-2&quot;,
+          &quot;type&quot;: &quot;analysis&quot;,
+          &quot;arm&quot;: &quot;Vandalism&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_analyzed_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No analyzed count was reported for Vandalism, and no single primary outcome was designated.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_excluded_from_analysis&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No analysis-exclusion count was reported for Vandalism.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_analysis_exclusions&quot;,
+              &quot;value&quot;: &quot;Failure of an additional experiment-specific attention check was an overall reason for exclusion; Study 3 also excluded pure Independents overall.&quot;,
+              &quot;status&quot;: &quot;Unclear&quot;,
+              &quot;missing_information&quot;: &quot;Reasons were reported overall, not by arm; no exclusion counts were supplied.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Unclear&quot;,
+              &quot;missing_information&quot;: &quot;The article reports sentencing length and pardon support without designating one as primary.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;Per the recommendations of Westwood et al. (2022a), an attention check item was administered, with respondents who failed this additional check being excluded from the analyses.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;Those who identified as pure Independents were also excluded from the analyses.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 5 (one-based); printed p. 5; Overview of Studies&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-allocation-3&quot;,
+          &quot;type&quot;: &quot;allocation&quot;,
+          &quot;arm&quot;: &quot;Assault&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_allocated&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No allocation count was reported for Assault.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_received_allocated_intervention&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No count receiving the assigned condition was reported for Assault.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;Assault&quot;,
+              &quot;locator&quot;: &quot;PDF p. 15 (one-based); printed p. 15; Figure 4 and figure note&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-follow-up-3&quot;,
+          &quot;type&quot;: &quot;follow_up&quot;,
+          &quot;arm&quot;: &quot;Assault&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_lost_to_follow_up_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No follow-up loss count was reported for Assault; zero cannot be inferred.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_losses&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Whether losses occurred, and any reasons, were not reported.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Unclear&quot;,
+              &quot;missing_information&quot;: &quot;The article reports two experimental outcomes and does not identify one as primary.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-analysis-3&quot;,
+          &quot;type&quot;: &quot;analysis&quot;,
+          &quot;arm&quot;: &quot;Assault&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_analyzed_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No analyzed count was reported for Assault, and no single primary outcome was designated.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_excluded_from_analysis&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No analysis-exclusion count was reported for Assault.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_analysis_exclusions&quot;,
+              &quot;value&quot;: &quot;Failure of an additional experiment-specific attention check was an overall reason for exclusion; Study 3 also excluded pure Independents overall.&quot;,
+              &quot;status&quot;: &quot;Unclear&quot;,
+              &quot;missing_information&quot;: &quot;Reasons were reported overall, not by arm; no exclusion counts were supplied.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Unclear&quot;,
+              &quot;missing_information&quot;: &quot;The article reports sentencing length and pardon support without designating one as primary.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;Per the recommendations of Westwood et al. (2022a), an attention check item was administered, with respondents who failed this additional check being excluded from the analyses.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;Those who identified as pure Independents were also excluded from the analyses.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 5 (one-based); printed p. 5; Overview of Studies&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-allocation-4&quot;,
+          &quot;type&quot;: &quot;allocation&quot;,
+          &quot;arm&quot;: &quot;Arson&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_allocated&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No allocation count was reported for Arson.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_received_allocated_intervention&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No count receiving the assigned condition was reported for Arson.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;Arson&quot;,
+              &quot;locator&quot;: &quot;PDF p. 15 (one-based); printed p. 15; Figure 4 and figure note&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-follow-up-4&quot;,
+          &quot;type&quot;: &quot;follow_up&quot;,
+          &quot;arm&quot;: &quot;Arson&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_lost_to_follow_up_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No follow-up loss count was reported for Arson; zero cannot be inferred.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_losses&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Whether losses occurred, and any reasons, were not reported.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Unclear&quot;,
+              &quot;missing_information&quot;: &quot;The article reports two experimental outcomes and does not identify one as primary.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-analysis-4&quot;,
+          &quot;type&quot;: &quot;analysis&quot;,
+          &quot;arm&quot;: &quot;Arson&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_analyzed_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No analyzed count was reported for Arson, and no single primary outcome was designated.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_excluded_from_analysis&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No analysis-exclusion count was reported for Arson.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_analysis_exclusions&quot;,
+              &quot;value&quot;: &quot;Failure of an additional experiment-specific attention check was an overall reason for exclusion; Study 3 also excluded pure Independents overall.&quot;,
+              &quot;status&quot;: &quot;Unclear&quot;,
+              &quot;missing_information&quot;: &quot;Reasons were reported overall, not by arm; no exclusion counts were supplied.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Unclear&quot;,
+              &quot;missing_information&quot;: &quot;The article reports sentencing length and pardon support without designating one as primary.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;Per the recommendations of Westwood et al. (2022a), an attention check item was administered, with respondents who failed this additional check being excluded from the analyses.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;Those who identified as pure Independents were also excluded from the analyses.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 5 (one-based); printed p. 5; Overview of Studies&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-allocation-5&quot;,
+          &quot;type&quot;: &quot;allocation&quot;,
+          &quot;arm&quot;: &quot;Assault, DW&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_allocated&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No allocation count was reported for Assault, DW.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_received_allocated_intervention&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No count receiving the assigned condition was reported for Assault, DW.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;Assault, DW&quot;,
+              &quot;locator&quot;: &quot;PDF p. 15 (one-based); printed p. 15; Figure 4 and figure note&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-follow-up-5&quot;,
+          &quot;type&quot;: &quot;follow_up&quot;,
+          &quot;arm&quot;: &quot;Assault, DW&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_lost_to_follow_up_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No follow-up loss count was reported for Assault, DW; zero cannot be inferred.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_losses&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Whether losses occurred, and any reasons, were not reported.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Unclear&quot;,
+              &quot;missing_information&quot;: &quot;The article reports two experimental outcomes and does not identify one as primary.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-analysis-5&quot;,
+          &quot;type&quot;: &quot;analysis&quot;,
+          &quot;arm&quot;: &quot;Assault, DW&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_analyzed_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No analyzed count was reported for Assault, DW, and no single primary outcome was designated.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_excluded_from_analysis&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No analysis-exclusion count was reported for Assault, DW.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_analysis_exclusions&quot;,
+              &quot;value&quot;: &quot;Failure of an additional experiment-specific attention check was an overall reason for exclusion; Study 3 also excluded pure Independents overall.&quot;,
+              &quot;status&quot;: &quot;Unclear&quot;,
+              &quot;missing_information&quot;: &quot;Reasons were reported overall, not by arm; no exclusion counts were supplied.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Unclear&quot;,
+              &quot;missing_information&quot;: &quot;The article reports sentencing length and pardon support without designating one as primary.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;Per the recommendations of Westwood et al. (2022a), an attention check item was administered, with respondents who failed this additional check being excluded from the analyses.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;Those who identified as pure Independents were also excluded from the analyses.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 5 (one-based); printed p. 5; Overview of Studies&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-allocation-6&quot;,
+          &quot;type&quot;: &quot;allocation&quot;,
+          &quot;arm&quot;: &quot;Murder&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_allocated&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No allocation count was reported for Murder.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_received_allocated_intervention&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No count receiving the assigned condition was reported for Murder.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;Murder&quot;,
+              &quot;locator&quot;: &quot;PDF p. 15 (one-based); printed p. 15; Figure 4 and figure note&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-follow-up-6&quot;,
+          &quot;type&quot;: &quot;follow_up&quot;,
+          &quot;arm&quot;: &quot;Murder&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_lost_to_follow_up_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No follow-up loss count was reported for Murder; zero cannot be inferred.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_losses&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;Whether losses occurred, and any reasons, were not reported.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Unclear&quot;,
+              &quot;missing_information&quot;: &quot;The article reports two experimental outcomes and does not identify one as primary.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes&quot;
+            }
+          ]
+        },
+        {
+          &quot;block_id&quot;: &quot;exp1-analysis-6&quot;,
+          &quot;type&quot;: &quot;analysis&quot;,
+          &quot;arm&quot;: &quot;Murder&quot;,
+          &quot;complete&quot;: false,
+          &quot;fields&quot;: [
+            {
+              &quot;name&quot;: &quot;number_analyzed_for_primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No analyzed count was reported for Murder, and no single primary outcome was designated.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;number_excluded_from_analysis&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Not reported&quot;,
+              &quot;missing_information&quot;: &quot;No analysis-exclusion count was reported for Murder.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;reasons_for_analysis_exclusions&quot;,
+              &quot;value&quot;: &quot;Failure of an additional experiment-specific attention check was an overall reason for exclusion; Study 3 also excluded pure Independents overall.&quot;,
+              &quot;status&quot;: &quot;Unclear&quot;,
+              &quot;missing_information&quot;: &quot;Reasons were reported overall, not by arm; no exclusion counts were supplied.&quot;
+            },
+            {
+              &quot;name&quot;: &quot;primary_outcome&quot;,
+              &quot;value&quot;: null,
+              &quot;status&quot;: &quot;Unclear&quot;,
+              &quot;missing_information&quot;: &quot;The article reports sentencing length and pardon support without designating one as primary.&quot;
+            }
+          ],
+          &quot;evidence&quot;: [
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;Per the recommendations of Westwood et al. (2022a), an attention check item was administered, with respondents who failed this additional check being excluded from the analyses.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;Those who identified as pure Independents were also excluded from the analyses.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 5 (one-based); printed p. 5; Overview of Studies&quot;
+            },
+            {
+              &quot;source_id&quot;: &quot;P009-main-article&quot;,
+              &quot;quote&quot;: &quot;To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.&quot;,
+              &quot;locator&quot;: &quot;PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes&quot;
+            }
+          ]
+        }
+      ],
+      &quot;completion&quot;: {
+        &quot;numerator&quot;: 2,
+        &quot;denominator&quot;: 20,
+        &quot;percentage&quot;: 10.0,
+        &quot;missing_fields&quot;: [
+          &quot;The article does not designate a single primary outcome; it reports sentencing length and support for a pardon.&quot;,
+          &quot;Protesting without a permit: number allocated and number receiving the allocated condition.&quot;,
+          &quot;Protesting without a permit: number lost to follow-up for the primary outcome (and reasons if any).&quot;,
+          &quot;Protesting without a permit: number analyzed, number excluded from analysis, and arm-specific exclusion reasons for the primary outcome.&quot;,
+          &quot;Vandalism: number allocated and number receiving the allocated condition.&quot;,
+          &quot;Vandalism: number lost to follow-up for the primary outcome (and reasons if any).&quot;,
+          &quot;Vandalism: number analyzed, number excluded from analysis, and arm-specific exclusion reasons for the primary outcome.&quot;,
+          &quot;Assault: number allocated and number receiving the allocated condition.&quot;,
+          &quot;Assault: number lost to follow-up for the primary outcome (and reasons if any).&quot;,
+          &quot;Assault: number analyzed, number excluded from analysis, and arm-specific exclusion reasons for the primary outcome.&quot;,
+          &quot;Arson: number allocated and number receiving the allocated condition.&quot;,
+          &quot;Arson: number lost to follow-up for the primary outcome (and reasons if any).&quot;,
+          &quot;Arson: number analyzed, number excluded from analysis, and arm-specific exclusion reasons for the primary outcome.&quot;,
+          &quot;Assault, DW: number allocated and number receiving the allocated condition.&quot;,
+          &quot;Assault, DW: number lost to follow-up for the primary outcome (and reasons if any).&quot;,
+          &quot;Assault, DW: number analyzed, number excluded from analysis, and arm-specific exclusion reasons for the primary outcome.&quot;,
+          &quot;Murder: number allocated and number receiving the allocated condition.&quot;,
+          &quot;Murder: number lost to follow-up for the primary outcome (and reasons if any).&quot;,
+          &quot;Murder: number analyzed, number excluded from analysis, and arm-specific exclusion reasons for the primary outcome.&quot;
+        ]
+      }
+    }
+  ]
+}</pre></details>
+<footer>Prepared from the published main article only. Evidence locators use one-based PDF pages and printed page numbers. Generated 2026-12-17.</footer>
+</main>
+<script id="report-data" type="application/json">{
+  "paper_id": "P009",
+  "source_scope": "Published main article only. Appendices, supplementary material, preregistration, registry, replication data/code, external references, and linked material were excluded; pointers to them were not treated as evidence.",
+  "reviewed_sources": [
+    {
+      "source_id": "P009-main-article",
+      "description": "A New Measure of Affective Polarization, published main article in article.pdf",
+      "reviewed_page_ranges": [
+        "PDF pages 1–19 (one-based), corresponding to printed pages 1–19"
+      ],
+      "reviewed_paragraph_ranges": [
+        "All main-text sections, tables, figures, notes, and footnotes on printed pages 1–19"
+      ],
+      "reviewed_displays": [
+        "Table 1",
+        "Figures 1–4",
+        "table/figure notes",
+        "footnotes 1–15"
+      ],
+      "excluded_bound_material": "No appendix or supplement was present within the reviewed printed-page range; all external pointers were excluded."
+    }
+  ],
+  "experiments": [
+    {
+      "experiment_id": "study-3-partisan-violence-experiment",
+      "name": "Study 3 partisan-violence experiment",
+      "mermaid": "flowchart TB\n  E[\"Eligibility<br/>U.S. adults via Lucid; initial attention check passed\"]\n  X[\"Excluded before randomization<br/>Count: Not reported<br/>Failed initial attention check\"]\n  R[\"Randomized<br/>Study 3 respondents: 1,346\"]\n  E -.-> X\n  E --> R\n  A1[\"Protesting without a permit<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F1[\"Follow-up<br/>Lost: Not reported\"]\n  N1[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  R --> A1 --> F1 --> N1\n  A2[\"Vandalism<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F2[\"Follow-up<br/>Lost: Not reported\"]\n  N2[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  R --> A2 --> F2 --> N2\n  A3[\"Assault<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F3[\"Follow-up<br/>Lost: Not reported\"]\n  N3[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  R --> A3 --> F3 --> N3\n  A4[\"Arson<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F4[\"Follow-up<br/>Lost: Not reported\"]\n  N4[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  R --> A4 --> F4 --> N4\n  A5[\"Assault, DW<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F5[\"Follow-up<br/>Lost: Not reported\"]\n  N5[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  R --> A5 --> F5 --> N5\n  A6[\"Murder<br/>Allocated: Not reported<br/>Received: Not reported\"]\n  F6[\"Follow-up<br/>Lost: Not reported\"]\n  N6[\"Analysis<br/>Analyzed: Not reported<br/>Excluded: Not reported\"]\n  R --> A6 --> F6 --> N6\n  click E href \"#ev-exp1-eligibility\"\n  click X href \"#ev-exp1-exclusions-pre\"\n  click R href \"#ev-exp1-randomized\"\n  click A1 href \"#ev-exp1-allocation-1\"\n  click F1 href \"#ev-exp1-follow-up-1\"\n  click N1 href \"#ev-exp1-analysis-1\"\n  click A2 href \"#ev-exp1-allocation-2\"\n  click F2 href \"#ev-exp1-follow-up-2\"\n  click N2 href \"#ev-exp1-analysis-2\"\n  click A3 href \"#ev-exp1-allocation-3\"\n  click F3 href \"#ev-exp1-follow-up-3\"\n  click N3 href \"#ev-exp1-analysis-3\"\n  click A4 href \"#ev-exp1-allocation-4\"\n  click F4 href \"#ev-exp1-follow-up-4\"\n  click N4 href \"#ev-exp1-analysis-4\"\n  click A5 href \"#ev-exp1-allocation-5\"\n  click F5 href \"#ev-exp1-follow-up-5\"\n  click N5 href \"#ev-exp1-analysis-5\"\n  click A6 href \"#ev-exp1-allocation-6\"\n  click F6 href \"#ev-exp1-follow-up-6\"\n  click N6 href \"#ev-exp1-analysis-6\"",
+      "arms": [
+        "Protesting without a permit",
+        "Vandalism",
+        "Assault",
+        "Arson",
+        "Assault, DW",
+        "Murder"
+      ],
+      "blocks": [
+        {
+          "block_id": "exp1-eligibility",
+          "type": "eligibility",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "eligibility_criteria",
+              "value": "U.S. adults sampled through Lucid; respondents had to pass an initial attention check to take the survey.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P009-main-article",
+              "quote": "Study 3 (N = 1,346) was preregistered and collected via online survey website Lucid, which approximates a nationally representative sample of U.S. adults.",
+              "locator": "PDF p. 5 (one-based); printed p. 5; Overview of Studies"
+            },
+            {
+              "source_id": "P009-main-article",
+              "quote": "Respondents who did not pass an initial attention check were not permitted to take the survey.",
+              "locator": "PDF p. 5 (one-based); printed p. 5; Overview of Studies"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-exclusions-pre",
+          "type": "exclusions_before_randomization",
+          "arm": null,
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_excluded",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "The number failing the initial attention check was not reported."
+            },
+            {
+              "name": "other_reason",
+              "value": "Failed initial attention check and therefore was not permitted to take the survey.",
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P009-main-article",
+              "quote": "Respondents who did not pass an initial attention check were not permitted to take the survey.",
+              "locator": "PDF p. 5 (one-based); printed p. 5; Overview of Studies"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-randomized",
+          "type": "randomized",
+          "arm": null,
+          "complete": true,
+          "fields": [
+            {
+              "name": "total_randomized",
+              "value": 1346,
+              "status": "Reported",
+              "missing_information": null
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P009-main-article",
+              "quote": "Study 3 (N = 1,346) was preregistered and collected via online survey website Lucid, which approximates a nationally representative sample of U.S. adults.",
+              "locator": "PDF p. 5 (one-based); printed p. 5; Overview of Studies"
+            },
+            {
+              "source_id": "P009-main-article",
+              "quote": "Respondents were randomly assigned to one of six conditions where they were told someone was recently arrested for committing a political crime.",
+              "locator": "PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-1",
+          "type": "allocation",
+          "arm": "Protesting without a permit",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No allocation count was reported for Protesting without a permit."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No count receiving the assigned condition was reported for Protesting without a permit."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P009-main-article",
+              "quote": "The reference group for the condition variable is “protesting without a permit.”",
+              "locator": "PDF p. 15 (one-based); printed p. 15; Figure 4 and figure note"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-up-1",
+          "type": "follow_up",
+          "arm": "Protesting without a permit",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No follow-up loss count was reported for Protesting without a permit; zero cannot be inferred."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether losses occurred, and any reasons, were not reported."
+            },
+            {
+              "name": "primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article reports two experimental outcomes and does not identify one as primary."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P009-main-article",
+              "quote": "To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.",
+              "locator": "PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-1",
+          "type": "analysis",
+          "arm": "Protesting without a permit",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No analyzed count was reported for Protesting without a permit, and no single primary outcome was designated."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No analysis-exclusion count was reported for Protesting without a permit."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Failure of an additional experiment-specific attention check was an overall reason for exclusion; Study 3 also excluded pure Independents overall.",
+              "status": "Unclear",
+              "missing_information": "Reasons were reported overall, not by arm; no exclusion counts were supplied."
+            },
+            {
+              "name": "primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article reports sentencing length and pardon support without designating one as primary."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P009-main-article",
+              "quote": "Per the recommendations of Westwood et al. (2022a), an attention check item was administered, with respondents who failed this additional check being excluded from the analyses.",
+              "locator": "PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes"
+            },
+            {
+              "source_id": "P009-main-article",
+              "quote": "Those who identified as pure Independents were also excluded from the analyses.",
+              "locator": "PDF p. 5 (one-based); printed p. 5; Overview of Studies"
+            },
+            {
+              "source_id": "P009-main-article",
+              "quote": "To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.",
+              "locator": "PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-2",
+          "type": "allocation",
+          "arm": "Vandalism",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No allocation count was reported for Vandalism."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No count receiving the assigned condition was reported for Vandalism."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P009-main-article",
+              "quote": "Vandalism",
+              "locator": "PDF p. 15 (one-based); printed p. 15; Figure 4 and figure note"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-up-2",
+          "type": "follow_up",
+          "arm": "Vandalism",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No follow-up loss count was reported for Vandalism; zero cannot be inferred."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether losses occurred, and any reasons, were not reported."
+            },
+            {
+              "name": "primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article reports two experimental outcomes and does not identify one as primary."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P009-main-article",
+              "quote": "To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.",
+              "locator": "PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-2",
+          "type": "analysis",
+          "arm": "Vandalism",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No analyzed count was reported for Vandalism, and no single primary outcome was designated."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No analysis-exclusion count was reported for Vandalism."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Failure of an additional experiment-specific attention check was an overall reason for exclusion; Study 3 also excluded pure Independents overall.",
+              "status": "Unclear",
+              "missing_information": "Reasons were reported overall, not by arm; no exclusion counts were supplied."
+            },
+            {
+              "name": "primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article reports sentencing length and pardon support without designating one as primary."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P009-main-article",
+              "quote": "Per the recommendations of Westwood et al. (2022a), an attention check item was administered, with respondents who failed this additional check being excluded from the analyses.",
+              "locator": "PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes"
+            },
+            {
+              "source_id": "P009-main-article",
+              "quote": "Those who identified as pure Independents were also excluded from the analyses.",
+              "locator": "PDF p. 5 (one-based); printed p. 5; Overview of Studies"
+            },
+            {
+              "source_id": "P009-main-article",
+              "quote": "To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.",
+              "locator": "PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-3",
+          "type": "allocation",
+          "arm": "Assault",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No allocation count was reported for Assault."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No count receiving the assigned condition was reported for Assault."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P009-main-article",
+              "quote": "Assault",
+              "locator": "PDF p. 15 (one-based); printed p. 15; Figure 4 and figure note"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-up-3",
+          "type": "follow_up",
+          "arm": "Assault",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No follow-up loss count was reported for Assault; zero cannot be inferred."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether losses occurred, and any reasons, were not reported."
+            },
+            {
+              "name": "primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article reports two experimental outcomes and does not identify one as primary."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P009-main-article",
+              "quote": "To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.",
+              "locator": "PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-3",
+          "type": "analysis",
+          "arm": "Assault",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No analyzed count was reported for Assault, and no single primary outcome was designated."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No analysis-exclusion count was reported for Assault."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Failure of an additional experiment-specific attention check was an overall reason for exclusion; Study 3 also excluded pure Independents overall.",
+              "status": "Unclear",
+              "missing_information": "Reasons were reported overall, not by arm; no exclusion counts were supplied."
+            },
+            {
+              "name": "primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article reports sentencing length and pardon support without designating one as primary."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P009-main-article",
+              "quote": "Per the recommendations of Westwood et al. (2022a), an attention check item was administered, with respondents who failed this additional check being excluded from the analyses.",
+              "locator": "PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes"
+            },
+            {
+              "source_id": "P009-main-article",
+              "quote": "Those who identified as pure Independents were also excluded from the analyses.",
+              "locator": "PDF p. 5 (one-based); printed p. 5; Overview of Studies"
+            },
+            {
+              "source_id": "P009-main-article",
+              "quote": "To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.",
+              "locator": "PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-4",
+          "type": "allocation",
+          "arm": "Arson",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No allocation count was reported for Arson."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No count receiving the assigned condition was reported for Arson."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P009-main-article",
+              "quote": "Arson",
+              "locator": "PDF p. 15 (one-based); printed p. 15; Figure 4 and figure note"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-up-4",
+          "type": "follow_up",
+          "arm": "Arson",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No follow-up loss count was reported for Arson; zero cannot be inferred."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether losses occurred, and any reasons, were not reported."
+            },
+            {
+              "name": "primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article reports two experimental outcomes and does not identify one as primary."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P009-main-article",
+              "quote": "To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.",
+              "locator": "PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-4",
+          "type": "analysis",
+          "arm": "Arson",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No analyzed count was reported for Arson, and no single primary outcome was designated."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No analysis-exclusion count was reported for Arson."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Failure of an additional experiment-specific attention check was an overall reason for exclusion; Study 3 also excluded pure Independents overall.",
+              "status": "Unclear",
+              "missing_information": "Reasons were reported overall, not by arm; no exclusion counts were supplied."
+            },
+            {
+              "name": "primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article reports sentencing length and pardon support without designating one as primary."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P009-main-article",
+              "quote": "Per the recommendations of Westwood et al. (2022a), an attention check item was administered, with respondents who failed this additional check being excluded from the analyses.",
+              "locator": "PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes"
+            },
+            {
+              "source_id": "P009-main-article",
+              "quote": "Those who identified as pure Independents were also excluded from the analyses.",
+              "locator": "PDF p. 5 (one-based); printed p. 5; Overview of Studies"
+            },
+            {
+              "source_id": "P009-main-article",
+              "quote": "To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.",
+              "locator": "PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-5",
+          "type": "allocation",
+          "arm": "Assault, DW",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No allocation count was reported for Assault, DW."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No count receiving the assigned condition was reported for Assault, DW."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P009-main-article",
+              "quote": "Assault, DW",
+              "locator": "PDF p. 15 (one-based); printed p. 15; Figure 4 and figure note"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-up-5",
+          "type": "follow_up",
+          "arm": "Assault, DW",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No follow-up loss count was reported for Assault, DW; zero cannot be inferred."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether losses occurred, and any reasons, were not reported."
+            },
+            {
+              "name": "primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article reports two experimental outcomes and does not identify one as primary."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P009-main-article",
+              "quote": "To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.",
+              "locator": "PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-5",
+          "type": "analysis",
+          "arm": "Assault, DW",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No analyzed count was reported for Assault, DW, and no single primary outcome was designated."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No analysis-exclusion count was reported for Assault, DW."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Failure of an additional experiment-specific attention check was an overall reason for exclusion; Study 3 also excluded pure Independents overall.",
+              "status": "Unclear",
+              "missing_information": "Reasons were reported overall, not by arm; no exclusion counts were supplied."
+            },
+            {
+              "name": "primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article reports sentencing length and pardon support without designating one as primary."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P009-main-article",
+              "quote": "Per the recommendations of Westwood et al. (2022a), an attention check item was administered, with respondents who failed this additional check being excluded from the analyses.",
+              "locator": "PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes"
+            },
+            {
+              "source_id": "P009-main-article",
+              "quote": "Those who identified as pure Independents were also excluded from the analyses.",
+              "locator": "PDF p. 5 (one-based); printed p. 5; Overview of Studies"
+            },
+            {
+              "source_id": "P009-main-article",
+              "quote": "To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.",
+              "locator": "PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-allocation-6",
+          "type": "allocation",
+          "arm": "Murder",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_allocated",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No allocation count was reported for Murder."
+            },
+            {
+              "name": "number_received_allocated_intervention",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No count receiving the assigned condition was reported for Murder."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P009-main-article",
+              "quote": "Murder",
+              "locator": "PDF p. 15 (one-based); printed p. 15; Figure 4 and figure note"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-follow-up-6",
+          "type": "follow_up",
+          "arm": "Murder",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_lost_to_follow_up_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No follow-up loss count was reported for Murder; zero cannot be inferred."
+            },
+            {
+              "name": "reasons_for_losses",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "Whether losses occurred, and any reasons, were not reported."
+            },
+            {
+              "name": "primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article reports two experimental outcomes and does not identify one as primary."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P009-main-article",
+              "quote": "To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.",
+              "locator": "PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes"
+            }
+          ]
+        },
+        {
+          "block_id": "exp1-analysis-6",
+          "type": "analysis",
+          "arm": "Murder",
+          "complete": false,
+          "fields": [
+            {
+              "name": "number_analyzed_for_primary_outcome",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No analyzed count was reported for Murder, and no single primary outcome was designated."
+            },
+            {
+              "name": "number_excluded_from_analysis",
+              "value": null,
+              "status": "Not reported",
+              "missing_information": "No analysis-exclusion count was reported for Murder."
+            },
+            {
+              "name": "reasons_for_analysis_exclusions",
+              "value": "Failure of an additional experiment-specific attention check was an overall reason for exclusion; Study 3 also excluded pure Independents overall.",
+              "status": "Unclear",
+              "missing_information": "Reasons were reported overall, not by arm; no exclusion counts were supplied."
+            },
+            {
+              "name": "primary_outcome",
+              "value": null,
+              "status": "Unclear",
+              "missing_information": "The article reports sentencing length and pardon support without designating one as primary."
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "P009-main-article",
+              "quote": "Per the recommendations of Westwood et al. (2022a), an attention check item was administered, with respondents who failed this additional check being excluded from the analyses.",
+              "locator": "PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes"
+            },
+            {
+              "source_id": "P009-main-article",
+              "quote": "Those who identified as pure Independents were also excluded from the analyses.",
+              "locator": "PDF p. 5 (one-based); printed p. 5; Overview of Studies"
+            },
+            {
+              "source_id": "P009-main-article",
+              "quote": "To gauge attitudes toward the perpetrator, respondents were asked how severe of a sentence they should receive, with responses ranging continuously from community service to more than twenty years in prison. Additionally, respondents where asked whether they supported a pardon for the perpetrator.",
+              "locator": "PDF p. 11 (one-based); printed p. 11; Part III: Affective Polarization and Anti-Democratic Attitudes"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "numerator": 2,
+        "denominator": 20,
+        "percentage": 10.0,
+        "missing_fields": [
+          "The article does not designate a single primary outcome; it reports sentencing length and support for a pardon.",
+          "Protesting without a permit: number allocated and number receiving the allocated condition.",
+          "Protesting without a permit: number lost to follow-up for the primary outcome (and reasons if any).",
+          "Protesting without a permit: number analyzed, number excluded from analysis, and arm-specific exclusion reasons for the primary outcome.",
+          "Vandalism: number allocated and number receiving the allocated condition.",
+          "Vandalism: number lost to follow-up for the primary outcome (and reasons if any).",
+          "Vandalism: number analyzed, number excluded from analysis, and arm-specific exclusion reasons for the primary outcome.",
+          "Assault: number allocated and number receiving the allocated condition.",
+          "Assault: number lost to follow-up for the primary outcome (and reasons if any).",
+          "Assault: number analyzed, number excluded from analysis, and arm-specific exclusion reasons for the primary outcome.",
+          "Arson: number allocated and number receiving the allocated condition.",
+          "Arson: number lost to follow-up for the primary outcome (and reasons if any).",
+          "Arson: number analyzed, number excluded from analysis, and arm-specific exclusion reasons for the primary outcome.",
+          "Assault, DW: number allocated and number receiving the allocated condition.",
+          "Assault, DW: number lost to follow-up for the primary outcome (and reasons if any).",
+          "Assault, DW: number analyzed, number excluded from analysis, and arm-specific exclusion reasons for the primary outcome.",
+          "Murder: number allocated and number receiving the allocated condition.",
+          "Murder: number lost to follow-up for the primary outcome (and reasons if any).",
+          "Murder: number analyzed, number excluded from analysis, and arm-specific exclusion reasons for the primary outcome."
+        ]
+      }
+    }
+  ]
+}</script>
+<script>
+(function() {
+  const link = document.getElementById('download-json');
+  const text = document.getElementById('report-data').textContent;
+  const blob = new Blob([text], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  link.href = url;
+  link.download = 'P009.json';
+  window.addEventListener('pagehide', () => URL.revokeObjectURL(url), {once:true});
+})();
+</script>
+</body>
+</html>
